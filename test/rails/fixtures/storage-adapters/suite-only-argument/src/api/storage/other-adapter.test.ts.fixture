@@ -1,6 +1,6 @@
 import { fileStorageContract } from '#core/api/storage/testing.ts';
-import { andereAdapter } from './andere-adapter.ts';
-import { mijnAdapter } from './mijn-adapter.ts';
+import { andereAdapter } from './other-adapter.ts';
+import { mijnAdapter } from './my-adapter.ts';
 
 // mijnAdapter komt hier alleen voor als argument van String(); de suite draait op andereAdapter.
 const fetch = () => Promise.resolve(new Response(null));

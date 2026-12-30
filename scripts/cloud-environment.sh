@@ -8,20 +8,20 @@
 set -u
 start="$PWD"
 status=0
-gevonden=0
-lijst="$(find "$start" -mindepth 2 -maxdepth 3 -path '*/scripts/cloud-setup.sh' -not -path '*/node_modules/*' | LC_ALL=C sort)"
+found=0
+list="$(find "$start" -mindepth 2 -maxdepth 3 -path '*/scripts/cloud-setup.sh' -not -path '*/node_modules/*' | LC_ALL=C sort)"
 while IFS= read -r script; do
   [ -n "$script" ] || continue
-  gevonden=1
+  found=1
   printf '→ %s\n' "$script"
   # stdin from /dev/null: a step of the script (apt-get, pnpm) otherwise reads up the rest of the list below.
   bash "$script" </dev/null
   code=$?
   if [ "$code" -ne 0 ] && [ "$status" -eq 0 ]; then status=$code; fi
 done <<EOF
-$lijst
+$list
 EOF
-if [ "$gevonden" -eq 0 ]; then
+if [ "$found" -eq 0 ]; then
   printf '✗ scripts/cloud-setup.sh not found under %s\n' "$start" >&2
   exit 1
 fi

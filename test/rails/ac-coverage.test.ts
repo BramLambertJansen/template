@@ -619,7 +619,7 @@ describe('AC-25: feiten specs shows the derived state', () => {
     expect(row(out, 'a.md')).toMatchObject({ status: 'goedgekeurd' });
   });
 
-  test('gebouwd-zonder-nummer/AC-25: the default list shows no spec with stand gebouwd and the count line counts per state; --alle shows everything', () => {
+  test('gebouwd-zonder-nummer/AC-25: the default list shows no spec with stand gebouwd and the count line counts per state; --all shows everything', () => {
     const standard: unknown = readerSections(readerWith(true), { all: false }).specs();
     expect(standard).toMatchObject({
       'docs/template/specs/': [

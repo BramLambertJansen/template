@@ -3,12 +3,12 @@ import path from 'node:path';
 import { openDesignSystem } from './design-system.ts';
 
 // Measuring helpers of spec app-thema, shared by e2e/app-theme.spec.ts and the spec of the template theme. A style
-// variant from e2e/fixtures/app-thema/ is not in theme.css and is not an inline style (CSP style-src 'self'): the test
+// variant from e2e/fixtures/app-theme/ is not in theme.css and is not an inline style (CSP style-src 'self'): the test
 // serves the file with page.route on the same origin and loads it with page.addStyleTag({ url }) (spec, "Style
 // variants in e2e").
 
-const VARIANT_DIR = path.join(import.meta.dirname, '../fixtures/app-thema');
-const VARIANT_PATH = '/__e2e__/app-thema/';
+const VARIANT_DIR = path.join(import.meta.dirname, '../fixtures/app-theme');
+const VARIANT_PATH = '/__e2e__/app-theme/';
 const variantUrl = (name: string) => `${VARIANT_PATH}${name}.css`;
 
 const PROPS = [
@@ -27,8 +27,8 @@ const PROPS = [
   'color',
 ] as const;
 
-// standaard = no style variant; the other names are a file in fixtures/app-thema/.
-export type Variant = 'standaard' | 'semantisch' | 'button-radius' | 'control-radius' | 'dichtheid';
+// standard = no style variant; the other names are a file in fixtures/app-theme/.
+export type Variant = 'standard' | 'semantic' | 'button-radius' | 'control-radius' | 'density';
 export type Mode = 'licht' | 'donker';
 export type Styles = Record<string, string>;
 
@@ -69,7 +69,7 @@ export interface Run {
   readonly mode: Mode;
 }
 
-// Serves each file from fixtures/app-thema/ on the same origin (CSP style-src 'self').
+// Serves each file from fixtures/app-theme/ on the same origin (CSP style-src 'self').
 export async function serveVariants(page: Page) {
   await page.route(`**${VARIANT_PATH}*.css`, async (route) => {
     const name = /([\w-]+)\.css$/.exec(new URL(route.request().url()).pathname)?.[1] ?? '';
@@ -87,7 +87,7 @@ export async function neutral(page: Page) {
 export async function openSection({ page, variant, mode }: Run, section: string) {
   await openDesignSystem(page, `?vak=${section}`);
   await expect(sectionTabs(page).getByRole('tab', { selected: true })).toBeVisible();
-  if (variant !== 'standaard') await page.addStyleTag({ url: variantUrl(variant) });
+  if (variant !== 'standard') await page.addStyleTag({ url: variantUrl(variant) });
   if (mode === 'donker') await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await neutral(page);
 }

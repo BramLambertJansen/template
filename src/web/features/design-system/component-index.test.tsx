@@ -38,7 +38,7 @@ test('searching for a variant finds the reusable component', () => {
   expect(screen.getByRole('row', { name: /^Button / })).toBeTruthy();
 });
 
-// designsystem-toolbox/AC-9: source path and import name appear only in facts.mjs componenten (ADR 0048, revised in
+// designsystem-toolbox/AC-9: source path and import name appear only in facts.mjs components (ADR 0048, revised in
 // #501).
 test('designsystem-toolbox/AC-9: searching shows the found component without source path or import name', () => {
   render(<ControlledIndex />);

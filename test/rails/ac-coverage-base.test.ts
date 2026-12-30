@@ -290,11 +290,11 @@ describe('AC-18: only a test file from the Test: field keeps an AC built (AC-31)
   });
 });
 
-// Shared by AC-26, AC-29 and AC-33 to AC-35. Without a gates.json with `onderhoud.repository` a fixture is an app.
+// Shared by AC-26, AC-29 and AC-33 to AC-35. Without a gates.json with `maintenance.repository` a fixture is an app.
 const GATES = '.claude/gates.json';
 const TEMPLATE_REPO = { repository: 'acme/template' };
 const APP_GATES = JSON.stringify({ template: TEMPLATE_REPO });
-const TEMPLATE = { [GATES]: JSON.stringify({ onderhoud: TEMPLATE_REPO, template: TEMPLATE_REPO }) };
+const TEMPLATE = { [GATES]: JSON.stringify({ maintenance: TEMPLATE_REPO, template: TEMPLATE_REPO }) };
 const proposalKey = (specPath: string) => `docs:${specPath}:proposed-built`;
 const PROPOSAL_KEY = proposalKey(SPEC);
 const isProposalKey = (key: string) => key.endsWith(':proposed-built');
@@ -711,14 +711,14 @@ describe('AC-35: in an app a proposed template spec may arrive with its tests', 
 
   test.each([
     ['without a gates.json', {}],
-    ['with a gates.json without onderhoud.repository', { [GATES]: APP_GATES }],
+    ['with a gates.json without maintenance.repository', { [GATES]: APP_GATES }],
   ])('gebouwd-zonder-nummer/AC-35: an app %s: only the spec in docs/specs/ is red', async (_name, base) => {
     const r = await repo({ base, head: HEAD });
     await red(r, proposalKey(APP_SPEC), proposalMessage('AC-1', APP_SPEC));
     expect(await proposalKeys(r)).toStrictEqual([proposalKey(APP_SPEC)]);
   });
 
-  test('gebouwd-zonder-nummer/AC-35: the template (onderhoud.repository): both specs are red', async () => {
+  test('gebouwd-zonder-nummer/AC-35: the template (maintenance.repository): both specs are red', async () => {
     const r = await repo({ base: TEMPLATE, head: HEAD });
     await red(r, PROPOSAL_KEY, proposalMessage('AC-1'));
     await red(r, proposalKey(APP_SPEC), proposalMessage('AC-1', APP_SPEC));

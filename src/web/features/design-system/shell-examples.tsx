@@ -29,22 +29,22 @@ export function ShellsSection() {
     >
       <div className="flex flex-col gap-6 sm:flex-row">
         <RadioGroup
-          label={copy.schillen.schilLabel}
+          label={copy.shells.shellLabel}
           value={active?.schil ?? ''}
           options={[
-            { value: 'sidebar', label: copy.schillen.sidebar },
-            { value: 'topbalk', label: copy.schillen.topbalk },
+            { value: 'sidebar', label: copy.shells.sidebar },
+            { value: 'topbalk', label: copy.shells.topbalk },
           ]}
           onValueChange={(value) => {
             choose({ schil: value === 'topbalk' ? 'topbalk' : 'sidebar' });
           }}
         />
         <RadioGroup
-          label={copy.schillen.itemsLabel}
+          label={copy.shells.itemsLabel}
           value={String(choice.items)}
           options={[
-            { value: '3', label: copy.schillen.items3 },
-            { value: '9', label: copy.schillen.items9 },
+            { value: '3', label: copy.shells.items3 },
+            { value: '9', label: copy.shells.items9 },
           ]}
           onValueChange={(value) => {
             choose({ items: value === '9' ? 9 : 3 });

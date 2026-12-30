@@ -1,6 +1,6 @@
 # Design: <source>
 
-Mapping document of the skill `adopt-design`. Copy this template to `docs/ontwerp/<source>.md` and link to it from the spec of the PR that adopts the style. Screenshots and
+Mapping document of the skill `adopt-design`. Copy this template to `docs/design/<source>.md` and link to it from the spec of the PR that adopts the style. Screenshots and
 measurement output do not go into the repo; name only the origin, the date and the path here.
 
 ## Source

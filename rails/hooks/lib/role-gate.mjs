@@ -183,7 +183,7 @@ function runnerIsTrusted(ctx) {
 // Spec github-route: a path or branch without spaces or shell characters.
 const PLAIN_WORD = '(?!-)[\\w./@+-]+';
 
-// Spec issue-leerpunt: the arguments of each subcommand of `pnpm issue:leerpunt`, and its step of the branch fallback.
+// Spec issue-leerpunt: the arguments of each subcommand of `pnpm issue:lesson`, and its step of the branch fallback.
 const ISSUE_NR = '[1-9]\\d{0,19}';
 // A bare `#12` starts a shell comment, so the PR reference is typed in quotes.
 const LESSON_REFERENCE = `(?:'#${ISSUE_NR}'|"#${ISSUE_NR}"|[0-9a-f]{40}|docs/template/adr/\\d{4}-[a-z0-9]+(?:-[a-z0-9]+)*\\.md)`;
@@ -1840,7 +1840,7 @@ const REVIEWER_COMMANDS = [
   { pattern: /^git log$/, read: { flags: [...GIT_DIFF_FLAGS, '--oneline', '-p', '--patch', '--no-merges', '--merges', '--first-parent', '--reverse', '--graph', '--decorate', '--follow'], values: ['-n', '--max-count', '--since', '--until', '--author', '--grep'], positional: ALL, paths: true, count: true } },
   { pattern: /^git show$/, read: { flags: [...GIT_DIFF_FLAGS, '--oneline', '--no-patch', '-s'], values: [], positional: ALL, paths: true } },
   { pattern: /^git status$/, read: { flags: ['--short', '-s', '--porcelain', '-b', '--branch'], values: [], positional: ALL, paths: true } },
-  // The facts for step 1 of .claude/agents/reviewer.md (gates, specs, fase, hoofdstuk <n>); feiten.mjs writes nothing.
+  // The facts for step 1 of .claude/agents/reviewer.md (gates, specs, fase, hoofdstuk <n>); facts.mjs writes nothing.
   { pattern: /^node scripts\/kit\/(?:feiten|facts)\.mjs$/, read: { flags: ['--alle', '--json'], values: [], positional: ALL } },
 ];
 
@@ -1949,7 +1949,7 @@ function reviewerRefusal(argv, { parsed, cwd, root, facts, template }) {
   if (segmentFormError(parsed)) return FORM_MESSAGE;
   const withC = argv[0] === 'git' && argv[1] === '-C';
   if (withC && (!worktreeRoot(asWords(argv, parsed)[2], { cwd, facts }) || (argv[3] ?? '-').startsWith('-'))) return WORKTREE_MESSAGE;
-  // Spec rolhek-weigerroute/AC-2: the absolute path to feiten.mjs in a worktree counts as the relative form.
+  // Spec rolhek-weigerroute/AC-2: the absolute path to facts.mjs in a worktree counts as the relative form.
   const core = factsCore(withC ? ['git', ...argv.slice(3)] : argv, { parsed, facts });
   if (core === null) return FACTS_MESSAGE;
   return readListRefusal(core, { parsed, worktreeInRepo: withC || worktreeInRepo(cwd, root), facts, template });
@@ -1992,7 +1992,7 @@ function readListMessage(head, read) {
 /**
  * Spec english-conversion-expand, deel G (AC-20, D14): the flag concepts of the scripts whose read list the gate holds.
  * Only these heads canonicalise, so another program's own flag (`gh pr list --base`, `git log --since`) stays its own.
- * Subcommands of feiten.mjs are free positional words, so they need no mapping here.
+ * Subcommands of facts.mjs are free positional words, so they need no mapping here.
  * @type {Readonly<Record<string, readonly string[]>>}
  */
 const READ_DRAFTS = {
@@ -2022,14 +2022,14 @@ const RUNNER_FLAGS = conceptOf('runnerFlags').pairs.flat();
 
 const FACTS_FILES = ['scripts/kit/feiten.mjs', 'scripts/kit/facts.mjs'];
 const FACTS_MESSAGE =
-  'reviewer: feiten.mjs only as node scripts/kit/feiten.mjs … from the worktree root, or with the absolute path to a ' +
-  'worktree from git worktree list (<root>/scripts/kit/feiten.mjs) (spec rolhek-weigerroute/AC-2)';
+  'reviewer: facts.mjs only as node scripts/kit/facts.mjs … from the worktree root, or with the absolute path to a ' +
+  'worktree from git worktree list (<root>/scripts/kit/facts.mjs) (spec rolhek-weigerroute/AC-2)';
 
 /**
- * `node <root>/scripts/kit/feiten.mjs …` counts as the relative form when the path is literal (no expansion, `$`,
- * backtick, `~` or glob) and exactly equal to `<root>/scripts/kit/feiten.mjs` for a root from `ctx.worktrees()`, without
- * normalization (spec rolhek-weigerroute/AC-2). Another path that ends in `scripts/kit/feiten.mjs`: null (its own refusal).
- * The same for `facts.mjs` (`FACTS_FILES`).
+ * `node <root>/scripts/kit/facts.mjs …` counts as the relative form when the path is literal (no expansion, `$`,
+ * backtick, `~` or glob) and exactly equal to `<root>/scripts/kit/facts.mjs` for a root from `ctx.worktrees()`, without
+ * normalization (spec rolhek-weigerroute/AC-2). Another path that ends in `scripts/kit/facts.mjs`: null (its own refusal).
+ * The same for the old name `feiten.mjs` (`FACTS_FILES`).
  * @param {readonly string[]} core @param {{ parsed: Command, facts: ReadFacts }} source
  * @returns {readonly string[] | null}
  */
@@ -3373,7 +3373,7 @@ function ghAliasReason(args) {
 }
 
 /**
- * Learning loop (ADR 0059, spec leerlus): a lesson is written only through `pnpm issue:leerpunt` (spec issue-leerpunt),
+ * Learning loop (ADR 0059, spec leerlus): a lesson is written only through `pnpm issue:lesson` (spec issue-leerpunt),
  * so the read and lesson forms of `gh issue` are replaced forms (`replacedFormReasons`). Here the rest: a hidden write,
  * the alias rule of a subagent and the actions without a row (`reopen`, `delete`, `lock`, …): ask for the main session,
  * refused for a subagent.
@@ -3383,7 +3383,7 @@ function ghIssue(argv, role, decision) {
   const [word = '', ...args] = argv;
   const program = programName(word);
   if (hiddenGhIssue(program, args)) {
-    gate(decision, { role, id: 'gh-issue' }, `gh issue inside ${program} (string, substitution or wrapper): the role gate does not look in there; a lesson is written with pnpm issue:leerpunt (ADR 0059). ${CARD}`);
+    gate(decision, { role, id: 'gh-issue' }, `gh issue inside ${program} (string, substitution or wrapper): the role gate does not look in there; a lesson is written with pnpm issue:lesson (ADR 0059). ${CARD}`);
     return;
   }
   const alias = program === 'gh' && role !== 'hoofdsessie' ? ghAliasReason(args) : '';

@@ -171,7 +171,7 @@ describe('the cloud setup script of the starter', () => {
   test('in an app a tool that mise install could not fetch is filled in by the fallback, and the script goes on to pnpm install', () => {
     if (!inTemplate(REPO)) return;
     const { status, calls, home } = run({ MISE_INSTALL_FAIL: '1', MISE_MISSING: 'dbmate' });
-    const link = `mise link --force dbmate@9.9.9 ${home}/.local/share/mise-terugval/dbmate-9.9.9`;
+    const link = `mise link --force dbmate@9.9.9 ${home}/.local/share/mise-fallback/dbmate-9.9.9`;
 
     expect(status).toBe(0);
     expect(calls).toContain(link);

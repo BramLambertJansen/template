@@ -156,7 +156,7 @@ describe('minimum-route/AC-8: facts.mjs route', () => {
     expect(run.code).toBe(0);
 
     const path = facts(REPO, 'pad', 'route');
-    expect(path.stdout).toContain('route: schrijven vrij (standaard), besluit eigenaar (standaard)');
+    expect(path.stdout).toContain('route: write free (default), decision owner (default)');
     const routes = spawnSync('node', ['scripts/kit/facts.mjs', 'routes'], { cwd: REPO, encoding: 'utf8' });
     expect(routes.status).toBe(0);
     expect(routes.stdout).not.toContain('minimum route');

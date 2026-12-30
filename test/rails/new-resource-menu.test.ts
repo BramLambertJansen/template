@@ -67,7 +67,7 @@ async function changed(root: string): Promise<string> {
 
 /** What the command prints, without writing. */
 function printed(root: string): string {
-  return execFileSync(process.execPath, [SCRIPT, 'kit-probe-invoices', '--rollen', 'user,admin', '--dry-run'], {
+  return execFileSync(process.execPath, [SCRIPT, 'kit-probe-invoices', '--roles', 'user,admin', '--dry-run'], {
     cwd: root,
     encoding: 'utf8',
   });

@@ -184,6 +184,6 @@ describe('github-route/AC-21 the card replaces every form marked b', () => {
 
   test('github-route/AC-21: agents and skills that use the gh command name the card', () => {
     const using = agentTexts.filter((file) => /\bgh (?:api|issue|pr|run)\b/.test(read(file)));
-    expect(using.filter((file) => !read(file).includes('recepten'))).toStrictEqual([]);
+    expect(using.filter((file) => !read(file).includes('recipes'))).toStrictEqual([]);
   });
 });

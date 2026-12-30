@@ -16,8 +16,8 @@ const SEMANTIC = 'src/core/web/styles/semantic.css';
 const COMPONENTS = 'src/core/web/styles/components.css';
 const INDEX = 'src/core/web/styles/index.css';
 const THEME = 'src/web/styles/theme.css';
-const GROUPS = ['kleur', 'typografie', 'dichtheid', 'lagen', 'beweging'] as const;
-type Group = (typeof GROUPS)[number] | 'onbekend' | 'componenten';
+const GROUPS = ['color', 'typography', 'density', 'layers', 'motion'] as const;
+type Group = (typeof GROUPS)[number] | 'unknown' | 'components';
 
 const escape = (value: string) => value.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&');
 // The token itself, not a reference to it (`var(--x)`) or a longer name (`--primary-foreground`).
@@ -106,23 +106,23 @@ const WEIGHTS = ['normal', 'medium', 'semibold'] as const;
 
 function expectedTokens(): readonly Expected[] {
   return [
-    ...colorTokens.map((name) => semantic(`--${name}`, 'kleur', [])),
-    semantic('--font-family-sans', 'typografie', ['font-sans']),
-    semantic('--font-family-mono', 'typografie', ['font-mono']),
+    ...colorTokens.map((name) => semantic(`--${name}`, 'color', [])),
+    semantic('--font-family-sans', 'typography', ['font-sans']),
+    semantic('--font-family-mono', 'typography', ['font-mono']),
     ...SIZES.flatMap((size) => [
-      semantic(`--type-${size}`, 'typografie', [`text-${size}`]),
-      semantic(`--type-${size}-leading`, 'typografie', [`text-${size}`]),
+      semantic(`--type-${size}`, 'typography', [`text-${size}`]),
+      semantic(`--type-${size}-leading`, 'typography', [`text-${size}`]),
     ]),
-    ...WEIGHTS.map((weight) => semantic(`--weight-${weight}`, 'typografie', [`font-${weight}`])),
-    semantic('--density-control', 'dichtheid', ['min-h-control']),
-    semantic('--density-space', 'dichtheid', []),
-    semantic('--motion-fast', 'beweging', ['duration-fast']),
-    semantic('--motion-normal', 'beweging', ['duration-normal']),
-    semantic('--motion-ease-standard', 'beweging', ['ease-standard']),
-    semantic('--motion-ease-out', 'beweging', ['ease-out']),
+    ...WEIGHTS.map((weight) => semantic(`--weight-${weight}`, 'typography', [`font-${weight}`])),
+    semantic('--density-control', 'density', ['min-h-control']),
+    semantic('--density-space', 'density', []),
+    semantic('--motion-fast', 'motion', ['duration-fast']),
+    semantic('--motion-normal', 'motion', ['duration-normal']),
+    semantic('--motion-ease-standard', 'motion', ['ease-standard']),
+    semantic('--motion-ease-out', 'motion', ['ease-out']),
     ...['sticky', 'dropdown', 'overlay', 'modal', 'toast'].map((layer) => ({
       token: `--layer-${layer}`,
-      group: 'lagen' as const,
+      group: 'layers' as const,
       classes: [`z-${layer}`],
       file: COMPONENTS,
       light: layers.get(`--layer-${layer}`) ?? '(missing in components.css)',
@@ -140,7 +140,7 @@ function tokenLines(stdout: string): { group: string | undefined; line: string }
   let group: string | undefined;
   return (end === -1 ? rest : rest.slice(0, end)).flatMap((line) => {
     const header = line.replace(/[#:\-\s]/g, '').toLowerCase();
-    if ([...GROUPS, 'onbekend', 'componenten'].includes(header)) {
+    if ([...GROUPS, 'unknown', 'components'].includes(header)) {
       group = header;
       return [];
     }
@@ -231,8 +231,8 @@ describe('semantische-tokens/AC-18', () => {
     const result = facts(ROOT, 'tokens');
     expect(result.status, result.stderr).toBe(0);
     const entry = textEntry(result.stdout, '--button-radius');
-    expect(entry.group).toBe('componenten');
-    expect(entry.line).toContain('laag component');
+    expect(entry.group).toBe('components');
+    expect(entry.line).toContain('layer component');
     expect(entry.line).toContain('component button');
     expect(textEntry(result.stdout, '--control-h').line).toContain('component control');
   });
@@ -272,22 +272,22 @@ describe('semantische-tokens/AC-19', () => {
     expect(jsonEntry(tokens, '--density-control').entry).toContain(APP_DENSITY);
   });
 
-  test('semantische-tokens/AC-19: a known token without a group (--radius) is under overig with the app value', () => {
+  test('semantische-tokens/AC-19: a known token without a group (--radius) is under other with the app value', () => {
     const result = facts(fixture, 'tokens');
     expect(result.status, result.stderr).toBe(0);
     const line = textEntry(result.stdout, '--radius').line;
     expect(line).toContain(APP_RADIUS);
     expect(line).toContain(`${THEME}:5`);
     const entry = jsonEntry(tokensJson(fixture), '--radius');
-    expect(entry.group).toBe('overig');
+    expect(entry.group).toBe('other');
     expect(entry.entry).toContain(APP_RADIUS);
   });
 
   test('semantische-tokens/AC-19: --primairy (not in semantic.css) is under onbekend', () => {
     const result = facts(fixture, 'tokens');
     expect(result.status, result.stderr).toBe(0);
-    expect(textEntry(result.stdout, '--primairy').group).toBe('onbekend');
-    expect(jsonEntry(tokensJson(fixture), '--primairy').group).toBe('onbekend');
+    expect(textEntry(result.stdout, '--primairy').group).toBe('unknown');
+    expect(jsonEntry(tokensJson(fixture), '--primairy').group).toBe('unknown');
   });
 
   // Spec app-thema (part A): an app override of a component token on `:root, [data-app-theme]` is not a typo.
@@ -295,10 +295,10 @@ describe('semantische-tokens/AC-19', () => {
     const result = facts(fixture, 'tokens');
     expect(result.status, result.stderr).toBe(0);
     const line = textEntry(result.stdout, '--button-radius');
-    expect(line.group).toBe('componenten');
+    expect(line.group).toBe('components');
     expect(line.line).toContain(`app ${APP_BUTTON_RADIUS}`);
     const entry = jsonEntry(tokensJson(fixture), '--button-radius');
-    expect(entry.group).toBe('componenten');
+    expect(entry.group).toBe('components');
     expect(entry.entry).toContain(APP_BUTTON_RADIUS);
   });
 

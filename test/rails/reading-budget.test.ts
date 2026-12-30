@@ -382,7 +382,7 @@ describe('leesbudget/AC-3: measurements against target values', () => {
   });
 });
 
-describe('leesbudget/AC-4: facts.mjs hoofdstuk <n>', { timeout: 60_000 }, () => {
+describe('leesbudget/AC-4: facts.mjs chapter <n>', { timeout: 60_000 }, () => {
   test('leesbudget/AC-4 hoofdstuk 8: preamble, §8, §8a and §8b, nothing else', () => {
     const r = node(repo({ 'docs/framework.md': FRAMEWORK }), ['scripts/kit/facts.mjs', 'hoofdstuk', '8']);
     expect(r.status, r.stderr).toBe(0);

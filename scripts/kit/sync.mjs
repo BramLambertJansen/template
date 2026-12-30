@@ -1,7 +1,7 @@
 // Brings in `main` or moves the branch forward with a fast-forward without writing protected paths (spec bijhalen,
-// lesson #789 part b). Three modes: `main` puts a merge with origin/main in the index and MERGE_HEAD, `volg <ref>` moves
-// the branch to a successor, `terug` aborts a running merge of `main`. Protected is what falls under the fixed list or
-// turns out not writable beforehand; its new content goes under os.tmpdir()/bijhalen/<sha>/ and the agent takes it over
+// lesson #789 part b). Three modes: `main` puts a merge with origin/main in the index and MERGE_HEAD, `follow <ref>` moves
+// the branch to a successor, `back` aborts a running merge of `main`. Protected is what falls under the fixed list or
+// turns out not writable beforehand; its new content goes under os.tmpdir()/sync/<sha>/ and the agent takes it over
 // with Edit. Order: checks, writable files, index, refs; when a step fails, the script restores everything.
 // The script fetches nothing (the agent runs `git fetch` first). Without dependencies, so it runs on a bare Node.
 import { Buffer } from 'node:buffer';
@@ -39,7 +39,7 @@ import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
  * @typedef {{ sha: string, boom: string, changes: Change[], refs: () => void, repairRefs: () => void }} Plan
  */
 
-export const USAGE = 'Usage: node scripts/kit/sync.mjs main | volg <ref> | terug';
+export const USAGE = 'Usage: node scripts/kit/sync.mjs main | follow <ref> | back';
 
 export const PROTECTED_DIRS = ['.claude/skills/', '.claude/agents/', '.claude/hooks/'];
 export const PROTECTED_FILES = ['.claude/settings.json', '.claude/settings.local.json'];
@@ -56,7 +56,7 @@ class Message extends Error {
 }
 
 /** @param {string} reason @returns {Message} */
-const refused = (reason) => new Message([`✗ bijhalen refused: ${reason}`]);
+const refused = (reason) => new Message([`✗ sync refused: ${reason}`]);
 
 /** @param {unknown} error @returns {string} */
 const reason = (error) => (error instanceof Error ? error.message : String(error));
@@ -256,12 +256,12 @@ function writeWorktreeFile(fullPath, { content, executable }) {
 }
 
 /**
- * The base directory `<os.tmpdir()>/bijhalen`: a real directory (no symlink) of this user, for the owner only
+ * The base directory `<os.tmpdir()>/sync`: a real directory (no symlink) of this user, for the owner only
  * (like safeBaseDir() in pnpm-install.mjs). An own directory with too wide permissions is closed first.
  * @returns {string}
  */
 function safeTmpBase() {
-  const base = path.join(tmpdir(), 'bijhalen');
+  const base = path.join(tmpdir(), 'sync');
   mkdirSync(base, { recursive: true, mode: 0o700 });
   const uid = process.getuid?.();
   const clean = () => {
@@ -431,20 +431,20 @@ function checkPlain(root, plain) {
   const special = plain.filter((w) => SPECIAL.includes(w.oldMode) || SPECIAL.includes(w.newMode));
   if (special.length > 0)
     throw listMessage(
-      '✗ bijhalen refused: symlink or submodule on a changed path:',
+      '✗ sync refused: symlink or submodule on a changed path:',
       special.map((w) => w.filePath),
     );
   const viaSymlink = plain.filter((w) => hasSymlinkAncestor(root, w.filePath));
   if (viaSymlink.length > 0)
     throw listMessage(
-      '✗ bijhalen refused: a directory on the path is a symlink:',
+      '✗ sync refused: a directory on the path is a symlink:',
       viaSymlink.map((w) => w.filePath),
     );
   const untracked = plain.filter((w) => w.oldMode === NONE && exists(path.join(root, w.filePath)));
   const deviating = untracked.filter((w) => !equalsTarget(root, w));
   if (deviating.length > 0)
     throw listMessage(
-      '✗ bijhalen refused: untracked files would be overwritten:',
+      '✗ sync refused: untracked files would be overwritten:',
       deviating.map((w) => w.filePath),
     );
   return untracked.map((w) => w.filePath);
@@ -458,7 +458,7 @@ const adoptedBlock = (paden) =>
 const shellPath = (filePath) => (/^[\w./@+-]+$/.test(filePath) ? filePath : `'${filePath.replaceAll("'", "'\\''")}'`);
 
 /**
- * Writes the new content of the protected paths to `<os.tmpdir()>/bijhalen/<sha>/` (emptied first) and returns the
+ * Writes the new content of the protected paths to `<os.tmpdir()>/sync/<sha>/` (emptied first) and returns the
  * block for the agent.
  * @param {string} root @param {string} sha @param {readonly Change[]} isProtected @returns {string[]}
  */
@@ -559,7 +559,7 @@ function repairIndex({ fullPath, content }) {
     rmSync(fullPath, { force: true });
     return;
   }
-  const temporary = `${fullPath}.bijhalen-herstel`;
+  const temporary = `${fullPath}.sync-restore`;
   rmSync(temporary, { force: true });
   writeFileSync(temporary, content, { flag: 'wx' });
   renameSync(temporary, fullPath);
@@ -592,18 +592,18 @@ function repairAll(plan, before, io) {
 
 /** @param {string} text @param {string[]} failed @returns {Message} */
 function repairMessage(text, failed) {
-  if (failed.length === 0) return new Message([`✗ bijhalen: ${text}; everything is restored`]);
-  return listMessage(`✗ bijhalen: ${text}; not restored:`, failed);
+  if (failed.length === 0) return new Message([`✗ sync: ${text}; everything is restored`]);
+  return listMessage(`✗ sync: ${text}; not restored:`, failed);
 }
 
 /**
- * Checks beforehand for `main` and `volg`: no running merge, HEAD on a branch, clean worktree and index.
+ * Checks beforehand for `main` and `follow`: no running merge, HEAD on a branch, clean worktree and index.
  * @param {string} root @returns {{ branchRef: string, branch: string, head: string }}
  */
 function checkClean(root) {
   if (existsSync(gitPath(root, 'MERGE_HEAD')))
     throw refused(
-      'a merge is already in progress (MERGE_HEAD); finish it with git commit -F <file> or abort with sync.mjs terug',
+      'a merge is already in progress (MERGE_HEAD); finish it with git commit -F <file> or abort with sync.mjs back',
     );
   const ref = git(root, ['symbolic-ref', '-q', 'HEAD'], [1]);
   if (ref.status !== 0) throw refused('HEAD is not on a branch');
@@ -628,10 +628,10 @@ function mergeBoom(root, head, target) {
   if (r.status === 1) {
     const end = parts.indexOf('', 1);
     const paden = [...new Set(parts.slice(1, end < 0 ? undefined : end))];
-    throw listMessage(`✗ bijhalen: conflict in ${String(paden.length)} file(s); nothing has changed:`, paden);
+    throw listMessage(`✗ sync: conflict in ${String(paden.length)} file(s); nothing has changed:`, paden);
   }
   const text = (r.error?.message ?? r.stderr ?? '').trim().replace(/\s+/g, ' ');
-  throw new Message([`✗ bijhalen: git merge-tree fails: ${text}; nothing has changed`]);
+  throw new Message([`✗ sync: git merge-tree fails: ${text}; nothing has changed`]);
 }
 
 /** @param {string} root @param {string} target @param {string} branch @returns {Pick<Plan, 'refs' | 'repairRefs'>} */
@@ -667,7 +667,7 @@ function standMain(root) {
   const target = commitOf(root, 'refs/remotes/origin/main');
   if (target === null) throw refused('origin/main is no commit');
   if (target === head || isAncestor(root, target, head)) return ['✓ nothing to sync'];
-  if (isAncestor(root, head, target)) throw refused('HEAD is only behind origin/main; use sync.mjs volg origin/main');
+  if (isAncestor(root, head, target)) throw refused('HEAD is only behind origin/main; use sync.mjs follow origin/main');
   const boom = mergeBoom(root, head, target);
   const plan = {
     sha: target,
@@ -693,7 +693,7 @@ function stateFollow(root, ref) {
     sha: target,
     boom: target,
     changes: changes(root, ['diff-tree', head, target]),
-    refs: () => void git(root, ['update-ref', '-m', `bijhalen: volg ${ref}`, branchRef, target, head]),
+    refs: () => void git(root, ['update-ref', '-m', `sync: follow ${ref}`, branchRef, target, head]),
     repairRefs: () => undefined,
   };
   const block = execute(root, plan);
@@ -732,10 +732,7 @@ function stateBack(root) {
   ]);
   const { schrijven } = dividePaths([...deviating], (filePath) => writable(root, filePath));
   if (schrijven.length > 0)
-    throw listMessage(
-      '✗ bijhalen refused: these files changed after bijhalen; commit, restore or keep them first:',
-      schrijven,
-    );
+    throw listMessage('✗ sync refused: these files changed after sync; commit, restore or keep them first:', schrijven);
   // -R: from the index to HEAD, so the new side is HEAD.
   const plan = {
     sha: head,
@@ -774,7 +771,7 @@ function runCli() {
     console.log(executeState(root, stand).join('\n'));
     return 0;
   } catch (error) {
-    console.error(error instanceof Message ? error.lines.join('\n') : `✗ bijhalen: ${reason(error)}`);
+    console.error(error instanceof Message ? error.lines.join('\n') : `✗ sync: ${reason(error)}`);
     return 1;
   }
 }

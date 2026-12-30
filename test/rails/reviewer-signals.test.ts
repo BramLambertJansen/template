@@ -80,7 +80,7 @@ describe('reviewer-signals/AC-4 the signals do not replace the review', () => {
 
 describe('reviewer-signals/AC-5 the manual evasion list is gone', () => {
   test('reviewer-signals/AC-5: the checklist holds none of the old literals', () => {
-    const old = /Spot as a skip yourself|testChangeRisk|testvoorwaarde\.mjs|test\.extend|net equal count|#424/;
+    const old = /Spot as a skip yourself|testChangeRisk|test-condition\.mjs|test\.extend|net equal count|#424/;
     expectAbsent(checklist, old, {
       recognizes: [
         'Spot as a skip yourself: x',
@@ -99,7 +99,7 @@ describe('reviewer-signals/AC-6 agent-doorloop says the reviewer answers every n
   test('reviewer-signals/AC-6: the review package paragraph names the two answers and drops the old sentence', () => {
     const paragraph = walkthrough
       .split('\n\n')
-      .find((block) => block.includes('node scripts/kit/review-package.mjs') && block.includes('--sinds'))
+      .find((block) => block.includes('node scripts/kit/review-package.mjs') && block.includes('--since'))
       ?.replace(/\s+/g, ' ');
     expect(paragraph).toBeDefined();
     expect(paragraph).toContain('answers every non-zero line');

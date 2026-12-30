@@ -224,9 +224,9 @@ describe('a file of the list that origin/main has', () => {
     expect(await commitNames(root)).toStrictEqual([
       'mise/config.toml',
       'rails/eslint/classes-kit.mjs',
+      'scripts/kit/behind-main.mjs',
       'scripts/kit/betterleaks.toml',
       'scripts/kit/commit-msg.mjs',
-      'scripts/kit/behind-main.mjs',
     ]);
   });
 
@@ -604,11 +604,11 @@ describe('what the git hooks of the starter start', () => {
   test('starter-guard-commands/AC-18: the files and scripts that are found', () => {
     expect(started).toStrictEqual({
       files: [
-        'rails/eslint/file-system-race.mjs',
         'rails/eslint/classes-kit.mjs',
+        'rails/eslint/file-system-race.mjs',
+        'scripts/kit/behind-main.mjs',
         'scripts/kit/betterleaks.toml',
         'scripts/kit/commit-msg.mjs',
-        'scripts/kit/behind-main.mjs',
       ],
       scripts: ['lint', 'test:unit', 'typecheck'],
     });

@@ -1,4 +1,4 @@
-// Overview of the metrics hook (ADR 0046 point 36): `pnpm metrics [--json] [--sessie <id>] [--branch <naam>] [--trend] [--help]`.
+// Overview of the metrics hook (ADR 0046 point 36): `pnpm metrics [--json] [--session <id>] [--branch <naam>] [--trend] [--help]`.
 // `--trend` (ADR 0065 point 4): the quality trend over twenty merged PRs, see scripts/kit/metrics-trend.mjs.
 // Reads `<opslagmap>/*.jsonl` (rails/hooks/lib/metrics.mjs: METING_DIR/METRICS_DIR or `<git common dir>/agent-meting`) and
 // counts per session and per branch: prompts (permission requests; that is also their name in the text output) per path
@@ -37,12 +37,12 @@ const HOUR = 60 * 60 * 1000;
 /** A subagent call: only the tool Agent or Task, not a command or path called `agent`. @param {Line} r */
 const subagent = (r) => r.tool === 'Agent' || r.tool === 'Task';
 
-const HELP = `Usage: pnpm metrics [--json] [--sessie <id>] [--branch <naam>] [--pr-tabel] [--trend] [--help]
+const HELP = `Usage: pnpm metrics [--json] [--session <id>] [--branch <naam>] [--pr-table] [--trend] [--help]
 
   --json           The same counts as JSON.
-  --sessie <id>    Only this session.
+  --session <id>    Only this session.
   --branch <naam>  Only this branch within each session.
-  --pr-tabel       Key figures of one branch (--branch) as a markdown table for the PR description: reading path (see pnpm reading-path),
+  --pr-table       Key figures of one branch (--branch) as a markdown table for the PR description: reading path (see pnpm reading-path),
                    lead time, review rounds, CI red, refusals (upper bound), refusals per role and subagents per role.
   --trend          Quality trend over the last twenty merged PRs (one gh api …/pulls?state=closed, REST): "let op:
                    <maat> rose" when CI red or review rounds (local measurement data; without data unknown) are higher
@@ -58,7 +58,7 @@ Count definitions (only received and stored Claude Code events):
   weigeringen (refusals): PermissionDenied or PreToolUse with an ID without PostToolUse/PostToolUseFailure.
   PreToolUse and PermissionDenied with the same ID count once together.
   A PreToolUse of a subagent (key 'agent <type>') does not count as a refusal: it runs until it is done.
-  reviewrondes (--pr-tabel, review rounds): PreToolUse calls of 'agent reviewer', deduplicated on ID. CI red: gh runs with conclusion failure.
+  reviewrondes (--pr-table, review rounds): PreToolUse calls of 'agent reviewer', deduplicated on ID. CI red: gh runs with conclusion failure.
   This is an upper bound: running, aborted or incompletely registered calls count too.
   During pnpm metrics the measuring call itself can count; after completion the counter can drop.
   Compare the same session/branch at the same completed measuring moment; keep the time and the snapshot.
@@ -611,7 +611,7 @@ function main(argv) {
   }
   if (args.prTable) {
     if (args.branch === undefined || args.branch === '' || args.branch.startsWith('-')) {
-      process.stderr.write('meting: --pr-tabel needs --branch <naam>\n');
+      process.stderr.write('metrics: --pr-table needs --branch <name>\n');
       process.exitCode = 1;
       return;
     }
@@ -630,7 +630,7 @@ function main(argv) {
 /** The arguments with the English flags in their Dutch form (AC-19); both names of one flag is a usage error (AC-35). */
 function dutchArgs() {
   try {
-    return dutchFlags('meting.mjs', process.argv.slice(2), ['metricsFlags']);
+    return dutchFlags('metrics.mjs', process.argv.slice(2), ['metricsFlags']);
   } catch (error) {
     process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
     process.exitCode = 1;

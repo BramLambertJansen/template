@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { inKooi } from '../../scripts/kit/cage.mjs';
-import { vermogen } from '../setup/capability.ts';
+import { capability } from '../setup/capability.ts';
 import { onlyReplacedIssue } from '../support/replaced-issue.ts';
 
 const ctx = {
@@ -1340,7 +1340,7 @@ describe('rolhek-vooraf/AC-4: a quoted heredoc is no substitution', () => {
   });
 
   test(`differential (${BASH_VERSION}): bash runs nothing in a quoted heredoc, but does in an unquoted one and with a shift`, (ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+    ctx.skip(capability('cage').missing, capability('cage').message);
     const map = mkdtempSync(path.join(tmpdir(), 'heredoc-'));
     try {
       const executes = (name: string, script: string): boolean => {

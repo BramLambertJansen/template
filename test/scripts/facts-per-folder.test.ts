@@ -118,13 +118,13 @@ describe('templateregime/AC-11 feiten adr: two lists with a heading per director
     expect(lists(text).get(APP)).toStrictEqual([]);
   });
 
-  test('templateregime/AC-11 --alle shows the full list per directory and no count line', () => {
+  test('templateregime/AC-11 --all shows the full list per directory and no count line', () => {
     const { root } = empty();
     write(root, 'docs/adr/0001-app.md', adr('0001', 'vervallen', 'Old'));
     write(root, 'docs/template/adr/0001-template.md', adr('0001', 'vervangen door 0002', 'Older'));
     commit(root);
 
-    const text = output(root, 'adr', '--alle');
+    const text = output(root, 'adr', '--all');
 
     expect(lists(text).get(APP)).toStrictEqual(['- 0001 · Old · vervallen']);
     expect(lists(text).get(TEMPLATE)).toStrictEqual(['- 0001 · Older · vervangen door 0002']);
@@ -175,8 +175,8 @@ describe('templateregime/AC-11 feiten specs: two lists with a heading per direct
 
     const text = output(root, 'specs');
 
-    expect(text).toContain(`rest ${APP_SPECS}: 1 gebouwd (feiten specs --alle or ${APP_SPECS})`);
-    expect(text).toContain(`rest ${TEMPLATE_SPECS}: 2 gebouwd, 1 vervallen (feiten specs --alle or ${TEMPLATE_SPECS})`);
+    expect(text).toContain(`rest ${APP_SPECS}: 1 gebouwd (feiten specs --all or ${APP_SPECS})`);
+    expect(text).toContain(`rest ${TEMPLATE_SPECS}: 2 gebouwd, 1 vervallen (feiten specs --all or ${TEMPLATE_SPECS})`);
   });
 
   test('templateregime/AC-11 a partly built spec is in the list as deels n/m, also with an old status: gebouwd', () => {
@@ -199,14 +199,14 @@ describe('templateregime/AC-11 feiten specs: two lists with a heading per direct
     expect(lists(output(root, 'specs')).get(TEMPLATE_SPECS)).toStrictEqual(['- oud.md · goedgekeurd']);
   });
 
-  test('templateregime/AC-11 --alle shows all specs per directory, built ones too', () => {
+  test('templateregime/AC-11 --all shows all specs per directory, built ones too', () => {
     const { root } = empty();
     write(root, 'test/demo.test.ts', covers(1));
     write(root, 'docs/specs/oud.md', spec('goedgekeurd', [1]));
     write(root, 'docs/template/specs/nieuw.md', spec('vervallen'));
     commit(root);
 
-    const text = output(root, 'specs', '--alle');
+    const text = output(root, 'specs', '--all');
 
     expect(lists(text).get(APP_SPECS)).toStrictEqual(['- oud.md · gebouwd']);
     expect(lists(text).get(TEMPLATE_SPECS)).toStrictEqual(['- nieuw.md · vervallen']);
@@ -232,13 +232,13 @@ describe('templateregime/AC-11 the next ADR number counts per directory', () => 
     expect(nextOf(root)).toStrictEqual({ [APP]: '0053', [TEMPLATE]: '0032' });
   });
 
-  test('templateregime/AC-11 the default and --alle give the same next number', () => {
+  test('templateregime/AC-11 the default and --all give the same next number', () => {
     const { root } = empty();
     write(root, 'docs/adr/0052-laatste.md', adr('0052', 'vervallen'));
     write(root, 'docs/template/adr/0031-laatste.md', adr('0031', 'vervallen'));
     commit(root);
 
-    expect(nextOf(root, '--alle')).toStrictEqual(nextOf(root));
+    expect(nextOf(root, '--all')).toStrictEqual(nextOf(root));
   });
 
   test('templateregime/AC-11 a removed number stays reserved in its directory without a fictitious ADR in the list', () => {
@@ -249,7 +249,7 @@ describe('templateregime/AC-11 the next ADR number counts per directory', () => 
     git(root, ['rm', 'docs/adr/0070-oud.md', 'docs/template/adr/0080-oud.md']);
     commit(root);
 
-    const text = output(root, 'adr', '--alle');
+    const text = output(root, 'adr', '--all');
 
     expect(next(text)).toStrictEqual({ [APP]: '0071', [TEMPLATE]: '0081' });
     expect(lists(text).get(APP)).toStrictEqual([]);
@@ -333,7 +333,7 @@ describe('templateregime/AC-11 a leftover docs/adr/archief/ counts for docs/adr/
     write(root, 'docs/adr/archief/0049-oud.md', adr('0049', 'geaccepteerd'));
     write(root, 'docs/adr/archief/0048-oud.md', adr('0048', 'vervangen door 0050'));
 
-    const text = output(root, 'adr', '--alle');
+    const text = output(root, 'adr', '--all');
 
     expect(lists(text).get(APP)).toStrictEqual(['- 0050 · Demo · geaccepteerd']);
     expectAbsent(text, /^- (0049|0048) /m, {
@@ -494,16 +494,16 @@ describe('templateregime/AC-11 feiten-tekst: the next number of one directory', 
 describe('templateregime/AC-11 feiten in the real repo', () => {
   const telling = (text: string) => text.split('\n').filter((line) => line.startsWith('- ')).length;
 
-  test('templateregime/AC-11 --alle shows more ADRs than the default and the same next number per directory', () => {
+  test('templateregime/AC-11 --all shows more ADRs than the default and the same next number per directory', () => {
     const standard = output(REPO, 'adr');
-    const all = output(REPO, 'adr', '--alle');
+    const all = output(REPO, 'adr', '--all');
 
     expectAbsent(standard, /· (vervallen|vervangen door \d{4})$/m, {
       recognizes: ['- 0001 · Old · vervallen', '- 0001 · Old · vervangen door 0039'],
       allows: ['- 0039 · Stack · geaccepteerd'],
     });
     expect(standard).toMatch(
-      /^rest docs\/template\/adr\/: \d+ older geaccepteerd, \d+ superseded\/withdrawn \(feiten adr --alle/m,
+      /^rest docs\/template\/adr\/: \d+ older geaccepteerd, \d+ superseded\/withdrawn \(feiten adr --all/m,
     );
     expect(all).not.toContain('rest ');
     expect(telling(all)).toBeGreaterThan(telling(standard));
@@ -517,7 +517,7 @@ describe('templateregime/AC-11 feiten in the real repo', () => {
   });
 
   test('templateregime/AC-11 the output no longer names the range 0099/0100 (template up to 0099, app from 0100)', () => {
-    const text = `${output(REPO, 'adr', '--alle')}\n${output(REPO, 'adr')}`;
+    const text = `${output(REPO, 'adr', '--all')}\n${output(REPO, 'adr')}`;
 
     expectAbsent(text, /tot 0099|vanaf 0100|\((?:template|app)(?:,|\))/, {
       recognizes: ['0053 (template, tot 0099) · 0100 (app, vanaf 0100)', '0053 (template)', '0100 (app)'],
@@ -586,8 +586,8 @@ describe('templateregime/AC-11 feiten --json', () => {
     expect(json.adr.next).toBe(`0002 (${APP}) · 0003 (${TEMPLATE})`);
   });
 
-  test('templateregime/AC-11 adr --alle --json: the full list per directory, without count lines', () => {
-    const json = adrAllJson.parse(JSON.parse(output(fixture(), 'adr', '--alle', '--json')));
+  test('templateregime/AC-11 adr --all --json: the full list per directory, without count lines', () => {
+    const json = adrAllJson.parse(JSON.parse(output(fixture(), 'adr', '--all', '--json')));
 
     expect(json.adr[TEMPLATE]).toStrictEqual([{ number: '0002', title: 'Template', status: 'vervallen' }]);
   });
@@ -599,11 +599,11 @@ describe('templateregime/AC-11 feiten --json', () => {
       { spec: 'app.md', status: 'deels 1/2', stand: 'deels', built: 1, living: 2 },
     ]);
     expect(json.specs[TEMPLATE_SPECS]).toStrictEqual([]);
-    expect(json.specs[`rest ${TEMPLATE_SPECS}`]).toBe(`1 gebouwd (feiten specs --alle or ${TEMPLATE_SPECS})`);
+    expect(json.specs[`rest ${TEMPLATE_SPECS}`]).toBe(`1 gebouwd (feiten specs --all or ${TEMPLATE_SPECS})`);
   });
 
-  test('templateregime/AC-11 specs --alle --json: all specs per directory, without count lines', () => {
-    const json = specsAllJson.parse(JSON.parse(output(fixture(), 'specs', '--alle', '--json')));
+  test('templateregime/AC-11 specs --all --json: all specs per directory, without count lines', () => {
+    const json = specsAllJson.parse(JSON.parse(output(fixture(), 'specs', '--all', '--json')));
 
     expect(json.specs[TEMPLATE_SPECS]).toStrictEqual([
       { spec: 'template.md', status: 'gebouwd', stand: 'gebouwd', built: 1, living: 1 },

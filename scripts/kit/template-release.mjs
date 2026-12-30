@@ -2,7 +2,7 @@
 // a release section directly under the [Unreleased] block of docs/template-changelog.md, sets TEMPLATE_VERSION to the new
 // version and removes the processed fragments. Only in the template (`onderhoud` in .claude/gates.json). The script
 // does not commit, push or tag: the main session makes the release PR, the owner tags the squash commit as `template-vx.y.z`.
-// Usage: `pnpm template:release <x.y.z> [--datum JJJJ-MM-DD]`. On an error: exit 1 and no file changed.
+// Usage: `pnpm template:release <x.y.z> [--date YYYY-MM-DD]`. On an error: exit 1 and no file changed.
 //
 // This file is also the one parser of release headings (`releasesFrom`) and of fragments (`fragmentError`, `readFragment`)
 // for check-docs and check:docs-drift. Importing does nothing; the CLI runs only when the script itself
@@ -157,7 +157,7 @@ export function compareVersions(a, b) {
 }
 
 /**
- * The template itself has `onderhoud.repository` (or `maintenance.repository`) in `.claude/gates.json`; an app does not. Throws when
+ * The template itself has `maintenance.repository` (or `maintenance.repository`) in `.claude/gates.json`; an app does not. Throws when
  * the file cannot be read or is no JSON, when a key is in it under both names (D8), or when `onderhoud` has an invalid
  * shape (the notice of `maintenanceOf`).
  * @param {string} root
@@ -325,17 +325,17 @@ function args(argv) {
   const [version, option, value, ...rest] = argv;
   if (version === undefined || !SEMVER.test(version))
     throw new Error(
-      `the version "${version ?? ''}" is no semver x.y.z; usage: pnpm template:release <x.y.z> [--datum YYYY-MM-DD]`,
+      `the version "${version ?? ''}" is no semver x.y.z; usage: pnpm template:release <x.y.z> [--date YYYY-MM-DD]`,
     );
   if (option === undefined) return { version, date: today() };
   if (option !== '--datum' || rest.length > 0)
-    throw new Error(`unknown argument "${rest[0] ?? option}"; the only option is --datum`);
+    throw new Error(`unknown argument "${rest[0] ?? option}"; the only option is --date`);
   if (value === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value)))
     throw new Error(`the date "${value ?? ''}" does not have the form YYYY-MM-DD`);
   return { version, date: value };
 }
 
-/** Today's date as JJJJ-MM-DD, in the local time zone. */
+/** Today's date as YYYY-MM-DD, in the local time zone. */
 function today() {
   const now = new Date();
   const two = (/** @type {number} */ number) => String(number).padStart(2, '0');

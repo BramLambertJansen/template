@@ -10,7 +10,7 @@ import { exported } from '../rails/template-repo-kit';
 import { type NegativeCase, expectNegativeTable } from '../support/negative-table';
 
 // Spec leerlus-bewijs AC-22 (ADR 0101, Revised 2026-11-24): a comment `achterhaald:` (AC-6), `duplicaat van #<nr>`
-// (AC-13) or `opgelost:` (AC-20) counts only when the comment's `user.id` is in `leerpunt.accounts` of
+// (AC-13) or `opgelost:` (AC-20) counts only when the comment's `user.id` is in `lesson.accounts` of
 // .claude/gates.json.
 // `author_association` no longer decides. Fail closed on a missing, empty or invalid list and on a missing id.
 //
@@ -24,7 +24,7 @@ import { type NegativeCase, expectNegativeTable } from '../support/negative-tabl
 //     passed along but no longer decides. An extra field `login` on the comment (from `user.login`) has no effect.
 //   - a list counts only if it is a non-empty array of which EVERY element is an object with a positive integer as
 //     `id`; one bad element makes the whole list invalid.
-//   - `check-docs` reports an invalid `leerpunt.accounts` with a message whose key or text names `leerpunt` or
+//   - `check-docs` reports an invalid `lesson.accounts` with a message whose key or text names `leerpunt` or
 //     `accounts`.
 const closingVerdict = (...args: unknown[]) => exported(kit, 'closingVerdict')(...args);
 const duplicateTargets = (...args: unknown[]) => exported(check, 'duplicateTargets')(...args);
@@ -40,7 +40,7 @@ const LIST = [
   { id: ID_JAN, login: 'Jan-Bramsen' },
 ];
 const PR_OK = { merged: true, base: { ref: 'main' } };
-const TARGET = { number: 7, labels: [{ name: 'leerpunt' }] };
+const TARGET = { number: 7, labels: [{ name: 'lesson' }] };
 
 type Comment = Record<string, unknown>;
 interface Base {
@@ -221,7 +221,7 @@ describe('leerlus-bewijs/AC-22 and AC-20: opgelost counts only from an id in the
   });
 });
 
-// The shape rule of check-docs for `leerpunt.accounts` on a fixture gates.json. The fixture is a minimal repo as in
+// The shape rule of check-docs for `lesson.accounts` on a fixture gates.json. The fixture is a minimal repo as in
 // test/rails/check-docs-maintenance.test.ts; only messages that name `leerpunt` or `accounts` count.
 function fixtureRepo(leerpunt: unknown, withKey = true): string {
   const root = mkdtempSync(path.join(tmpdir(), 'lesson-owner-'));
@@ -229,7 +229,7 @@ function fixtureRepo(leerpunt: unknown, withKey = true): string {
     gates: [],
     voorReview: [],
     jsonGates: { 'package.json': ['scripts'] },
-    onderhoud: { repository: 'o/template' },
+    maintenance: { repository: 'o/template' },
     template: { repository: 'o/template' },
     ...(withKey ? { leerpunt } : {}),
   };
@@ -253,7 +253,7 @@ async function accountsMessages(root: string) {
   return all.filter(({ key, message }) => /leerpunt|accounts/i.test(`${key} ${message}`)).map(({ key }) => key);
 }
 
-describe('leerlus-bewijs/AC-22: check-docs checks the shape of leerpunt.accounts', () => {
+describe('leerlus-bewijs/AC-22: check-docs checks the shape of lesson.accounts', () => {
   test.each([
     ['valid list with two accounts', { accounts: LIST }],
     ['valid list with one account', { accounts: [{ id: 1, login: 'x' }] }],

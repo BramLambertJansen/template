@@ -21,10 +21,10 @@ function skipped(modules: readonly TestModule[]): string[] {
 function reasonCage(modules: readonly TestModule[]): string | null {
   for (const module of modules) {
     if (!PROJECTS.has(module.project.name)) continue;
-    const kooi: unknown = Reflect.get(module.project.getProvidedContext(), 'kooi');
-    if (typeof kooi !== 'object' || kooi === null) continue;
-    const message: unknown = Reflect.get(kooi, 'message');
-    if (Reflect.get(kooi, 'kind') === 'start-niet' && typeof message === 'string') return message;
+    const cage: unknown = Reflect.get(module.project.getProvidedContext(), 'cage');
+    if (typeof cage !== 'object' || cage === null) continue;
+    const message: unknown = Reflect.get(cage, 'message');
+    if (Reflect.get(cage, 'kind') === 'no-start' && typeof message === 'string') return message;
   }
   return null;
 }

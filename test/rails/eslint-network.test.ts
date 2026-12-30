@@ -4,8 +4,8 @@ import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { expect, test } from 'vitest';
 
-// Network and secret rails (spec netwerk-en-geheim-rails, ADR 0077): rails/netwerk-api refuses network outside the
-// outbound client (R-CODE-12), rails/geheim a secret of an integration outside secret() (R-SEC-05). Per fixture the
+// Network and secret rails (spec netwerk-en-geheim-rails, ADR 0077): rails/network-api refuses network outside the
+// outbound client (R-CODE-12), rails/secret a secret of an integration outside secret() (R-SEC-05). Per fixture the
 // deduplicated set of rail messages is exactly the expected rail, or empty.
 const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.configs.disableTypeChecked] });
 
@@ -26,7 +26,7 @@ async function railsIn(filePath: string, code: string): Promise<string[]> {
   return [...new Set(ids)].sort();
 }
 
-type Rail = 'rails/netwerk-api' | 'rails/geheim' | null;
+type Rail = 'rails/network-api' | 'rails/secret' | null;
 
 interface Fixture {
   readonly name: string;
@@ -37,8 +37,8 @@ interface Fixture {
 
 const API = 'src/api/x.ts';
 const ENV = 'src/api/env.ts';
-const NETWORK = 'rails/netwerk-api';
-const SECRET = 'rails/geheim';
+const NETWORK = 'rails/network-api';
+const SECRET = 'rails/secret';
 
 // Allowed baseline of src/api/env.ts (AC-12): only zod and core-env.
 const ENV_IMPORTS = "import { z } from 'zod';\nimport { readEnv, secret } from '#core/api/env.ts';\n";
@@ -382,14 +382,14 @@ test.each([
 // netwerk-en-geheim-rails/AC-14: the messages name the right helper and rule.
 test.each([
   {
-    name: 'AC-14: message of rails/netwerk-api',
+    name: 'AC-14: message of rails/network-api',
     file: API,
     code: "export const r = await fetch('x');\n",
     rule: NETWORK,
     texts: ['integrations.client', 'R-CODE-12'],
   },
   {
-    name: 'AC-14: message of rails/geheim',
+    name: 'AC-14: message of rails/secret',
     file: ENV,
     code: schema('PARTNER_TOKEN: z.string()'),
     rule: SECRET,
@@ -407,7 +407,7 @@ test.each([
 
 // netwerk-en-geheim-rails/AC-13: the current zone gives no message from either rail (regression; pnpm lint proves the
 // same on the whole repo).
-test('netwerk-en-geheim-rails/AC-13: current zone without a message from rails/netwerk-api or rails/geheim', async () => {
+test('netwerk-en-geheim-rails/AC-13: current zone without a message from rails/network-api or rails/secret', async () => {
   const zone = [
     'src/api/**/*.{ts,tsx}',
     'src/core/api/**/*.{ts,tsx}',

@@ -35,7 +35,7 @@ const STEPS = [
   'POST `issues`',
   'POST `issues/{n}/comments`',
   'PATCH `issues/{n}` closed as duplicate',
-  '`leerpunt-check` run conclusion',
+  '`lesson-check` run conclusion',
   'PATCH `pulls/{n}` closed',
 ];
 

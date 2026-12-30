@@ -1,8 +1,8 @@
-// Review packet (spec agents-leveren, point 1d): `node scripts/kit/review-package.mjs [--basis <ref>] [--sinds <sha>] [--spec <pad>] [--route "<route>: <reason>"]`.
+// Review packet (spec agents-leveren, point 1d): `node scripts/kit/review-package.mjs [--base <ref>] [--since <sha>] [--spec <pad>] [--route "<route>: <reason>"]`.
 // Writes one Markdown file with the headings `# Reviewpakket <branch> @ <sha7>`, `Basis:` (or first `Fixdiff sinds:`),
 // `## Spec`, `## Route` (spec minimum-route/AC-11: the chosen route and the minimum of the whole branch; a later package
 // of the branch never goes down), `## Signals`, `## Log`, `## Stat` and `## Diff` to `.reviewpakket/` in the repo root (OV-4) and puts the relative path as
-// the only line on stdout. The base is `git merge-base <--basis|origin/main> HEAD`; with `--sinds`, Log, Stat and Diff run
+// the only line on stdout. The base is `git merge-base <--base|origin/main> HEAD`; with `--since`, Log, Stat and Diff run
 // from that commit (re-review); `## Signals` (scripts/kit/signals.mjs) holds counts of possible circumvention over the same range;
 // its `guard files touched` line always runs from the merge base with origin/main (spec guard-shrink/AC-13).
 // Generated files are only in Stat, with a line `Weggelaten …` (OV-5).
@@ -105,7 +105,7 @@ function range(root, options) {
   return { head, base, from: since, since };
 }
 
-/** The merge base with origin/main, whatever `--basis` says; null when git gives none. @param {string} root @param {string} head */
+/** The merge base with origin/main, whatever `--base` says; null when git gives none. @param {string} root @param {string} head */
 function mainBase(root, head) {
   try {
     return git(root, ['merge-base', 'refs/remotes/origin/main', head]).trim();

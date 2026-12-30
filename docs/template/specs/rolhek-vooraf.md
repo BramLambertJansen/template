@@ -81,7 +81,7 @@ No UI. The messages of `rails/hooks/lib/self-loading.mjs` stay verbatim as they 
   tested: unquoted delimiter, `<<$x`, body without a closing line, closing line with a space or `\r`, `<<<`, the rest of the
   operator line, `<<'E'` inside quotes or a comment, a command after the closing line; a body with `gh pr merge` stays
   refused. The differential test runs the forms in real bash. Evidence now: `test/hooks/role-gate-gh-allowlist.test.ts:1285`. Test: `test/hooks/role-gate-gh-allowlist.test.ts`
-- **rolhek-vooraf/AC-5** — Planted `.git/commondir` (ADR 0083 point 1; lesson #553). The stub loader (`.claude/hooks/laden.mjs`)
+- **rolhek-vooraf/AC-5** — Planted `.git/commondir` (ADR 0083 point 1; lesson #553). The stub loader (`.claude/hooks/loader.mjs`)
   checks before the first git call: if `.git` is a directory and `.git/commondir` exists (also as a symlink or directory), or
   `lstat` gives an error other than ENOENT, the hook makes no git call, renames the path to
   `.git/commondir.geplant-<tijd>` and reports it; PreToolUse, PostToolUse, Stop and SubagentStop give `decision: block`,

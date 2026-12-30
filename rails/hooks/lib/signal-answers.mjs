@@ -23,7 +23,7 @@ export const NO_MEASUREMENT = 'unknown (no measurement data)';
 const NOT_MEASURED_WORDS = 'not measured';
 // `signal <place>`: a run of non-space characters, a colon and digits (`signal src/a.ts:12`).
 const CIRCUMVENTION = /\bsignal (\S+:\d+)/;
-// The fifth `reviewReport` pair, taken by position (spec signal-answers/AC-3): the first four belong to werkstraat.mjs.
+// The fifth `reviewReport` pair, taken by position (spec signal-answers/AC-3): the first four belong to workflow.mjs.
 const ANSWER_WORDS = conceptOf('reviewReport').pairs[4] ?? ['', ''];
 
 /**

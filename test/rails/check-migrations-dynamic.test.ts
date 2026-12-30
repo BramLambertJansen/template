@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { migrationFormLines } from '../../scripts/kit/check-migrations.mjs';
 
 // Migration gates (spec migratiepoorten, AC-5): dynamic SQL and text in a statement do not circumvent the RLS rule.
-const FIXTURES = 'test/rails/fixtures/migrations-vorm';
+const FIXTURES = 'test/rails/fixtures/migrations-form';
 
 function fixture(name: string): unknown {
   return migrationFormLines([{ name, sql: readFileSync(path.join(FIXTURES, name), 'utf8') }]);

@@ -65,7 +65,7 @@ function repository(): string {
   dirs.push(root);
   git(root, 'init', '-q', '-b', 'main');
   git(root, 'commit', '-q', '--allow-empty', '-m', 'first');
-  write(root, '.claude/gates.json', JSON.stringify({ onderhoud: { repository: 'x/y' } }));
+  write(root, '.claude/gates.json', JSON.stringify({ maintenance: { repository: 'x/y' } }));
   write(root, '.kit/starter.json', JSON.stringify({ files: [], rootFiles: [], trees: [] }));
   write(root, '.kit/floor.json', JSON.stringify({ outcomes: Object.fromEntries(OUTCOMES.map((o) => [o, []])) }));
   write(root, 'scripts/tool.mjs', '// tool\n');

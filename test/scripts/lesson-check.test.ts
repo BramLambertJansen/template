@@ -94,11 +94,11 @@ describe('leerlus-bewijs/AC-5 the template', () => {
         label: LABEL_INCOMPLETE,
         on: true,
         comment: commentIncomplete(['empty: Bron']),
-        mark: '<!-- leerpunt-check:onvolledig -->',
+        mark: '<!-- lesson-check:incomplete -->',
       },
     ]);
     expect(stepsFor({ errors: [], verdict: null, reopened: false })).toEqual([
-      { label: LABEL_INCOMPLETE, on: false, comment: null, mark: '<!-- leerpunt-check:onvolledig -->' },
+      { label: LABEL_INCOMPLETE, on: false, comment: null, mark: '<!-- lesson-check:incomplete -->' },
     ]);
     expect(commentIncomplete(['empty: Bron'])).toBe('Dit leerpunt volgt het sjabloon niet:\n\n- empty: Bron');
   });
@@ -106,7 +106,7 @@ describe('leerlus-bewijs/AC-5 the template', () => {
 
 const event = (action: string, issue: Record<string, unknown>) => ({
   action,
-  issue: { number: 9, state: 'open', body: '', labels: [{ name: 'leerpunt' }], ...issue },
+  issue: { number: 9, state: 'open', body: '', labels: [{ name: 'lesson' }], ...issue },
 });
 
 describe('leerlus-bewijs/AC-5 and AC-6 which event checks what', () => {
@@ -123,7 +123,7 @@ describe('leerlus-bewijs/AC-5 and AC-6 which event checks what', () => {
     expect(toCheck(readEvent(event(action, { state }), name))).toEqual(expected);
   });
 
-  test('leerlus-bewijs/AC-5: issue without the label leerpunt: nothing', () => {
+  test('leerlus-bewijs/AC-5: issue without the label lesson: nothing', () => {
     expect(toCheck(readEvent(event('opened', { labels: [{ name: 'bug' }] }), 'issues'))).toEqual({
       template: false,
       close: false,
@@ -132,8 +132,8 @@ describe('leerlus-bewijs/AC-5 and AC-6 which event checks what', () => {
   });
 
   test('leerlus-bewijs/AC-5: only in the maintenance repo', () => {
-    // Not the real gates.json: an app has no `onderhoud`.
-    expect(maintenanceRepo('{"onderhoud":{"repository":"eigenaar/template"}}')).toBe('eigenaar/template');
+    // Not the real gates.json: an app has no `maintenance`.
+    expect(maintenanceRepo('{"maintenance":{"repository":"eigenaar/template"}}')).toBe('eigenaar/template');
     expect(maintenanceRepo('{}')).toBeNull();
   });
 });
@@ -141,7 +141,7 @@ describe('leerlus-bewijs/AC-5 and AC-6 which event checks what', () => {
 describe('leerlus-bewijs/AC-6 closing with evidence', () => {
   const PR_EVIDENCE = { merged: true, body: '## Leerpunt\n\n- #9: trede Check; bewijs test/a.test.ts' };
   // CHANGED (leerlus-bewijs/AC-22, ADR 0101 Revised 2026-11-24): an achterhaald comment counts only from an id in
-  // leerpunt.accounts, no longer on author_association; the rows therefore get an id and the list.
+  // lesson.accounts, no longer on author_association; the rows therefore get an id and the list.
   const ACCOUNTS = [{ id: 282014853, login: 'BramLambertJansen' }];
   const OUTDATED = { body: 'achterhaald: solved by #520', association: 'OWNER', id: 282014853 };
 
@@ -221,7 +221,7 @@ describe('leerlus-bewijs/AC-6 closing with evidence', () => {
         label: LABEL_WITHOUT_EVIDENCE,
         on: true,
         comment: COMMENT_WITHOUT_EVIDENCE,
-        mark: '<!-- leerpunt-check:zonder-bewijs -->',
+        mark: '<!-- lesson-check:without-evidence -->',
       },
     ]);
     for (const verdict of ['bewijs', 'achterhaald'])

@@ -273,9 +273,10 @@ describe('english-conversion-expand/AC-22: the lesson labels', () => {
     expect(isLessonTarget({ number: 7, labels: [{ name: 'lessons' }] })).toBe(false);
   });
 
-  test('english-conversion-expand/AC-22: the check keeps writing the Dutch labels, whatever labels the issue has', () => {
+  test('english-conversion-expand/AC-22: the check writes one name of each label, whatever labels the issue has', () => {
+    // CHANGED (english-conversion-names, rule 5 point 7): the written labels are the English ones now; was the Dutch.
     const steps = stepsFor({ errors: ['x'], verdict: 'zonder-bewijs', reopened: false });
-    expect(steps.map((step) => step.label)).toEqual(['leerpunt-onvolledig', 'leerpunt-zonder-bewijs']);
+    expect(steps.map((step) => step.label)).toEqual(['lesson-incomplete', 'lesson-without-evidence']);
   });
 });
 

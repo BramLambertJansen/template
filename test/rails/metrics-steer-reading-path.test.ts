@@ -144,12 +144,12 @@ describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000
     expect(r.stdout).not.toContain('let op');
   });
 
-  test('meting-stuurt/AC-1 --basis and --ref together; leespad writes nothing', () => {
+  test('meting-stuurt/AC-1 --base and --ref together; leespad writes nothing', () => {
     const dir = repo({ 'docs/golden-path.md': x(2000) });
     write(dir, { 'docs/golden-path.md': x(4000) });
     git(dir, 'commit', '-qam', 'growth');
     const status = git(dir, 'status', '--porcelain');
-    const r = readPath(dir, ['--ref', 'HEAD', '--basis', 'HEAD~1', '--json']);
+    const r = readPath(dir, ['--ref', 'HEAD', '--base', 'HEAD~1', '--json']);
     expect(r.status, r.stderr).toBe(0);
     const data: unknown = JSON.parse(r.stdout);
     expect(data).toMatchObject({ base: { ref: 'HEAD~1', scenarios: { 'nieuwe-feature': { total: 2000 } } } });
@@ -176,7 +176,7 @@ describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000
     });
   });
 
-  test.each([['--basis', 'does-not-exist-xyz'], ['--basis', '-x'], ['--basis=--upload-pack=touch pwn']])(
+  test.each([['--base', 'does-not-exist-xyz'], ['--base', '-x'], ['--base=--upload-pack=touch pwn']])(
     'meting-stuurt/AC-1 invalid base %s: exit 1',
     (...args) => {
       const r = readPath(repo({ 'docs/golden-path.md': x(10) }), args);
@@ -251,13 +251,13 @@ describe('meting-stuurt/AC-4: facts calls from the scenario files', { timeout: 6
     });
   });
 
-  test('meting-stuurt/AC-4 injection, "Begin met" lines, hoofdstuk, bare call and --alle', () => {
+  test('meting-stuurt/AC-4 injection, "Begin met" lines, hoofdstuk, bare call and --all', () => {
     const text = [
       '!`node scripts/kit/facts.mjs specs routes`',
-      '1. Begin met de feiten: `node scripts/kit/facts.mjs adr --alle`, daarna `node scripts/kit/facts.mjs tokens`.',
-      '- Begin met taakrelevante feiten (`node scripts/kit/facts.mjs gates`); regelboek: `facts.mjs hoofdstuk 8`.',
-      'Elsewhere: `node scripts/kit/facts.mjs componenten` does not count.',
-      '!`node scripts/kit/facts.mjs hoofdstuk 8`',
+      '1. Begin met de feiten: `node scripts/kit/facts.mjs adr --all`, daarna `node scripts/kit/facts.mjs tokens`.',
+      '- Begin met taakrelevante feiten (`node scripts/kit/facts.mjs gates`); regelboek: `facts.mjs chapter 8`.',
+      'Elsewhere: `node scripts/kit/facts.mjs components` does not count.',
+      '!`node scripts/kit/facts.mjs chapter 8`',
     ].join('\n');
     expect(factsCalls(text)).toStrictEqual({
       calls: [
@@ -331,7 +331,7 @@ describe('meting-stuurt/AC-4: facts calls from the scenario files', { timeout: 6
 describe('meting-stuurt/AC-6: the reading path does not grow with the repo', { timeout: 60_000 }, () => {
   const EXTRA_SPECS = Array.from({ length: 200 }, (_x, i) => `extra-${String(i).padStart(3, '0')}.md`);
   // CHANGED (roadmap-removed, ADR 0134): only specs and ADRs grow, the roadmap is gone. 150 extra ADRs instead of 50,
-  // because without the 50 roadmap items the growth with --alle stayed under the 10 KB that the last test wants.
+  // because without the 50 roadmap items the growth with --all stayed under the 10 KB that the last test wants.
   const EXTRA_ADRS = Array.from({ length: 150 }, (_x, i) => `${String(200 + i).padStart(4, '0')}-extra-besluit.md`);
 
   // ADR 0104: built follows from the AC coverage, so the reader has a tree with a test file that names the AC of every
@@ -382,7 +382,7 @@ describe('meting-stuurt/AC-6: the reading path does not grow with the repo', { t
     expect(Math.abs((later.bytes ?? 0) - (now.bytes ?? 0))).toBeLessThanOrEqual(KB);
   });
 
-  test('meting-stuurt/AC-6 the growth is real: with --alle the same output does grow', async () => {
+  test('meting-stuurt/AC-6 the growth is real: with --all the same output does grow', async () => {
     const call = { sections: ['specs', 'adr', 'fase'], all: true };
     const now = await factsBytes(call, worktree, code);
     const later = await factsBytes(call, grown, code);

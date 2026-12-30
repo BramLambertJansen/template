@@ -11,7 +11,7 @@ import { unchangedHead } from '../../scripts/kit/status-git.mjs';
 const SPEC = 'docs/specs/example.md';
 const SOURCE = 'src/core/web/ui/example.tsx';
 const BODY = '---\nstatus: voorstel\nnamespace: example\n---\n\n# Example\n\n## Hergebruik en UX\n\nExisting kit.\n';
-const HOOK = path.resolve('rails/hooks/rolhek.mjs');
+const HOOK = path.resolve('rails/hooks/role-gate.mjs');
 const CONFIG = readFileSync('.claude/gates.json', 'utf8');
 const directories: string[] = [];
 

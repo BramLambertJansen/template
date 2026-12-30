@@ -3,23 +3,23 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 
 // tests-naar-vermogen AC-1, AC-2, AC-6 (CI marker) and AC-7 with an injected probe.
 // Shape of test/setup/capability.ts:
-//   export default function setup(project: { provide(key: 'kooi', value: Kooi): void }, trial?: () => Trial)
-//   export function vermogen(name: 'kooi', read?: (key: string) => unknown): { missing: boolean; message: string }
-// `Trial` is `{ kind: 'goed' | 'start-niet' | 'schermt-niet-af', message: string }` (cage.mjs `verdictTrial`).
-// The setup passes the result on through provide('kooi', trial); `vermogen` reads it with `inject` (or `read`).
-type Trial = { kind: 'goed' | 'start-niet' | 'schermt-niet-af'; message: string };
+//   export default function setup(project: { provide(key: 'cage', value: Cage): void }, trial?: () => Trial)
+//   export function capability(name: 'cage', read?: (key: string) => unknown): { missing: boolean; message: string }
+// `Trial` is `{ kind: 'good' | 'no-start' | 'no-isolation', message: string }` (cage.mjs `verdictTrial`).
+// The setup passes the result on through provide('cage', trial); `capability` reads it with `inject` (or `read`).
+type Trial = { kind: 'good' | 'no-start' | 'no-isolation'; message: string };
 type Project = { provide: (key: string, value: unknown) => void };
 type Setup = (project: Project, trial?: () => Trial) => unknown;
 type CapabilityFn = (name: string, read?: (key: string) => unknown) => { missing: boolean; message: string };
 
 const DOES_NOT_START: Trial = {
-  kind: 'start-niet',
-  message: '✗ kooi: bubblewrap does not start (ENOSYS); the command was not run',
+  kind: 'no-start',
+  message: '✗ cage: bubblewrap does not start (ENOSYS); the command was not run',
 };
-const GOOD: Trial = { kind: 'goed', message: 'goed' };
+const GOOD: Trial = { kind: 'good', message: 'good' };
 const DOES_NOT_SHIELD: Trial = {
-  kind: 'schermt-niet-af',
-  message: '✗ kooi: the trial wrote outside the worktree; the command was not run',
+  kind: 'no-isolation',
+  message: '✗ cage: the trial wrote outside the worktree; the command was not run',
 };
 
 function isSetup(value: unknown): value is Setup {
@@ -30,26 +30,26 @@ function isCapability(value: unknown): value is CapabilityFn {
   return typeof value === 'function';
 }
 
-async function load(): Promise<{ setup?: Setup; vermogen?: CapabilityFn }> {
+async function load(): Promise<{ setup?: Setup; capability?: CapabilityFn }> {
   try {
     const mod: unknown = await import(/* @vite-ignore */ path.join(import.meta.dirname, 'capability.ts'));
     if (typeof mod !== 'object' || mod === null) return {};
     const setup: unknown = Reflect.get(mod, 'default');
-    const vermogen: unknown = Reflect.get(mod, 'vermogen');
-    return { ...(isSetup(setup) ? { setup } : {}), ...(isCapability(vermogen) ? { vermogen } : {}) };
+    const capability: unknown = Reflect.get(mod, 'capability');
+    return { ...(isSetup(setup) ? { setup } : {}), ...(isCapability(capability) ? { capability } : {}) };
   } catch {
     return {};
   }
 }
 
 async function withTrial(trial: () => Trial): Promise<{ missing: boolean; message: string } | undefined> {
-  const { setup, vermogen } = await load();
+  const { setup, capability } = await load();
   expect(setup, 'default export of test/setup/capability.ts').toBeTypeOf('function');
-  expect(vermogen, 'export vermogen of test/setup/capability.ts').toBeTypeOf('function');
-  if (setup === undefined || vermogen === undefined) return undefined;
+  expect(capability, 'export capability of test/setup/capability.ts').toBeTypeOf('function');
+  if (setup === undefined || capability === undefined) return undefined;
   const provided = new Map<string, unknown>();
   await setup({ provide: (key, value) => void provided.set(key, value) }, trial);
-  return vermogen('kooi', (key) => provided.get(key));
+  return capability('cage', (key) => provided.get(key));
 }
 
 afterEach(() => {
@@ -61,7 +61,7 @@ function noCi() {
   vi.stubEnv('GITHUB_ACTIONS', '');
 }
 
-describe('vermogen kooi (AC-1)', () => {
+describe('capability cage (AC-1)', () => {
   test('AC-1: a working cage: the cage is present', async () => {
     noCi();
     expect(await withTrial(() => GOOD)).toStrictEqual({ missing: false, message: GOOD.message });
@@ -96,12 +96,12 @@ describe('failing closed (tests-naar-vermogen/AC-2)', () => {
     expect(called).toStrictEqual([]);
   });
 
-  test('AC-2: vermogen() without a provided result throws with the project name, never missing: true', async () => {
-    const { vermogen } = await load();
-    expect(vermogen, 'export vermogen of test/setup/capability.ts').toBeTypeOf('function');
-    if (vermogen === undefined) return;
+  test('AC-2: capability() without a provided result throws with the project name, never missing: true', async () => {
+    const { capability } = await load();
+    expect(capability, 'export capability of test/setup/capability.ts').toBeTypeOf('function');
+    if (capability === undefined) return;
     // This file runs in the project `unit`.
-    expect(() => vermogen('kooi', () => undefined)).toThrow(/unit/);
+    expect(() => capability('cage', () => undefined)).toThrow(/unit/);
   });
 });
 

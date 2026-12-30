@@ -31,8 +31,8 @@ to two workers. That is intended (each worker runs its own Chromium next to API 
 
 With `node scripts/kit/facts.mjs`, ask only for the sections the task needs. `where <word>` searches the code map
 instead (`scripts/kit/code-map.mjs`, spec `code-map`). The UI catalogue and TypeScript compiler
-are only loaded with `componenten` or with a call without sections; text and JSON output stay the same. The sections are
-in `scripts/kit/facts-sections.mjs`; `specs`, `adr` and `fase` are pure functions over a reader, so that `pnpm reading-path` can also
+are only loaded with `components` or with a call without sections; text and JSON output stay the same. The sections are
+in `scripts/kit/facts-sections.mjs`; `specs`, `adr` and `phase` are pure functions over a reader, so that `pnpm reading-path` can also
 measure them on the base.
 
 Local comparison on 25 October 2026 (Node 26.11.1, five separate processes per version, `gates --json`): median 426 ms
@@ -50,7 +50,7 @@ tester runs in the background, the Stop of the main session checks nothing; the 
 The hook gives only what a session needs right away: branch, lag behind main, PR status, changed files, a
 failed e2e result and the stack notice (`stack down: <diensten>` when only "niet bereikbaar" errors occur; other
 doctor errors appear in full). The spec list, a passed or missing e2e result and the ✓ lines of the doctor are no longer
-in it: ask for `node scripts/kit/facts.mjs gates specs fase` and `scripts/doctor.sh` yourself (sessionstart-slank AC-1 to AC-5).
+in it: ask for `node scripts/kit/facts.mjs gates specs phase` and `scripts/doctor.sh` yourself (sessionstart-slank AC-1 to AC-5).
 
 ## What the numbers mean
 
@@ -61,10 +61,10 @@ messages from the owner.
 mode is `onbekend`. Zero prompts and an empty mode distribution prove no permission mode, nor that there were no
 owner messages. A classifier decision in auto mode is no evidence of a click by the owner.
 
-Key figures per PR: `pnpm metrics --pr-tabel --branch <naam>` gives a markdown table for the PR description (lead time,
+Key figures per PR: `pnpm metrics --pr-table --branch <naam>` gives a markdown table for the PR description (lead time,
 review rounds, CI red, refusals as an upper bound, refusals and subagents per role); `pnpm reading-path [--ref <ref>]
-[--basis <ref>]` counts the bytes of the mandatory reading path per scenario (meting-kerncijfers/AC-1 to AC-4), of
-`docs/framework.md` only the text before the first heading plus §8 with 8a, 8b (`node scripts/kit/facts.mjs hoofdstuk 8`), with
+[--base <ref>]` counts the bytes of the mandatory reading path per scenario (meting-kerncijfers/AC-1 to AC-4), of
+`docs/framework.md` only the text before the first heading plus §8 with 8a, 8b (`node scripts/kit/facts.mjs chapter 8`), with
 target and warning threshold per scenario, the "let op" notices from 85 % of the limit of `AGENTS.md` and `CLAUDE.md`,
 and the measurements of chapters, rulebook, specs, ADRs, rules, skills and operations docs against their target value (ADR 0065;
 never red). `pnpm metrics --trend` compares CI red and review rounds over the last ten merged PRs with
@@ -93,7 +93,7 @@ When a measurement says "let op" (ADR 0070, spec `meting-stuurt`):
   prescribe counts: injections and the step "Start with the facts" (`scripts/kit/reading-path-facts.mjs`); for `nieuwe-feature` also the
   path rules `api.md`, `web.md` and `database.md` (`PADREGELS`). A new call in an agent file therefore counts by itself.
 - **Ceilings in `facts.mjs`.** `specs` shows open specs, `adr` the proposed and the ten newest accepted, each with a
-  count line (`scripts/kit/facts-text.mjs`); `--alle` shows everything.
+  count line (`scripts/kit/facts-text.mjs`); `--all` shows everything.
 - **On the PR.** `ratchet` and `leespad` write to the summary of the CI job (`scripts/kit/summary.mjs`); the
   skill `deliver` puts the "let op" lines in the PR description.
 
@@ -111,7 +111,7 @@ refused event; an old metrics record without `a` counts as `onbekend`. `subagent
 runs (`PostToolUse` or `PostToolUseFailure` of `Agent` or `Task`) and their tool calls: the sum of `tc`, which the metrics hook
 takes only from `totalToolUseCount` of the `tool_response` (`rails/hooks/lib/metrics.mjs:112`). A run without `tc` (in
 the background, an error) counts as `withoutCount`, not as zero (`scripts/kit/metrics.mjs:198`). Both appear in the
-text output (only when there is something to count), in `--json` per session and per branch and as rows in `--pr-tabel`
+text output (only when there is something to count), in `--json` per session and per branch and as rows in `--pr-table`
 (`scripts/kit/metrics.mjs:461`). Tokens per role are still missing: `totalTokens` counts only the last request of a
 subagent and is not stored; that measurement follows in its own decision PR (OV-2).
 

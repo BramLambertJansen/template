@@ -315,13 +315,13 @@ describe('signal-answers/AC-7: one metrics line per reviewer stop', () => {
     expect(subagentStop(payloadOf(ALL_ANSWERED), deps)).toStrictEqual({});
   });
 
-  test('signal-answers/AC-7: meting.mjs exports signalsLine', async () => {
+  test('signal-answers/AC-7: metrics.mjs exports signalsLine', async () => {
     const loaded: unknown = await import('../../rails/hooks/lib/metrics.mjs');
     const exported: unknown =
       typeof loaded === 'object' && loaded !== null
         ? Object.fromEntries(Object.entries(loaded))['signalsLine']
         : undefined;
 
-    expect(typeof exported, 'meting.mjs exports signalsLine').toBe('function');
+    expect(typeof exported, 'metrics.mjs exports signalsLine').toBe('function');
   });
 });

@@ -141,10 +141,10 @@ test('an unreadable template/main fails closed', () => {
 });
 
 test.each([
-  ['{ "onderhoud": { "repository": "Owner/template" } }', 'owner/TEMPLATE', true],
-  ['{ "onderhoud": { "repository": "Owner/template" } }', 'owner/helpdesk', false],
+  ['{ "maintenance": { "repository": "Owner/template" } }', 'owner/TEMPLATE', true],
+  ['{ "maintenance": { "repository": "Owner/template" } }', 'owner/helpdesk', false],
   ['{ "gates": [] }', 'owner/template', false],
-  ['{ "onderhoud": "Owner/template" }', 'owner/template', false],
+  ['{ "maintenance": "Owner/template" }', 'owner/template', false],
 ])('isTemplateRepo(%s, %s) is %s', (json, repository, expected) => {
   expect(isTemplateRepo(json, repository)).toBe(expected);
 });

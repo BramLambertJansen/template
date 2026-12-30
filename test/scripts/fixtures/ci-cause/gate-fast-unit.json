@@ -5,7 +5,7 @@
     "2026-12-21T20:20:15.5259417Z ##[group]Runner Image Provisioner",
     "2026-12-21T20:20:15.5260437Z Hosted Compute Agent",
     "2026-12-21T20:20:38.0011604Z ##[endgroup]",
-    "2026-12-21T20:20:38.1316949Z $ node scripts/kit/gate-fast.mjs --deel test-2",
+    "2026-12-21T20:20:38.1316949Z $ node scripts/kit/gate-fast.mjs --shard test-2",
     "2026-12-21T20:23:57.7714133Z ✗ gate:fast (test-2) red: test:unit",
     "2026-12-21T20:23:57.7714456Z Failing tests:",
     "2026-12-21T20:23:57.7715162Z unit  test/scripts/english-comments-o.test.ts > english-conversion-comments/AC-20: the head against the part O fixture > english-conversion-comments/AC-20: test/rails/check-shells.test.ts still names its AC ids of the base",

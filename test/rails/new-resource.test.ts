@@ -100,7 +100,7 @@ describe('phase from the spec (OV-2)', () => {
   });
 });
 
-describe('--rollen (OV-5)', () => {
+describe('--roles (OV-5)', () => {
   test('mandatory, without a default', () => {
     refuses(() => parseRoles(undefined), /required/);
     refuses(() => parseRoles(' '), /required/);
@@ -136,7 +136,7 @@ describe('plan', () => {
     expect(existsSync(path.join(root, 'docs/specs/kit-probe-invoices.md'))).toBe(false);
   });
 
-  test('phase 1 with --rollen: refuse', async () => {
+  test('phase 1 with --roles: refuse', async () => {
     await expect(plan(copy(null), 'kit-probe-invoices', { roles: ['user'] })).rejects.toThrow(/phase 2/);
   });
 
@@ -144,8 +144,8 @@ describe('plan', () => {
     await expect(plan('.', 'accounts')).rejects.toThrow(/already exists, nothing was written/);
   });
 
-  test('phase 2 without --rollen: refuse', async () => {
-    await expect(plan(copy(approved), 'kit-probe-invoices')).rejects.toThrow(/--rollen is required/);
+  test('phase 2 without --roles: refuse', async () => {
+    await expect(plan(copy(approved), 'kit-probe-invoices')).rejects.toThrow(/--roles is required/);
   });
 
   test('phase 2 follows the file plan, with a migration after the last one', async () => {
@@ -254,7 +254,7 @@ describe('plan', () => {
     expect(expected.gates).toStrictEqual(['src/shared/permissions.test.ts', 'src/web/routes.test.tsx']);
   });
 
-  test('the menu test with --rollen admin: only the expectation of the admin', async () => {
+  test('the menu test with --roles admin: only the expectation of the admin', async () => {
     const root = copy(approved);
     const p = await plan(root, 'kit-probe-invoices', { roles: ['admin'] });
     const change = p.gates.find(({ filePath }) => filePath === 'src/web/routes.test.tsx');

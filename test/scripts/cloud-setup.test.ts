@@ -153,7 +153,7 @@ const AFTER_INSTALL: unknown[] = [
   'mise current node',
   // pnpm-sandbox/AC-5: the installation runs through the module, without `netwerk` around it (the module reports
   // itself).
-  'mise exec -- node scripts/kit/pnpm-install.mjs --modus setup --cloud',
+  'mise exec -- node scripts/kit/pnpm-install.mjs --mode setup --cloud',
   'mise exec -- pnpm exec lefthook install',
   // Evidence at the end: the precheck of scripts/kit/toolchain.mjs.
   expect.stringMatching(/^mise exec -- node --input-type=module -e .*scripts\/kit\/toolchain\.mjs/),
@@ -223,7 +223,7 @@ describe('scripts/cloud-setup.sh', () => {
 
   test('fallback: missing tools at exactly the version from mise.toml, with checksum, then mise link', () => {
     const env = arrangement({ withMise: true });
-    const target = (tool: string) => `${env.home}/.local/share/mise-terugval/${tool}-9.9.9`;
+    const target = (tool: string) => `${env.home}/.local/share/mise-fallback/${tool}-9.9.9`;
     const link = (tool: string) => `mise link --force ${tool}@9.9.9 ${target(tool)}`;
     const npm = (tool: string) =>
       `mise exec node -- npm install --global --prefix ${target(tool)} --no-fund --no-audit ${tool}@9.9.9`;
@@ -321,7 +321,7 @@ describe('scripts/cloud-setup.sh', () => {
   test('failed pnpm-installeer: status of the module passed on, no lefthook after it and no network notice of its own', () => {
     const env = arrangement({ withMise: true });
 
-    const { status, stderr, calls } = runWithStderr(env, { MISE_FAIL: '--modus' });
+    const { status, stderr, calls } = runWithStderr(env, { MISE_FAIL: '--mode' });
 
     expect(status).toBe(3);
     expect(calls.filter((line) => line.includes('lefthook'))).toStrictEqual([]);

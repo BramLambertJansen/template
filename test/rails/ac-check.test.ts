@@ -164,7 +164,7 @@ describe('ac-toets: against the merge-base', { timeout: 60_000 }, () => {
   });
 
   // CHANGED (gate-basis/AC-5): without a base ac-toets is red, locally and in CI, with the key docs:ac-toets:geen-basis
-  // and the text from gate-basis (Reuse and UX) after `ac-toets: `; there is no "let op" message and no inCi argument
+  // and the text from gate-basis (Reuse and UX) after `ac-check: `; there is no "let op" message and no inCi argument
   // any more.
   test('ac-toets/AC-5: without a base ac-toets is red, locally and in CI, and with a readable base it is not', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'ac-toets-'));
@@ -177,7 +177,7 @@ describe('ac-toets: against the merge-base', { timeout: 60_000 }, () => {
       vi.stubEnv('GITHUB_ACTIONS', ci);
       expect(keys(dir)).toEqual(['docs:ac-toets:geen-basis']);
       expect(acChecksFromGit(dir)[0]?.message).toMatch(
-        /^ac-toets: no base: origin\/main is missing or has no merge-base with HEAD; fetch it with git fetch origin main \(in CI: fetch-depth: 0\)/,
+        /^ac-check: no base: origin\/main is missing or has no merge-base with HEAD; fetch it with git fetch origin main \(in CI: fetch-depth: 0\)/,
       );
     }
     vi.unstubAllEnvs();

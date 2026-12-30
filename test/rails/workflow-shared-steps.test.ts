@@ -48,7 +48,7 @@ const CAGE_SCRIPT = [
   '          sudo apt-get install -y -q bubblewrap',
   String.raw`          printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile bwrap /usr/bin/bwrap flags=(unconfined) {\n  userns,\n}\n' | sudo tee /etc/apparmor.d/bwrap > /dev/null`,
   '          sudo apparmor_parser -r /etc/apparmor.d/bwrap',
-  '          node scripts/kit/cage.mjs --proef',
+  '          node scripts/kit/cage.mjs --trial',
 ].join('\n');
 
 const CAGE = `      - run: |\n${CAGE_SCRIPT}`;
@@ -73,8 +73,8 @@ const sharedSteps = (cage: readonly string[]): string[] => [TOOLCHAIN, ...cage, 
 
 /** Per job: the shared steps after the checkout, and how its own first step starts. */
 const JOBS = [
-  { id: 'gate-fast-part', shared: sharedSteps([CAGE]), own: '      - run: pnpm gate:fast --deel' },
-  { id: 'new-resource-part', shared: sharedSteps([CAGE]), own: '      - run: pnpm check:new-resource --deel' },
+  { id: 'gate-fast-part', shared: sharedSteps([CAGE]), own: '      - run: pnpm gate:fast --shard' },
+  { id: 'new-resource-part', shared: sharedSteps([CAGE]), own: '      - run: pnpm check:new-resource --shard' },
   {
     id: 'early-tests',
     shared: sharedSteps([CAGE_UNIT_ONLY]),

@@ -166,7 +166,7 @@ describe('the real script', () => {
   }
 
   function runStop(dir: string, backgroundTasks: unknown) {
-    const result = spawnSync('node', [path.join(root, 'rails/hooks/werkstraat.mjs'), 'stop'], {
+    const result = spawnSync('node', [path.join(root, 'rails/hooks/workflow.mjs'), 'stop'], {
       cwd: root,
       input: JSON.stringify({ ...stopPayload(backgroundTasks), cwd: dir }),
       encoding: 'utf8',

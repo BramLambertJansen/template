@@ -15,36 +15,36 @@ const ruleNames = [
   'process-env',
   'import-meta-env',
   'fetch',
-  'elementen',
-  'sql-sessie',
-  'sql-instellingen',
+  'elements',
+  'sql-session',
+  'sql-settings',
   'hono',
   'import',
   'query-hooks',
   'use-form',
   'console-error',
   'axe-import',
-  'axe-uitzondering',
+  'axe-exception',
   'axe-scan',
-  'bestandskiezer',
-  'klassen',
-  'afwezigheid',
-  'ac-sjabloon', // KIT-ONLY (S2): the starter drops this entry with its rule below
-  'negatieve-tabel',
-  'kooi',
-  'korte-ref',
-  'netwerk-api',
-  'geheim',
-  'lijstquery',
+  'file-picker',
+  'classes',
+  'absence',
+  'ac-template', // KIT-ONLY (S2): the starter drops this entry with its rule below
+  'negative-table',
+  'cage',
+  'short-ref',
+  'network-api',
+  'secret',
+  'list-query',
   'route-guard',
   'router',
-  'web-globaal',
+  'web-global',
 ];
-// A rule that needs more than selectors (klassen-kit reads every class in a string) lives as a module in rails/eslint/.
+// A rule that needs more than selectors (classes-kit reads every class in a string) lives as a module in rails/eslint/.
 const rails = {
   rules: {
     ...Object.fromEntries(ruleNames.map((name) => [name, restrictedSyntax])),
-    'klassen-kit': classesKit,
+    'classes-kit': classesKit,
     'file-system-race': fileSystemRace,
   },
 };
@@ -105,7 +105,7 @@ function restrict(rule, files, ignores, message, selectors) {
   };
 }
 
-// Rail lijstquery (spec lijstpagina, AC-21): five forms. esquery cannot handle a `/` in a regex, hence `[/]` and `[.]`.
+// Rail list-query (spec lijstpagina, AC-21): five forms. esquery cannot handle a `/` in a regex, hence `[/]` and `[.]`.
 const CURSOR_SOURCE = '/core[/]shared[/]cursor[.]ts$/';
 const CURSOR_FUNCTION = '/^(decodeCursor|encodeCursor)$/';
 const ESCAPE_CHAR = String.raw`/^[%_\\]$/`;
@@ -294,14 +294,14 @@ const railConfigs = [
     'router',
     WEB,
     // testing.tsx: the contract test of a shell (spec schillen) builds a router in memory; only from tests
-    // (dependency-cruiser: testing-alleen-in-tests).
+    // (dependency-cruiser: testing-only-in-tests).
     [...TESTS, 'src/core/web/ui/testing.tsx'],
     'Routes only as a file route in src/web/routes (no createRoute, createLazyRoute or createLazyFileRoute); ' +
       'createRouter sets defaultErrorComponent and a route does not switch errorComponent off (R-WEB-01).',
     ROUTER_SELECTORS,
   ),
   restrict(
-    'web-globaal',
+    'web-global',
     WEB,
     [],
     'No matchMedia, userAgent, isMobile or store library in the web zone: breakpoints in CSS, UI state in the URL, ' +
@@ -309,7 +309,7 @@ const railConfigs = [
     WEB_GLOBAL_SELECTORS,
   ),
   restrict(
-    'netwerk-api',
+    'network-api',
     [
       'src/api/**/*.{ts,tsx}',
       'src/core/api/**/*.{ts,tsx}',
@@ -330,7 +330,7 @@ const railConfigs = [
     NETWORK_SELECTORS,
   ),
   restrict(
-    'geheim',
+    'secret',
     ['src/api/env.ts'],
     [],
     "A secret of an integration only via secret(ctx, …) from '#core/api/env.ts' in readEnv((ctx) => …) (R-SEC-05, " +
@@ -338,7 +338,7 @@ const railConfigs = [
     SECRET_SELECTORS,
   ),
   restrict(
-    'kooi',
+    'cage',
     [...CODE, 'deploy/**/*.{ts,mjs,js}', '*.{mjs,js}'],
     ['scripts/kit/cage.mjs'],
     'A shell with a command text only via inKooi from scripts/kit/cage.mjs (ADR 0072, R-TOOL-03); child_process only with named imports, without exec/execSync.',
@@ -348,7 +348,7 @@ const railConfigs = [
   // branch with that name shadows the trusted ref (#927, #932). A text that starts with the ref counts; a message that
   // names origin/main does not. fresh-main.mjs recognizes the command text of the agent itself, no git argument.
   restrict(
-    'korte-ref',
+    'short-ref',
     ['rails/**/*.mjs', 'scripts/kit/**/*.mjs'],
     ['rails/hooks/lib/fresh-main.mjs'],
     'Read origin/main as a git argument with the full name refs/remotes/origin/main: the short name can be shadowed by a local branch ' +
@@ -419,7 +419,7 @@ const railConfigs = [
     ],
   ),
   restrict(
-    'elementen',
+    'elements',
     WEB,
     ['src/core/web/ui/**', 'src/web/ui/**'],
     'No raw <button>, <input>, <select>, <textarea>, <dialog> or <a> outside the UI kit: use a component from ' +
@@ -432,7 +432,7 @@ const railConfigs = [
     ],
   ),
   restrict(
-    'sql-sessie',
+    'sql-session',
     SRC,
     [],
     'Never SET ROLE, SET SESSION AUTHORIZATION or set_config(…, false): on a shared connection that leaks to the ' +
@@ -445,7 +445,7 @@ const railConfigs = [
     ],
   ),
   restrict(
-    'sql-instellingen',
+    'sql-settings',
     SRC,
     ['src/core/api/db/**'],
     'set_config and current_setting only in src/core/api/db: otherwise a query can pretend to be another user or MFA. ' +
@@ -473,7 +473,7 @@ const railConfigs = [
   // core. Not covered: a template literal with expressions, a path or pattern from a variable, another escape or a
   // function under another name; there the review stays the boundary.
   restrict(
-    'lijstquery',
+    'list-query',
     ['src/api/**/*.ts', 'src/core/api/account/**/*.ts'],
     TESTS,
     'List query: decode the cursor with decodeListCursor and escape the search term with containsPattern from ' +
@@ -482,13 +482,13 @@ const railConfigs = [
   ),
   // Style in screens only via the kit (framework §7, spec klassenrail): className as a plain string with layout tokens.
   restrict(
-    'klassen',
+    'classes',
     // The screens of the account module in core follow the same rule.
     ['src/web/features/**/*.{ts,tsx}', 'src/web/routes/**/*.{ts,tsx}', 'src/core/web/account/**/*.{ts,tsx}'],
     ['**/*.test.{ts,tsx}'],
     'In features/ and routes/ only layout classes as a plain string (flex, grid, gap, padding, width); colour, ' +
       'typography, border, shadow, arbitrary values, `!`, `dark:` and `style` come from components. Use `Text`, ' +
-      "`Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/facts.mjs componenten`). If " +
+      "`Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/facts.mjs components`). If " +
       'none fits, propose a variant (framework §7).',
     [
       "JSXAttribute[name.name='className'][value.type!='Literal']",
@@ -500,7 +500,7 @@ const railConfigs = [
   // Absence (lesson #402): `not.toMatch(/mandat/i)` stayed green while the source named "taakmandaat". A negative
   // regex assertion therefore only goes via expectAbsent, which first proves that the pattern recognizes the forms in the source.
   restrict(
-    'afwezigheid',
+    'absence',
     TESTS,
     ['test/support/absence.ts'],
     'An absence test proves something only if the pattern recognises the forms in the source (lesson #402): use ' +
@@ -534,14 +534,14 @@ const railConfigs = [
     ],
   ),
   // KIT-ONLY (repo split, S2): the AC coverage (ac-dekking) stays in the kit, so the starter drops this rule and its
-  // 'ac-sjabloon' entry in ruleNames. Block runs from here to the matching END marker.
+  // 'ac-template' entry in ruleNames. Block runs from here to the matching END marker.
   // AC names (lesson #1285): the AC coverage reads `<ns>/AC-n` as a literal in the source of a test file. A test or
   // describe name built as `<ns>/AC-${n}` stays green at run time but the AC silently stops counting as covered.
   // Not covered: a name built elsewhere and passed as a variable, or with `+`; a literal number behind a variable
   // namespace (`${ns}/AC-1`); printf or `$` placeholders in an `.each` name (`'ns/AC-%s'`); a tagged-template `.each`;
   // there the review stays the boundary.
   restrict(
-    'ac-sjabloon',
+    'ac-template',
     TESTS,
     [],
     'The AC coverage (rails/hooks/lib/ac-coverage.mjs) reads `<namespace>/AC-n` as a literal in the source (lesson #1285): ' +
@@ -551,12 +551,12 @@ const railConfigs = [
       `CallExpression[callee.type='CallExpression']:matches([callee.callee.object.name=${TEST_FUNCTION}], [callee.callee.object.object.name=${TEST_FUNCTION}]) > TemplateLiteral.arguments > TemplateElement[tail=false][value.raw=/[/]AC-$/]`,
     ],
   ),
-  // END KIT-ONLY (ac-sjabloon)
+  // END KIT-ONLY (ac-template)
   // Negative table (lesson #401): all rows gave `false`, but the shared base was already false itself, so that
   // removing a guarded condition left everything green. A table that demands false per row goes via
   // expectNegativeTable, which first proves that the base is true.
   restrict(
-    'negatieve-tabel',
+    'negative-table',
     TESTS,
     ['test/support/negative-table.ts'],
     'A negative table proves something only if the base is true first (lesson #401): use ' +
@@ -577,7 +577,7 @@ const railConfigs = [
     [fromModule('/^@axe-core\\//')],
   ),
   restrict(
-    'axe-uitzondering',
+    'axe-exception',
     ['e2e/**/*.ts'],
     [],
     'No exceptions in scanAxe (framework §7): fix the accessibility error; an exception needs an ADR from the owner.',
@@ -592,7 +592,7 @@ const railConfigs = [
   // guaranteed after a bare waitForEvent; an action that opens the chooser earlier makes the event never come. Only
   // armFileChooser waits with a round trip until the intercepting is active.
   restrict(
-    'bestandskiezer',
+    'file-picker',
     TESTS,
     ['e2e/support/file-chooser.ts'],
     'Wait for the file chooser with armFileChooser(page) from e2e/support/file-chooser.ts, before the action: a bare ' +
@@ -648,13 +648,13 @@ export default defineConfig(
     languageOptions: { globals: { process: 'readonly', console: 'readonly', URL: 'readonly' } },
   },
   railConfigs,
-  // Rail klassen-kit (spec app-thema, part B): the kit itself only with token classes; the rule klassen stays for features/ and
+  // Rail classes-kit (spec app-thema, part B): the kit itself only with token classes; the rule classes stays for features/ and
   // routes/. Existing violations go via the ratchet (eslint-suppressions.json), never via a list here.
   {
     files: ['src/core/web/ui/**/*.{ts,tsx}', 'src/web/ui/**/*.{ts,tsx}'],
     ignores: ['**/*.test.{ts,tsx}'],
     plugins: { rails },
-    rules: { 'rails/klassen-kit': 'error' },
+    rules: { 'rails/classes-kit': 'error' },
   },
   // Rail file-system-race (spec file-system-race): what CodeQL reports as js/file-system-race, before the first CI run.
   {

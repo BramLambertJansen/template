@@ -68,8 +68,8 @@ function printed(): string {
 
 test('foreign lines inside the printed blocks and masked tokens do not break the round trip', () => {
   const lines = printed().split('\n');
-  const begin = lines.findIndex((line) => line.startsWith('>>> snapshot-van-ci begin db/schema.snapshot.sql'));
-  const end = lines.findIndex((line) => line.startsWith('<<< snapshot-van-ci eind db/schema.snapshot.sql'));
+  const begin = lines.findIndex((line) => line.startsWith('>>> snapshot-from-ci begin db/schema.snapshot.sql'));
+  const end = lines.findIndex((line) => line.startsWith('<<< snapshot-from-ci end db/schema.snapshot.sql'));
   const middle = Math.floor((begin + end) / 2);
   lines.splice(end, 0, '[ELIFECYCLE] Command failed with exit code 1.');
   lines.splice(middle, 0, '##[warning]interleaved');
@@ -89,11 +89,11 @@ function b64Log(path: string, text: string, order: (lines: string[]) => string[]
     Buffer.from(text)
       .toString('base64')
       .match(/.{1,16}/gu) ?? []
-  ).map((chunk, index) => `snapshot-van-ci b64 ${path} ${String(index)} ${chunk}`);
+  ).map((chunk, index) => `snapshot-from-ci b64 ${path} ${String(index)} ${chunk}`);
   return [
-    `>>> snapshot-van-ci begin ${path} sha256=${hash}`,
+    `>>> snapshot-from-ci begin ${path} sha256=${hash}`,
     ...order(chunks),
-    `<<< snapshot-van-ci eind ${path}`,
+    `<<< snapshot-from-ci end ${path}`,
   ].join('\n');
 }
 

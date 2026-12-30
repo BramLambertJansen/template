@@ -33,22 +33,22 @@ const MODULE = '../../scripts/kit/sync.mjs';
 // A missing module becomes null, so every test fails on an assertion and not on loading.
 const mod: unknown = await import(MODULE).catch((): unknown => null);
 
-const USAGE = 'Usage: node scripts/kit/sync.mjs main | volg <ref> | terug';
+const USAGE = 'Usage: node scripts/kit/sync.mjs main | follow <ref> | back';
 const SKILL = '.claude/skills/s/SKILL.md';
 const MESSAGE = {
-  dirty: '✗ bijhalen refused: worktree or index has changes; commit or restore them first',
+  dirty: '✗ sync refused: worktree or index has changes; commit or restore them first',
   runningMerge:
-    '✗ bijhalen refused: a merge is already in progress (MERGE_HEAD); finish it with git commit -F <file> or abort with sync.mjs terug',
-  losseHead: '✗ bijhalen refused: HEAD is not on a branch',
-  geenCommit: (ref: string) => `✗ bijhalen refused: ${ref} is no commit`,
-  geenOpvolger: (ref: string) => `✗ bijhalen refused: ${ref} is no descendant of HEAD; use sync.mjs main`,
-  achterloop: '✗ bijhalen refused: HEAD is only behind origin/main; use sync.mjs volg origin/main',
-  untracked: '✗ bijhalen refused: untracked files would be overwritten:',
-  geenMerge: '✗ bijhalen refused: no merge in progress; nothing to restore',
-  changed: '✗ bijhalen refused: these files changed after bijhalen; commit, restore or keep them first:',
-  symlink: '✗ bijhalen refused: symlink or submodule on a changed path:',
-  conflict: '✗ bijhalen: conflict in 1 file(s); nothing has changed:',
-  mergeTreeFaalt: '✗ bijhalen: git merge-tree fails:',
+    '✗ sync refused: a merge is already in progress (MERGE_HEAD); finish it with git commit -F <file> or abort with sync.mjs back',
+  losseHead: '✗ sync refused: HEAD is not on a branch',
+  geenCommit: (ref: string) => `✗ sync refused: ${ref} is no commit`,
+  geenOpvolger: (ref: string) => `✗ sync refused: ${ref} is no descendant of HEAD; use sync.mjs main`,
+  achterloop: '✗ sync refused: HEAD is only behind origin/main; use sync.mjs follow origin/main',
+  untracked: '✗ sync refused: untracked files would be overwritten:',
+  geenMerge: '✗ sync refused: no merge in progress; nothing to restore',
+  changed: '✗ sync refused: these files changed after sync; commit, restore or keep them first:',
+  symlink: '✗ sync refused: symlink or submodule on a changed path:',
+  conflict: '✗ sync: conflict in 1 file(s); nothing has changed:',
+  mergeTreeFaalt: '✗ sync: git merge-tree fails:',
   nietsBij: '✓ nothing to sync',
   aborted: '✓ merge aborted; index and writable files are back at HEAD',
   blokKop: 'Protected, update with Edit (owner approval)',
@@ -428,7 +428,7 @@ function block(out: string): BlockLine[] {
 }
 
 function tmpPath(fix: Fix, sha: string, filePath: string): string {
-  return path.join(fix.tmpDir, 'bijhalen', sha, filePath);
+  return path.join(fix.tmpDir, 'sync', sha, filePath);
 }
 
 function refuses(fix: Fix, args: string[], message: string): string {
@@ -671,7 +671,7 @@ describe('bijhalen: untracked file equal to the target (git fixture)', () => {
   });
 });
 
-describe('bijhalen: volg (git fixture)', () => {
+describe('sync: follow (git fixture)', () => {
   test('bijhalen/AC-9: volg sets the branch and the index to the ref, writes the ordinary paths and leaves the protected file old', () => {
     const fix = fixScen(null, EDIT);
     const d = fix.dir;
@@ -828,8 +828,8 @@ describe('bijhalen: mode, symlinks and tmp subdirectory (git fixture)', () => {
 });
 
 describe('bijhalen: extra coverage from the build review (git fixture)', () => {
-  const SYMLINK_MESSAGE = '✗ bijhalen refused: a directory on the path is a symlink:';
-  const RESTORED = /✗ bijhalen: .+; everything is restored/;
+  const SYMLINK_MESSAGE = '✗ sync refused: a directory on the path is a symlink:';
+  const RESTORED = /✗ sync: .+; everything is restored/;
 
   test('bijhalen/AC-11: an own change staged after main: terug refuses with that path and changes nothing', () => {
     const { fix } = afterMain();

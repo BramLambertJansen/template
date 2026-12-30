@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, onTestFinished, test } from 'vitest';
 import { inKooi } from '../../scripts/kit/cage.mjs';
-import { vermogen } from '../setup/capability.ts';
+import { capability } from '../setup/capability.ts';
 
 const document = readFileSync(new URL('../../START-NEW-APP.md', import.meta.url), 'utf8');
 const firstDocument = 'START-NEW-APP.md';
@@ -67,7 +67,7 @@ done`,
 }
 
 test('step 6 starts Claude from the setup directory after both instructions are fetched', (ctx) => {
-  ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+  ctx.skip(capability('cage').missing, capability('cage').message);
   const { result, setup, calls } = runBootstrap();
   expect(result.status, result.stderr).toBe(0);
   expect(calls).toEqual([
@@ -82,7 +82,7 @@ test('step 6 starts Claude from the setup directory after both instructions are 
 });
 
 // test.each passes no test context: here the form with skipIf (tests-naar-vermogen AC-3, fallback).
-test.skipIf(vermogen('kooi').missing).each([
+test.skipIf(capability('cage').missing).each([
   { failure: 'mkdir', expected: ['mkdir'] },
   { failure: firstDocument, expected: ['mkdir', `curl ${firstDocument}`] },
   { failure: secondDocument, expected: ['mkdir', `curl ${firstDocument}`, `curl ${secondDocument}`] },

@@ -10,6 +10,7 @@ import {
   PATHS_BESIDES_OLD,
   WRITING,
   derived,
+  dutchGates,
   pathLevel,
   pathsOf,
   rowErrors,
@@ -97,11 +98,12 @@ interface Cases {
 
 const KEYMAP = unsafeCast<KeyMap>(fixture('keymap.json'), 'keymap.json has the shape of KeyMap');
 const CASES = unsafeCast<Cases>(fixture('cases.json'), 'cases.json has the shape of Cases');
-const DUTCH_REAL = unsafeCast<Json>(
+// CHANGED (english-conversion-names, rule 5): the committed file has the English names now, so the Dutch side is derived from it.
+const REAL = unsafeCast<Json>(
   JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8')),
   'the committed gates.json is an object',
 );
-const DUTCH: Json = { ...DUTCH_REAL, ...CASES.configPatch };
+const DUTCH: Json = { ...unsafeCast<Json>(dutchGates(REAL), 'the Dutch form is an object'), ...CASES.configPatch };
 
 // --- the English side, derived from the Dutch file ----------------------------------------------------------------------
 
@@ -529,7 +531,7 @@ describe('english-conversion-expand/AC-16: the script readers give the Dutch res
       writeFileSync(path.join(dir, generated), 'export const a = 2;\n');
       git(dir, undefined, 'add', '-A');
       git(dir, undefined, 'commit', '-qm', 'change');
-      const run = spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/reviewpakket.mjs')], {
+      const run = spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/review-package.mjs')], {
         cwd: dir,
         encoding: 'utf8',
         env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' },
@@ -687,11 +689,11 @@ describe('english-conversion-expand/AC-16: the remaining readers give the Dutch 
   });
 
   test.each(['AGENTS.md', 'package.json', 'src/web/pagina.ts'])(
-    'english-conversion-expand/AC-16: feiten pad %s prints the Dutch line for the English file',
+    'english-conversion-expand/AC-16: feiten pad %s prints the same line for the English file',
     (file) => {
       const run = (gates: Json) => {
         const dir = folder({ '.claude/gates.json': text(gates) });
-        const result = spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/feiten.mjs'), 'pad', file], {
+        const result = spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/facts.mjs'), 'pad', file], {
           cwd: dir,
           encoding: 'utf8',
         });
@@ -699,7 +701,7 @@ describe('english-conversion-expand/AC-16: the remaining readers give the Dutch 
       };
       const dutch = run(DUTCH);
       expect(dutch.status).toBe(0);
-      expect(dutch.stdout).toContain(`${file}: schrijven `);
+      expect(dutch.stdout).toContain(`${file}: write `);
       expect(run(englishGates)).toStrictEqual(dutch);
     },
   );

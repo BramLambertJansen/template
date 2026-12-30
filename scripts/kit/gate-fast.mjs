@@ -7,7 +7,7 @@
 // errors.
 // When test:unit is red, a block `Failing tests:` is in the header and at the end, so header or tail is enough (lesson
 // #957, #1000).
-// In CI the suite runs in three parts side by side (`--deel`, ADR 0076, spec ci-in-delen): `checks` (everything except
+// In CI the suite runs in three parts side by side (`--shard`, ADR 0076, spec ci-in-delen): `checks` (everything except
 // test:unit) and `test-1`/`test-2` (each half of test:unit via `vitest --shard`). Without `--deel` everything runs.
 import { Buffer } from 'node:buffer';
 import { spawn } from 'node:child_process';

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-// Spec signal-answers AC-13: the real hook `node rails/hooks/werkstraat.mjs subagent-stop` on a temporary git repository
+// Spec signal-answers AC-13: the real hook `node rails/hooks/workflow.mjs subagent-stop` on a temporary git repository
 // with a package of its head in `.reviewpakket/` and METING_DIR set to a temporary folder (as workflow-script.test.ts).
 const root = process.cwd();
 const BLOCK_REASON = 'answer every non-zero line of ## Signals';
@@ -42,7 +42,7 @@ function fixture() {
 function stop(report: string) {
   const { dir, metrics } = fixture();
   const payload = { agent_type: 'reviewer', cwd: dir, session_id: 'sess-signals', last_assistant_message: report };
-  const result = spawnSync('node', [path.join(root, 'rails/hooks/werkstraat.mjs'), 'subagent-stop'], {
+  const result = spawnSync('node', [path.join(root, 'rails/hooks/workflow.mjs'), 'subagent-stop'], {
     cwd: root,
     input: JSON.stringify(payload),
     encoding: 'utf8',

@@ -1,11 +1,11 @@
 // Measuring script for the skill adopt-design (docs/template/specs/ontwerp-overnemen.md): screenshots at 375 and 1280 px and a
 // summary of the computed styles of a design reference, as a basis for theme tokens.
-// Usage: node scripts/kit/measure-design.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]
-// Output in --uit (default .runner-output/ontwerp/<naam>/, ignored by git): 375.png, 1280.png and stijlen.json.
+// Usage: node scripts/kit/measure-design.mjs <source.html|https-url> --name <source> [--js] [--out <folder>]
+// Output in --out (default .runner-output/design/<name>/, ignored by git): 375.png, 1280.png and styles.json.
 // Exit codes: 0 done, 1 measuring failed (e.g. a time-out while loading), 2 invalid input, 3 no Chromium.
 // Chromium comes lazily from @playwright/test (no new dependency). JavaScript is off by default; service workers are
 // blocked. For a file only file: inside the file's directory is allowed, for an https URL only the same origin
-// (also per redirect step); the rest aborts the context route and is listed under `geblokkeerd`. What goes around the route
+// (also per redirect step); the rest aborts the context route and is listed under `blocked`. What goes around the route
 // (DNS prefetch, preconnect) is stopped by the resolver rule Chromium starts with: no host, or for a URL only that host.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
@@ -15,8 +15,8 @@ import { parseArgs as nodeParseArgs } from 'node:util';
 import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 
 export const USAGE =
-  'Usage: node scripts/kit/measure-design.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]';
-export const INVALID_NAME = "Invalid --naam: only lower case letters, digits and '-'.";
+  'Usage: node scripts/kit/measure-design.mjs <source.html|https-url> --name <source> [--js] [--out <folder>]';
+export const INVALID_NAME = "Invalid --name: only lower case letters, digits and '-'.";
 export const ONLY_HTML = 'Only a local .html file or an https URL.';
 export const NO_CHROMIUM =
   'No Chromium available: read the source statically (skill adopt-design) or run on a device with Playwright browsers.';
@@ -32,7 +32,7 @@ const MAX_REDIRECTS = 20;
 // Requests that a new width triggers (media queries, srcset) get a moment to reach the route.
 const RUST_MS = 250;
 
-/** @typedef {{ waarde: string, aantal: number }} Telling */
+/** @typedef {{ value: string, count: number }} Telling */
 /** @typedef {Record<string, string>} Element computed styles of one visible element, in camelCase */
 /** @typedef {{ source: string, name: string, js: boolean, out: string }} Options */
 /** @typedef {{ ok: false, code: 2, message: string }} Refusal */
@@ -98,7 +98,7 @@ export function parseArgs(argv) {
   if (!NAME.test(name)) return refuse(INVALID_NAME);
   const source = normalizeSource(rawSource);
   if (source === null) return refuse(ONLY_HTML);
-  const out = values[OUT_KEY] ?? path.join('.runner-output', 'ontwerp', name);
+  const out = values[OUT_KEY] ?? path.join('.runner-output', 'design', name);
   return { ok: true, options: { source, name, js: values.js === true, out } };
 }
 
@@ -212,8 +212,8 @@ function tel(list) {
   const counts = new Map();
   for (const value of list) if (value !== null) counts.set(value, (counts.get(value) ?? 0) + 1);
   return [...counts]
-    .map(([value, count]) => ({ waarde: value, aantal: count }))
-    .sort((a, b) => b.aantal - a.aantal || (a.waarde < b.waarde ? -1 : a.waarde > b.waarde ? 1 : 0));
+    .map(([value, count]) => ({ value, count }))
+    .sort((a, b) => b.count - a.count || (a.value < b.value ? -1 : a.value > b.value ? 1 : 0));
 }
 
 /**
@@ -226,14 +226,14 @@ export function summarizeStyles(elements) {
   const color = (/** @type {string} */ key) => tel(column(key).map(toOklch));
   const distances = ['padding', 'margin', 'gap'].flatMap((key) => column(key).flatMap(parts));
   return {
-    kleuren: { tekst: color('color'), vlak: color('backgroundColor'), rand: color('borderColor') },
-    lettertypen: {
+    colors: { text: color('color'), background: color('backgroundColor'), border: color('borderColor') },
+    fonts: {
       families: tel(column('fontFamily').map((family) => withoutQuotes(family) || null)),
-      maten: tel(column('fontSize').map(toRem)),
-      gewichten: tel(column('fontWeight').map((weight) => weight || null)),
-      regelhoogtes: tel(column('lineHeight').map((height) => (height === 'normal' ? height : toRem(height)))),
+      sizes: tel(column('fontSize').map(toRem)),
+      weights: tel(column('fontWeight').map((weight) => weight || null)),
+      lineHeights: tel(column('lineHeight').map((height) => (height === 'normal' ? height : toRem(height)))),
     },
-    afstanden: tel(distances.map(toRem)),
+    spacing: tel(distances.map(toRem)),
     radii: tel(column('borderRadius').flatMap(parts).map(toRem)),
   };
 }
@@ -299,7 +299,7 @@ function realPath(filePath) {
 /**
  * Follows a redirect chain under its own control: `fetch` fetches one step without following a redirect. A target that
  * `requestPermitted` refuses is not fetched but logged; after 20 steps it stops (permitted: false) and the target
- * no longer fetched is under `geblokkeerd`. `url` is the step that gave the final response.
+ * no longer fetched is under `blocked`. `url` is the step that gave the final response.
  * @template {Step} T
  * @param {string} source
  * @param {string} url
@@ -391,7 +391,7 @@ async function route(context, source, { js, blocked }) {
 /**
  * Loads the source in an existing page. JavaScript and service workers are context options (`javaScriptEnabled`,
  * `serviceWorkers: 'block'`); without `js` script files are aborted too. Every aborted request is in
- * `geblokkeerd`. That list is live: read it only after `measurePage`, because another width can trigger new requests.
+ * `blocked`. That list is live: read it only after `measurePage`, because another width can trigger new requests.
  * @param {import('@playwright/test').Page} page
  * @param {string} source absolute path to an .html file or an https URL
  * @param {{ js: boolean }} options
@@ -425,8 +425,8 @@ const ELEMENTS_IN_BROWSER = `[...document.querySelectorAll('body, body *')]
   .map((el) => {
     const s = getComputedStyle(el);
     const zijde = ['Top', 'Right', 'Bottom', 'Left'].find((z) => parseFloat(s['border' + z + 'Width']) > 0);
-    const rand = zijde === undefined ? 'transparent' : s['border' + zijde + 'Color'];
-    return { color: s.color, backgroundColor: s.backgroundColor, borderColor: rand, fontFamily: s.fontFamily,
+    const border = zijde === undefined ? 'transparent' : s['border' + zijde + 'Color'];
+    return { color: s.color, backgroundColor: s.backgroundColor, borderColor: border, fontFamily: s.fontFamily,
       fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight, padding: s.padding,
       margin: s.margin, gap: s.gap, borderRadius: s.borderRadius };
   })`;
@@ -448,7 +448,7 @@ export async function measurePage(page) {
     const measured = await page.evaluate(ELEMENTS_IN_BROWSER);
     elements.push(...measured);
   }
-  return { screenshots, styles: { breedtes: WIDTHS, ...summarizeStyles(elements) } };
+  return { screenshots, styles: { widths: WIDTHS, ...summarizeStyles(elements) } };
 }
 
 /**
@@ -469,8 +469,8 @@ async function measureAndWrite(browser, { source, js, out }) {
   mkdirSync(out, { recursive: true });
   for (const [width, png] of Object.entries(screenshots)) writeFileSync(path.join(out, `${width}.png`), png);
   // The fields of the file keep their Dutch names until phase 8 of the English conversion (spec D8).
-  const json = { bron: source, gemeten: new Date().toISOString(), ...styles, geblokkeerd: blocked };
-  writeFileSync(path.join(out, 'stijlen.json'), `${JSON.stringify(json, null, 2)}\n`);
+  const json = { source, measured: new Date().toISOString(), ...styles, blocked };
+  writeFileSync(path.join(out, 'styles.json'), `${JSON.stringify(json, null, 2)}\n`);
 }
 
 /**
@@ -507,7 +507,7 @@ export async function execute(argv, { launcher, isIgnored, report }) {
   } finally {
     await browser.close();
   }
-  report(`✓ ${path.join(options.out, '375.png')}, 1280.png and stijlen.json`);
+  report(`✓ ${path.join(options.out, '375.png')}, 1280.png and styles.json`);
   return 0;
 }
 

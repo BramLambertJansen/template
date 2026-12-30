@@ -9,7 +9,7 @@ import { checkActor, checkRequestId, consumeRateLimit, createWithUser, enterActo
 import { UserId } from '../../shared/ids.ts';
 
 // Testkit (framework §4, ADR 0042): one transaction per test that rolls back at the end, a savepoint per withUser
-// call. Only through testing.ts, so only from test files (dependency-cruiser: testing-alleen-in-tests).
+// call. Only through testing.ts, so only from test files (dependency-cruiser: testing-only-in-tests).
 
 export interface TestUser {
   readonly actor: Actor;

@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { postEdit } from '../../rails/hooks/lib/workflow.mjs';
 
 // Lessons #1079/#1047: an edited migration names, next to `pnpm db:generate`, the route without docker as well
-// (`pnpm db:generate --van-pr <nr>`, docs/operations/agent-walkthrough.md "Migratie in de cloud"), so a cloud session
+// (`pnpm db:generate --from-pr <nr>`, docs/operations/agent-walkthrough.md "Migratie in de cloud"), so a cloud session
 // need not guess how the snapshot gets there.
 const ROOT = '/repo';
 const SECTION = 'Migratie in de cloud';
@@ -28,7 +28,7 @@ test('lesson #1079/#1047: the migration hint names the cloud route without docke
   );
 
   const text = context(result.stdout);
-  expect(text).toContain('pnpm db:generate --van-pr <nr>');
+  expect(text).toContain('pnpm db:generate --from-pr <nr>');
   expect(text).toContain(SECTION);
 });
 

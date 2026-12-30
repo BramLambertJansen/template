@@ -54,7 +54,7 @@ test('outbox/AC-30, outbox/AC-31 and outbox/AC-33: the list shows per state the 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(accountPaths.accounts);
 
-  // AC-31 (inviting): the message is the new text; the old one appears nowhere. Each invitation is a `duur` call and
+  // AC-31 (inviting): the message is the new text; the old one appears nowhere. Each invitation is an `expensive` call and
   // another one follows (the re-invitation below), so the window ends after each.
   for (const { name, email } of Object.values(people)) {
     await inviteViaUi(page, name, email);

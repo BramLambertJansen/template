@@ -21,11 +21,11 @@ const ROOT = process.cwd();
 const GATES_TEXT = readFileSync('.claude/gates.json', 'utf8');
 const gates = z.object({
   template: z.object({ repository: z.string() }),
-  leerpunt: z.object({ accounts: z.array(z.object({ id: z.number(), login: z.string() })).min(1) }),
+  lesson: z.object({ accounts: z.array(z.object({ id: z.number(), login: z.string() })).min(1) }),
 });
-const { template, leerpunt } = gates.parse(JSON.parse(GATES_TEXT));
+const { template, lesson } = gates.parse(JSON.parse(GATES_TEXT));
 const TEMPLATE = template.repository;
-const OWNER = leerpunt.accounts[0]?.id ?? 0;
+const OWNER = lesson.accounts[0]?.id ?? 0;
 const MAINTENANCE = maintenanceRepo(GATES_TEXT) ?? '';
 const LABELS = ['leerpunt', 'lesson'] as const;
 const COMPANIONS = {
@@ -91,7 +91,7 @@ describe('english-conversion-names/AC-9: the pure decisions of the check', () =>
       expect(isLessonTarget({ labels: [{ name: label }] }), label).toBe(true);
       expect(isLessonTarget({ labels: [{ name: label }], pull_request: { url: 'u' } }), label).toBe(false);
       const comments = [{ body: 'duplicate of #3', association: 'OWNER', id: OWNER }];
-      const source = { prs: [], comments, reason: 'duplicate', accounts: leerpunt.accounts };
+      const source = { prs: [], comments, reason: 'duplicate', accounts: lesson.accounts };
       const verdict = await judgeClosing(5, source, () => Promise.resolve({ labels: [{ name: label }] }));
       expect(verdict, label).toBe('duplicaat');
     }

@@ -97,7 +97,7 @@ export const gates = [
   },
 ];
 
-const KOOI = 'the cage trial (node scripts/kit/cage.mjs --proef with bubblewrap)';
+const KOOI = 'the cage trial (node scripts/kit/cage.mjs --trial with bubblewrap)';
 const WHOLE_CHECK = 'the whole check (a CI job without a local command)';
 
 /**

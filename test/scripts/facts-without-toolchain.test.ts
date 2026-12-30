@@ -38,6 +38,6 @@ describe('facts.mjs without a working toolchain', () => {
   test('pad prints the level', () => {
     const out = facts('pad', 'notities.md');
     expect(out.status).toBe(0);
-    expect(out.stdout).toContain('notities.md: schrijven vrij (standaard), besluit eigenaar (standaard)');
+    expect(out.stdout).toContain('notities.md: write free (default), decision owner (default)');
   });
 });

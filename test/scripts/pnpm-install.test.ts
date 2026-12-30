@@ -16,7 +16,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { inKooi } from '../../scripts/kit/cage.mjs';
 import { pnpmInstallCommand, stdioFor } from '../../scripts/kit/pnpm-install.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { vermogen } from '../setup/capability.ts';
+import { capability } from '../setup/capability.ts';
 import { expectAbsent } from '../support/absence.ts';
 
 // Spec pnpm-sandbox-installatie: one install path for pnpm (scripts/kit/pnpm-install.mjs), tested in the strict
@@ -157,7 +157,7 @@ describe('pnpm-sandbox/AC-5: only scripts/kit/pnpm-install.mjs starts a pnpm ins
   test('pnpm-sandbox/AC-5: worktree-install.mjs imports installeer from the module', () => {
     const source = readFileSync(path.join(REPO, 'scripts/kit/worktree-install.mjs'), 'utf8');
 
-    expect(source).toMatch(/import\s*\{[^}]*\binstall\b[^}]*\}\s*from\s*['"]\.\/pnpm-installeer\.mjs['"]/);
+    expect(source).toMatch(/import\s*\{[^}]*\binstall\b[^}]*\}\s*from\s*['"]\.\/pnpm-install\.mjs['"]/);
   });
 
   test('pnpm-sandbox/AC-5: the module never imports worktree-install.mjs (the direction is one-way)', () => {
@@ -182,7 +182,7 @@ function pnpmStub(body: string): { bin: string; log: string; marker: string } {
 }
 
 function runCli(mode: 'werkmap' | 'setup', bin: string, extra: { cloud?: boolean; tmpdir?: string } = {}) {
-  return spawnSync(process.execPath, [CLI, '--modus', mode, ...(extra.cloud === true ? ['--cloud'] : [])], {
+  return spawnSync(process.execPath, [CLI, '--mode', mode, ...(extra.cloud === true ? ['--cloud'] : [])], {
     cwd: tmp('pnpm-project-'),
     encoding: 'utf8',
     timeout: 30_000,
@@ -334,12 +334,12 @@ function kooiFixture(): { worktree: string; filePath: string } {
 
 describe('pnpm-sandbox/AC-2 and AC-3: installing in the strict cage', () => {
   test(
-    'pnpm-sandbox/AC-2: pnpm-install.mjs --modus werkmap installs the fixture project: status 0 and node_modules/.modules.yaml',
+    'pnpm-sandbox/AC-2: pnpm-install.mjs --mode worktree installs the fixture project: status 0 and node_modules/.modules.yaml',
     (ctx) => {
-      ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+      ctx.skip(capability('cage').missing, capability('cage').message);
       const { worktree, filePath } = kooiFixture();
 
-      const r = inKooi('node pnpm-install.mjs --modus werkmap', {
+      const r = inKooi('node pnpm-install.mjs --mode worktree', {
         worktree,
         env: { PATH: filePath },
         timeout: LOCK_TIMEOUT,
@@ -355,7 +355,7 @@ describe('pnpm-sandbox/AC-2 and AC-3: installing in the strict cage', () => {
   test(
     'pnpm-sandbox/AC-3: pnpm install with the environment of werkmap but without XDG_RUNTIME_DIR fails in the cage (ADR 0110)',
     (ctx) => {
-      ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+      ctx.skip(capability('cage').missing, capability('cage').message);
       const { worktree, filePath } = kooiFixture();
       const base = path.join(worktree, 'base');
       const { args, env } = pnpmInstallCommand(base, { mode: 'werkmap' });
@@ -393,7 +393,7 @@ describe('pnpm-sandbox/AC-8: terminal or module output', () => {
       HOME: tmp('pnpm-home-'),
       TMPDIR: tmp('pnpm-tmpdir-'),
     };
-    const call = `'${process.execPath}' '${CLI}' --modus setup`;
+    const call = `'${process.execPath}' '${CLI}' --mode setup`;
 
     const withTerminal = spawnSync('script', ['-qec', call, '/dev/null'], {
       cwd: tmp('pnpm-project-'),
@@ -401,7 +401,7 @@ describe('pnpm-sandbox/AC-8: terminal or module output', () => {
       timeout: 30_000,
       env,
     });
-    const withoutTerminal = spawnSync(process.execPath, [CLI, '--modus', 'setup'], {
+    const withoutTerminal = spawnSync(process.execPath, [CLI, '--mode', 'setup'], {
       cwd: tmp('pnpm-project-'),
       encoding: 'utf8',
       timeout: 30_000,
@@ -430,7 +430,7 @@ async function sendSignal(signal: 'SIGTERM' | 'SIGINT' | 'SIGHUP'): Promise<Sign
   stubPidFiles.push(pidFile);
   const { bin } = pnpmStub(`echo $$ > "${pidFile}"\nexec sleep 60`);
   const ownTmp = tmp('pnpm-tmpdir-');
-  const kind = spawn(process.execPath, [CLI, '--modus', 'setup'], {
+  const kind = spawn(process.execPath, [CLI, '--mode', 'setup'], {
     cwd: tmp('pnpm-project-'),
     stdio: ['ignore', 'pipe', 'pipe'],
     env: { PATH: `${bin}:${path.dirname(process.execPath)}:/usr/bin:/bin`, HOME: tmp('pnpm-home-'), TMPDIR: ownTmp },
@@ -530,7 +530,7 @@ function listenerCounts(): ListenerCounts[] {
   const log = path.join(dir, 'listener.log');
   writeFileSync(preload, LISTENER_PRELOAD);
   const { bin } = pnpmStub('exit 0');
-  const r = spawnSync(process.execPath, ['--import', preload, CLI, '--modus', 'setup'], {
+  const r = spawnSync(process.execPath, ['--import', preload, CLI, '--mode', 'setup'], {
     cwd: tmp('pnpm-project-'),
     encoding: 'utf8',
     timeout: 30_000,

@@ -8,7 +8,7 @@ import { run, git, newDir, ROOT, write } from './app-path-table-fixture.ts';
 
 // Spec agent-samenvoegen/AC-17: `node scripts/kit/pr-preflight.mjs` runs in a fixture repository (cwd) with its own
 // path table (derived from the real one), the real floor list and a `refs/remotes/origin/main` ref. Without
-// `onderhoud` the fixture is an app, where tests and `docs/specs/` are free, so a case shows exactly one kind of line.
+// `maintenance` the fixture is an app, where tests and `docs/specs/` are free, so a case shows exactly one kind of line.
 const SCRIPT = path.join(ROOT, 'scripts/kit/pr-preflight.mjs');
 const FLOOR = readFileSync(path.join(ROOT, '.kit/floor.json'), 'utf8');
 const FLOOR_TEST = 'test/security/ownership.int.test.ts';
@@ -24,10 +24,10 @@ type Setup = { app?: boolean; merge?: string | null; floor?: string | null };
 function gatesText({ app = false, merge = 'niet-kritiek' }: Setup): string {
   const raw: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
   if (typeof raw !== 'object' || raw === null) throw new Error('gates.json is not an object');
-  const rest = Object.fromEntries(Object.entries(raw).filter(([key]) => !['onderhoud', 'merge'].includes(key)));
+  const rest = Object.fromEntries(Object.entries(raw).filter(([key]) => !['maintenance', 'merge'].includes(key)));
   return JSON.stringify({
     ...rest,
-    ...(app ? {} : { onderhoud: { repository: 'BramLambertJansen/template' } }),
+    ...(app ? {} : { maintenance: { repository: 'BramLambertJansen/template' } }),
     ...(merge === null ? {} : { merge }),
   });
 }

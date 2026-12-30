@@ -6,11 +6,11 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
 // tests-naar-vermogen/AC-5 (the ⚠ line), AC-6 (reporter and CI marker): vitest runs on a fixture with one skip and one
 // todo, with the reporter test/setup/skip-reporter.ts. The outcome of the cage is fixed in the fixture config
-// (`provide: { kooi }` = the shape that test/setup/capability.ts provides), so the test measures the same everywhere.
+// (`provide: { cage }` = the shape that test/setup/capability.ts provides), so the test measures the same everywhere.
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const VITEST = path.join(ROOT, 'node_modules', 'vitest', 'vitest.mjs');
 const REPORTER = path.join(ROOT, 'test', 'setup', 'skip-reporter.ts');
-const REASON = '✗ kooi: fixture does not start';
+const REASON = '✗ cage: fixture does not start';
 const CI_NAMES = ['CI', 'GITHUB_ACTIONS'];
 
 let map = '';
@@ -25,7 +25,7 @@ function config(projectName: string): string {
         test: {
           name: ${JSON.stringify(projectName)},
           include: ['*.test.ts'],
-          provide: { kooi: { kind: 'start-niet', message: ${JSON.stringify(REASON)} } },
+          provide: { cage: { kind: 'no-start', message: ${JSON.stringify(REASON)} } },
         },
       },
     ],

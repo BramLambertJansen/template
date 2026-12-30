@@ -263,7 +263,7 @@ describe('gebouwd-zonder-nummer/AC-10: docs:status and its scripts no longer exi
   });
 
   test('gebouwd-zonder-nummer/AC-10: the path table has no row for document-status.mjs or roadmap-item.mjs', () => {
-    const paths = Object.keys(sub(jsonObject('.claude/gates.json'), 'paden'));
+    const paths = Object.keys(sub(jsonObject('.claude/gates.json'), 'paths'));
     expect(paths).not.toContain('scripts/kit/document-status.mjs');
     expect(paths).not.toContain('scripts/kit/roadmap-item.mjs');
   });

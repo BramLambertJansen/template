@@ -237,6 +237,6 @@ export function suppressionMessagesFromGit(root) {
 // Run on its own this file would report nothing and end with 0; only the ratchet calls the check (lesson #752).
 // So no silent green: point to the gate, like check-docs.mjs.
 if (import.meta.main) {
-  console.error('✗ onderdrukkingen runs only through the ratchet: use `pnpm ratchet`.');
+  console.error('✗ suppressions runs only through the ratchet: use `pnpm ratchet`.');
   process.exitCode = 1;
 }

@@ -24,7 +24,7 @@ import { realNetworkForms } from './network-forms-kit.ts';
 //   amendLast(decision, text)                      appends `; <text>` to the last deny reason, the id stays
 //   ruleIdsOf(decision)                            one id per `decision.deny` entry, in order (side table)
 // `mergeRefusals` is tested for the deny list only; ask and context are moved by the same call in the tree walk but
-// carry no id. The text appended by `amendLast` is `'; ' + text` (as `TAKEOVER_ROUTE` at rolhek.mjs:163 does today).
+// carry no id. The text appended by `amendLast` is `'; ' + text` (as `TAKEOVER_ROUTE` at role-gate.mjs:163 does today).
 
 const root = process.cwd();
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
@@ -480,7 +480,7 @@ describe('refusal-rule-id/AC-3 only the helpers change a deny list', () => {
 
   const MODULES = ((): string[] => {
     const dir = path.join(root, 'rails/hooks/lib');
-    const fixed = ['rolhek.mjs', 'self-loading.mjs'];
+    const fixed = ['role-gate.mjs', 'self-loading.mjs'];
     const more = readdirSync(dir)
       .filter((f) => f.endsWith('.mjs') && f !== 'refusal-rules.mjs' && !fixed.includes(f))
       .filter((f) => /\bdeny\s*:\s*\[\s*\]|\.deny\s*\.\s*push\b/.test(readFileSync(path.join(dir, f), 'utf8')));
@@ -492,14 +492,14 @@ describe('refusal-rule-id/AC-3 only the helpers change a deny list', () => {
     expect(findForbidden(source)).toStrictEqual([]);
   });
 
-  test('refusal-rule-id/AC-3 the modules checked include rolhek.mjs and self-loading.mjs, never refusal-rules.mjs', () => {
+  test('refusal-rule-id/AC-3 the modules checked include role-gate.mjs and self-loading.mjs, never refusal-rules.mjs', () => {
     expect(MODULES).toContain('rails/hooks/lib/role-gate.mjs');
     expect(MODULES).toContain('rails/hooks/lib/self-loading.mjs');
     expect(MODULES.some((m) => m.endsWith('refusal-rules.mjs'))).toBe(false);
   });
 
-  test('refusal-rule-id/AC-3 rolhek.mjs and self-loading.mjs use the helpers', () => {
-    const source = ['rolhek.mjs', 'self-loading.mjs']
+  test('refusal-rule-id/AC-3 role-gate.mjs and self-loading.mjs use the helpers', () => {
+    const source = ['role-gate.mjs', 'self-loading.mjs']
       .map((f) => readFileSync(path.join(root, 'rails/hooks/lib', f), 'utf8'))
       .join('\n');
     expect(source).toMatch(/\brefuse\(/);
@@ -528,7 +528,7 @@ interface Result {
 }
 
 function runGate(payload: Record<string, unknown>, measurementDir: string | undefined): Result {
-  const result = spawnSync('node', ['rails/hooks/rolhek.mjs'], {
+  const result = spawnSync('node', ['rails/hooks/role-gate.mjs'], {
     cwd: root,
     input: JSON.stringify({ session_id: SESSION, hook_event_name: 'PreToolUse', cwd: root, ...payload }),
     encoding: 'utf8',
@@ -723,7 +723,7 @@ describe('refusal-rule-id/AC-5 the recorder never changes a verdict', () => {
   test('refusal-rule-id/AC-5 the deny exit code and message are the same as without recording (sanity: exit 2, rolhek: lines)', () => {
     const result = runGate(bashPayload('git push origin main'), tmp('refusal-ok-'));
     expect(result.status).toBe(2);
-    expect(result.stderr).toBe('rolhek: push to main is forbidden; open a PR\n');
+    expect(result.stderr).toBe('role gate: push to main is forbidden; open a PR\n');
     expect(result.stdout).toBe('');
   });
 });
@@ -734,7 +734,7 @@ describe('refusal-rule-id/AC-6 an internal error is refused and recorded', () =>
     const cwd = wrongRepo();
     const result = runGate({ ...bashPayload('git status'), cwd }, dir);
     expect(result.status).toBe(2);
-    expect(result.stderr.startsWith('rolhek: internal error, so refused:')).toBe(true);
+    expect(result.stderr.startsWith('role gate: internal error, so refused:')).toBe(true);
     expect(result.stdout).toBe('');
     const lines = refusals(dir);
     expect(lines).toHaveLength(1);

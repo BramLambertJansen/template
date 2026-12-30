@@ -44,7 +44,7 @@ n/a — no app code, so no path from `docs/golden-path.md` applies. The kit shap
 
 - `rails/hooks/lib/workflow.mjs` `reviewerStop` and `test/hooks/workflow-runner-evidence.test.ts` — a reviewer gate on
   the report with fake `deps`
-- `rails/hooks/rolhek.mjs` `recordRefusals` and `refusalLine` in `rails/hooks/lib/metrics.mjs` — a metrics line builder
+- `rails/hooks/role-gate.mjs` `recordRefusals` and `refusalLine` in `rails/hooks/lib/metrics.mjs` — a metrics line builder
   and an append that swallows every error
 - `scripts/kit/pr-merge.mjs` `hardReasonsOf` and `test/scripts/pr-merge-floor.test.ts` — reasons read once with their
   own try/catch, a fake API per endpoint
@@ -148,7 +148,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   last seen `a-x.md`, the last by `localeCompare` `B-x.md`; only byte order gives `b-x.md`). Test: `test/hooks/signal-answers.test.ts`
 - **signal-answers/AC-5** — `reviewerStop`, after the heading check and before the runner evidence of spec `ci-bewijs`,
   reads the package of the head through a new optional `deps.reviewPackage()` returning `{ name, text }` or `null` (the
-  real deps in `rails/hooks/werkstraat.mjs` implement it with `headPackages` and `pickPackage` on the worktree root, the
+  real deps in `rails/hooks/workflow.mjs` implement it with `headPackages` and `pickPackage` on the worktree root, the
   branch by the rule of `branchOf` and `git rev-parse HEAD`). When the report leaves a non-zero line unanswered it
   blocks with exactly
   ``Reviewer: answer every non-zero line of ## Signals in .reviewpakket/<name> on its own line: `<label>: Circumvention: none` or `<label>: signal <file>:<line>`. Unanswered: <labels joined with ", ">.``
@@ -228,11 +228,11 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   `node:fs` and `node:path` only) reads the package of the head from the folder `dir`: `{ name, text }`; `null` when
   `dir` does not exist or holds no head package; `undefined` when `dir` cannot be listed for another reason or the
   chosen package cannot be stat'ed or read (for example a directory with a package name). `pr-merge.mjs` (AC-10) and the
-  real `reviewPackage` of `rails/hooks/werkstraat.mjs` (AC-5; `undefined` counts as `null` there, so the stop gives the
+  real `reviewPackage` of `rails/hooks/workflow.mjs` (AC-5; `undefined` counts as `null` there, so the stop gives the
   notice of AC-6) both use it; the branch in the hook comes from one helper with the rule of `branchOf`, not a copy.
   Fixtures in a temporary folder: no folder, a folder without a head package, two head packages with different times
   (the newer), and a directory named as the only head package (`undefined`). Test: `test/hooks/signal-answers.test.ts`
-- **signal-answers/AC-13** — The real hook, run as `node rails/hooks/werkstraat.mjs subagent-stop` on a temporary git
+- **signal-answers/AC-13** — The real hook, run as `node rails/hooks/workflow.mjs subagent-stop` on a temporary git
   repository with a package of its head in `.reviewpakket/` and `METING_DIR` set to a temporary folder (as
   `test/hooks/workflow-script.test.ts` runs it), blocks a reviewer report that leaves a non-zero line unanswered with
   the reason of AC-5 and writes one `Signals` metrics line with `p` 1 to the session file; a report that answers every

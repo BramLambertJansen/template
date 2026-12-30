@@ -43,7 +43,7 @@ describe('reviewer: section UX mode', () => {
   );
 
   test.each([
-    ['docs/ontwerp/', modeUx],
+    ['docs/design/', modeUx],
     ['.claude/review/ux.md', modeUx],
     ['375', uxChecklist],
     ['1280', uxChecklist],

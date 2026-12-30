@@ -133,7 +133,7 @@ const E2E = [
 ];
 
 const SNAPSHOT =
-  '✗ check:snapshot: generated files differ from the migrations → run pnpm db:generate and commit the result (without docker, in a cloud session: pnpm pr:snapshot <nr>, or pnpm db:generate --van-pr <nr>).';
+  '✗ check:snapshot: generated files differ from the migrations → run pnpm db:generate and commit the result (without docker, in a cloud session: pnpm pr:snapshot <nr>, or pnpm db:generate --from-pr <nr>).';
 
 /** A vitest run outside `gate:fast` with the given blocks. */
 const vitest = (tests: number, ...body: string[]): string[] => [

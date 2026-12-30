@@ -1,7 +1,7 @@
 # Recipes for git, gh and CI
 
 Local means Claude Code on your machine, cloud means claude.ai/code (`CLAUDE_CODE_REMOTE=true`).
-`node scripts/kit/facts.mjs recepten` shows your runtime. Add `--alle` for both. In Cloud, "same" (formerly
+`node scripts/kit/facts.mjs recipes` shows your runtime. Add `--all` for both. In Cloud, "same" (formerly
 `idem`) repeats Local. Replace placeholders in angle brackets.
 
 Run each command alone. No trailing pipe, redirect or `&&`, except the required `&&` in "New branch".
@@ -43,7 +43,7 @@ applies to agent commands or skills.
 | `starter:release` is refused because the branch changes `scripts/`, `rails/` or a host file (main session) | Run it in a worktree on `main`, [kit-release](kit-release.md#when-the-command-is-refused) | same |
 | Open PRs (every role); prints one object per PR | `gh api --paginate "repos/{owner}/{repo}/pulls?state=open" --jq '.[] \| {number, title, ref: .head.ref}'` | same |
 | Search issues | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+<zoekwoord>" --jq '.items[] \| {number, title, state, user: .user.login}'` | same |
-| Create a lesson (main session only); the lesson rows below are the same from a worktree and in an app, where they reach `template.repository` | `pnpm issue:lesson create <title-file> <body-file>`; prints `lesson #<n> <url>`. Write the files in `.pr-text/` in the worktree root; the label `leerpunt` is set. Title `Lesson: <kind>: <one sentence>`, body as in `.github/ISSUE_TEMPLATE/lesson.yml`; refuses a title or body that does not follow the lesson form and names what is missing | same |
+| Create a lesson (main session only); the lesson rows below are the same from a worktree and in an app, where they reach `template.repository` | `pnpm issue:lesson create <title-file> <body-file>`; prints `lesson #<n> <url>`. Write the files in `.pr-text/` in the worktree root; the label `lesson` is set. Title `Lesson: <kind>: <one sentence>`, body as in `.github/ISSUE_TEMPLATE/lesson.yml`; refuses a title or body that does not follow the lesson form and names what is missing | same |
 | Comment on a lesson (main session only) | `pnpm issue:lesson comment <nr> <body-file>`; prints `comment on #<n> <url>` | same |
 | Update the title and body of a lesson (main session only) | `pnpm issue:lesson update <nr> <title-file> <body-file>`; prints `lesson #<n> updated`; refuses a title or body that does not follow the lesson form and names what is missing | same |
 | Close a lesson as a duplicate (main session only) | `pnpm issue:lesson close-duplicate <nr> <nr>` (the second number is the lesson that stays); posts `duplicaat van #<nr>`; prints `lesson #<n> closed as duplicate of #<m>` | same |
@@ -56,10 +56,10 @@ applies to agent commands or skills.
 | Delete the remote branch | `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"` | n/a (the GitHub proxy refuses the DELETE with 403; `delete_branch_on_merge` cleans it up at the merge, report a branch left behind to the owner) |
 | Bring `main` into the PR branch | `git fetch origin main`, then `git merge --no-commit origin/main` and then `git commit -F <bestand>` | same |
 | Bring in `main` when `main` changes a path the sandbox cannot write (`.claude/skills`, `.claude/agents`, `.claude/hooks`, settings) | `git fetch origin main`, then `node scripts/kit/sync.mjs main`, update the named paths with Edit, then `git diff --quiet -- <paden>` and then `git commit -F <bestand>`; until then no `git add -u`, `-A`, `.` or `commit -a`; untracked leftovers of a failed plain merge that equal their target in origin/main byte for byte are taken over and named, a differing one is refused | same |
-| Move the branch forward when the step changes such a sandbox path | `git fetch origin <branch>`, then `node scripts/kit/sync.mjs volg origin/<branch>` and update the named paths with Edit | same |
-| Abort a brought-in merge | `node scripts/kit/sync.mjs terug` | same |
-| New work after a merge on the same branch | n/a (locally new work starts on a new branch, see `docs/operations/agent-walkthrough.md`) | `git fetch origin main`, then `git merge --ff-only origin/main`; if that refuses (squash merge), then follow the row for bringing `main` into the PR branch; if the step touches a sandbox path, then `node scripts/kit/sync.mjs volg origin/main` |
-| CI evidence when the worktree cannot move to the PR head | n/a (locally the worktree can always follow) | `pnpm pr:verify <nr> --zonder-werkmap` |
+| Move the branch forward when the step changes such a sandbox path | `git fetch origin <branch>`, then `node scripts/kit/sync.mjs follow origin/<branch>` and update the named paths with Edit | same |
+| Abort a brought-in merge | `node scripts/kit/sync.mjs back` | same |
+| New work after a merge on the same branch | n/a (locally new work starts on a new branch, see `docs/operations/agent-walkthrough.md`) | `git fetch origin main`, then `git merge --ff-only origin/main`; if that refuses (squash merge), then follow the row for bringing `main` into the PR branch; if the step touches a sandbox path, then `node scripts/kit/sync.mjs follow origin/main` |
+| CI evidence when the worktree cannot move to the PR head | n/a (locally the worktree can always follow) | `pnpm pr:verify <nr> --without-worktree` |
 
 Task not on this card: find the REST endpoint and read with gh api "<endpoint>" --jq <fields>. A write that is not on this card: stop and report; never improvise a write. A form you needed that worked: add it as a row (exact form, output, roles) in the PR you are working on when it fits the topic, otherwise write a signal line (name: missing recipe) under ## Retro.
 

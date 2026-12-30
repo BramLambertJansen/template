@@ -23,7 +23,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 // passes as RAILS_ANCHOR), checked against the hash of every object, and not from a local origin/main that an agent can
 // redirect. Contract points A1 to A5. Remotes are local bare repos; the real network never takes part.
 const STUB_SOURCE = path.join(process.cwd(), '.claude/hooks');
-const ROLE_GATE_SCRIPT = path.join(process.cwd(), 'rails/hooks/rolhek.mjs');
+const ROLE_GATE_SCRIPT = path.join(process.cwd(), 'rails/hooks/role-gate.mjs');
 const OBJECTS = '../../rails/hooks/lib/objects.mjs';
 const dirs: string[] = [];
 
@@ -212,7 +212,7 @@ describe('A1: trustedText(root, sha, pad)', () => {
 
 // ---------- A2: the stub loader passes the anchor on ----------
 
-const NAMES = ['rolhek', 'werkstraat', 'meting'] as const;
+const NAMES = ['role-gate', 'workflow', 'metrics'] as const;
 const ECHO_SCRIPT = [
   'const chunks = [];',
   'for await (const chunk of process.stdin) chunks.push(chunk);',
@@ -224,7 +224,7 @@ const ECHO_SCRIPT = [
 function stubRepo() {
   const dir = newRepo();
   mkdirSync(path.join(dir, '.claude/hooks'), { recursive: true });
-  for (const file of ['rolhek.mjs', 'werkstraat.mjs', 'meting.mjs', 'laden.mjs'])
+  for (const file of ['role-gate.mjs', 'workflow.mjs', 'metrics.mjs', 'loader.mjs'])
     copyFileSync(path.join(STUB_SOURCE, file), path.join(dir, '.claude/hooks', file));
   write(dir, { '.gitignore': '.claude/hooks/.cache/\n' });
   for (const name of NAMES) write(dir, { [`rails/hooks/${name}.mjs`]: ECHO_SCRIPT });
@@ -250,7 +250,7 @@ function runStub(dir: string, name: string, extra: { args?: string[]; env?: Reco
 describe('A2: the stub loader sets RAILS_ANCHOR to the anchor SHA', () => {
   test.each(NAMES)('A2: %s gets the SHA from .claude/hooks/.cache/main as RAILS_ANCHOR', (name) => {
     const dir = stubRepo();
-    runStub(dir, 'werkstraat', { args: ['session-start'] });
+    runStub(dir, 'workflow', { args: ['session-start'] });
     const anchor = readFileSync(path.join(dir, '.claude/hooks/.cache/main'), 'utf8').trim();
 
     const result = runStub(dir, name);
@@ -261,10 +261,10 @@ describe('A2: the stub loader sets RAILS_ANCHOR to the anchor SHA', () => {
 
   test('A2: a RAILS_ANCHOR from the environment of the caller is overwritten by the anchor', () => {
     const dir = stubRepo();
-    runStub(dir, 'werkstraat', { args: ['session-start'] });
+    runStub(dir, 'workflow', { args: ['session-start'] });
     const anchor = readFileSync(path.join(dir, '.claude/hooks/.cache/main'), 'utf8').trim();
 
-    const result = runStub(dir, 'rolhek', { env: { RAILS_ANCHOR: 'f'.repeat(40) } });
+    const result = runStub(dir, 'role-gate', { env: { RAILS_ANCHOR: 'f'.repeat(40) } });
 
     expect(result.stdout).toBe(JSON.stringify({ anchor }));
   });

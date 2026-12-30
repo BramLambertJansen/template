@@ -43,7 +43,7 @@ function reviewPackage(root) {
 }
 
 /**
- * Appends one metrics line to the session file of the payload (as `recordRefusals` in rolhek.mjs); swallows every error.
+ * Appends one metrics line to the session file of the payload (as `recordRefusals` in role-gate.mjs); swallows every error.
  * @param {unknown} payload @param {Record<string, unknown>} line
  */
 function record(payload, line) {

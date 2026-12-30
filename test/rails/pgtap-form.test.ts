@@ -7,14 +7,14 @@ import { checks, strict } from '../../scripts/kit/ratchet.mjs';
 // proza-checks, pgTAP-vorm (R-TEST-05, docs/template/specs/proza-checks.md): the check `pgTapFormViolations(root)` in
 // scripts/kit/check-policies.mjs reads `<root>/db/tests/*.sql` and gives `{ key, message }` per file with a violation,
 // key `db/tests/<bestand>: <reden>`, reason `search_path`, `plan ontbreekt`, `plan na set local role` or `no_plan`.
-// Every fixture in fixtures/pgtap-vorm gets exactly the named reason (a new fixture without an expectation stands out).
+// Every fixture in fixtures/pgtap-form gets exactly the named reason (a new fixture without an expectation stands out).
 //
 // Import shape: the export does not exist yet. `pgTapFormViolations()` loads the module only in the test and validates
 // the result with type guards instead of casts; if the export is missing, every test fails on an assertion. The check
 // may be synchronous or asynchronous (like conflictMarkerViolations, which the ratchet wraps in Promise.resolve).
 const REPO = path.resolve(import.meta.dirname, '../..');
 const MODULE = ['../../scripts/kit', 'check-policies.mjs'].join('/');
-const FIXTURES = path.join(REPO, 'test/rails/fixtures/pgtap-vorm');
+const FIXTURES = path.join(REPO, 'test/rails/fixtures/pgtap-form');
 
 const MESSAGE =
   'pgTAP form (R-TEST-05): after `begin;` first `set search_path = tap, public;`, and `select plan(<n>);` before the first `set local role`; no no_plan().';
@@ -135,14 +135,14 @@ test('proza-checks/AC-11 a root without db/tests gives no violation and no error
   expect(await violations(root)).toStrictEqual([]);
 });
 
-test('proza-checks/AC-12 pgtap-vorm is in the strict channel of the ratchet, not in the baseline checks', () => {
-  expect(Object.keys(strict)).toContain('pgtap-vorm');
-  expect(Object.keys(checks)).not.toContain('pgtap-vorm');
+test('proza-checks/AC-12 pgtap-form is in the strict channel of the ratchet, not in the baseline checks', () => {
+  expect(Object.keys(strict)).toContain('pgtap-form');
+  expect(Object.keys(checks)).not.toContain('pgtap-form');
 });
 
 test('proza-checks/AC-12 the strict check of the ratchet reports a violation in db/tests of the working directory', async () => {
-  const run = Reflect.get(strict, 'pgtap-vorm');
-  expect(run, 'strikt has a check pgtap-vorm').toBeTypeOf('function');
+  const run = Reflect.get(strict, 'pgtap-form');
+  expect(run, 'strikt has a check pgtap-form').toBeTypeOf('function');
   if (typeof run !== 'function') return;
   const root = rootWith(['plan-after-role.sql']);
   vi.spyOn(process, 'cwd').mockReturnValue(root);
@@ -154,11 +154,11 @@ test('proza-checks/AC-12 the strict check of the ratchet reports a violation in 
   ]);
 });
 
-test('proza-checks/AC-12 the violation never enters .kit/baseline.json: the baseline knows only the checks, not pgtap-vorm', () => {
+test('proza-checks/AC-12 the violation never enters .kit/baseline.json: the baseline knows only the checks, not pgtap-form', () => {
   const baseline: unknown = JSON.parse(readFileSync(path.join(REPO, '.kit/baseline.json'), 'utf8'));
   const keyList = typeof baseline === 'object' && baseline !== null ? Object.values(baseline).flat() : [];
 
-  expect(Object.keys(baseline ?? {})).not.toContain('pgtap-vorm');
+  expect(Object.keys(baseline ?? {})).not.toContain('pgtap-form');
   expect(keyList.filter((key) => typeof key === 'string' && key.startsWith('db/tests/'))).toStrictEqual([]);
 });
 

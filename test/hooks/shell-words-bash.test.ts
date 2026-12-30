@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { parseCommands } from '../../rails/hooks/lib/shell.mjs';
 import { inKooi } from '../../scripts/kit/cage.mjs';
-import { vermogen } from '../setup/capability.ts';
+import { capability } from '../setup/capability.ts';
 import { BASES } from './role-gate-attack-corpus.ts';
 import { COMMENT_ROWS } from './shell-comment-rows.ts';
 
@@ -262,7 +262,7 @@ function bashNames(rows: readonly Row[]): ReadonlyMap<string, ReadonlySet<string
 
 describe('rolhek-herstel/AC-5: differential against real bash (cage)', () => {
   test(`rolhek-herstel/AC-5: every command name that bash observes is also a first word of the reader (${bashVersion})`, (ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+    ctx.skip(capability('cage').missing, capability('cage').message);
     ctx.skip(bashMajorVersion < 5, `bash older than version 5 (${bashVersion})`);
     const observed = bashNames(ROWS);
     const verdicts = Object.fromEntries(

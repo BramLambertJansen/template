@@ -23,7 +23,7 @@ const PLAIN_SQL = '-- migrate:up\ncreate table plain ();\n';
 
 const TEMPLATE_REF = 'refs/remotes/template/main';
 const REPOSITORY = { repository: 'main/real' };
-const TEMPLATE_GATES = JSON.stringify({ onderhoud: REPOSITORY, template: REPOSITORY });
+const TEMPLATE_GATES = JSON.stringify({ maintenance: REPOSITORY, template: REPOSITORY });
 const INIT_GATES = JSON.stringify({ template: REPOSITORY });
 const GATES = '.claude/gates.json';
 const CARD = '.kit/owned.json';

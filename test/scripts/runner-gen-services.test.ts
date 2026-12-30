@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 
-// Lesson #812: after the second build (`gen-volgorde`) scripts/check-snapshot.sh compares only the SQL dump, so the
+// Lesson #812: after the second build (`gen-order`) scripts/check-snapshot.sh compares only the SQL dump, so the
 // runner starts only `gen-snapshot` there; the first build (`gen`) makes SQL and TypeScript. The real runner.sh runs
 // in a fixture repo with a simulated docker that records the service per `compose run` (like
 // runner-gen-order.test.ts).
@@ -32,7 +32,7 @@ function fixture(): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'runner-gen-diensten-'));
   dirs.push(dir);
   write(dir, 'scripts/runner.sh', script);
-  // An added migration that is older than the existing ones: only then does gen-volgorde run (check-snapshot.sh).
+  // An added migration that is older than the existing ones: only then does gen-order run (check-snapshot.sh).
   write(
     dir,
     'scripts/kit/migration-order.mjs',
@@ -54,7 +54,7 @@ function fixture(): string {
 
 function services(dir: string, target: string): string[] {
   // Only fixture code and a Docker stub: no real runner override or Docker call.
-  const result = spawnSync('bash', ['scripts/runner.sh', target, '--sta-wijzigingen-toe'], {
+  const result = spawnSync('bash', ['scripts/runner.sh', target, '--allow-changes'], {
     cwd: dir,
     encoding: 'utf8',
     timeout: 30_000,
@@ -75,6 +75,6 @@ test('lesson #812: gen builds the SQL dump and the TypeScript schema', () => {
   expect(services(fixture(), 'gen')).toStrictEqual(['gen-snapshot', 'gen-schema']);
 });
 
-test('lesson #812: gen-volgorde builds only the SQL dump that check:snapshot compares', () => {
-  expect(services(fixture(), 'gen-volgorde')).toStrictEqual(['gen-snapshot']);
+test('lesson #812: gen-order builds only the SQL dump that check:snapshot compares', () => {
+  expect(services(fixture(), 'gen-order')).toStrictEqual(['gen-snapshot']);
 });

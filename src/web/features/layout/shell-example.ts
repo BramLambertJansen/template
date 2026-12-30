@@ -47,15 +47,15 @@ export function shellChoice(pathname: string, search: unknown, mayUseCatalog: bo
 // item has its own href and exactly one item is active (NavLink with search parameters, AC-18). The first three form
 // the choice "3 items".
 export const EXAMPLE_ITEMS = [
-  { vak: 'schillen', label: copy.schillen.voorbeeld.schillen },
-  { vak: 'basis', label: copy.schillen.voorbeeld.basis },
-  { vak: 'acties', label: copy.schillen.voorbeeld.acties },
-  { vak: 'formulieren', label: copy.schillen.voorbeeld.formulieren },
-  { vak: 'meldingen', label: copy.schillen.voorbeeld.meldingen },
-  { vak: 'gegevens', q: 'Table', label: copy.schillen.voorbeeld.tabellen },
-  { vak: 'gegevens', q: 'Card', label: copy.schillen.voorbeeld.kaarten },
-  { vak: 'layout', label: copy.schillen.voorbeeld.layout },
-  { vak: 'patronen', label: copy.schillen.voorbeeld.patronen },
+  { vak: 'schillen', label: copy.shells.example.shells },
+  { vak: 'basis', label: copy.shells.example.basis },
+  { vak: 'acties', label: copy.shells.example.acties },
+  { vak: 'formulieren', label: copy.shells.example.formulieren },
+  { vak: 'meldingen', label: copy.shells.example.meldingen },
+  { vak: 'gegevens', q: 'Table', label: copy.shells.example.tabellen },
+  { vak: 'gegevens', q: 'Card', label: copy.shells.example.kaarten },
+  { vak: 'layout', label: copy.shells.example.layout },
+  { vak: 'patronen', label: copy.shells.example.patronen },
 ] as const satisfies readonly { readonly vak: string; readonly q?: string; readonly label: string }[];
 
 // The href keeps the choice: /design-system?schil=topbalk&items=9&vak=formulieren.

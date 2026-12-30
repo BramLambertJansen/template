@@ -26,9 +26,9 @@ if ! scripts/runner.sh gen "$@" || [[ ! -s .runner-output/gen/schema.snapshot.sq
 fi
 # Not compared: the \restrict key (random per dump) and the two comment lines with the version of Postgres and
 # pg_dump. A patch release of the image (17.11 → 17.12) does not change the schema and may not turn CI red.
-ONSTABIEL='^\\(un)?restrict |^-- Dumped (from database|by pg_dump) version '
-grep -v -E "$ONSTABIEL" .runner-output/gen/schema.snapshot.sql > .runner-output/gen/schema.snapshot.stabiel.sql
-grep -v -E "$ONSTABIEL" db/schema.snapshot.sql > .runner-output/gen/schema.snapshot.repo.sql
+UNSTABLE='^\\(un)?restrict |^-- Dumped (from database|by pg_dump) version '
+grep -v -E "$UNSTABLE" .runner-output/gen/schema.snapshot.sql > .runner-output/gen/schema.snapshot.stable.sql
+grep -v -E "$UNSTABLE" db/schema.snapshot.sql > .runner-output/gen/schema.snapshot.repo.sql
 
 # Only in CI and only on a difference: every generated file in full in the job log, exactly as `pnpm db:generate`
 # writes it (without \restrict, with the version lines), as numbered base64 lines between markers with sha256, after the
@@ -59,7 +59,7 @@ print_generated() {
 }
 
 fail=0
-diff -u .runner-output/gen/schema.snapshot.repo.sql .runner-output/gen/schema.snapshot.stabiel.sql || fail=1
+diff -u .runner-output/gen/schema.snapshot.repo.sql .runner-output/gen/schema.snapshot.stable.sql || fail=1
 diff -u src/api/db/schema.ts .runner-output/gen/schema.ts || fail=1
 diff -u src/core/api/db/schema.ts .runner-output/gen/core-schema.ts || fail=1
 if [[ "$fail" -ne 0 ]]; then
@@ -75,29 +75,29 @@ fi
 
 # Second build: if an added migration is not later than the newest existing one, it runs in
 # production after that newer one and on a fresh database before it. The helper script then names all added migrations; only then
-# does the runner build the schema once more in order of arrival (gen-volgorde puts them in its temporary input directory, never in
+# does the runner build the schema once more in order of arrival (gen-order puts them in its temporary input directory, never in
 # the worktree, in their version order after the existing ones) and
 # that dump must equal the first. Both targets write to .runner-output/gen: the first dump is set aside first.
-hernoemingen="$(node scripts/kit/migration-order.mjs)"
-if [[ -n "$hernoemingen" ]]; then
-  namen=""
-  while read -r van _; do namen="${namen:+$namen, }$van"; done <<<"$hernoemingen"
-  herstel="give an older migration of your own, not on main yet, a newer timestamp; $kit_case"
-  rm -rf .runner-output/volgorde
-  mkdir -p .runner-output/volgorde
-  cp .runner-output/gen/schema.snapshot.stabiel.sql .runner-output/volgorde/versievolgorde.sql
+renames="$(node scripts/kit/migration-order.mjs)"
+if [[ -n "$renames" ]]; then
+  names=""
+  while read -r from _; do names="${names:+$names, }$from"; done <<<"$renames"
+  repair="give an older migration of your own, not on main yet, a newer timestamp; $kit_case"
+  rm -rf .runner-output/order
+  mkdir -p .runner-output/order
+  cp .runner-output/gen/schema.snapshot.stable.sql .runner-output/order/version-order.sql
   rm -rf .runner-output/gen
-  if ! scripts/runner.sh gen-volgorde "$@" || [[ ! -s .runner-output/gen/schema.snapshot.sql ]]; then
+  if ! scripts/runner.sh gen-order "$@" || [[ ! -s .runner-output/gen/schema.snapshot.sql ]]; then
     # dbmate does not reach a later migration: it stops at the failing migration, also in production.
-    echo "✗ check:snapshot: the build in order of arrival fails (first the existing migrations, then $namen) → in production, where the existing migrations are already applied, one of these migrations fails. The first error in the runner output above is the starting point; dbmate does not reach a later migration. If the failing migration is your own and not on main yet, give it a newer timestamp; $kit_case." >&2
+    echo "✗ check:snapshot: the build in order of arrival fails (first the existing migrations, then $names) → in production, where the existing migrations are already applied, one of these migrations fails. The first error in the runner output above is the starting point; dbmate does not reach a later migration. If the failing migration is your own and not on main yet, give it a newer timestamp; $kit_case." >&2
     exit 1
   fi
-  grep -v -E "$ONSTABIEL" .runner-output/gen/schema.snapshot.sql > .runner-output/volgorde/binnenkomst.sql
-  if ! diff -u .runner-output/volgorde/versievolgorde.sql .runner-output/volgorde/binnenkomst.sql; then
-    echo "✗ check:snapshot: in order of arrival (first the existing migrations, then $namen) the schema differs from the one in version order → one of these migrations and an existing, newer migration touch the same object; $herstel." >&2
+  grep -v -E "$UNSTABLE" .runner-output/gen/schema.snapshot.sql > .runner-output/order/arrival.sql
+  if ! diff -u .runner-output/order/version-order.sql .runner-output/order/arrival.sql; then
+    echo "✗ check:snapshot: in order of arrival (first the existing migrations, then $names) the schema differs from the one in version order → one of these migrations and an existing, newer migration touch the same object; $repair." >&2
     exit 1
   fi
-  echo "✓ check:snapshot: db/schema.snapshot.sql, src/api/db/schema.ts and src/core/api/db/schema.ts equal the migrations, also in order of arrival ($namen)"
+  echo "✓ check:snapshot: db/schema.snapshot.sql, src/api/db/schema.ts and src/core/api/db/schema.ts equal the migrations, also in order of arrival ($names)"
   exit 0
 fi
 echo "✓ check:snapshot: db/schema.snapshot.sql, src/api/db/schema.ts and src/core/api/db/schema.ts equal the migrations"

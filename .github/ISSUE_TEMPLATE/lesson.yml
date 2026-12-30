@@ -2,7 +2,7 @@
 name: Lesson
 description: A lesson from building an app that can improve the template. Only in the template repo; no app code, app data or secrets.
 title: "Lesson: "
-labels: [leerpunt]
+labels: [lesson]
 body:
   - type: dropdown
     id: soort

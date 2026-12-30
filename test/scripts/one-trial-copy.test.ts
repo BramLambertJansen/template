@@ -100,9 +100,9 @@ const escapeUnsafeJsLiteral = (str: string): string =>
   });
 
 describe('a failing generator step', () => {
-  test('een-proefkopie/AC-7: the generator fails: the message, no gate; with --bewaar the copy stays', () => {
+  test('een-proefkopie/AC-7: the generator fails: the message, no gate; with --keep the copy stays', () => {
     const setup = arrange(['teller']);
-    const result = run(setup, { env: { MODE: 'fail' }, flags: ['--bewaar'] });
+    const result = run(setup, { env: { MODE: 'fail' }, flags: ['--keep'] });
     expect(result.code, result.all).not.toBe(0);
     expect(result.all).toContain(`✗ ${NAME}: node scripts/kit/new-resource.mjs time-entries faalde`);
     expect(steps(setup.log).map(({ step }) => step)).toEqual(['generator']);
@@ -124,9 +124,9 @@ describe('cleanup', () => {
     expect(remaining(setup.worktree, PREFIX)).toEqual([]);
   });
 
-  test('een-proefkopie/AC-8: --bewaar keeps the copy under TMPDIR, reports the path, origin/main is its HEAD', () => {
+  test('een-proefkopie/AC-8: --keep keeps the copy under TMPDIR, reports the path, origin/main is its HEAD', () => {
     const setup = arrange(['ok']);
-    const result = run(setup, { flags: ['--bewaar'] });
+    const result = run(setup, { flags: ['--keep'] });
     expect(result.code, result.all).toBe(0);
     const copy = keptPath(result.stdout);
     expect(path.dirname(copy)).toBe(setup.worktree.tmp);
@@ -387,15 +387,15 @@ describe('een-proefkopie/AC-10: the job and the script check:app-init no longer 
     expect(jobBlock('check:app-init')).toBe('');
     expect(ci).not.toContain('pnpm check:app-init');
     // CHANGED (ADR 0076, ci-in-delen/AC-6): the run step is in the matrix job; `check:new-resource` is the summary.
-    const job = jobBlock('check:new-resource (${{ matrix.deel }})');
-    expect(job).toContain('- run: pnpm check:new-resource --deel "$SHARD"');
+    const job = jobBlock('check:new-resource (${{ matrix.shard }})');
+    expect(job).toContain('- run: pnpm check:new-resource --shard "$SHARD"');
     const withoutComment = job
       .split('\n')
       .filter((line) => !line.trim().startsWith('#'))
       .join('\n');
     expectAbsent(withoutComment, /^\s+(if|paths|paths-ignore):/m, {
       recognizes: ['    if: github.event_name', '      paths:', '    paths-ignore:'],
-      allows: ['      - run: pnpm check:new-resource --deel "$SHARD"'],
+      allows: ['      - run: pnpm check:new-resource --shard "$SHARD"'],
     });
     expect(ci).toMatch(/^on:\n {2}push:\n {4}branches: \[main\]\n {2}pull_request:/m);
     expectAbsent(ci.split(/^jobs:/m)[0] ?? '', /paths/, { recognizes: ['paths:', 'paths-ignore:'] });

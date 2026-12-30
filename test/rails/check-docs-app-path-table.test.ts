@@ -104,7 +104,7 @@ describe('app-padtabel/AC-4 a valid app file', () => {
 });
 
 describe('app-padtabel/AC-4 the shape of the file', () => {
-  test.each(['merge', 'autoRunner', 'schrijfrecht', 'onderhoud', 'goedkeurders', 'template', 'testpaden', 'unknown'])(
+  test.each(['merge', 'autoRunner', 'schrijfrecht', 'maintenance', 'goedkeurders', 'template', 'testpaden', 'unknown'])(
     'app-padtabel/AC-4: unknown key %s is red',
     async (key) => {
       const result = await list({ app: { ...VALID, [key]: 'x' } });
@@ -211,16 +211,16 @@ describe('app-padtabel/AC-4 what an app row may not do', () => {
     );
   });
 
-  test('app-padtabel/AC-4: an app file in the template itself (onderhoud.repository) is red', async () => {
-    const gates = { ...fresh(), onderhoud: { repository: 'acme/template' } };
+  test('app-padtabel/AC-4: an app file in the template itself (maintenance.repository) is red', async () => {
+    const gates = { ...fresh(), maintenance: { repository: 'acme/template' } };
     const result = await list({ gates, app: VALID });
 
     expect(noticeList(result)).toContain(
-      `${MESSAGE}exists in the template itself (onderhoud.repository is in .claude/gates.json); app rows belong in an app`,
+      `${MESSAGE}exists in the template itself (maintenance.repository is in .claude/gates.json); app rows belong in an app`,
     );
   });
 
-  test('app-padtabel/AC-4: without onderhoud.repository (an app) the same report is absent', async () => {
+  test('app-padtabel/AC-4: without maintenance.repository (an app) the same report is absent', async () => {
     const result = await list({ app: VALID });
 
     expect(noticeList(result).filter((m) => m.includes('exists in the template itself'))).toEqual([]);

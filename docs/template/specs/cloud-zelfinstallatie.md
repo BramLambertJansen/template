@@ -59,14 +59,14 @@ F4 and F14 contradict F5; see M2. F13 shows that `~/.bashrc` does not reach hook
 
 | # | Fact | Source |
 |---|---|---|
-| R1 | The hooks in `.claude/hooks/` are stubs that run `rails/hooks/` as it is on `main` of the remote. A changed hook therefore works only after the merge. | ADR 0045 point 3, `.claude/hooks/laden.mjs` |
+| R1 | The hooks in `.claude/hooks/` are stubs that run `rails/hooks/` as it is on `main` of the remote. A changed hook therefore works only after the merge. | ADR 0045 point 3, `.claude/hooks/loader.mjs` |
 | R2 | Hooks run outside the Bash sandbox (measured on 4 November 2026, locally). | ADR 0082, Context |
 | R3 | On 3 November 2026 the project hooks and the sandbox did not run in two cloud sessions without a setup script. | lesson #462, spec bewaking-zichtbaar |
 | R4 | `werkstraat session-start` has a timeout of 30 s and runs `scripts/doctor.sh --quick`. | `.claude/settings.json:177`, `rails/hooks/lib/workflow.mjs` |
 | R5 | `docs/ENVIRONMENT.md` prescribes "exactly" `bash scripts/cloud-setup.sh` as the setup script and says that a session without bubblewrap fails with `Sandbox required but unavailable`. Neither holds any more (F1, F5, D8). | `docs/ENVIRONMENT.md:10`, `docs/ENVIRONMENT.md:27`, `docs/ENVIRONMENT.md:211` |
 | R6 | ADR 0085 rejected "installing from a SessionStart hook outside the sandbox": lifecycle scripts and pnpm configuration come from a worktree that the agent writes, the hook also runs on resume, and it clashes with 0061 ("ordinary sessions ask for no new toolchain installation"). R-TOOL-01 places the toolchain with the owner. | `docs/template/adr/0085-worktree-installatie-in-de-sandbox.md:37`, `docs/template/adr/0061-claude-sandbox-werkstraat.md:60`, `docs/framework.md:255` |
 | R7 | `scripts/cloud-setup.sh` itself executes configuration from the worktree: `mise trust` and `mise install` on `mise.toml`, `pnpm install`, lefthook from `node_modules` and an import of `scripts/kit/toolchain.mjs`. | `scripts/cloud-setup.sh:98`, `:126`, `:130`, `:144`, `:146` (before the build PR) |
-| R8 | Without a valid anchor `rails/hooks/werkstraat.mjs` does not start: the loader refuses with exit 2. The hooks start `node` via `PATH`. | `.claude/hooks/laden.mjs:284`, `.claude/settings.json:165` |
+| R8 | Without a valid anchor `rails/hooks/workflow.mjs` does not start: the loader refuses with exit 2. The hooks start `node` via `PATH`. | `.claude/hooks/loader.mjs:284`, `.claude/settings.json:165` |
 
 **Not measured; measure first (Test plan, step 1; M4 belongs to the follow-up spec)**
 
@@ -165,7 +165,7 @@ a spec of their own with an ADR. What that spec must solve is already known from
 |---|---|---|
 | The hook runs as root, outside the sandbox, and executes configuration from the worktree, even if it takes the script itself from the anchor | the script reads `mise.toml`, the pnpm configuration and `node_modules` of the branch | R2, R7, R6 |
 | After `/clear`, compaction or resume the worktree has been written by the agent | the SessionStart matcher covers all of those | `.claude/settings.json:177` |
-| The hook cannot see whether the toolchain is missing without loading code from the worktree | the pre-check is in `scripts/kit/`, the loader unpacks only `rails/hooks/`; the hook itself runs on the Node of `PATH` | `.claude/hooks/laden.mjs:104`, `scripts/kit/toolchain.mjs:120` |
+| The hook cannot see whether the toolchain is missing without loading code from the worktree | the pre-check is in `scripts/kit/`, the loader unpacks only `rails/hooks/`; the hook itself runs on the Node of `PATH` | `.claude/hooks/loader.mjs:104`, `scripts/kit/toolchain.mjs:120` |
 | Without an anchor the hook does not run and no line reaches the context | the loader refuses | R8 |
 | Hook code must run on Node 22, CI tests only 26 | a cold VM has Node 22 | F2, D7 |
 | An aborted run leaves `mise`, `pnpm` and `apt-get` running | a timeout stops only the top process | `rails/hooks/lib/run.mjs:27` |

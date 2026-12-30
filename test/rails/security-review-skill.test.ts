@@ -47,7 +47,7 @@ describe('skill security-review: checkpoints', () => {
     ['MFA and session strength (point 8)', ['MFA_REQUIRED', 'SESSION_FRESH_SECONDS']],
     ['IDOR (point 9)', ['IDOR']],
     ['audit (point 10)', ['ctx.audit', 'app.audit_account_action']],
-    ['rate limits (point 11)', ['duur']],
+    ['rate limits (point 11)', ['expensive']],
     ['token flows (point 12)', ['EMAIL_CHANGE_TTL_SECONDS', 'limits.ts']],
   ])('names %s', (_subject, terms) => {
     for (const term of terms) {
@@ -86,7 +86,7 @@ const SUBJECTS = [
   'MFA_REQUIRED',
   'IDOR',
   'ctx.audit',
-  'duur',
+  'expensive',
   'EMAIL_CHANGE_TTL_SECONDS',
 ];
 const NEW_IN_POINT = new Map([

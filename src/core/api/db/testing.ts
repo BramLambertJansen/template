@@ -1,4 +1,4 @@
-// Only for test files (dependency-cruiser: testing-alleen-in-tests): own pools per test URL, so the leak test
+// Only for test files (dependency-cruiser: testing-only-in-tests): own pools per test URL, so the leak test
 // runs directly and through the pooler, and the testkit with a savepoint per withUser call (framework §4, ADR 0042).
 export { createPing, createPool, type Ping, type PoolOptions } from './pool.ts';
 export { createJobsCheck, createWithJob } from './with-job.ts';

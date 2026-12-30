@@ -351,7 +351,7 @@ describe('the output of pnpm new:resource --dry-run', () => {
 
   beforeAll(() => {
     root = copy('kit-probe-invoices');
-    output = execFileSync(process.execPath, [script, 'kit-probe-invoices', '--rollen', 'user', '--dry-run'], {
+    output = execFileSync(process.execPath, [script, 'kit-probe-invoices', '--roles', 'user', '--dry-run'], {
       cwd: root,
       encoding: 'utf8',
     });

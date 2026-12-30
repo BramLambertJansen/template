@@ -132,7 +132,7 @@ describe('minimum-route/AC-11: the section', () => {
     expect(routeSection(text)).toStrictEqual([`Chosen: ${route}: a reason`, ...FULL_LINES, ...(below ? [BELOW] : [])]);
   });
 
-  test.each(['--basis', '--sinds'])(
+  test.each(['--base', '--since'])(
     'minimum-route/AC-11: with %s the route still covers the whole branch from origin/main',
     (option) => {
       const repo = makeRepo({ 'package.json': '{}\n' });
@@ -244,7 +244,7 @@ describe('minimum-route/AC-11: the route goes up, never down', () => {
   test('minimum-route/AC-11: the same route is allowed, and a fix package counts as an earlier one', () => {
     const repo = makeRepo();
     commit(repo, { 'docs/plans/b.md': 'b\n' });
-    const fix = pack(repo, '--sinds', 'HEAD~1', '--route', 'full: a rule');
+    const fix = pack(repo, '--since', 'HEAD~1', '--route', 'full: a rule');
     expect(fix.rel).toMatch(/-fix-[0-9a-f]{7}\.md$/);
     commit(repo, { 'docs/plans/c.md': 'c\n' });
 
@@ -270,11 +270,11 @@ describe('minimum-route/AC-11: the route goes up, never down', () => {
 const UNCOMMITTED = 'The path table or the floor list has uncommitted changes: the minimum is not that of the head';
 
 describe('minimum-route/AC-11: git cannot tell', () => {
-  test('minimum-route/AC-11: without origin/main, --basis still gives a package on "ultra (<cause>)"', () => {
+  test('minimum-route/AC-11: without origin/main, --base still gives a package on "ultra (<cause>)"', () => {
     const repo = makeRepo();
     git(repo, 'update-ref', '-d', 'refs/remotes/origin/main');
 
-    const section = routeSection(pack(repo, '--basis', 'main', '--route', 'ultra: x').text);
+    const section = routeSection(pack(repo, '--base', 'main', '--route', 'ultra: x').text);
 
     expect(section).toHaveLength(2);
     expect(section[1]).toMatch(/^minimum route: ultra \(.+\)$/);

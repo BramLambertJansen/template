@@ -88,7 +88,7 @@ export function list(value: unknown): unknown[] {
 
 let parsed: Json | undefined;
 
-/** The payload of `scripts/github-ruleset.sh` (without `--zonder-codeql`), copied fresh; no second list in tests. */
+/** The payload of `scripts/github-ruleset.sh` (without `--without-codeql`), copied fresh; no second list in tests. */
 export function rulesetPayload(): Json {
   parsed ??= obj(runRulesetScript(['eigenaar/app']).payload);
   return structuredClone(parsed);

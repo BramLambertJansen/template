@@ -32,7 +32,7 @@ const GONE = new Set(['docs/roadmap.md', 'docs/roadmap-archief.md']);
 
 function candidates(): string[] {
   const tracked = execFileSync('git', ['ls-files'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(Boolean);
-  const paden = typeof RAW['paden'] === 'object' && RAW['paden'] !== null ? Object.keys(RAW['paden']) : [];
+  const paden = typeof RAW['paths'] === 'object' && RAW['paths'] !== null ? Object.keys(RAW['paths']) : [];
   const list = (key: string) => (Array.isArray(RAW[key]) ? RAW[key].map(String) : []);
   const globs = [
     ...OLD.gates,
@@ -51,7 +51,7 @@ function candidates(): string[] {
 
 describe('padtabel/AC-2 equivalence as a floor against 30cc352', () => {
   test('the current .claude/gates.json is in the new shape (padtabel/AC-2)', () => {
-    expect(typeof RAW['paden']).toBe('object');
+    expect(typeof RAW['paths']).toBe('object');
     expect(RAW).not.toHaveProperty('gates');
   });
 

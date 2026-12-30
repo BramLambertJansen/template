@@ -257,7 +257,7 @@ describe('compacte-kennisbasis-rails/AC-18: a changed or deleted mandate test as
       agent_type: 'developer',
       tool_input: { file_path: path.join(ROOT, TESTS[0] ?? ''), content: "import { test } from 'vitest';\n" },
     };
-    const output = spawnSync(process.execPath, [path.join(ROOT, 'rails/hooks/rolhek.mjs')], {
+    const output = spawnSync(process.execPath, [path.join(ROOT, 'rails/hooks/role-gate.mjs')], {
       cwd: ROOT,
       input: JSON.stringify(payload),
       encoding: 'utf8',

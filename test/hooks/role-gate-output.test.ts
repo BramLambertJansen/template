@@ -63,7 +63,7 @@ describe('rolhek-dicht/AC-4: uitvoer(decision) per form', () => {
     expect(output({ deny: ['push to main is forbidden', 'second reason'], ask: ['a'], context: ['c'] })).toStrictEqual({
       exitCode: 2,
       stdout: '',
-      stderr: 'rolhek: push to main is forbidden\nrolhek: second reason\n',
+      stderr: 'role gate: push to main is forbidden\nrole gate: second reason\n',
     });
   });
 
@@ -157,7 +157,7 @@ const APP_ORIGIN = {
 };
 
 function run(input: string): { exitCode: number | null; stdout: string; stderr: string } {
-  const result = spawnSync('node', ['rails/hooks/rolhek.mjs'], {
+  const result = spawnSync('node', ['rails/hooks/role-gate.mjs'], {
     input,
     encoding: 'utf8',
     env: { ...process.env, ...APP_ORIGIN, CLAUDE_PROJECT_DIR: root },
@@ -170,9 +170,9 @@ const bash = (command: string) => JSON.stringify({ tool_name: 'Bash', tool_input
 const editExistingTest = JSON.stringify({
   tool_name: 'Edit',
   tool_input: {
-    file_path: `${root}/test/hooks/role-gate.test.ts`,
-    old_string: 'Role gate',
-    new_string: 'The role gate',
+    file_path: `${root}/test/hooks/git-history.test.ts`,
+    old_string: 'Real local repositories',
+    new_string: 'Real local git repositories',
   },
   cwd: root,
 });
@@ -241,7 +241,7 @@ describe('rolhek-dicht/AC-4: the role gate as a process', () => {
     // cloud-netwerkvorm/AC-16 (R-TEST-02): `git push origin main` gives only the main reason; the network-form notice
     // dropped off (follow-up to the review of #890, N-5).
     expect(run(bash('git push origin main')).stderr).toBe(
-      ['rolhek: push to main is forbidden; open a PR', ''].join('\n'),
+      ['role gate: push to main is forbidden; open a PR', ''].join('\n'),
     );
   });
 

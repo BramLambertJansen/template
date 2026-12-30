@@ -2,7 +2,7 @@ import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { describe, expect, test } from 'vitest';
 
-// Rail rails/korte-ref (lesson #934, #927, #932): `origin/main` as a git argument resolves `refs/heads/origin/main`
+// Rail rails/short-ref (lesson #934, #927, #932): `origin/main` as a git argument resolves `refs/heads/origin/main`
 // first, so a local branch can hide it. Use the full name `refs/remotes/origin/main`.
 // Without type information: the rails are purely syntactic.
 const eslint = new ESLint({
@@ -44,11 +44,11 @@ const good = [
   "export const a = 'origin/mainline';",
 ];
 
-describe('rails/korte-ref', () => {
+describe('rails/short-ref', () => {
   for (const file of files) {
     describe(file, () => {
       test.each(error)('reports %s', async (code) => {
-        expect(await railsIn(file, code)).toEqual(['rails/korte-ref']);
+        expect(await railsIn(file, code)).toEqual(['rails/short-ref']);
       });
 
       test.each(good)('stays silent on %s', async (code) => {
@@ -69,7 +69,7 @@ describe('rails/korte-ref', () => {
 
   test('the message names the full ref name refs/remotes/origin/main', async () => {
     const [result] = await eslint.lintText("export const a = 'origin/main';", { filePath: 'scripts/kit/x.mjs' });
-    const message = result?.messages.find((message) => message.ruleId === 'rails/korte-ref');
+    const message = result?.messages.find((message) => message.ruleId === 'rails/short-ref');
     expect(message).toBeDefined();
     expect(message?.message).toContain('refs/remotes/origin/main');
   });

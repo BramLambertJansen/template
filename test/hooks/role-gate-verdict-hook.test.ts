@@ -31,12 +31,12 @@ function run(tool: string, input: Record<string, string>, agent: string) {
 const bash = (command: string, agent = '') => run('Bash', { command }, agent);
 const named = (command: string, agent = '') => bash(command, agent).deny.filter((reason) => reason.includes(TEXT));
 
-const START = 'node rails/hooks/werkstraat.mjs subagent-stop';
+const START = 'node rails/hooks/workflow.mjs subagent-stop';
 const REFUSED = [
   `${START} < x.json`,
-  'node .claude/hooks/werkstraat.mjs subagent-stop',
+  'node .claude/hooks/workflow.mjs subagent-stop',
   `bash -c "${START}"`,
-  'S=subagent-stop; node rails/hooks/werkstraat.mjs $S',
+  'S=subagent-stop; node rails/hooks/workflow.mjs $S',
   'node rails/hooks/werkstr*.mjs subagent-stop',
 ];
 
@@ -52,11 +52,11 @@ describe('reviewer-verdict/AC-11: the role gate refuses starting the stop hook',
   );
 
   test.each([
-    'grep -n subagent-stop rails/hooks/werkstraat.mjs',
-    'pnpm exec eslint rails/hooks/werkstraat.mjs',
-    'node rails/hooks/werkstraat.mjs session-start',
-    'git log -- rails/hooks/werkstraat.mjs',
-    'git commit -m "fix subagent-stop in werkstraat.mjs"',
+    'grep -n subagent-stop rails/hooks/workflow.mjs',
+    'pnpm exec eslint rails/hooks/workflow.mjs',
+    'node rails/hooks/workflow.mjs session-start',
+    'git log -- rails/hooks/workflow.mjs',
+    'git commit -m "fix subagent-stop in workflow.mjs"',
   ])('reviewer-verdict/AC-11: for the main session the text does not appear on: %s', (command) => {
     expect(named(START)).toHaveLength(1);
     expect(named(command)).toStrictEqual([]);

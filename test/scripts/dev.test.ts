@@ -71,7 +71,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
       const r = run(root, log);
       expect(r.status, r.out).toBe(1);
       expect(r.out).toContain(`✗ port ${String(occupiedPort)} (${key}) is in use`);
-      expect(r.out).toContain('→ stop the other pnpm dev, or choose ports with node scripts/kit/new-app.mjs poorten');
+      expect(r.out).toContain('→ stop the other pnpm dev, or choose ports with node scripts/kit/new-app.mjs ports');
       expect(r.docker, 'no docker compose call').not.toContain('compose');
     },
   );
@@ -150,7 +150,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
       const r = run(root, log, [port]);
       expect(r.status, r.out).toBe(1);
       expect(r.out).toContain(`✗ port ${String(port)} (${key}) is in use and .env.local is missing`);
-      expect(r.out).toContain('poorten --env');
+      expect(r.out).toContain('ports --env');
       expect(r.docker, 'no docker compose call').not.toContain('compose');
       expect(readdirSync(root), 'the occupied port is not recorded in .env.local').not.toContain('.env.local');
     },
@@ -158,7 +158,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
 
   test('nieuwe-app-script/AC-14 dev.mjs imports the isFree function from ports.mjs and has no listener of its own', () => {
     const source = readFileSync(DEV, 'utf8');
-    expect(source).toMatch(/import\s*\{[^}]*\bisFree\b[^}]*\}\s*from\s*'\.\/poorten\.mjs'/);
+    expect(source).toMatch(/import\s*\{[^}]*\bisFree\b[^}]*\}\s*from\s*'\.\/ports\.mjs'/);
     expect(source).not.toContain('.listen(');
     expect(source).not.toContain('createServer');
   });

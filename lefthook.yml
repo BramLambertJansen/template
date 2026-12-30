@@ -31,5 +31,5 @@ pre-push:
       env:
         GATE_PUSH_REFS: "1"
     # Only a warning; `|| true` so that even a missing script never blocks the push.
-    - name: main-achterstand
+    - name: behind-main
       run: node scripts/kit/behind-main.mjs || true

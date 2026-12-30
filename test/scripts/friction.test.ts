@@ -373,13 +373,13 @@ describe('frictie/AC-4 command', () => {
 });
 
 describe('frictie/AC-5 documentation', () => {
-  test('frictie/AC-5 "Metingen lezen" names the command, the Retro heading and the difference with pnpm metrics --pr-tabel', () => {
+  test('frictie/AC-5 "Metingen lezen" names the command, the Retro heading and the difference with pnpm metrics --pr-table', () => {
     const doc = readFileSync(path.join(root, 'docs/operations/agent-walkthrough.md'), 'utf8');
     const from = doc.slice(doc.indexOf('## Metingen lezen') + 1);
     const section = from.split('\n## ')[0] ?? '';
     expect(section).toContain('node scripts/kit/friction.mjs');
     expect(section).toContain('## Retro');
     expect(section).toMatch(/upper bound/);
-    expect(section).toContain('--pr-tabel');
+    expect(section).toContain('--pr-table');
   });
 });

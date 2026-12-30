@@ -11,7 +11,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 // for the main session and the developer like the other gate paths, except the paths in `altijdVragen`. All else
 // stays as it is.
 const ROOT = '/repo';
-const ROLE_GATE_SCRIPT = path.join(process.cwd(), 'rails/hooks/rolhek.mjs');
+const ROLE_GATE_SCRIPT = path.join(process.cwd(), 'rails/hooks/role-gate.mjs');
 const REPOSITORY = 'BramLambertJansen/template';
 const ALWAYS_ASK = [
   '.github/**',
@@ -32,7 +32,7 @@ const real = (): Record<string, unknown> => {
 };
 // The real configuration without the two new keys, so each test sets them (the real one gets them with the build).
 const bare = () =>
-  Object.fromEntries(Object.entries(real()).filter(([name]) => name !== 'onderhoud' && name !== 'altijdVragen'));
+  Object.fromEntries(Object.entries(real()).filter(([name]) => name !== 'maintenance' && name !== 'altijdVragen'));
 const withKeys = (extra: Record<string, unknown>) => JSON.stringify({ ...bare(), ...extra });
 
 // ---------- B1: loadConfig ----------
@@ -47,7 +47,7 @@ describe('B1: loadConfig reads onderhoud and altijdVragen', () => {
   test('B1: both keys are optional: without them loadConfig gives no error and no onderhoud', () => {
     const config = loadConfig(JSON.stringify(bare()));
 
-    expect([Reflect.get(config, 'onderhoud'), Reflect.get(config, 'altijdVragen')]).toStrictEqual([
+    expect([Reflect.get(config, 'maintenance'), Reflect.get(config, 'altijdVragen')]).toStrictEqual([
       undefined,
       undefined,
     ]);
@@ -137,7 +137,7 @@ const IN_BEFORE_REVIEW_NOT_ALWAYS = [
   '.claude/agents/x.md',
 ];
 const ALWAYS = [
-  '.claude/hooks/rolhek.mjs',
+  '.claude/hooks/role-gate.mjs',
   '.claude/hooks/lib/x.mjs',
   '.claude/gates.json',
   '.claude/settings.json',
@@ -457,6 +457,6 @@ describe('B2: with RAILS_ANCHOR the key comes from the anchor, not from origin/m
   test('B2: with an anchor a path in altijdVragen stays an ask', () => {
     const { dir, anchor } = scriptRepo({ origin: WITHOUT_MAINTENANCE, url: HTTPS, anchor: WITH_MAINTENANCE });
 
-    expect(outcome(runRoleGate(dir, '.claude/hooks/rolhek.mjs', anchor))).toBe('ask');
+    expect(outcome(runRoleGate(dir, '.claude/hooks/role-gate.mjs', anchor))).toBe('ask');
   });
 });

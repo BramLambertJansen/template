@@ -40,7 +40,7 @@ const { defineContract } = createContracts(permissions);
 const { defineRoute, definePartnerRoute } = createRouteKit({ permissions, audit: defineAuditActions({}) });
 
 const base = { method: 'POST', input: z.object({}).strict(), output: z.object({ ok: z.boolean() }).strict() } as const;
-const contract = defineContract({ ...base, path: '/stay', permission: 'stay:write', rateLimit: 'duur' });
+const contract = defineContract({ ...base, path: '/stay', permission: 'stay:write', rateLimit: 'expensive' });
 const userContract = defineContract({ ...base, path: '/stay-user', permission: 'stay:user' });
 
 function session(sessionStrength: SessionStrength, staySignedIn: boolean): SessionInfo {

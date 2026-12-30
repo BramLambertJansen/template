@@ -79,7 +79,7 @@ Copy `guard files touched` with all its rows from the last review package. -->
 
 ## Lesson
 
-<!-- Only when this PR closes an issue with label `leerpunt` (ADR 0078); otherwise leave it out. One line per issue:
+<!-- Only when this PR closes an issue with label `lesson` (ADR 0078); otherwise leave it out. One line per issue:
 - #<nr>: step <Type|Check|Golden path or generator>; evidence <test path>
 The test path is a `*.test.ts(x)` (for Type a `*.test-d.ts`) that this PR adds or changes; it fails on the base on an
 assertion and passes on the head. For an integration or e2e test (name it in the reason): `evidence no test: <reason>`; then

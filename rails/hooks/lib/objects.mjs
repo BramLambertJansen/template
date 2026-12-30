@@ -1,6 +1,6 @@
 // Checked reading from git (ADR 0045): git does not check the hash of an object on a plain read, and `.git/objects` is
 // writable for the sandbox. Whoever reads a file from the trusted base therefore hashes the commit, every tree on the path
-// and the blob itself. Same method as .claude/hooks/laden.mjs (the stub must stay self-contained and cannot import this
+// and the blob itself. Same method as .claude/hooks/loader.mjs (the stub must stay self-contained and cannot import this
 // module).
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';

@@ -4,7 +4,7 @@ import { openSection, region, serveVariants, styles } from './support/app-theme.
 import { signIn } from './support/own-account.ts';
 
 // Spec app-thema, part A, at 375 and 1280 px: AC-2 (--control-radius) and AC-5b measure with their own style variant
-// from fixtures/app-thema/. These hold with any theme; the measurements against the theme of the template are in
+// from fixtures/app-theme/. These hold with any theme; the measurements against the theme of the template are in
 // e2e/app-theme-template.spec.ts, which stays in the template.
 
 // Runs in the browser: the kind of input field (tag, type or combobox role), without DOM types (see readStyles).
@@ -67,7 +67,7 @@ for (const width of [375, 1280]) {
     }) => {
       await serveVariants(page);
       await signIn(page, await createAccount('admin', { totp: true }));
-      await openSection({ page, variant: 'dichtheid', mode: 'licht' }, 'acties');
+      await openSection({ page, variant: 'density', mode: 'licht' }, 'acties');
       const button = region(page, 'Button').getByRole('button', { name: 'primary', exact: true });
       await expect(button).toHaveCSS('height', '44px');
       await expect(button).toHaveCSS('min-height', '44px');

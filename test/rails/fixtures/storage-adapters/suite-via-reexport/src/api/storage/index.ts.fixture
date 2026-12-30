@@ -1,1 +1,1 @@
-export { mijnAdapter } from './mijn-adapter.ts';
+export { mijnAdapter } from './my-adapter.ts';

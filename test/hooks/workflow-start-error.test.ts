@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 
 // Lesson #720: a check that cannot start (ENOENT: pnpm is missing) may not look like a red check with empty output.
 // The hook then reports "could not start: <commando> (<foutcode>)"; the result stays red (decision block).
-// The real entry script (rails/hooks/werkstraat.mjs) with a PATH that holds only git, without pnpm.
+// The real entry script (rails/hooks/workflow.mjs) with a PATH that holds only git, without pnpm.
 const root = process.cwd();
 
 function findOnPath(name: string): string {
@@ -41,7 +41,7 @@ function repoWithChange(): string {
 }
 
 function runHook(event: string, payload: object, bin: string) {
-  const result = spawnSync(process.execPath, [path.join(root, 'rails/hooks/werkstraat.mjs'), event], {
+  const result = spawnSync(process.execPath, [path.join(root, 'rails/hooks/workflow.mjs'), event], {
     cwd: root,
     input: JSON.stringify(payload),
     encoding: 'utf8',

@@ -1,6 +1,6 @@
 // Learning loop with evidence (ADR 0078, spec leerlus-bewijs; ADR 0081, spec leerlus-herzien): pure functions for the
 // issue check (AC-5, AC-6) and the close verdict it gives from the section `## Leerpunt` in a PR description. Without
-// dependencies: the workflow `leerpunt` runs this from main without install, like the guard (only `node:` and relative
+// dependencies: the workflow `lesson` runs this from main without install, like the guard (only `node:` and relative
 // imports).
 // English GitHub text (spec english-conversion-expand, deel H, AC-21/AC-22) is read through the shared word table and
 // mapped to its Dutch form before any comparison (D2): returned values and messages stay Dutch.
@@ -16,7 +16,7 @@ export { fieldOf } from './field.mjs';
  * writer the first. An app on an older release writes only the first.
  * @type {readonly string[]}
  */
-export const LESSON_LABELS = ['leerpunt', 'lesson'];
+export const LESSON_LABELS = ['lesson', 'leerpunt'];
 
 /** Whether a label name is that of a lesson. @param {unknown} name */
 export const isLessonLabel = (name) => LESSON_LABELS.some((label) => label === name);
@@ -235,7 +235,7 @@ export function readLessonSection(body) {
 /** @typedef {{ body: string, association: string, id?: unknown }} Comment */
 
 /**
- * The GitHub id of one element of `leerpunt.accounts` (spec leerlus-bewijs AC-22), or null when the element is not
+ * The GitHub id of one element of `lesson.accounts` (spec leerlus-bewijs AC-22), or null when the element is not
  * exactly `{ id: <positief geheel getal>, login: <tekst> }`.
  * @param {unknown} element @returns {number | null}
  */
@@ -248,7 +248,7 @@ function accountId(element) {
 }
 
 /**
- * The owner ids from `leerpunt.accounts` of .claude/gates.json (AC-22), or null when the list is missing, empty or has
+ * The owner ids from `lesson.accounts` of .claude/gates.json (AC-22), or null when the list is missing, empty or has
  * one invalid element. Shared by the issue check (fail closed) and `check-docs` (shape rule).
  * @param {unknown} accounts @returns {Set<number> | null}
  */

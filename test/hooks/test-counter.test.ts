@@ -497,7 +497,7 @@ describe('testteller: conditionally registered tests', () => {
   });
 });
 
-describe('rolhek: making an existing test conditional asks for approval (voorwaardelijke-tests/AC-3)', () => {
+describe('role gate: making an existing test conditional asks for approval (voorwaardelijke-tests/AC-3)', () => {
   const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
   const path = 'test/rails/example.test.ts';
   const existing = lines("describe('s', () => {", `  ${LOOSE_A}`, `  ${LOOSE_B}`, '});');

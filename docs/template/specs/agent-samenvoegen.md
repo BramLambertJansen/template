@@ -312,7 +312,7 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
 
 - `docs/template/adr/0093-agent-onder-eigenaaraccount.md` (new); `Herzien:` lines in ADR 0089, 0069, 0045, 0039 and 0091.
 - Follow-up, not in this PR (the role gate stays out of it): comments that still name the review of a code owner as the boundary
-  in `rails/hooks/rolhek.mjs`, `rails/hooks/lib/document-state.mjs`, `.github/workflows/leerpunt-bewijs.yml` (withdrawn) and
+  in `rails/hooks/role-gate.mjs`, `rails/hooks/lib/document-state.mjs`, `.github/workflows/leerpunt-bewijs.yml` (withdrawn) and
   `test/scripts/github-ruleset.test.ts`.
 - `docs/framework.md`: R-REPO-01, R-REPO-02, R-CI-07, R-ROLE-10, R-WORK-05, R-DOC-09 and step 7 of §8; `AGENTS.md` (the rule
   about who merges); `.claude/skills/opleveren/SKILL.md` (withdrawn) (main session with Edit, owner approval);

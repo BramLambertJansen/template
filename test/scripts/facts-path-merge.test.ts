@@ -3,8 +3,8 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { ROOT, run, newDir, write } from './app-path-table-fixture.ts';
 
-// agent-samenvoegen/AC-13: `node scripts/kit/facts.mjs pad <pad>` puts after the existing line `, merge eigenaar` or
-// `, merge hoofdsessie`. The CLI runs in a fixture directory (cwd) with its own `.claude/gates.json`, derived from the
+// agent-samenvoegen/AC-13: `node scripts/kit/facts.mjs path <pad>` puts after the existing line `, merge owner` or
+// `, merge main session`. The CLI runs in a fixture directory (cwd) with its own `.claude/gates.json`, derived from the
 // real one.
 const FACTS = path.join(ROOT, 'scripts/kit/facts.mjs');
 const dirs: string[] = [];
@@ -19,15 +19,15 @@ function realGates(): Record<string, unknown> {
   return Object.fromEntries(Object.entries(raw));
 }
 
-/** The real path table with `onderhoud` (template) or without (app); `merge` by default `niet-kritiek`. */
+/** The real path table with `maintenance` (template) or without (app); `merge` by default `niet-kritiek`. */
 function gates(setup: { app?: boolean; merge?: string | null }): Record<string, unknown> {
   const rest = Object.fromEntries(
-    Object.entries(realGates()).filter(([key]) => key !== 'onderhoud' && key !== 'merge'),
+    Object.entries(realGates()).filter(([key]) => key !== 'maintenance' && key !== 'merge'),
   );
   const merge = setup.merge === undefined ? 'niet-kritiek' : setup.merge;
   return {
     ...rest,
-    ...(setup.app === true ? {} : { onderhoud: { repository: 'BramLambertJansen/template' } }),
+    ...(setup.app === true ? {} : { maintenance: { repository: 'BramLambertJansen/template' } }),
     ...(merge === null ? {} : { merge }),
   };
 }
@@ -35,69 +35,69 @@ function gates(setup: { app?: boolean; merge?: string | null }): Record<string, 
 function factsPath(path: string, setup: { app?: boolean; merge?: string | null }) {
   const dir = newDir('feiten-pad-merge-', dirs);
   write(dir, { '.claude/gates.json': JSON.stringify(gates(setup)) });
-  return run(dir, [process.execPath, FACTS, 'pad', path]);
+  return run(dir, [process.execPath, FACTS, 'path', path]);
 }
 
-/** The first part of the line is the existing output (schrijven …, besluit …); the rest is the new `merge` part. */
+/** The first part of the line is the existing output (write …, decision …); the rest is the new `merge` part. */
 function endsAt(path: string, setup: { app?: boolean; merge?: string | null }, slot: string) {
   const out = factsPath(path, setup);
 
   expect(out.status).toBe(0);
-  expect(out.stdout.startsWith(`${path}: schrijven `)).toBe(true);
-  expect(out.stdout).toMatch(/, besluit [^,]+ \([^)]*\)/);
+  expect(out.stdout.startsWith(`${path}: write `)).toBe(true);
+  expect(out.stdout).toMatch(/, decision [^,]+ \([^)]*\)/);
   expect(out.stdout.endsWith(`${slot}\n`)).toBe(true);
   return out.stdout;
 }
 
-describe('agent-samenvoegen/AC-13 facts.mjs pad: who merges, template', () => {
-  test('agent-samenvoegen/AC-13: template, src/web/x.tsx ends with , merge hoofdsessie', () => {
-    const out = endsAt('src/web/x.tsx', {}, ', merge hoofdsessie');
+describe('agent-samenvoegen/AC-13 facts.mjs path: who merges, template', () => {
+  test('agent-samenvoegen/AC-13: template, src/web/x.tsx ends with , merge main session', () => {
+    const out = endsAt('src/web/x.tsx', {}, ', merge main session');
 
-    expect(out).toContain('besluit agent');
+    expect(out).toContain('decision agent');
   });
 
-  test('agent-samenvoegen/AC-13: template, src/shared/permissions.ts ends with , merge eigenaar', () => {
-    endsAt('src/shared/permissions.ts', {}, ', merge eigenaar');
+  test('agent-samenvoegen/AC-13: template, src/shared/permissions.ts ends with , merge owner', () => {
+    endsAt('src/shared/permissions.ts', {}, ', merge owner');
   });
 
   test('agent-samenvoegen/AC-13: template, the existing line stays unchanged before the merge part', () => {
     const out = factsPath('src/web/x.tsx', {});
 
-    expect(out.stdout).toBe('src/web/x.tsx: schrijven vrij (standaard), besluit agent (src/**), merge hoofdsessie\n');
+    expect(out.stdout).toBe('src/web/x.tsx: write free (default), decision agent (src/**), merge main session\n');
   });
 });
 
-describe('agent-samenvoegen/AC-13 facts.mjs pad: who merges, app', () => {
-  test('agent-samenvoegen/AC-13: app, docs/specs/x.md: merge hoofdsessie with the status line note', () => {
-    endsAt('docs/specs/x.md', { app: true }, ', merge hoofdsessie (status line of a spec: eigenaar)');
+describe('agent-samenvoegen/AC-13 facts.mjs path: who merges, app', () => {
+  test('agent-samenvoegen/AC-13: app, docs/specs/x.md: merge main session with the status line note', () => {
+    endsAt('docs/specs/x.md', { app: true }, ', merge main session (status line of a spec: eigenaar)');
   });
 
-  test('agent-samenvoegen/AC-13: app, docs/template/specs/x.md is core zone: merge eigenaar', () => {
-    endsAt('docs/template/specs/x.md', { app: true }, ', merge eigenaar');
+  test('agent-samenvoegen/AC-13: app, docs/template/specs/x.md is core zone: merge owner', () => {
+    endsAt('docs/template/specs/x.md', { app: true }, ', merge owner');
   });
 
-  test('agent-samenvoegen/AC-13: app, src/api/app.ts ends with , merge hoofdsessie', () => {
-    endsAt('src/api/app.ts', { app: true }, ', merge hoofdsessie');
+  test('agent-samenvoegen/AC-13: app, src/api/app.ts ends with , merge main session', () => {
+    endsAt('src/api/app.ts', { app: true }, ', merge main session');
   });
 
-  test('agent-samenvoegen/AC-13: app, a vrij path such as payments/x.ts ends with , merge hoofdsessie', () => {
-    endsAt('payments/x.ts', { app: true }, ', merge hoofdsessie');
+  test('agent-samenvoegen/AC-13: app, a vrij path such as payments/x.ts ends with , merge main session', () => {
+    endsAt('payments/x.ts', { app: true }, ', merge main session');
   });
 
-  test('agent-samenvoegen/AC-13: app, src/core/x.ts ends with , merge eigenaar', () => {
-    endsAt('src/core/x.ts', { app: true }, ', merge eigenaar');
+  test('agent-samenvoegen/AC-13: app, src/core/x.ts ends with , merge owner', () => {
+    endsAt('src/core/x.ts', { app: true }, ', merge owner');
   });
 
-  test('agent-samenvoegen/AC-13: app, db/migrations/1_x.sql ends with , merge eigenaar', () => {
-    endsAt('db/migrations/1_x.sql', { app: true }, ', merge eigenaar');
+  test('agent-samenvoegen/AC-13: app, db/migrations/1_x.sql ends with , merge owner', () => {
+    endsAt('db/migrations/1_x.sql', { app: true }, ', merge owner');
   });
 
-  test('agent-samenvoegen/AC-13: app, a besluit-pr path (package.json) ends with , merge eigenaar', () => {
-    endsAt('package.json', { app: true }, ', merge eigenaar');
+  test('agent-samenvoegen/AC-13: app, a besluit-pr path (package.json) ends with , merge owner', () => {
+    endsAt('package.json', { app: true }, ', merge owner');
   });
 });
 
-describe('agent-samenvoegen/AC-13 facts.mjs pad: mode', () => {
+describe('agent-samenvoegen/AC-13 facts.mjs path: mode', () => {
   test.each([
     ['template, merge missing', 'src/web/x.tsx', { merge: null }],
     ['template, merge is eigenaar', 'src/web/x.tsx', { merge: 'eigenaar' }],
@@ -105,13 +105,13 @@ describe('agent-samenvoegen/AC-13 facts.mjs pad: mode', () => {
     ['app, merge is eigenaar', 'src/api/app.ts', { app: true, merge: 'eigenaar' }],
     ['app, merge is eigenaar, specpad', 'docs/specs/x.md', { app: true, merge: 'eigenaar' }],
     ['template, merge is unknown', 'src/web/x.tsx', { merge: 'always' }],
-  ])('agent-samenvoegen/AC-13: %s gives , merge eigenaar (modus)', (_name, path, setup) => {
-    const out = endsAt(path, setup, ', merge eigenaar (modus)');
+  ])('agent-samenvoegen/AC-13: %s gives , merge owner (mode)', (_name, path, setup) => {
+    const out = endsAt(path, setup, ', merge owner (mode)');
 
     expect(out).not.toContain('hoofdsessie');
   });
 
-  test('agent-samenvoegen/AC-13: an eigenaar path in mode eigenaar stays , merge eigenaar (modus), not without the suffix', () => {
-    endsAt('src/shared/permissions.ts', { merge: 'eigenaar' }, ', merge eigenaar (modus)');
+  test('agent-samenvoegen/AC-13: an eigenaar path in mode eigenaar stays , merge owner (mode), not without the suffix', () => {
+    endsAt('src/shared/permissions.ts', { merge: 'eigenaar' }, ', merge owner (mode)');
   });
 });

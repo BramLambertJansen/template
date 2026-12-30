@@ -1,4 +1,4 @@
-import { defineFileStorage } from './opslag.ts';
+import { defineFileStorage } from './storage.ts';
 
 export const mijnAdapter = defineFileStorage({
   createUploadUrl: () => ({ url: 'https://opslag.example/up', method: 'PUT', headers: {} }),

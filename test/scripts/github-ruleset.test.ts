@@ -15,14 +15,14 @@ const WORKFLOWS = path.join(ROOT, '.github/workflows');
 // `agent-merge` (ADR 0069): if mandatory it would block every critical PR for the owner as well.
 // CHANGED (ADR 0073, build PR 2): the job `check:app-init` no longer exists, so it is not in this list either.
 // leerpunt-check (lesson.yml, ADR 0078 point 3) runs on issues, not on a PR: never a mandatory check.
-// CHANGED (spec dependency-achterstand): dependency-achterstand runs weekly on main, not on a PR: never mandatory.
+// CHANGED (spec dependency-achterstand): dependency-backlog runs weekly on main, not on a PR: never mandatory.
 // CHANGED (spec toolchain-bewaking): toolchain runs weekly on main, not on a PR: never mandatory.
 // CHANGED (early-tests/AC-9): the early job runs next to the required checks and is deliberately not one.
 const NOT_MANDATORY = [
   'diff-guard',
   'agent-merge',
-  'leerpunt-check',
-  'dependency-achterstand',
+  'lesson-check',
+  'dependency-backlog',
   'toolchain',
   // CHANGED (spec skill-upstream): upstream runs weekly on main, not on a PR: never mandatory.
   'upstream',
@@ -35,9 +35,9 @@ const NOT_MANDATORY = [
 // (AC text holds).
 // Exactly these names: another new matrix name stays literal and makes the test fail.
 const PART_NAMES = [
-  'gate:fast (${{ matrix.deel }})',
-  'gate:slow (${{ matrix.deel }})',
-  'check:new-resource (${{ matrix.deel }})',
+  'gate:fast (${{ matrix.shard }})',
+  'gate:slow (${{ matrix.shard }})',
+  'check:new-resource (${{ matrix.shard }})',
   // CHANGED (docs-lane/AC-7): the build is the part of the required check `image`.
   'image (build)',
 ];
@@ -169,8 +169,8 @@ describe('samenhang-checks-rollen/AC-1: requiredChecks is the only list', () => 
     ).toStrictEqual(requiredChecks().toSorted());
   });
 
-  test('samenhang-checks-rollen/AC-1 with --zonder-codeql exactly requiredChecks without CodeQL', () => {
-    const { payload } = run(['eigenaar/app', '--zonder-codeql']);
+  test('samenhang-checks-rollen/AC-1 with --without-codeql exactly requiredChecks without CodeQL', () => {
+    const { payload } = run(['eigenaar/app', '--without-codeql']);
     expect(
       checks(payload)
         .map((check) => check.context)
@@ -237,8 +237,8 @@ describe('scripts/github-ruleset.sh', () => {
     ]);
   });
 
-  test('--zonder-codeql: only the two CodeQL checks drop out', () => {
-    const { status, payload, stderr } = run(['eigenaar/app', '--zonder-codeql']);
+  test('--without-codeql: only the two CodeQL checks drop out', () => {
+    const { status, payload, stderr } = run(['eigenaar/app', '--without-codeql']);
 
     expect(status).toBe(0);
     expect(missing(payload, checksFromWorkflows())).toStrictEqual(CODEQL);

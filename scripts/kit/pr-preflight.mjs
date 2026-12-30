@@ -138,7 +138,7 @@ function lines(route) {
   );
   const base = gitOf(['merge-base', BASE, 'HEAD'], 'no merge base with origin/main').trim();
   const { table } = readPathTable();
-  if (pathsOf(table) === null) throw new Error('.claude/gates.json: paden is missing');
+  if (pathsOf(table) === null) throw new Error('.claude/gates.json: paths is missing');
   const range = `${base}..HEAD`;
   const items = changed(range).map((item) => withPatch(range, item));
   if (items.length === 0) return [`${NOTHING} (no committed changes against origin/main)`];

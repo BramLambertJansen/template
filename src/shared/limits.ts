@@ -15,7 +15,7 @@ export { MAX_EMAIL_LENGTH, MAX_PAGE_SIZE };
 export const IDLE_SIGN_OUT_SECONDS = 12 * 60 * 60;
 
 // Rate limit per user per window of 60 s (spec rate-limit, OV-1); per category at most the hard limit from core.
-export const RATE_LIMITS: RateLimits = { lezen: 300, schrijven: 60, duur: 10 };
+export const RATE_LIMITS: RateLimits = { read: 300, write: 60, expensive: 10 };
 
 // File storage (spec bestandsopslag, "Grenzen"): the values of the app, never above the hard limits from core
 // (createApp then refuses at startup, AC-6). allowedTypes is one example that an app adapts (OV-16).

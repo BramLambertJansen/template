@@ -6,7 +6,7 @@
 // Production already has the existing migrations and then applies all new ones in version order. So EVERY added
 // migration gets a new name, not only the older ones: all later than every version in db/migrations, in their mutual
 // version order. So a later added migration stays after an older added one it depends on. The name differs only in the
-// version. This script changes nothing; scripts/runner.sh gen-volgorde renames in the temporary input directory.
+// version. This script changes nothing; scripts/runner.sh gen-order renames in the temporary input directory.
 // CLI: per migration one line `<bestandsnaam> <nieuwe bestandsnaam>`, nothing when there is none. When origin/main
 // cannot be read, the script fails: unreadable counts as an error.
 import { readdirSync } from 'node:fs';
@@ -61,7 +61,7 @@ function main() {
   try {
     for (const { from, to } of orderRenames()) process.stdout.write(`${from} ${to}\n`);
   } catch (error) {
-    console.error(`✗ migratie-volgorde: ${error instanceof Error ? error.message : String(error)}`);
+    console.error(`✗ migration-order: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);
   }
 }

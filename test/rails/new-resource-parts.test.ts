@@ -286,7 +286,7 @@ describe('the generator refuses a name the kit has (kit-app-parts/AC-45)', () =>
     const root = copyRepo(name, { ownPermissions: '{}', kitGrants: '{}', own: '{}', ownRoles: '{}' });
     const before = contents(root);
 
-    const run = spawnSync(process.execPath, [script, name, '--rollen', 'user'], { cwd: root, encoding: 'utf8' });
+    const run = spawnSync(process.execPath, [script, name, '--roles', 'user'], { cwd: root, encoding: 'utf8' });
 
     expect(run.status, run.stdout).toBe(1);
     for (const pattern of says) expect(run.stderr).toMatch(pattern);

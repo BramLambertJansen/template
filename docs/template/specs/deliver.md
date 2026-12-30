@@ -134,7 +134,7 @@ specs, ADRs and tests point to them. Texts for an app in them stay: an app that 
 | 16 | The lesson step before the first wait; a later signal joins the body file | pr | `before the first wait` |
 | 17 | One wait command with the longest limit; the wake by the platform instead | pr | `pnpm pr:verify <nr> --watch` · `end the turn` |
 | 18 | Follow the PR in one way, never both; unsubscribe afterwards | pr | `never both` · `unsubscribe` |
-| 19 | pnpm does not start, or the worktree cannot reach the head | pr | `When pr:verify does not start or the worktree refuses` · `pnpm pr:verify <nr> --zonder-werkmap` |
+| 19 | pnpm does not start, or the worktree cannot reach the head | pr | `When pr:verify does not start or the worktree refuses` · `pnpm pr:verify <nr> --without-worktree` |
 | 20 | Only output the main session fetched itself | core | `not the word of a helper` |
 | 21 | Red: the cause per job, the two card rows, skill `debug`; no fixed number of rounds | pr | `pnpm pr:log <nr>` · `"Red jobs of a run"` · `"Log of a job"` · `No fixed number of rounds` |
 | 22 | Every review gets the package, the brief and the opening lines; the route goes up, never down | pr | `node scripts/kit/review-package.mjs --route` · `never down` · `the three opening lines when the PR has them` |
@@ -145,9 +145,9 @@ specs, ADRs and tests point to them. Texts for an app in them stay: an app that 
 | 27 | No timer, token or credential work | core | `no timer, token or credential work` |
 | 28 | Built follows from the AC coverage; a work issue is closed by the PR; no status PR | pr | `gebouwd` · `completes a work issue` · `There is no separate status PR` |
 | 29 | Every "let op" line of trend and `leespad` in the PR and to the owner; unknown is unknown | pr | `pnpm metrics --trend and pnpm reading-path` · `"let op"` · `onbekend` |
-| 30 | The PR table and the `## Retro` block at the end of the session, from the script | pr | `pnpm metrics --pr-tabel --branch <branch>` · `node scripts/kit/retro.mjs --branch <branch>` · `not from memory` · `[fill in]` |
+| 30 | The PR table and the `## Retro` block at the end of the session, from the script | pr | `pnpm metrics --pr-table --branch <branch>` · `node scripts/kit/retro.mjs --branch <branch>` · `not from memory` · `[fill in]` |
 | 31 | A PR that never lands stops after CI, with lesson step and retro, and reports PR, SHA and rounds | pr | `never lands` · `keep the draft` |
-| 32 | Who lands: owner path, spec status, ultra, full with changed behavior, also after a yes on the card; notify and wait | landing | `node scripts/kit/facts.mjs pad <pad>` · `merge eigenaar` · `notify them and wait` |
+| 32 | Who lands: owner path, spec status, ultra, full with changed behavior, also after a yes on the card; notify and wait | landing | `node scripts/kit/facts.mjs path <path>` · `merge owner` · `notify them and wait` |
 | 33 | What the script refuses about the route, and what it does not see | landing | `does not see` · `ultra minimum` · `lower than the reviewed route` |
 | 34 | A fresh reviewer approved exactly the head; approval with a reservation is the owner's | landing | `approved exactly the head` · `onder voorbehoud van runnerchecks` |
 | 35 | Bot threads answered, nobody closes one; a thread of a human is the owner's | landing | `pnpm pr:reply <nr> <id> <body-file>` · `Nobody closes a thread` · `opened by a human` |
@@ -307,7 +307,7 @@ The tests on text check structure and key words; the literal blocks are compared
 - **Checks:** `INSTRUCTIONS` in `scripts/kit/recipe-role-gate.mjs:22` reads every `.md` below `.claude/skills/` (AC-19). That check uses the role gate, so the files of the app get the guard instead (AC-14). `.kit/starter.json`: one `trees`
   entry with four paths in `exclude`; class `kit` already covers them through `.claude/**`. No change in `.claude/gates.json` or `.kit/floor.json` (AC-20).
 - **Rights.** Of the six patterns in `allowed-tools`, `facts.mjs` and `pr:verify` are in `allow` of `.claude/settings.json`, and `pnpm reading-path` (two patterns) runs in the sandbox, which asks nothing. `pnpm metrics --trend` and
-  `pnpm metrics --pr-tabel` run outside the sandbox and are not in `allow`: a local session can ask once for each per delivery. That is accepted; no allow rule is added. `pr:create`, `retro.mjs` and `pr:log` are as today.
+  `pnpm metrics --pr-table` run outside the sandbox and are not in `allow`: a local session can ask once for each per delivery. That is accepted; no allow rule is added. `pr:create`, `retro.mjs` and `pr:log` are as today.
   The app asks for `pnpm pr:merge`, `git merge` and `git worktree` as it does now.
 - **Credit:** `plugins/sources.json`: `deliver` under `superpowers` (`skills/finishing-a-development-branch`) and `supermatt` (`skills/ship-pr`, `skills/pr`), both `pattern`. Taken as ideas: never-committed files, green only on the
   exact head, a missing check is not green, one small drawing. The skill `pr` copies its drawings almost word for word from `show-me` (Humanlayer, MIT). We take no text or example from it, only the

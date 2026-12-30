@@ -6,7 +6,7 @@ import { APP_PAYMENTS } from '../rails/app-path-table-kit.ts';
 import { fresh, object } from '../rails/path-table-kit.ts';
 import { run, copyKit, newDir, write } from './app-path-table-fixture.ts';
 
-// app-padtabel/AC-11 (and AC-5 for the CLI): `node scripts/kit/codeowners.mjs [--schrijf]` reads `.claude/gates.json` and,
+// app-padtabel/AC-11 (and AC-5 for the CLI): `node scripts/kit/codeowners.mjs [--write]` reads `.claude/gates.json` and,
 // if it exists, `.claude/gates.app.json` from its own repo directory. The CLI therefore runs in a copy of the kit in a
 // fixture directory.
 const dirs: string[] = [];
@@ -35,11 +35,11 @@ function expected(app: { paden: object }): string {
   return codeownersText(together, OWNER);
 }
 
-describe('app-padtabel/AC-11 codeowners.mjs --schrijf with an app file', () => {
-  test('app-padtabel/AC-11: --schrijf writes the app row, with the owner, to .github/CODEOWNERS', () => {
+describe('app-padtabel/AC-11 codeowners.mjs --write with an app file', () => {
+  test('app-padtabel/AC-11: --write writes the app row, with the owner, to .github/CODEOWNERS', () => {
     const dir = fixture(APP_PAYMENTS);
 
-    const out = cli(dir, '--schrijf');
+    const out = cli(dir, '--write');
 
     expect(out.status).toBe(0);
     expect(read(dir)).toBe(expected(APP_PAYMENTS));
@@ -52,7 +52,7 @@ describe('app-padtabel/AC-11 codeowners.mjs --schrijf with an app file', () => {
 
   test('app-padtabel/AC-11: the app row comes after the template rows and has the owner', () => {
     const dir = fixture(APP_PAYMENTS);
-    cli(dir, '--schrijf');
+    cli(dir, '--write');
     const lines = read(dir).split('\n');
     const index = lines.findIndex((line) => /^\/payments\/\s+@bram$/.test(line));
 
@@ -63,7 +63,7 @@ describe('app-padtabel/AC-11 codeowners.mjs --schrijf with an app file', () => {
   test('app-padtabel/AC-11: the header names .claude/gates.app.json, with and without an app file', () => {
     for (const app of [APP_PAYMENTS, undefined]) {
       const dir = fixture(app);
-      cli(dir, '--schrijf');
+      cli(dir, '--write');
       const heading = read(dir)
         .split('\n')
         .filter((line) => line.startsWith('#'))
@@ -73,7 +73,7 @@ describe('app-padtabel/AC-11 codeowners.mjs --schrijf with an app file', () => {
     }
   });
 
-  test('app-padtabel/AC-11: without --schrijf the same text goes to stdout and .github/CODEOWNERS stays untouched', () => {
+  test('app-padtabel/AC-11: without --write the same text goes to stdout and .github/CODEOWNERS stays untouched', () => {
     const dir = fixture(APP_PAYMENTS);
 
     const out = cli(dir);
@@ -87,7 +87,7 @@ describe('app-padtabel/AC-11 codeowners.mjs --schrijf with an app file', () => {
     const app = { paden: { 'payments/**': { besluit: 'agent' } } };
     const dir = fixture(app);
 
-    cli(dir, '--schrijf');
+    cli(dir, '--write');
 
     expect(
       read(dir)
@@ -104,13 +104,13 @@ describe('app-padtabel/AC-11 codeowners.mjs --schrijf with an app file', () => {
   test('app-padtabel/AC-11: an app file without paden makes the CLI fail (no silent ignoring)', () => {
     const dir = fixture('{}');
 
-    expect(cli(dir, '--schrijf').status).not.toBe(0);
+    expect(cli(dir, '--write').status).not.toBe(0);
   });
 
   test('app-padtabel/AC-11: invalid JSON in the app file makes the CLI fail', () => {
     const dir = fixture('{kapot');
 
-    expect(cli(dir, '--schrijf').status).not.toBe(0);
+    expect(cli(dir, '--write').status).not.toBe(0);
   });
 });
 

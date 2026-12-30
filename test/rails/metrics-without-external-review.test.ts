@@ -8,7 +8,7 @@ import { expectAbsent } from '../support/absence.ts';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 import { branch, cli, fixture, field, type Fixture } from './metrics-semantics-kit.ts';
 
-// agent-samenvoegen/AC-11: the metrics no longer count findings of an external review service, not in `--pr-tabel`
+// agent-samenvoegen/AC-11: the metrics no longer count findings of an external review service, not in `--pr-table`
 // and not in `--trend`; the other measures stay. The search word is composed, so that a search for the
 // word does not find this file.
 const NAME = ['co', 'dex'].join('');
@@ -59,12 +59,12 @@ function prTable(extra: string[]) {
   const lines = events.map((r) => JSON.stringify({ s: 'sessie', b: BRANCH, a: 'hoofdsessie', ...r }));
   writeFileSync(path.join(f.storage, 'sessie.jsonl'), lines.join('\n') + '\n');
   branch(f, BRANCH);
-  const result = cli(f, ['--pr-tabel', ...extra, '--branch', BRANCH]);
+  const result = cli(f, ['--pr-table', ...extra, '--branch', BRANCH]);
   expect(result.status).toBe(0);
   return result.stdout;
 }
 
-describe('meting without external review: --pr-tabel', () => {
+describe('meting without external review: --pr-table', () => {
   // CHANGED (spec agents-leveren, PR-1): the table got the rows per role (AC-4); hence seven instead of five.
   test('the table has exactly the seven other key metrics and no row for the external review service', () => {
     const out = prTable([]);

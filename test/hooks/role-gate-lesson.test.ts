@@ -8,7 +8,7 @@ import { onlyReplacedIssue } from '../support/replaced-issue.ts';
 // `gh issue create --repo <template.repository> --label leerpunt …`; every other form is ask (with a reason), every
 // subagent gets deny on `gh issue create` and on writing `gh issue` commands. Shape as test/hooks/role-gate.test.ts.
 // CHANGED (template-repo, R-TEST-02: the spec names this file): the target is `template.repository` in gates.json, in
-// the template and in an app; formerly `onderhoud.repository`, in an app the constant TEMPLATE_REPOSITORY, which is
+// the template and in an app; formerly `maintenance.repository`, in an app the constant TEMPLATE_REPOSITORY, which is
 // withdrawn.
 // CHANGED (issue-leerpunt/AC-1, R-TEST-02): a lesson is filed with `pnpm issue:lesson`; every `gh issue` read and lesson
 // form is refused for every role. The cases about flags, wrappers and aliases stay as proof that none of them gets through.
@@ -312,12 +312,12 @@ describe('lesson form: empty words and a bare - before the subcommand', () => {
   });
 });
 
-// Issue #317: the gates.json of an app has no `onderhoud`; the lesson form must then keep working with
+// Issue #317: the gates.json of an app has no `maintenance`; the lesson form must then keep working with
 // `template.repository` as target (leerlus AC-5/AC-6, ADR 0059; template-repo AC-3).
-// CHANGED (old-app-route-removed, ADR 0133): the test builds that file itself (the real one without the key `onderhoud`)
+// CHANGED (old-app-route-removed, ADR 0133): the test builds that file itself (the real one without the key `maintenance`)
 // instead of taking it from app:init, which is gone.
 describe('an app: gates.json without onderhoud', () => {
-  const appConfig = loadConfig(gatesWith({ onderhoud: undefined }));
+  const appConfig = loadConfig(gatesWith({ maintenance: undefined }));
   const appCtx = () => ({ ...ctx(), config: appConfig });
   const appVerdict = (payload: unknown): Verdict => {
     const decision = decide(payload, appCtx());
@@ -341,14 +341,14 @@ describe('an app: gates.json without onderhoud', () => {
   });
 });
 
-// CHANGED (template-repo AC-3): no longer `onderhoud.repository` but `template.repository` sets the target.
+// CHANGED (template-repo AC-3): no longer `maintenance.repository` but `template.repository` sets the target.
 // CHANGED (issue-leerpunt/AC-1): the gate releases no target any more; the script reads `template.repository`
 // (test/scripts/issue-lesson.test.ts) and the reviewer's lesson read follows it (template-repo-role-gate.test.ts).
 describe('template.repository opens no gh issue form', () => {
   const forkConfig = loadConfig(
     JSON.stringify({
       ...object(JSON.parse(readFileSync('.claude/gates.json', 'utf8'))),
-      onderhoud: { repository: 'someone/maintenance' },
+      maintenance: { repository: 'someone/maintenance' },
       template: { repository: 'someone/fork' },
     }),
   );

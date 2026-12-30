@@ -14,7 +14,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 // hook (anchor set) from the anchor, read with verification (AC-7, AC-8); outside one from the same commit as
 // gates.json, and only when gates.json comes from the worktree does the app file come from the worktree too (Design,
 // Readers). Remotes and network play no part.
-const ROLE_GATE_SCRIPT = path.join(process.cwd(), 'rails/hooks/rolhek.mjs');
+const ROLE_GATE_SCRIPT = path.join(process.cwd(), 'rails/hooks/role-gate.mjs');
 const APP = '.claude/gates.app.json';
 const dirs: string[] = [];
 

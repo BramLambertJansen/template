@@ -30,22 +30,22 @@ const reference = (): string => read('docs/app-reference.md');
 // CHANGED (old-app-route-removed, ADR 0133): the cases on 5.1 and 6.2 of docs/operations/template-app.md left with
 // koppel, repo-instellingen and that page.
 describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of the command blocks', () => {
-  test('nieuwe-app-script/AC-15 7.1 names poorten (--env) and the result file, no longer cp or ss', () => {
+  test('nieuwe-app-script/AC-15 7.1 names ports (--env) and the result file, no longer cp or ss', () => {
     // CHANGED (english-conversion-docs/AC-24): was '### 7.1 Poorten en `.env.local`'
     const text = section(playbook, '### 7.1 Ports and `.env.local`');
     expect(text, '7.1 exists').not.toBe('');
-    expect(text).toContain('new-app.mjs poorten');
+    expect(text).toContain('new-app.mjs ports');
     expect(text).toContain('--env');
-    expect(text).toContain('.template/nieuwe-app-poorten.json');
+    expect(text).toContain('.template/new-app-ports.json');
     expect(text).not.toContain('cp -n .env.example');
     expect(text).not.toContain('ss -ltnH');
   });
 
-  test('nieuwe-app-script/AC-15 phase 8 names db-bewijs and the result file, no longer the psql table', () => {
+  test('nieuwe-app-script/AC-15 phase 8 names db-proof and the result file, no longer the psql table', () => {
     const text = section(playbook, '## Fase 8 — Migraties en databasebewijs');
     expect(text, 'phase 8 exists').not.toBe('');
-    expect(text).toContain('new-app.mjs db-bewijs');
-    expect(text).toContain('.template/nieuwe-app-db-bewijs.json');
+    expect(text).toContain('new-app.mjs db-proof');
+    expect(text).toContain('.template/new-app-db-proof.json');
     expect(text).not.toContain('psql "$M"');
   });
 
@@ -53,7 +53,7 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
     const begin = playbook.search(/^- \*\*Freshness\.\*\*/m); // CHANGED (english-conversion-docs/AC-24): was /versheid/i
     expect(begin, 'the playbook names the freshness rule').toBeGreaterThanOrEqual(0);
     const window = playbook.slice(begin, begin + 1200);
-    for (const word of ['`head`', 'git rev-parse HEAD', '`tijd`', 'SETUP-PROGRESS.md'])
+    for (const word of ['`head`', 'git rev-parse HEAD', '`time`', 'SETUP-PROGRESS.md'])
       expect(window, `the freshness rule names ${word}`).toContain(word);
   });
 
@@ -69,13 +69,13 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
   });
 
   test('nieuwe-app-script/AC-15 the Windows call via wsl.exe -d <distro> -- bash -lc "cd ~/… && …new-app.mjs…" is in it', () => {
-    expect(playbook).toMatch(/wsl\.exe -d <distro> -- bash -lc "cd ~\/[^"\n]*nieuwe-app\.mjs[^"\n]*"/);
+    expect(playbook).toMatch(/wsl\.exe -d <distro> -- bash -lc "cd ~\/[^"\n]*new-app\.mjs[^"\n]*"/);
   });
 
-  test('nieuwe-app-script/AC-15 the hard rule about .env.local names poorten --env and no longer cp or "does not name them"', () => {
+  test('nieuwe-app-script/AC-15 the hard rule about .env.local names ports --env and no longer cp or "does not name them"', () => {
     const line = /^- \*\*`\.env\.local`[\s\S]*?(?=^- \*\*)/m.exec(playbook)?.[0] ?? '';
     expect(line, 'the hard rule about .env.local exists').not.toBe('');
-    expect(line).toContain('node ~/setup/new-app.mjs poorten --env'); // CHANGED (plan §9 candidate 14): the app does not hold the script
+    expect(line).toContain('node ~/setup/new-app.mjs ports --env'); // CHANGED (plan §9 candidate 14): the app does not hold the script
     expect(line).not.toContain('`cp`');
     expect(playbook).not.toContain('noemt ze niet');
     expect(playbook).not.toContain('does not name them'); // CHANGED (english-conversion-docs/AC-24): English equivalent

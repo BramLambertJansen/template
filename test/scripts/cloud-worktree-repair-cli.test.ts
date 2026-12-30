@@ -92,7 +92,7 @@ function fixture(): Fixture {
 }
 
 /** `remote` sets `CLAUDE_CODE_REMOTE` explicitly; `undefined` removes it from the environment. */
-function run(setup: Fixture, remote: 'true' | undefined, args: string[] = ['--zonder-werkmap']) {
+function run(setup: Fixture, remote: 'true' | undefined, args: string[] = ['--without-worktree']) {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     ...GIT_ENV,
@@ -109,7 +109,7 @@ afterEach(() => {
   for (const root of ROOTS.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-describe('pr:verify --zonder-werkmap as a subprocess', () => {
+describe('pr:verify --without-worktree as a subprocess', () => {
   test.each([
     { name: 'green checks', check: { status: 'completed', conclusion: 'success' } },
     { name: 'running checks', check: { status: 'in_progress', conclusion: null } },
@@ -141,13 +141,13 @@ describe('pr:verify --zonder-werkmap as a subprocess', () => {
     expect(result.output).not.toContain('Working tree holds blocking changes');
   });
 
-  test('cloud-werkmap-herstel/AC-8 (c): without CLAUDE_CODE_REMOTE --zonder-werkmap gives the cloud notice and exit 1', () => {
+  test('cloud-werkmap-herstel/AC-8 (c): without CLAUDE_CODE_REMOTE --without-worktree gives the cloud notice and exit 1', () => {
     const setup = fixture();
 
     const result = run(setup, undefined);
 
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain('--zonder-werkmap works only in a cloud session (CLAUDE_CODE_REMOTE=true)');
+    expect(result.stderr).toContain('--without-worktree works only in a cloud session (CLAUDE_CODE_REMOTE=true)');
     expect(result.stdout).not.toContain('gate:fast');
   });
 

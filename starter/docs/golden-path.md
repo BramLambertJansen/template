@@ -119,7 +119,7 @@ or queue the work for a background job. A partner call is not possible from the 
 Follow the skill `new-integration`: classify the integration on six properties, write an app ADR that names the partner
 and a spec with the section "Integration". Building blocks: registry and switch (`pnpm integration:switch`), the outbound
 client with timeout, retries and schema check (`src/core/api/outbound`), secrets in env with `secret()`, and
-`definePartnerRoute` with `rateLimit: 'duur'`. Add a contract test (`describeContract`) per integration.
+`definePartnerRoute` with `rateLimit: 'expensive'`. Add a contract test (`describeContract`) per integration.
 Without `write` the client only reads (a `POST` with `onlyReads: true`); `path` is a literal type, `appEnv` that of the process.
 
 ## Files

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { gitFixtureEnv } from '../support/git-env.ts';
 
 // Proposed spec ci-bewijs/AC-8 (issue #1310): when the PR is merged, `pr:verify` stops early in both paths (normal and
-// `--zonder-werkmap`) with a message that says the PR is merged, names the merge SHA and says to start new work from
+// `--without-worktree`) with a message that says the PR is merged, names the merge SHA and says to start new work from
 // `origin/main`. The merged check comes before the head/branch comparison. A closed, not merged PR and a head or branch
 // mismatch keep the existing "wijkt af" message.
 const CLI = path.resolve(import.meta.dirname, '../../scripts/kit/pr-verify.mjs');
@@ -102,7 +102,7 @@ function fixture(): Fixture {
 function run(setup: Fixture, args: string[]) {
   const env: NodeJS.ProcessEnv = { ...process.env, ...GIT_ENV, PATH: `${setup.bin}:${process.env['PATH'] ?? ''}` };
   delete env['CLAUDE_CODE_REMOTE'];
-  if (args.includes('--zonder-werkmap')) env['CLAUDE_CODE_REMOTE'] = 'true';
+  if (args.includes('--without-worktree')) env['CLAUDE_CODE_REMOTE'] = 'true';
   const result = spawnSync(process.execPath, [CLI, '329', ...args], { cwd: setup.root, encoding: 'utf8', env });
   expect(result.error).toBeUndefined();
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
@@ -114,7 +114,7 @@ afterEach(() => {
 
 const PATHS: { name: string; args: string[]; mismatch: string }[] = [
   { name: 'normal path', args: [], mismatch: MISMATCH },
-  { name: '--zonder-werkmap', args: ['--zonder-werkmap'], mismatch: MISMATCH_NO_WORKTREE },
+  { name: '--without-worktree', args: ['--without-worktree'], mismatch: MISMATCH_NO_WORKTREE },
 ];
 
 describe.each(PATHS)('pr:verify, $name', ({ args, mismatch }) => {

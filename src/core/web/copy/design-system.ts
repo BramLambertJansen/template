@@ -4,16 +4,16 @@ export const designSystemTexts = {
   // Spec design-system: the page title; the example texts are with the catalogue.
   designSystem: { title: 'Design system' },
   // Spec schillen: the shell switch on /design-system ("Shells" tab) and the example navigation in the chosen shell.
-  schillen: {
-    schilLabel: 'Shell',
+  shells: {
+    shellLabel: 'Shell',
     sidebar: 'Sidebar',
     topbalk: 'Topbar',
     itemsLabel: 'Number of navigation items',
     items3: '3 items',
     items9: '9 items',
-    gewoneNavigatie: 'Normal navigation',
-    voorbeeld: {
-      schillen: 'Shells',
+    normalNavigation: 'Normal navigation',
+    example: {
+      shells: 'Shells',
       basis: 'Basics',
       acties: 'Actions',
       formulieren: 'Forms',

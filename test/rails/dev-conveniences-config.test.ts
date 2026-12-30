@@ -40,9 +40,9 @@ function lefthookSection(name: string): string {
 }
 
 test('Notification hook points to the melding stub with a short timeout', () => {
-  const message = commandHooks('Notification').find((hook) => hook.command.includes('melding.mjs'));
+  const message = commandHooks('Notification').find((hook) => hook.command.includes('notification.mjs'));
 
-  expect(message?.command).toBe('node "$CLAUDE_PROJECT_DIR/.claude/hooks/melding.mjs"');
+  expect(message?.command).toBe('node "$CLAUDE_PROJECT_DIR/.claude/hooks/notification.mjs"');
   expect(typeof message?.timeout).toBe('number');
   expect(Number(message?.timeout)).toBeLessThanOrEqual(10);
 });
@@ -50,19 +50,22 @@ test('Notification hook points to the melding stub with a short timeout', () => 
 test('statusLine points to the statusregel stub', () => {
   expect(settings()['statusLine']).toStrictEqual({
     type: 'command',
-    command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/statusregel.mjs"',
+    command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/status-line.mjs"',
   });
 });
 
-test.each(['melding', 'statusregel'])('stub .claude/hooks/%s.mjs loads the main version via laden.mjs', (name) => {
-  const stub = `.claude/hooks/${name}.mjs`;
+test.each(['notification', 'status-line'])(
+  'stub .claude/hooks/%s.mjs loads the main version via loader.mjs',
+  (name) => {
+    const stub = `.claude/hooks/${name}.mjs`;
 
-  expect(existsSync(stub)).toBe(true);
-  const text = readFileSync(stub, 'utf8');
-  expect(text).toContain("import { draai } from './laden.mjs';");
-  expect(text).toContain(`draai('${name}', false);`);
-  expect(existsSync(`rails/hooks/${name}.mjs`)).toBe(true);
-});
+    expect(existsSync(stub)).toBe(true);
+    const text = readFileSync(stub, 'utf8');
+    expect(text).toContain("import { run } from './loader.mjs';");
+    expect(text).toContain(`run('${name}', false);`);
+    expect(existsSync(`rails/hooks/${name}.mjs`)).toBe(true);
+  },
+);
 
 test('lefthook: commit-msg checks the message with the script', () => {
   expect(lefthookSection('commit-msg')).toContain('node scripts/kit/commit-msg.mjs {1}');
@@ -102,7 +105,7 @@ const WITHOUT_MISE: Record<string, string> = {
   'pre-commit/format': 'pnpm exec prettier: no kit script, no pre-check',
   'pre-commit/lint': 'pnpm exec eslint: no kit script, no pre-check',
   'commit-msg/conventional-commit': 'scripts/kit/commit-msg.mjs loads only node: modules',
-  'pre-push/main-achterstand': 'scripts/kit/behind-main.mjs loads only node: modules',
+  'pre-push/behind-main': 'scripts/kit/behind-main.mjs loads only node: modules',
 };
 
 describe('lesson #1087: lefthook jobs with pnpm or node run via mise exec', () => {
@@ -121,7 +124,7 @@ describe('lesson #1087: lefthook jobs with pnpm or node run via mise exec', () =
     expect(without.filter((key) => WITHOUT_MISE[key] === undefined)).toStrictEqual([]);
   });
 
-  test.each(['commit-msg', 'main-achterstand'])('exception scripts/kit/%s.mjs loads only node: modules', (name) => {
+  test.each(['commit-msg', 'behind-main'])('exception scripts/kit/%s.mjs loads only node: modules', (name) => {
     const imports = [...readFileSync(`scripts/kit/${name}.mjs`, 'utf8').matchAll(/^import .* from '([^']+)';/gm)];
 
     expect(imports.map((m) => m[1]).filter((source) => !source?.startsWith('node:'))).toStrictEqual([]);

@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 
-// template-update PR 2, AC-7: the target `gen-volgorde` of scripts/runner.sh renames the migrations the helper script
+// template-update PR 2, AC-7: the target `gen-order` of scripts/runner.sh renames the migrations the helper script
 // names in the temporary input directory, never in the worktree, and does not trust the lines of the helper script.
 // The real runner.sh runs in a fixture repo with a simulated docker (like test/scripts/runner-inputs.test.ts) and a
 // simulated helper script that prints fixed lines (fixture/regels.txt) or fails. The real build with dbmate does not
@@ -51,7 +51,7 @@ function write(dir: string, name: string, content: string): void {
 }
 
 function fixture(lines?: string): string {
-  const dir = mkdtempSync(path.join(tmpdir(), 'runner-gen-volgorde-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'runner-gen-order-'));
   dirs.push(dir);
   write(dir, 'scripts/runner.sh', script);
   write(dir, 'scripts/kit/migration-order.mjs', HELPER_SCRIPT);
@@ -72,7 +72,7 @@ function fixture(lines?: string): string {
 
 function run(dir: string, target: string, extra: Readonly<Record<string, string>> = {}) {
   // Only fixture code and a Docker stub: no real runner override or Docker call.
-  return spawnSync('bash', ['scripts/runner.sh', target, '--sta-wijzigingen-toe'], {
+  return spawnSync('bash', ['scripts/runner.sh', target, '--allow-changes'], {
     cwd: dir,
     encoding: 'utf8',
     timeout: 30_000,
@@ -96,10 +96,10 @@ function inWorktree(dir: string): string[] {
   return readdirSync(path.join(dir, 'db/migrations')).toSorted();
 }
 
-test('template-update/AC-7: gen-volgorde renames the named migration in the input directory and leaves the worktree alone', () => {
+test('template-update/AC-7: gen-order renames the named migration in the input directory and leaves the worktree alone', () => {
   const dir = fixture(`${EARLY} ${RENAMED}\n`);
 
-  const result = run(dir, 'gen-volgorde');
+  const result = run(dir, 'gen-order');
 
   expect(result.stderr).toBe('');
   expect(result.status).toBe(0);
@@ -118,10 +118,10 @@ test('template-update/AC-7: gen renames nothing, even if the helper script would
   expect(inContainer(dir)).toStrictEqual([EARLY, BASE]);
 });
 
-test('template-update/AC-7: gen-volgorde does not pass the environment of the caller to the helper script', () => {
+test('template-update/AC-7: gen-order does not pass the environment of the caller to the helper script', () => {
   const dir = fixture(`${EARLY} ${RENAMED}\n`);
 
-  const result = run(dir, 'gen-volgorde', { NODE_OPTIONS: '--no-warnings' });
+  const result = run(dir, 'gen-order', { NODE_OPTIONS: '--no-warnings' });
 
   expect(result.stderr).toBe('');
   expect(result.status).toBe(0);
@@ -140,22 +140,22 @@ test.each([
   { testCase: 'a target that already exists', lines: `${EARLY} ${BASE}\n` },
   { testCase: 'the same source twice', lines: `${EARLY} ${RENAMED}\n${EARLY} 20261009000002_vroeg.sql\n` },
   { testCase: 'no lines', lines: '' },
-])('template-update/AC-7: gen-volgorde stops at $testCase, before the container', ({ lines }) => {
+])('template-update/AC-7: gen-order stops at $testCase, before the container', ({ lines }) => {
   const dir = fixture(lines);
 
-  const result = run(dir, 'gen-volgorde');
+  const result = run(dir, 'gen-order');
 
   expect(result.status).toBe(1);
-  expect(result.stderr).toContain('gen-volgorde');
+  expect(result.stderr).toContain('gen-order');
   expect(inContainer(dir)).toBeUndefined();
   expect(inWorktree(dir)).toStrictEqual([EARLY, BASE]);
 });
 
-test('template-update/AC-7: gen-volgorde stops when the helper script fails, before the container', () => {
+test('template-update/AC-7: gen-order stops when the helper script fails, before the container', () => {
   const dir = fixture(`${EARLY} ${RENAMED}\n`);
   write(dir, 'fixture/faalt', '');
 
-  const result = run(dir, 'gen-volgorde');
+  const result = run(dir, 'gen-order');
 
   expect(result.status).toBe(1);
   expect(result.stderr).toContain('scripts/kit/migration-order.mjs failed');

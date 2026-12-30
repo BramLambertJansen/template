@@ -88,7 +88,7 @@ describe('ci-in-delen/AC-2: the two halves of test:unit', () => {
 });
 
 describe('ci-in-delen/AC-3 and AC-4: local and with an unknown shard', () => {
-  test('ci-in-delen/AC-3 without --deel no shard choice; with a shard the closing line names that shard', async () => {
+  test('ci-in-delen/AC-3 without --shard no shard choice; with a shard the closing line names that shard', async () => {
     expect(partFromArgs([])).toBeNull();
     let text = '';
     const code = await gateFast(
@@ -105,15 +105,15 @@ describe('ci-in-delen/AC-3 and AC-4: local and with an unknown shard', () => {
   test.each([
     ['scripts/kit/gate-fast.mjs', 'gate:fast'],
     ['scripts/kit/check-new-resource.mjs', 'check:new-resource'],
-  ])('ci-in-delen/AC-4 %s --deel bogus: exit code ≠ 0 and the message, without a gate', (script, name) => {
-    const r = spawnSync(process.execPath, [script, '--deel', 'bogus'], { cwd: ROOT, encoding: 'utf8' });
+  ])('ci-in-delen/AC-4 %s --shard bogus: exit code ≠ 0 and the message, without a gate', (script, name) => {
+    const r = spawnSync(process.execPath, [script, '--shard', 'bogus'], { cwd: ROOT, encoding: 'utf8' });
     expect(r.status).not.toBe(0);
     expect(r.stderr).toContain(`✗ ${name}: unknown shard bogus; pick checks, test-1 or test-2`);
     expect(r.stdout).toBe('');
   });
 
-  test('ci-in-delen/AC-4 scripts/kit/gate-fast.mjs --deel bogus: also with little memory exit code ≠ 0, the message and empty stdout', () => {
-    const r = spawnSync(process.execPath, ['scripts/kit/gate-fast.mjs', '--deel', 'bogus'], {
+  test('ci-in-delen/AC-4 scripts/kit/gate-fast.mjs --shard bogus: also with little memory exit code ≠ 0, the message and empty stdout', () => {
+    const r = spawnSync(process.execPath, ['scripts/kit/gate-fast.mjs', '--shard', 'bogus'], {
       cwd: ROOT,
       encoding: 'utf8',
       env: envWith(process.env, { GATE_WEINIG_GEHEUGEN: '1' }), // CHANGED (english-conversion-expand/AC-44)
@@ -150,7 +150,7 @@ describe('ci-in-delen/AC-5 to AC-7: ci.yml', () => {
       expect(block.includes(laneIf)).toBe(id === 'gate-slow-part');
       expectAbsent(id === 'gate-slow-part' ? block.replace(laneIf, '') : block, /^ {4}if:/m, {
         recognizes: ['    if: always()', "    if: github.event_name == 'push'"],
-        allows: ["      - if: matrix.deel == 'checks'", '    needs: gate-fast-part'],
+        allows: ["      - if: matrix.shard == 'checks'", '    needs: gate-fast-part'],
       });
       expectAbsent(CI, /^\s+paths(-ignore)?:/m, {
         recognizes: ['    paths:', '      paths-ignore:'],
@@ -161,24 +161,24 @@ describe('ci-in-delen/AC-5 to AC-7: ci.yml', () => {
 
   // CHANGED (docs-lane/AC-7): the copy takes its shards from the lane; anything but `docs` still runs all three.
   test.each([
-    ['gate-fast-part', /^ {8}deel: \[checks, test-1, test-2\]$/m],
+    ['gate-fast-part', /^ {8}shard: \[checks, test-1, test-2\]$/m],
     [
       'new-resource-part',
-      /^ {8}deel: \$\{\{ fromJSON\(needs\.docs-lane\.outputs\.lane == 'docs' && '\["checks"\]' \|\| '\["checks","test-1","test-2"\]'\) \}\}$/m,
+      /^ {8}shard: \$\{\{ fromJSON\(needs\.docs-lane\.outputs\.lane == 'docs' && '\["checks"\]' \|\| '\["checks","test-1","test-2"\]'\) \}\}$/m,
     ],
   ])('ci-in-delen/AC-6 %s runs exactly the shards checks, test-1 and test-2 with the full history', (id, matrix) => {
     const block = job(id);
     expect(block).toMatch(matrix);
-    expect(block).toContain('--deel "$SHARD"');
+    expect(block).toContain('--shard "$SHARD"');
     expect(block).toMatch(/^ {10}fetch-depth: 0$/m);
-    expect(block).toContain('node scripts/kit/cage.mjs --proef');
+    expect(block).toContain('node scripts/kit/cage.mjs --trial');
   });
 
   test('ci-in-delen/AC-6 build, docs-drift and leespad only in shard checks', () => {
     const block = job('gate-fast-part');
-    expect(block).toMatch(/- if: matrix\.deel == 'checks'\n\s+run: pnpm build\n/);
-    expect(block).toMatch(/- if: matrix\.deel == 'checks'\n\s+run: pnpm check:docs-drift\n/);
-    expect(block).toMatch(/- if: always\(\) && matrix\.deel == 'checks'\n\s+run: pnpm reading-path\n/);
+    expect(block).toMatch(/- if: matrix\.shard == 'checks'\n\s+run: pnpm build\n/);
+    expect(block).toMatch(/- if: matrix\.shard == 'checks'\n\s+run: pnpm check:docs-drift\n/);
+    expect(block).toMatch(/- if: always\(\) && matrix\.shard == 'checks'\n\s+run: pnpm reading-path\n/);
   });
 });
 

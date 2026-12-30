@@ -1,4 +1,4 @@
-// `pnpm db:generate --van-pr <nr>` (lessons #1079 and #1047): the cloud route for the generated schema files. A
+// `pnpm db:generate --from-pr <nr>` (lessons #1079 and #1047): the cloud route for the generated schema files. A
 // cloud session has no docker and so cannot generate db/schema.snapshot.sql, src/api/db/schema.ts and
 // src/core/api/db/schema.ts itself; the red
 // `gate:slow (check:snapshot)` of the PR does print them, between markers with sha256 (scripts/check-snapshot.sh). This script reads
@@ -25,16 +25,16 @@ export const GENERATED = /** @type {const} */ ([
 /** The name of the job in .github/workflows/ci.yml (matrix part check:snapshot of gate-slow-part). */
 export const JOB = 'gate:slow (check:snapshot)';
 const WORKFLOW = '.github/workflows/ci.yml';
-const BEGIN = /^>>> snapshot-van-ci begin (\S+) sha256=([0-9a-f]{64})$/;
-const END = '<<< snapshot-van-ci eind ';
-const B64 = 'snapshot-van-ci b64';
+const BEGIN = /^>>> snapshot-from-ci begin (\S+) sha256=([0-9a-f]{64})$/;
+const END = '<<< snapshot-from-ci end ';
+const B64 = 'snapshot-from-ci b64';
 const SEE_LOG = 'read the cause in the job log (main session: pnpm pr:log <nr>)';
 
 /** @typedef {import('./pr-log.mjs').Api} Api */
 /** @typedef {Record<string, string>} Files */
 
 /** The PR number, or an error with the usage line. @param {readonly string[]} args @param {string} [usage] */
-export function parseSnapshotArgs(args, usage = 'pnpm db:generate --van-pr <nummer>') {
+export function parseSnapshotArgs(args, usage = 'pnpm db:generate --from-pr <nummer>') {
   const [number] = args;
   if (args.length !== 1 || !/^[1-9]\d*$/.test(number ?? '')) throw new Error(`Usage: ${usage}`);
   return Number(number);
@@ -44,7 +44,7 @@ export function parseSnapshotArgs(args, usage = 'pnpm db:generate --van-pr <numm
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 
 /**
- * The possible contents of a block. With numbered base64 lines (`snapshot-van-ci b64 <pad> <n> <base64>`) only those lines
+ * The possible contents of a block. With numbered base64 lines (`snapshot-from-ci b64 <pad> <n> <base64>`) only those lines
  * count, in order of number: foreign lines that the Actions log interleaves (stderr, `##[…]`) cannot corrupt it. Without them
  * (a log from before this format) the plain lines, with and without the final newline.
  * @param {readonly string[]} inside @param {string} filePath @returns {string[]}
@@ -211,7 +211,7 @@ function ghExec(endpoint) {
   });
 }
 
-/** Fetches the generated files for the PR from CI and writes them in the working directory (shared by db:generate --van-pr and pr:snapshot). @param {number} number */
+/** Fetches the generated files for the PR from CI and writes them in the working directory (shared by db:generate --from-pr and pr:snapshot). @param {number} number */
 export function fetchAndWrite(number) {
   const root = process.cwd();
   const repository = repositoryName(gitText(root, ['config', '--get', 'remote.origin.url'])?.trim() ?? '');
@@ -231,6 +231,6 @@ if (import.meta.main)
   try {
     fetchAndWrite(parseSnapshotArgs(process.argv.slice(2)));
   } catch (error) {
-    console.error(`✗ db:generate --van-pr: ${error instanceof Error ? error.message : String(error)}`);
+    console.error(`✗ db:generate --from-pr: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   }

@@ -39,7 +39,7 @@ const NO_CHECKS = '✗ ruleset-controle: .claude/decisions.json: requiredChecks 
 const USAGE = 'Usage: node scripts/kit/ruleset-check.mjs';
 
 // The spec names docs/app-reference.md for the repairs that named docs/new-app.md, not the place in that page.
-const PAGE = String.raw`\(docs/app-naslag\.md(, [^)]+)?\)`;
+const PAGE = String.raw`\(docs/app-reference\.md(, [^)]+)?\)`;
 const RERUN = `the owner runs scripts/github-ruleset.sh ${REPO} again `;
 const READ_REPAIR =
   'check that gh is installed, gh auth status and your admin access to the repo, then run again; if it persists, ask the owner';

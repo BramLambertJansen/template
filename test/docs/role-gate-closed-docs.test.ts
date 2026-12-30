@@ -6,7 +6,7 @@ import { expectAbsent } from '../support/absence';
 // Spec rolhek-dicht AC-2 and AC-5: the timeout of the role gate stays 10 s, the loader's comment names closed on failure
 // and ENVIRONMENT mirrors the minimum version. The tests that only pinned a wording in the rulebook or the agent-doorloop
 // are gone (refactor plan step 3b, R-TEST-02).
-const ROLE_GATE = '.claude/hooks/rolhek.mjs';
+const ROLE_GATE = '.claude/hooks/role-gate.mjs';
 
 function child(value: unknown, key: string): unknown {
   if (typeof value !== 'object' || value === null) return undefined;
@@ -40,9 +40,9 @@ describe('rolhek-dicht/AC-2: timeout', () => {
 });
 
 describe('rolhek-dicht/AC-5: docs', () => {
-  test('rolhek-dicht/AC-5: laden.mjs names onFailure "block" at the timeout and no longer fail-open', () => {
-    const load = readFileSync('.claude/hooks/laden.mjs', 'utf8');
-    // CHANGED (english-conversion-comments/AC-17): the JSDoc of laden.mjs is English, "timeout van 10 s" became "timeout of 10 s"
+  test('rolhek-dicht/AC-5: loader.mjs names onFailure "block" at the timeout and no longer fail-open', () => {
+    const load = readFileSync('.claude/hooks/loader.mjs', 'utf8');
+    // CHANGED (english-conversion-comments/AC-17): the JSDoc of loader.mjs is English, "timeout van 10 s" became "timeout of 10 s"
     const block = load.split('/**').find((piece) => piece.includes('timeout of 10 s'));
 
     expect(block).toBeDefined();

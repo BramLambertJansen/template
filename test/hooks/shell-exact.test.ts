@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { parseCommands, tokensBoth } from '../../rails/hooks/lib/shell.mjs';
 import { readExactly } from '../../rails/hooks/lib/shell-exact.mjs';
 import { inKooi } from '../../scripts/kit/cage.mjs';
-import { vermogen } from '../setup/capability.ts';
+import { capability } from '../setup/capability.ts';
 
 // Spec gate-launchers (docs/template/specs/gate-launchers.md): the exact reader. Every expected value stands here
 // literally. Only the rows of AC-33 run in bash, inside the cage (R-TOOL-03). `⏎` of the spec is `\n` here.
@@ -334,7 +334,7 @@ function bashRuns(rows: readonly Row[]): string[][] {
 
 describe('gate-launchers/AC-33 against real bash (cage)', () => {
   test(`gate-launchers/AC-33 bash runs exactly the markers of each row (${bashVersion})`, (ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+    ctx.skip(capability('cage').missing, capability('cage').message);
     ctx.skip(bashMajor < 5, `bash older than version 5 (${bashVersion})`);
     const found = bashRuns(ROWS);
 

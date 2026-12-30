@@ -1,9 +1,9 @@
 // Issue check for lessons (ADR 0078 point 3, spec leerlus-bewijs AC-5, AC-6, AC-13, AC-20 and AC-22). Runs in the
-// workflow `leerpunt` on `issues` and `issue_comment`, from the default branch, with only `issues: write` and
-// `pull-requests: read`. Sets or removes the labels `leerpunt-onvolledig` and `leerpunt-zonder-bewijs` with one comment
+// workflow `lesson` on `issues` and `issue_comment`, from the default branch, with only `issues: write` and
+// `pull-requests: read`. Sets or removes the labels `lesson-incomplete` and `lesson-without-evidence` with one comment
 // per kind; closes, reopens or edits nothing. Each label and comment marker is also read under its English name (spec
 // english-conversion-names, rule 5 point 7) and is never doubled.
-// Only in the template repo (`onderhoud.repository` in .claude/gates.json). Only `node:` and relative imports.
+// Only in the template repo (`maintenance.repository` in .claude/gates.json). Only `node:` and relative imports.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
@@ -23,20 +23,20 @@ import {
 } from './lesson.mjs';
 
 const ROOT = path.join(import.meta.dirname, '..', '..');
-export const LABEL_INCOMPLETE = 'leerpunt-onvolledig';
-export const LABEL_WITHOUT_EVIDENCE = 'leerpunt-zonder-bewijs';
+export const LABEL_INCOMPLETE = 'lesson-incomplete';
+export const LABEL_WITHOUT_EVIDENCE = 'lesson-without-evidence';
 const BOT = 'github-actions[bot]';
-const MARK = { onvolledig: '<!-- leerpunt-check:onvolledig -->', evidence: '<!-- leerpunt-check:zonder-bewijs -->' };
+const MARK = { incomplete: '<!-- lesson-check:incomplete -->', evidence: '<!-- lesson-check:without-evidence -->' };
 // The other name of each companion label and marker: read, and replaced by the name above, which is the one written.
-const ENGLISH = new Map([
-  [LABEL_INCOMPLETE, 'lesson-incomplete'],
-  [LABEL_WITHOUT_EVIDENCE, 'lesson-without-evidence'],
-  [MARK.onvolledig, '<!-- lesson-check:incomplete -->'],
-  [MARK.evidence, '<!-- lesson-check:without-evidence -->'],
+const DUTCH = new Map([
+  [LABEL_INCOMPLETE, 'leerpunt-onvolledig'],
+  [LABEL_WITHOUT_EVIDENCE, 'leerpunt-zonder-bewijs'],
+  [MARK.incomplete, '<!-- leerpunt-check:onvolledig -->'],
+  [MARK.evidence, '<!-- leerpunt-check:zonder-bewijs -->'],
 ]);
 
 /** Both names of a companion label or marker, the written one first. @param {string} name */
-const bothNames = (name) => [name, ENGLISH.get(name) ?? name];
+const bothNames = (name) => [name, DUTCH.get(name) ?? name];
 
 /** @typedef {{ name: string, action: string, number: number, open: boolean, body: string, labels: string[], reason: string }} Event */
 /** @typedef {{ label: string, on: boolean, comment: string | null, mark: string }} Step */
@@ -85,7 +85,7 @@ export function stepsFor({ errors, verdict, reopened, fields = [] }) {
       label: LABEL_INCOMPLETE,
       on,
       comment: on ? commentIncomplete(errors, fields) : null,
-      mark: MARK.onvolledig,
+      mark: MARK.incomplete,
     });
   }
   if (reopened) out.push({ label: LABEL_WITHOUT_EVIDENCE, on: false, comment: null, mark: MARK.evidence });
@@ -100,7 +100,7 @@ export function stepsFor({ errors, verdict, reopened, fields = [] }) {
 const DUPLICATE = new RegExp(String.raw`^\s*${pairAlternation('ownerComment', 'duplicaat van')} #(\d+)\b`, 'i');
 
 /**
- * Is the REST body of `repos/<repo>/issues/<nr>` a lesson: an issue (no `pull_request`) with the label `leerpunt` or
+ * Is the REST body of `repos/<repo>/issues/<nr>` a lesson: an issue (no `pull_request`) with the label `lesson` or
  * `lesson`?
  * `null` (a 404, or a 410 for a deleted issue) does not exist.
  * @param {unknown} target
@@ -117,7 +117,7 @@ export function isLessonTarget(target) {
  * (AC-22) and not the issue itself.
  * @param {number} number
  * @param {import('./lesson.mjs').Comment[]} comments
- * @param {unknown} accounts `leerpunt.accounts` from .claude/gates.json, not validated
+ * @param {unknown} accounts `lesson.accounts` from .claude/gates.json, not validated
  */
 export function duplicateTargets(number, comments, accounts) {
   const ids = ownerIds(accounts);
@@ -222,7 +222,7 @@ export function maintenanceRepo(text) {
   return typeof repo === 'string' ? repo : null;
 }
 
-/** `leerpunt.accounts` from the text of .claude/gates.json, not validated (AC-22; the pure functions check it). @param {string} text */
+/** `lesson.accounts` from the text of .claude/gates.json, not validated (AC-22; the pure functions check it). @param {string} text */
 function lessonAccounts(text) {
   return fieldOf(fieldOf(dutchGates(JSON.parse(text)), 'leerpunt'), 'accounts');
 }
@@ -311,7 +311,7 @@ function fetchPr(repo) {
 
 /**
  * The verdict on a close: first `judgeClosing` (evidence, outdated, duplicate), then the resolved branch (AC-20).
- * @param {string} repo @param {Event} g @param {unknown} accounts `leerpunt.accounts` from .claude/gates.json (AC-22)
+ * @param {string} repo @param {Event} g @param {unknown} accounts `lesson.accounts` from .claude/gates.json (AC-22)
  */
 async function closingVerdictFor(repo, g, accounts) {
   const source = { ...(await closingSource(repo, g.number)), reason: g.reason, accounts };

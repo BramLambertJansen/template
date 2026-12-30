@@ -74,7 +74,7 @@ function mergeMode(text) {
 }
 
 /**
- * Is origin the repository that the anchor names (`onderhoud.repository`, only in the template)? An app has no such key;
+ * Is origin the repository that the anchor names (`maintenance.repository`, only in the template)? An app has no such key;
  * there the remote decides. An unreadable file counts as no.
  * @param {import('./task-authority.mjs').Authority} authority
  */

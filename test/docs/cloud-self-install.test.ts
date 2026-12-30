@@ -78,7 +78,7 @@ describe('docs of the cloud environment (spec cloud-zelfinstallatie)', () => {
   // ADR 0110: without XDG_RUNTIME_DIR, pnpm 12 puts its store lock in /tmp, which the sandbox may not write.
   // pnpm-sandbox: one install path; the module sets XDG_RUNTIME_DIR (test/scripts/pnpm-install.test.ts), the script calls it.
   test('ADR 0110: cloud-setup.sh installs via scripts/kit/pnpm-install.mjs and no longer sets XDG_RUNTIME_DIR itself', () => {
-    expect(setup).toMatch(/^\s*mise exec -- node scripts\/kit\/pnpm-installeer\.mjs --modus setup --cloud$/m);
+    expect(setup).toMatch(/^\s*mise exec -- node scripts\/kit\/pnpm-install\.mjs --mode setup --cloud$/m);
     expectAbsent(setup, /^\s*(?:export\s+)?XDG_RUNTIME_DIR\b/m, {
       recognizes: ['XDG_RUNTIME_DIR="$(mktemp -d)"', 'export XDG_RUNTIME_DIR', 'export XDG_RUNTIME_DIR=/x'],
       allows: ['tmp="$(mktemp -d)"', '# on install pnpm 12 takes a store lock in $XDG_RUNTIME_DIR'],

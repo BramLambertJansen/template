@@ -24,7 +24,7 @@ const FETCHED_REF = 'refs/check-migrations/template';
 const REPOSITORY = 'main/real';
 
 const APP = { template: { repository: REPOSITORY } };
-const TEMPLATE = { onderhoud: { repository: REPOSITORY }, ...APP };
+const TEMPLATE = { maintenance: { repository: REPOSITORY }, ...APP };
 
 const dropError = (name: string) => errorLine(name, ['drop-or-rename', 4]);
 const orderError = (name: string) =>

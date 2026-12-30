@@ -11,20 +11,20 @@
 # cage) are not fatal: the session also starts without them. See docs/ENVIRONMENT.md.
 set -euo pipefail
 # PATH from before our own change: the final check looks at which node hooks and git hooks find on it.
-PATH_VOOR="$PATH"
+PATH_BEFORE="$PATH"
 cd "$(dirname "$0")/.."
 
 # System packages for the cage, only when they are missing (idempotent). Without root via sudo. Not fatal: the session starts
 # without them, and the cage itself reports that bubblewrap is missing (scripts/kit/cage.mjs).
-pakketten=()
-command -v bwrap >/dev/null || pakketten+=(bubblewrap)
-command -v socat >/dev/null || pakketten+=(socat)
-if ((${#pakketten[@]} > 0)); then
+packages=()
+command -v bwrap >/dev/null || packages+=(bubblewrap)
+command -v socat >/dev/null || packages+=(socat)
+if ((${#packages[@]} > 0)); then
   as_root=()
   [[ "$(id -u)" -eq 0 ]] || as_root=(sudo)
   apt_status=0
   "${as_root[@]}" apt-get update || apt_status=$?
-  ((apt_status != 0)) || "${as_root[@]}" apt-get install -y "${pakketten[@]}" || apt_status=$?
+  ((apt_status != 0)) || "${as_root[@]}" apt-get install -y "${packages[@]}" || apt_status=$?
   if ((apt_status != 0)); then
     printf '! bubblewrap and socat not installed (apt-get exit %s); the cage cannot start\n' "$apt_status" >&2
   fi
@@ -40,8 +40,8 @@ if [[ "$(git rev-parse --is-shallow-repository 2>/dev/null)" == true ]]; then
 fi
 
 # A step that needs the network: on an error a readable diagnosis instead of only the error of the command (set -e).
-netwerk() {
-  local stap="$1"
+network() {
+  local step="$1"
   shift
   "$@" && return 0
   local status=$?
@@ -50,7 +50,7 @@ netwerk() {
   proxy="${proxy#*://}"
   proxy="${proxy##*@}"
   {
-    printf '✗ %s failed (exit %s): probably no network.\n' "$stap" "$status"
+    printf '✗ %s failed (exit %s): probably no network.\n' "$step" "$status"
     printf '  → is network access of the environment set to Trusted (claude.ai/code)? Is the proxy reachable (HTTPS_PROXY=%s)?\n' "$proxy"
     printf '  → see docs/ENVIRONMENT.md, Problemen.\n'
   } >&2
@@ -60,65 +60,65 @@ netwerk() {
 # Fallback for one tool from mise.toml: exactly the version mise would install (mise current reads mise.toml and for
 # pnpm package.json), from a source the proxy lets through, with a check on the content. Then mise link, so that mise exec,
 # the shims and lefthook find the tool as if mise installed it itself.
-TERUGVAL="$HOME/.local/share/mise-terugval"
+FALLBACK="$HOME/.local/share/mise-fallback"
 
 # Compare the content with the checksum file of the source itself; no line or another hash: stop, link nothing.
-controleer_sha256() {
-  local bestand="$1" sums="$2" naam="$3" verwacht
-  verwacht="$(awk -v n="$naam" '$2 == n || $2 == "*" n { print $1; exit }' "$sums")"
-  if [[ -z "$verwacht" ]] || ! printf '%s  %s\n' "$verwacht" "$bestand" | sha256sum -c --status; then
-    printf '✗ checksum of %s does not match or is missing in %s; nothing installed.\n' "$naam" "${sums##*/}" >&2
+check_sha256() {
+  local file="$1" sums="$2" name="$3" expected
+  expected="$(awk -v n="$name" '$2 == n || $2 == "*" n { print $1; exit }' "$sums")"
+  if [[ -z "$expected" ]] || ! printf '%s  %s\n' "$expected" "$file" | sha256sum -c --status; then
+    printf '✗ checksum of %s does not match or is missing in %s; nothing installed.\n' "$name" "${sums##*/}" >&2
     exit 1
   fi
 }
 
 # Fetch the file and the checksum file into a temporary directory and check the content; echoes the path of the file.
-ophalen() {
-  local basis="$1" naam="$2" sums="$3" tmp
+fetch_file() {
+  local base="$1" name="$2" sums="$3" tmp
   tmp="$(mktemp -d)"
-  netwerk "$naam download" curl -fsSL -o "$tmp/$naam" "$basis/$naam"
-  netwerk "$sums download" curl -fsSL -o "$tmp/$sums" "$basis/$sums"
-  controleer_sha256 "$tmp/$naam" "$tmp/$sums" "$naam" >&2
-  printf '%s\n' "$tmp/$naam"
+  network "$name download" curl -fsSL -o "$tmp/$name" "$base/$name"
+  network "$sums download" curl -fsSL -o "$tmp/$sums" "$base/$sums"
+  check_sha256 "$tmp/$name" "$tmp/$sums" "$name" >&2
+  printf '%s\n' "$tmp/$name"
 }
 
 terugval() {
-  local tool="$1" versie doel bestand
-  versie="$(mise current "$tool" 2>/dev/null)"
-  [[ -n "$versie" ]] || { printf '✗ no version for %s in mise.toml\n' "$tool" >&2; exit 1; }
-  doel="$TERUGVAL/$tool-$versie"
-  rm -rf "$doel"
-  mkdir -p "$doel"
+  local tool="$1" version target file
+  version="$(mise current "$tool" 2>/dev/null)"
+  [[ -n "$version" ]] || { printf '✗ no version for %s in mise.toml\n' "$tool" >&2; exit 1; }
+  target="$FALLBACK/$tool-$version"
+  rm -rf "$target"
+  mkdir -p "$target"
   case "$tool" in
     # nodejs.org is on the allowlist; SHASUMS256.txt of the same release.
     node)
-      bestand="$(ophalen "https://nodejs.org/dist/v$versie" "node-v$versie-linux-$arch.tar.gz" SHASUMS256.txt)"
-      tar -xzf "$bestand" -C "$doel" --strip-components=1 ;;
+      file="$(fetch_file "https://nodejs.org/dist/v$version" "node-v$version-linux-$arch.tar.gz" SHASUMS256.txt)"
+      tar -xzf "$file" -C "$target" --strip-components=1 ;;
     # registry.npmjs.org bypasses the proxy; npm checks the integrity (sha512) from the registry.
     pnpm | dbmate)
-      netwerk "$tool $versie via npm" mise exec node -- npm install --global --prefix "$doel" --no-fund --no-audit \
-        "$tool@$versie" ;;
+      network "$tool $version via npm" mise exec node -- npm install --global --prefix "$target" --no-fund --no-audit \
+        "$tool@$version" ;;
     # Release downloads from github.com do pass the proxy, the API does not; checksum file of the same release.
     betterleaks)
-      bestand="$(ophalen "https://github.com/betterleaks/betterleaks/releases/download/v$versie" \
-        "betterleaks_${versie}_linux_$arch.tar.gz" checksums.txt)"
-      tar -xzf "$bestand" -C "$doel" betterleaks ;;
+      file="$(fetch_file "https://github.com/betterleaks/betterleaks/releases/download/v$version" \
+        "betterleaks_${version}_linux_$arch.tar.gz" checksums.txt)"
+      tar -xzf "$file" -C "$target" betterleaks ;;
     osv-scanner)
-      bestand="$(ophalen "https://github.com/google/osv-scanner/releases/download/v$versie" \
+      file="$(fetch_file "https://github.com/google/osv-scanner/releases/download/v$version" \
         "osv-scanner_linux_${arch/x64/amd64}" osv-scanner_SHA256SUMS)"
-      install -m 0755 "$bestand" "$doel/osv-scanner" ;;
+      install -m 0755 "$file" "$target/osv-scanner" ;;
     *) printf '✗ no fallback for %s; add one in scripts/cloud-setup.sh\n' "$tool" >&2; exit 1 ;;
   esac
-  [[ -z "${bestand:-}" ]] || rm -rf "${bestand%/*}"
-  MISE_LOG_LEVEL=error mise link --force "$tool@$versie" "$doel"
-  printf '✓ %s %s via fallback\n' "$tool" "$versie"
+  [[ -z "${file:-}" ]] || rm -rf "${file%/*}"
+  MISE_LOG_LEVEL=error mise link --force "$tool@$version" "$target"
+  printf '✓ %s %s via fallback\n' "$tool" "$version"
 }
 
 # Pre-check from scripts/kit/toolchain.mjs, the same one facts.mjs runs at the start of every session.
-CONTROLE="const { toolchainProblemIn } = await import('./scripts/kit/toolchain.mjs'); "
-CONTROLE+="const probleem = toolchainProblemIn(process.cwd()); "
-CONTROLE+="if (probleem !== null) { console.error(probleem); process.exit(1); } "
-CONTROLE+="console.log('✓ toolchain compleet (scripts/kit/toolchain.mjs)');"
+CHECK="const { toolchainProblemIn } = await import('./scripts/kit/toolchain.mjs'); "
+CHECK+="const problem = toolchainProblemIn(process.cwd()); "
+CHECK+="if (problem !== null) { console.error(problem); process.exit(1); } "
+CHECK+="console.log('✓ toolchain complete (scripts/kit/toolchain.mjs)');"
 
 case "$(uname -m)" in
   x86_64) arch=x64 ;;
@@ -132,7 +132,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 if ! command -v mise >/dev/null; then
   mkdir -p "$HOME/.local/bin"
-  netwerk "fetching mise from github.com" curl -fsSL -o "$HOME/.local/bin/mise" \
+  network "fetching mise from github.com" curl -fsSL -o "$HOME/.local/bin/mise" \
     "https://github.com/jdx/mise/releases/download/$MISE_VERSION/mise-$MISE_VERSION-linux-$arch"
   chmod +x "$HOME/.local/bin/mise"
 fi
@@ -149,19 +149,19 @@ export MISE_EXEC_AUTO_INSTALL=false
 for tool in node pnpm dbmate betterleaks osv-scanner; do
   mise where "$tool" >/dev/null 2>&1 || terugval "$tool"
 done
-ontbreekt="$(mise ls --missing 2>/dev/null)"
-if [[ -n "$ontbreekt" ]]; then
-  printf '✗ tools from mise.toml are missing, also after the fallback:\n%s\n  → see docs/ENVIRONMENT.md, Terugval.\n' "$ontbreekt" >&2
+absent="$(mise ls --missing 2>/dev/null)"
+if [[ -n "$absent" ]]; then
+  printf '✗ tools from mise.toml are missing, also after the fallback:\n%s\n  → see docs/ENVIRONMENT.md, Terugval.\n' "$absent" >&2
   exit 1
 fi
 
 # Route 1: ~/.local/bin/<tool> as a link to the binary that `mise which` gives, not to a mise shim (a shim
 # refuses in a directory with an untrusted mise.toml). In the cloud ~/.local/bin comes before the system node on PATH, also
 # for hooks and git hooks, which start node via PATH. A link that is already right is left alone.
-koppel() {
-  local tool="$1" pad link="$HOME/.local/bin/$1"
-  pad="$(mise which "$tool" 2>/dev/null)" || pad=""
-  if [[ -z "$pad" ]]; then
+link_tool() {
+  local tool="$1" file_path link="$HOME/.local/bin/$1"
+  file_path="$(mise which "$tool" 2>/dev/null)" || file_path=""
+  if [[ -z "$file_path" ]]; then
     printf '! no link ~/.local/bin/%s: mise which %s gave no path\n' "$tool" "$tool" >&2
     return 1
   fi
@@ -169,58 +169,58 @@ koppel() {
     printf '! no link ~/.local/bin/%s: a file is already there\n' "$tool" >&2
     return 1
   fi
-  [[ "$(readlink "$link" 2>/dev/null)" != "$pad" ]] || return 0
-  if ! { mkdir -p "$HOME/.local/bin" && ln -sfn "$pad" "$link"; } 2>/dev/null; then
+  [[ "$(readlink "$link" 2>/dev/null)" != "$file_path" ]] || return 0
+  if ! { mkdir -p "$HOME/.local/bin" && ln -sfn "$file_path" "$link"; } 2>/dev/null; then
     printf '! no link ~/.local/bin/%s: not writable\n' "$tool" >&2
     return 1
   fi
 }
-koppelingen=1
-koppel node || koppelingen=0
-koppel pnpm || koppelingen=0
+links_made=1
+link_tool node || links_made=0
+link_tool pnpm || links_made=0
 pin="$(mise current node 2>/dev/null)" || pin=""
 
 # Routes 2 and 3: the same line in CLAUDE_ENV_FILE (if set) and in ~/.bashrc, for the Bash tool. ~/.local/bin before the
 # shims, so that the link wins there too. Single quotes: $HOME and $PATH are filled in only when loading.
-REGEL='export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"'
-schrijf_regel() {
-  { grep -qxF "$REGEL" "$1" || printf '%s\n' "$REGEL" >>"$1"; } 2>/dev/null
+LINE='export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"'
+write_line() {
+  { grep -qxF "$LINE" "$1" || printf '%s\n' "$LINE" >>"$1"; } 2>/dev/null
 }
-env_bestand=0
+env_file=0
 if [[ -n "${CLAUDE_ENV_FILE:-}" ]]; then
-  if schrijf_regel "$CLAUDE_ENV_FILE"; then
-    env_bestand=1
+  if write_line "$CLAUDE_ENV_FILE"; then
+    env_file=1
   else
     printf '! CLAUDE_ENV_FILE (%s) not writable\n' "$CLAUDE_ENV_FILE" >&2
   fi
 fi
 bashrc=0
-schrijf_regel "$HOME/.bashrc" && bashrc=1
+write_line "$HOME/.bashrc" && bashrc=1
 
 # One installation path for pnpm (spec pnpm-sandbox-installatie): the module puts the store lock of pnpm 12 in its own
 # directory (ADR 0110) and classifies an error itself (network or not, with the line about Trusted), so without the network wrapper.
-mise exec -- node scripts/kit/pnpm-install.mjs --modus setup --cloud
+mise exec -- node scripts/kit/pnpm-install.mjs --mode setup --cloud
 # lefthook has no postinstall (pnpm-workspace.yaml: allowBuilds); the hooks come only from here.
 mise exec -- pnpm exec lefthook install
 # Evidence: the same pre-check as every session (exact Node and pnpm version, node_modules), now right at setup.
-mise exec -- node --input-type=module -e "$CONTROLE"
+mise exec -- node --input-type=module -e "$CHECK"
 
 # Final check: which node do hooks and git hooks find on the PATH from before this script? Route 1 works only when that is the
 # pinned version and both links are in place. Fails only when routes 2 and 3 were not written either.
-gevonden="$( (PATH="$PATH_VOOR" && node --version) 2>/dev/null)" || gevonden=""
-gevonden="${gevonden:-none}"
+found="$( (PATH="$PATH_BEFORE" && node --version) 2>/dev/null)" || found=""
+found="${found:-none}"
 route1=0
-[[ "$koppelingen" -eq 0 || -z "$pin" || "${gevonden#v}" != "$pin" ]] || route1=1
+[[ "$links_made" -eq 0 || -z "$pin" || "${found#v}" != "$pin" ]] || route1=1
 if ((bashrc == 0)); then
   via=""
-  if ((route1)); then via='~/.local/bin'; elif ((env_bestand)); then via=CLAUDE_ENV_FILE; fi
+  if ((route1)); then via='~/.local/bin'; elif ((env_file)); then via=CLAUDE_ENV_FILE; fi
   [[ -z "$via" ]] || printf '! ~/.bashrc not writable; PATH goes through %s\n' "$via" >&2
 fi
 if ((route1 == 0)); then
-  if ((env_bestand == 0 && bashrc == 0)); then
+  if ((env_file == 0 && bashrc == 0)); then
     printf '✗ node on PATH is %s, expected %s: ~/.local/bin is not before the system node and CLAUDE_ENV_FILE and ~/.bashrc are not writable → see docs/ENVIRONMENT.md, Problemen\n' \
-      "$gevonden" "${pin:-unknown}" >&2
+      "$found" "${pin:-unknown}" >&2
     exit 1
   fi
-  printf '! ~/.local/bin is not before the system node: hooks and git hooks stay on %s\n' "$gevonden" >&2
+  printf '! ~/.local/bin is not before the system node: hooks and git hooks stay on %s\n' "$found" >&2
 fi

@@ -1,4 +1,4 @@
-// Rail klassen-kit (spec app-thema, part B): the kit in src/core/web/ui and src/web/ui sets shape and colour only via
+// Rail classes-kit (spec app-thema, part B): the kit in src/core/web/ui and src/web/ui sets shape and colour only via
 // token classes from @theme and @utility. The rule reads every string in `className`, in `cn(…)` and in `cva(…)`, also in
 // a constant in the same file that is read there (`variantClasses[variant]`), and reports per class an arbitrary value
 // (`w-[13rem]`, also with `var()`), the form `x-(--y)`, a hex or oklch colour, `!` and `dark:`. Arbitrary variants

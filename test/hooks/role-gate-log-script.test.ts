@@ -185,10 +185,10 @@ describe('ci-log/AC-9 configuration', () => {
     expect(scripts['pr:log']).toBe('node scripts/kit/pr-log.mjs');
   });
 
-  test('ci-log/AC-9: .claude/gates.json gives scripts/kit/pr-log.mjs besluit besluit-pr', () => {
+  test('ci-log/AC-9: .claude/gates.json gives scripts/kit/pr-log.mjs decision decision-pr', () => {
     const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
     expect(pathLevel('scripts/kit/pr-log.mjs', combined(gates, null)).besluit).toBe('besluit-pr');
-    expect(section(section(gates)['paden'])['scripts/kit/pr-log.mjs']).toStrictEqual({ besluit: 'besluit-pr' });
+    expect(section(section(gates)['paths'])['scripts/kit/pr-log.mjs']).toStrictEqual({ decision: 'decision-pr' });
   });
 });
 

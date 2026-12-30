@@ -92,7 +92,7 @@ test.each(['node', 'docker', 'bwrap'])('machine check keeps failing on missing p
 });
 
 test('kooi/AC-7: machine check fails when the cage does not shield (ADR 0072)', () => {
-  const result = run('doctor.sh', ['--machine'], { fail: '--proef' });
+  const result = run('doctor.sh', ['--machine'], { fail: '--trial' });
   expect(result.status).toBe(1);
   expect(result.stdout).toContain('the cage does not shield');
 });

@@ -288,8 +288,8 @@ function toolchain(w: World, { packageManager = `pnpm@${PNPM}`, node = process.v
 }
 
 function entry(w: World, payload: Record<string, unknown> = STARTUP) {
-  const script = path.join(REPO, 'rails/hooks/werkstraat.mjs');
-  const r = spawnSync(process.execPath, [script, 'toolchain-herstel'], {
+  const script = path.join(REPO, 'rails/hooks/workflow.mjs');
+  const r = spawnSync(process.execPath, [script, 'toolchain-repair'], {
     cwd: w.root,
     input: JSON.stringify({ ...payload, cwd: w.root }),
     encoding: 'utf8',

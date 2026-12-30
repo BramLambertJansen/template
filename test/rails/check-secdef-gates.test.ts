@@ -5,9 +5,9 @@ import { secdefLines } from '../../scripts/kit/check-secdef.mjs';
 
 // Migration gates, part C (spec migratiepoorten, AC-6 to AC-9): check:secdef reads only the up section, reads the whole
 // search_path list, does not let search_path be changed afterwards, and also checks names after a comma and after
-// `using`. Per violation a fixture in fixtures/secdef-poorten; the green variants are in the same test as a failing
+// `using`. Per violation a fixture in fixtures/secdef-gates; the green variants are in the same test as a failing
 // case.
-const FIXTURES = 'test/rails/fixtures/secdef-poorten';
+const FIXTURES = 'test/rails/fixtures/secdef-gates';
 
 function fixture(name: string): string[] {
   return secdefLines([{ name, sql: readFileSync(path.join(FIXTURES, name), 'utf8') }]);

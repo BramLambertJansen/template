@@ -8,7 +8,7 @@ import { codeownersText } from '../../scripts/kit/codeowners.mjs';
 // lane.mjs and the registry with 26 records) and a small gates.json in the new shape that passes every coherence rule
 // and the floor.
 export const REPO = path.join(import.meta.dirname, '../..');
-const FIXTURES = path.join(import.meta.dirname, 'fixtures/padtabel');
+const FIXTURES = path.join(import.meta.dirname, 'fixtures/path-table');
 
 // The frozen state of 30cc352 still has a key in `agentMerge` that is withdrawn and fails closed (ADR 0089 point 5):
 // the fixture is read with only the current keys of the block. The source file stays history and unchanged.

@@ -301,6 +301,7 @@ describe('generators: output is byte-equal to before phase 2', () => {
     // AC text holds: the AC keeps the generator output byte-equal until phase 6, and part Y is that phase-6 change.
     // CHANGED (account-module/AC-41): the example of a route is src/api/routes/files.ts; was 48371dde…a563.
     // CHANGED (files-english-sort): the sorts of the spec skeleton are `newest` and `oldest`; was 22c3d019…1778.
+    // CHANGED (english-conversion-names): the spec skeleton names the new paths, script names and `--roles`; was 66a6aed3…9811.
     const skeleton = await plan(resourceRoot(null), 'golden-items');
     expect(sha256(skeleton.files[0]?.content ?? '')).toBe(GOLDEN['newResourceSkeleton']);
   });
@@ -317,6 +318,7 @@ describe('generators: output is byte-equal to before phase 2', () => {
     // CHANGED (references an app lacks): the migration and route templates no longer name the rulebook, which an app does
     // not have, and the route template names `listCursorTimestamp` (lijstpagina/AC-25); was 3ac1b62c…50b6. Comments only; the
     // other files of the build are byte-equal.
+    // CHANGED (english-conversion-names): the templates name the new paths, rail and budget names, in comments; was c11dd25a…a378.
     expect(hashOf(built.files)).toBe(GOLDEN['newResourceBuild']);
     // CHANGED (english-conversion-identifiers): the keys of these two objects are English now, the values are byte-equal, so
     // `newResourceGates` (was fcd271a9…7449) and `newResourcePlan` (was 8e07dc2e…546e) follow them.
@@ -340,6 +342,7 @@ describe('generators: output is byte-equal to before phase 2', () => {
     // CHANGED (ADR 0100 point 4): the golden `specTemplate` (was 0265ecff…4984) follows the sentence that the absence of
     // something removed is no criterion.
     // CHANGED (files-english-sort): `specSkeletonTemplate` names the sorts `newest` and `oldest`; was 8dd0feac…baf0.
+    // CHANGED (english-conversion-names): both templates name the new paths and script names; were eb6a55a4…a695 and f6e0ac00…42ec.
     expect(sha256(specTemplate)).toBe(GOLDEN['specTemplate']);
     expect(sha256(readFileSync(path.join(ROOT, 'scripts/kit/templates/spec.md.tmpl'), 'utf8'))).toBe(
       GOLDEN['specSkeletonTemplate'],
@@ -352,6 +355,7 @@ describe('generators: output is byte-equal to before phase 2', () => {
     // byte-equal until phase 6, and part Y is that phase-6 change.
     // CHANGED (ADR 0128, ticket 67): the intro of the mini spec no longer covers functional UI; was 573325b9…e89b.
     // CHANGED (account-module/AC-41): the example of a route is src/api/routes/files.ts; was 4d4ba8ae…563e.
+    // CHANGED (english-conversion-names): it names docs/golden-path.md; was 8d22456d…1cdd.
     expect(sha256(readFileSync(path.join(ROOT, 'docs/specs/_mini.md'), 'utf8'))).toBe(GOLDEN['specMini']);
   });
 
@@ -372,6 +376,7 @@ describe('generators: output is byte-equal to before phase 2', () => {
   test('english-conversion-expand/AC-27: nieuwe-app writes the same .env.local', () => {
     const example = readFileSync(path.join(ROOT, '.env.example'), 'utf8');
     const ports = { pg: 54330, mailUi: 54331, smtp: 54332, api: 8790, web: 5180, origin: 'http://localhost:5180' };
+    // CHANGED (english-conversion-names): the first line of .env.example names new-app.mjs; was b33fc9ad…0ee7.
     expect(sha256(makeEnvLocal(example, ports))).toBe(GOLDEN['nieuweAppEnv']);
   });
 });
@@ -468,7 +473,7 @@ const REFUSAL = unsafeCast<RefusalFixture>(
   json('recept-rolhek.json'),
   'fixture recept-rolhek.json has the shape of RefusalFixture',
 );
-const CARD_FILE = 'docs/operations/recepten.md';
+const CARD_FILE = 'docs/operations/recipes.md';
 const GATES_FILE = '.claude/gates.json';
 const SETTINGS_FILE = '.claude/settings.json';
 
@@ -719,7 +724,7 @@ function shellRoot({ heading, gone, extra }: { heading: string; gone?: string; e
   for (const file of SHELL.files) put(file, '// fixture\n');
   const lines = [...SHELL.required.filter((ref) => ref !== gone).map((ref) => `- \`${ref}\``), SHELL.route];
   if (extra !== undefined) lines.push(`- ${extra}`);
-  put('docs/gouden-pad.md', fill(SHELL.goldenPath, { heading, lines: lines.join('\n') }));
+  put('docs/golden-path.md', fill(SHELL.goldenPath, { heading, lines: lines.join('\n') }));
   put('.claude/skills/new-screen/SKILL.md', SHELL.skill);
   return root;
 }
@@ -787,7 +792,7 @@ const POINTER = unsafeCast<PointerFixture>(
   'fixture shell-pointer.json has the shape of PointerFixture',
 );
 
-/** The recipe errors for a root whose gouden-pad heading is `heading` and whose skill reads `skill`. */
+/** The recipe errors for a root whose golden-path heading is `heading` and whose skill reads `skill`. */
 function pointerErrors(heading: string, skill: string): string[] {
   const root = shellRoot({ heading });
   writeFileSync(path.join(root, '.claude/skills/new-screen/SKILL.md'), skill);
@@ -797,7 +802,7 @@ function pointerErrors(heading: string, skill: string): string[] {
 describe.each([
   ['Dutch', DUTCH_SHELL],
   ['English', ENGLISH_SHELL],
-])('check-schillen: the skill pointer under the %s gouden-pad heading', (_language, heading) => {
+])('check-schillen: the skill pointer under the %s golden-path heading', (_language, heading) => {
   test.each(Object.entries(POINTER.skills))(
     'english-conversion-expand/AC-43: a skill that names the "%s" form passes',
     (_form, skill) => {
@@ -870,7 +875,7 @@ describe('environment names: the four pairs are in the rename map and the shared
   );
 });
 
-// scripts/kit/geheugen.mjs: `littleMemory` and `tightAndLoaded` read process.env when no override is injected.
+// scripts/kit/memory.mjs: `littleMemory` and `tightAndLoaded` read process.env when no override is injected.
 const GIB = 1024 ** 3;
 const AMPLE = { total: 64 * GIB, available: 64 * GIB, platform: 'linux', last: 0, cpus: 8 };
 const TIGHT = { ...AMPLE, available: 1 * GIB };
@@ -970,7 +975,7 @@ describe('geheugen: the configs stop on both names set', () => {
   );
 });
 
-// rails/hooks/lib/meting.mjs: `storageDir`.
+// rails/hooks/lib/metrics.mjs: `storageDir`.
 describe('opslagmap: METRICS_DIR beside METING_DIR', () => {
   const dutch = pairOf('METING_DIR').dutch;
   const english = pairOf('METING_DIR').english;
@@ -999,7 +1004,7 @@ describe('opslagmap: METRICS_DIR beside METING_DIR', () => {
   );
 });
 
-// scripts/kit/bewaking.mjs: `monitorMessageIn`.
+// scripts/kit/safeguards.mjs: `monitorMessageIn`.
 describe('monitorMessageIn: the clash of METING_DIR and METRICS_DIR', () => {
   const dutch = pairOf('METING_DIR').dutch;
   const english = pairOf('METING_DIR').english;
@@ -1039,8 +1044,8 @@ describe('monitorMessageIn: the clash of METING_DIR and METRICS_DIR', () => {
   });
 });
 
-// scripts/kit/meting.mjs as a child process, with a store of two pushes and a stub gh that returns three runs.
-describe('meting.mjs: METRICS_DIR, METRICS_GH and METRICS_GH_TIMEOUT_MS beside the Dutch names', () => {
+// scripts/kit/metrics.mjs as a child process, with a store of two pushes and a stub gh that returns three runs.
+describe('metrics.mjs: METRICS_DIR, METRICS_GH and METRICS_GH_TIMEOUT_MS beside the Dutch names', () => {
   const DIR = pairOf('METING_DIR');
   const GH = pairOf('METING_GH');
   const TIMEOUT = pairOf('METING_GH_TIMEOUT_MS');
@@ -1074,7 +1079,7 @@ describe('meting.mjs: METRICS_DIR, METRICS_GH and METRICS_GH_TIMEOUT_MS beside t
 
   function run(env: Record<string, string>, ...args: string[]) {
     const base = envWithout(process.env, ...NAMES);
-    const result = spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/meting.mjs'), ...args], {
+    const result = spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/metrics.mjs'), ...args], {
       cwd: mkdtempSync(path.join(tmpdir(), 'expand-kit-cwd-')),
       encoding: 'utf8',
       env: { ...base, ...env },

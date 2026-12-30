@@ -18,9 +18,9 @@ import { exported } from '../rails/template-repo-kit';
 const judgeClosing = (...args: unknown[]) => Promise.resolve(exported(check, 'judgeClosing')(...args));
 
 const NR = 9;
-const LESSON = { number: 7, labels: [{ name: 'leerpunt' }, { name: 'leerpunt-onvolledig' }] };
+const LESSON = { number: 7, labels: [{ name: 'lesson' }, { name: 'lesson-incomplete' }] };
 // CHANGED (leerlus-bewijs/AC-22, ADR 0101 Revised 2026-11-24): a duplicate comment counts only from an id in
-// leerpunt.accounts, no longer on author_association; comments get an id and the source gets the list.
+// lesson.accounts, no longer on author_association; comments get an id and the source gets the list.
 const ID_PRIVATE = 282014853;
 const ID_WORK = 194213038;
 const ACCOUNTS = [
@@ -53,7 +53,7 @@ describe('leerlus-bewijs/AC-13 the closing reason comes from the payload', () =>
   ])('leerlus-bewijs/AC-13: $name $action with state_reason $reason from the payload', ({ name, action, reason }) => {
     const event = {
       action,
-      issue: { number: NR, state: 'closed', state_reason: reason, body: '', labels: [{ name: 'leerpunt' }] },
+      issue: { number: NR, state: 'closed', state_reason: reason, body: '', labels: [{ name: 'lesson' }] },
     };
     expect(readEvent(event, name)).toMatchObject({ reason });
   });
@@ -61,13 +61,13 @@ describe('leerlus-bewijs/AC-13 the closing reason comes from the payload', () =>
   test('leerlus-bewijs/AC-13: without state_reason the reason is empty', () => {
     const event = {
       action: 'closed',
-      issue: { number: NR, state: 'closed', body: '', labels: [{ name: 'leerpunt' }] },
+      issue: { number: NR, state: 'closed', body: '', labels: [{ name: 'lesson' }] },
     };
     expect(readEvent(event, 'issues')).toMatchObject({ reason: '' });
   });
 
   test('leerlus-bewijs/AC-13: a comment on a closed lesson and the closing itself check the closing evidence', () => {
-    const issue = { number: NR, state: 'closed', labels: [{ name: 'leerpunt' }] };
+    const issue = { number: NR, state: 'closed', labels: [{ name: 'lesson' }] };
     expect(toCheck(readEvent({ action: 'created', issue }, 'issue_comment'))).toMatchObject({ close: true });
     expect(toCheck(readEvent({ action: 'closed', issue }, 'issues'))).toMatchObject({ close: true });
   });
@@ -96,11 +96,7 @@ describe('leerlus-bewijs/AC-13 a duplicate counts as evidence', () => {
       { comments: [OWNER] },
       { 7: { ...LESSON, state: 'closed', state_reason: 'completed' } },
     ],
-    [
-      'target with only the label leerpunt',
-      { comments: [OWNER] },
-      { 7: { number: 7, labels: [{ name: 'leerpunt' }] } },
-    ],
+    ['target with only the label lesson', { comments: [OWNER] }, { 7: { number: 7, labels: [{ name: 'lesson' }] } }],
     [
       'comment posted before the closing: all comments count, also the first',
       { comments: [OWNER, { body: 'done, go ahead and close', association: 'OWNER', id: ID_PRIVATE }] },
@@ -156,9 +152,9 @@ describe('leerlus-bewijs/AC-13 does not count: label as in AC-6, the job does no
       { [NR]: LESSON },
     ],
     [
-      'target without the label leerpunt',
+      'target without the label lesson',
       { comments: [OWNER] },
-      { 7: { number: 7, labels: [{ name: 'bug' }, { name: 'leerpunt-onvolledig' }] } },
+      { 7: { number: 7, labels: [{ name: 'bug' }, { name: 'lesson-incomplete' }] } },
     ],
     ['target without labels', { comments: [OWNER] }, { 7: { number: 7, labels: [] } }],
     [
@@ -199,7 +195,7 @@ describe('leerlus-bewijs/AC-13 label on or off', () => {
           number: NR,
           state: 'closed',
           state_reason: 'duplicate',
-          labels: [{ name: 'leerpunt' }, { name: LABEL_WITHOUT_EVIDENCE }],
+          labels: [{ name: 'lesson' }, { name: LABEL_WITHOUT_EVIDENCE }],
         },
       },
       'issue_comment',

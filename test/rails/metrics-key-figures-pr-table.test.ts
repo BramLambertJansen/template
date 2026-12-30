@@ -4,7 +4,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { branch, cli, fixture, noGh, field, type Fixture } from './metrics-semantics-kit.ts';
 
-// meting-kerncijfers/AC-2: `pnpm metrics --pr-tabel [--branch X] [--json]`.
+// meting-kerncijfers/AC-2: `pnpm metrics --pr-table [--branch X] [--json]`.
 const BRANCH = 'feat/core';
 
 function write(f: Fixture, lines: Record<string, unknown>[]) {
@@ -41,7 +41,7 @@ function row(stdout: string, name: RegExp): string {
 
 function table(f: Fixture) {
   branch(f, BRANCH);
-  const result = cli(f, ['--pr-tabel', '--branch', BRANCH]);
+  const result = cli(f, ['--pr-table', '--branch', BRANCH]);
   expect(result.status).toBe(0);
   return result.stdout;
 }
@@ -110,7 +110,7 @@ test('meting-kerncijfers/AC-2: --json holds the same fields under prTable', () =
   write(f, events);
   branch(f, BRANCH);
 
-  const result = cli(f, ['--pr-tabel', '--json', '--branch', BRANCH]);
+  const result = cli(f, ['--pr-table', '--json', '--branch', BRANCH]);
 
   expect(result.status).toBe(0);
   const data: unknown = JSON.parse(result.stdout);
@@ -118,20 +118,20 @@ test('meting-kerncijfers/AC-2: --json holds the same fields under prTable', () =
   expect(field(data, 'prTable', 'reviewRounds')).toBe(2);
   expect(field(data, 'prTable', 'ciRed')).toBe(1);
   expect(field(data, 'prTable', 'refusals')).toBe(1);
-  expect(String(field(data, 'prTable', 'readPath'))).toContain('leespad');
+  expect(String(field(data, 'prTable', 'readPath'))).toContain('reading-path');
 });
 
 test('meting-kerncijfers/AC-2: --json gives onbekend (not 0) on a gh error', () => {
   const f = ghStub(fixture(), 'error');
   write(f, events);
-  const result = cli(f, ['--pr-tabel', '--json', '--branch', BRANCH]);
+  const result = cli(f, ['--pr-table', '--json', '--branch', BRANCH]);
   expect(field(JSON.parse(result.stdout), 'prTable', 'ciRed')).toBe('onbekend');
 });
 
-test('meting-kerncijfers/AC-2: --help names --pr-tabel and does not call gh', () => {
+test('meting-kerncijfers/AC-2: --help names --pr-table and does not call gh', () => {
   const f = fixture();
-  const result = cli(f, ['--help', '--pr-tabel']);
+  const result = cli(f, ['--help', '--pr-table']);
   expect(result.status).toBe(0);
-  expect(result.stdout).toContain('--pr-tabel');
+  expect(result.stdout).toContain('--pr-table');
   noGh(f);
 });

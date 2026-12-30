@@ -212,9 +212,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 
 /** The real path table without these rows. */
 function without(...globs: string[]): unknown {
-  if (!isRecord(TABLE) || !isRecord(TABLE['paden'])) throw new Error('the path table has paden');
-  const rows = Object.entries(TABLE['paden']).filter(([glob]) => !globs.includes(glob));
-  return { ...TABLE, paden: Object.fromEntries(rows) };
+  if (!isRecord(TABLE) || !isRecord(TABLE['paths'])) throw new Error('the path table has paths');
+  const rows = Object.entries(TABLE['paths']).filter(([glob]) => !globs.includes(glob));
+  return { ...TABLE, paths: Object.fromEntries(rows) };
 }
 
 describe('minimum-route/AC-6: the floor of the path table', () => {

@@ -249,7 +249,7 @@ function repo(files: Files, template: boolean): string {
   dirs.push(dir);
   const all = {
     'package.json': JSON.stringify({ scripts: {} }),
-    '.claude/gates.json': JSON.stringify(template ? { onderhoud: { repository: 'x/y' } } : {}),
+    '.claude/gates.json': JSON.stringify(template ? { maintenance: { repository: 'x/y' } } : {}),
     ...files,
   };
   for (const [file, content] of Object.entries(all)) {

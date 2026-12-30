@@ -124,12 +124,12 @@ describe('vereiste-checks/AC-1: the registry follows requiredChecks', () => {
     expect(gateSlow?.local).toContain('without a runner: evidence via pnpm pr:verify <nr>');
   });
 
-  test('vereiste-checks/AC-1 gate:fast names pnpm build and cage.mjs --proef as CI only, check:new-resource the cage trial', () => {
+  test('vereiste-checks/AC-1 gate:fast names pnpm build and cage.mjs --trial as CI only, check:new-resource the cage trial', () => {
     const fast = required.find((row) => row.check === 'gate:fast')?.onlyCi ?? '';
     const resource = required.find((row) => row.check === 'check:new-resource')?.onlyCi ?? '';
     expect(fast).toContain('pnpm build');
-    expect(fast).toContain('cage.mjs --proef');
-    expect(resource).toContain('cage.mjs --proef');
+    expect(fast).toContain('cage.mjs --trial');
+    expect(resource).toContain('cage.mjs --trial');
   });
 
   test('vereiste-checks/AC-1 ci.yml runs pnpm build in the shard checks and the cage trial in both jobs', () => {
@@ -137,9 +137,9 @@ describe('vereiste-checks/AC-1: the registry follows requiredChecks', () => {
     const ci = expandAliases(read('.github/workflows/ci.yml'));
     const fast = jobBlock(ci, 'gate-fast-part');
     const resource = jobBlock(ci, 'new-resource-part');
-    expect(fast).toMatch(/- if: matrix\.deel == 'checks'\n\s+run: pnpm build\n/);
-    expect(fast).toContain('node scripts/kit/cage.mjs --proef');
-    expect(resource).toContain('node scripts/kit/cage.mjs --proef');
+    expect(fast).toMatch(/- if: matrix\.shard == 'checks'\n\s+run: pnpm build\n/);
+    expect(fast).toContain('node scripts/kit/cage.mjs --trial');
+    expect(resource).toContain('node scripts/kit/cage.mjs --trial');
     expect(resource).not.toContain('pnpm build');
   });
 

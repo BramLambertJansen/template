@@ -233,7 +233,7 @@ function read(root, file) {
  */
 export function acChecksFromGit(root) {
   const { baseRef: base, error } = comparisonBase(root);
-  if (error !== null) return [{ key: 'docs:ac-toets:geen-basis', message: `ac-toets: ${error} (ac-toets/AC-5)` }];
+  if (error !== null) return [{ key: 'docs:ac-toets:geen-basis', message: `ac-check: ${error} (ac-toets/AC-5)` }];
   if (base === null) return [];
   const tracked = (git(root, ['ls-files', '-z']) ?? '').split('\0').filter((file) => file !== '');
   const status = git(root, ['diff', '-M', '--name-status', '-z', base]);
@@ -257,6 +257,6 @@ export function acChecksFromGit(root) {
 
 // Run on its own this file would report nothing and exit with 0; only the ratchet calls the check (lesson #752).
 if (import.meta.main) {
-  console.error('✗ ac-toets runs only through the ratchet: use `pnpm ratchet`.');
+  console.error('✗ ac-check runs only through the ratchet: use `pnpm ratchet`.');
   process.exitCode = 1;
 }

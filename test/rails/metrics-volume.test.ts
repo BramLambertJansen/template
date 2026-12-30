@@ -25,7 +25,7 @@ function file(f: Fixture, name: string, lines: Record<string, unknown>[]) {
   writeFileSync(path.join(f.storage, `${name}.jsonl`), lines.map((r) => JSON.stringify(r)).join('\n') + '\n');
 }
 
-test('meting-volume AC-1: --pr-tabel does not crash on 150.000 events over 150 sessions and counts correctly', () => {
+test('meting-volume AC-1: --pr-table does not crash on 150.000 events over 150 sessions and counts correctly', () => {
   const f = fixture();
   branch(f, BRANCH);
   for (let i = 0; i < 150; i += 1) {
@@ -39,7 +39,7 @@ test('meting-volume AC-1: --pr-tabel does not crash on 150.000 events over 150 s
     file(f, s, lines);
   }
 
-  const result = large(f, ['--pr-tabel', '--json', '--branch', BRANCH]);
+  const result = large(f, ['--pr-table', '--json', '--branch', BRANCH]);
 
   expect(result.stderr).not.toMatch(/Maximum call stack|RangeError/);
   expect(result.status).toBe(0);

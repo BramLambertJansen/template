@@ -15,6 +15,7 @@ const MODULE = path.join(ROOT, 'scripts/kit/parser-keywords.mjs');
 const KEYWORDS = '.kit/parser-keywords.json';
 const PARSER = 'scripts/kit/parser.mjs';
 const RECALL = path.join(import.meta.dirname, 'fixtures/english-conversion/parser-keywords-recall.json');
+const RULE_1 = path.join(ROOT, 'test/scripts/fixtures/english-conversion/names/rule-1.json');
 
 interface Entry {
   literal: string;
@@ -259,8 +260,11 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
     // CHANGED (english-conversion-names, AC-3): the code of rails/hooks/werkstraat.mjs moved to rails/hooks/workflow.mjs, and
     // its keyword `herstel` with it; rails/hooks/lib/check-env.mjs reads the anchor names from objects.mjs, whose row
     // already holds `anker`. One file and 1 keyword fewer. AC text holds.
-    expect(Object.keys(audit.files)).toHaveLength(48);
-    expect(Object.values(audit.files).flat()).toHaveLength(293);
+    // CHANGED (english-conversion-names, rules 3 to 5): these words left the code with the renames: `melding` of the
+    // notification module, `schillen` and `twee` of check-shells.mjs, `recepten` of facts.mjs, `gegevens` and `uitslag` of
+    // new-app.mjs, `begin` and `eind` of snapshot-from-ci.mjs, the whole row. One file and 8 keywords fewer. AC text holds.
+    expect(Object.keys(audit.files)).toHaveLength(47);
+    expect(Object.values(audit.files).flat()).toHaveLength(285);
     const missing: string[] = [];
     // CHANGED (english-conversion-tools/AC-18, english-conversion-expand/AC-8): a reader that imports the shared word table (english-conversion-expand,
     // every word pair comes from bilingual.mjs) no longer holds its status words as literals; they count as covered when
@@ -275,6 +279,9 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
         return '';
       }
     };
+    const moved = new Map(
+      unsafeCast<[string, string][]>(JSON.parse(readFileSync(RULE_1, 'utf8')), 'the renames of phase 8'),
+    );
     const importsTable = (file: string): boolean =>
       /from\s+['"][^'"]*rails\/hooks\/lib\/bilingual\.mjs['"]/.test(source(file)) ||
       (file.startsWith('rails/hooks/lib/') && /from\s+['"]\.\/bilingual\.mjs['"]/.test(source(file)));
@@ -287,7 +294,9 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
           importsTable(path.posix.join(path.posix.dirname(file), match[1] ?? '')),
         ));
     const coveredBy = (file: string) => kit.entries.filter((e) => e.file === file).flatMap((e) => words(e.literal));
-    for (const [file, keywords] of Object.entries(audit.files)) {
+    // CHANGED (english-conversion-names, rule 1): the audit keeps the names of its day, the files have their English names.
+    for (const [old, keywords] of Object.entries(audit.files)) {
+      const file = moved.get(old) ?? old;
       const covered = new Set([...coveredBy(file), ...(usesTable(file) ? coveredBy(TABLE) : [])]);
       const table = new Set(usesTable(file) ? coveredBy(TABLE) : []);
       for (const keyword of keywords) {

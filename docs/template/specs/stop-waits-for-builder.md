@@ -97,7 +97,7 @@ Design:
   blocks, with the same result and the same commands as without the field. Test: `test/hooks/stop-waits-for-builder.test.ts`
 - **stop-waits-for-builder/AC-6** — Given a temporary repo with a changed `.ts` file with a type error (shape `withTypecheck` of
   `test/hooks/workflow-script.test.ts`), when the real
-  script `rails/hooks/werkstraat.mjs stop` gets a Stop payload with that `cwd` and a developer entry, then it ends with exit 0
+  script `rails/hooks/workflow.mjs stop` gets a Stop payload with that `cwd` and a developer entry, then it ends with exit 0
   and empty stdout and stderr; the same payload with an empty list gives `"decision":"block"` with `TS2322`.
   Test: `test/hooks/stop-waits-for-builder.test.ts`
 
@@ -115,7 +115,7 @@ Design:
 
 ## Also affects
 
-- Code: only `rails/hooks/lib/workflow.mjs` (`stop` and its comment). `rails/hooks/werkstraat.mjs` and
+- Code: only `rails/hooks/lib/workflow.mjs` (`stop` and its comment). `rails/hooks/workflow.mjs` and
   `.claude/settings.json` do not change.
 - Docs: `docs/operations/measurements.md`, the paragraph that starts with "The Stop feedback (also SubagentStop of the
   developer)", gets one sentence at the end: "While a developer or tester runs in the background, the Stop of the main session
@@ -125,7 +125,7 @@ Design:
 - Changelog: a new fragment in `docs/template-changelog.d/`, `soort: gewijzigd`, without "Bij een update". On branch
   `claude/project-thread-xv0iw0` it is `claude-project-thread-xv0iw0-2.md`, because the name without a suffix is already on `main`.
 - Existing tests: none changes.
-- The hooks run as they are on `main` (`.claude/hooks/werkstraat.mjs`), so the new behaviour starts only after the merge.
+- The hooks run as they are on `main` (`.claude/hooks/workflow.mjs`), so the new behaviour starts only after the merge.
 - Checks such as `check:migrations`, `check:secdef`, policies and `test/security/resources.ts`: not touched.
 
 ## Out of scope

@@ -121,7 +121,7 @@ afterEach(() => {
 
 function entry(input: string, env: Record<string, string>) {
   const base = envWithout(process.env, 'WSL_DISTRO_NAME', 'WSL_INTEROP', 'KIT_MELDING'); // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
-  const result = spawnSync(process.execPath, [path.join(root, 'rails/hooks/melding.mjs')], {
+  const result = spawnSync(process.execPath, [path.join(root, 'rails/hooks/notification.mjs')], {
     cwd: root,
     input,
     encoding: 'utf8',
@@ -131,7 +131,7 @@ function entry(input: string, env: Record<string, string>) {
   return { status: result.status, stdout: result.stdout };
 }
 
-describe('entry rails/hooks/melding.mjs', () => {
+describe('entry rails/hooks/notification.mjs', () => {
   test.each(['', 'broken{', JSON.stringify({ title: 'x', message: 'y' })])(
     'KIT_MELDING=uit: exit 0 and nothing on stdout (stdin %j)',
     (input) => {

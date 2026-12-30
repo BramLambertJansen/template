@@ -16,7 +16,7 @@ The input mounts of the profile `test` in `compose.yaml` are long bind mounts wi
 Docker then refuses to start the container because the source directory does not exist and is not created. The dev stack (postgres, mailpit) does not use those mounts and starts
 unchanged. `test-pgtap` fails if `db/tests` contains no tests.
 
-The target `gen-volgorde` (`pnpm check:snapshot`, spec `template-update` AC-7) is `gen` without `gen-schema` (the check
+The target `gen-order` (`pnpm check:snapshot`, spec `template-update` AC-7) is `gen` without `gen-schema` (the check
 compares only the SQL dump after that build; lesson #812) and with one extra step after copying:
 the runner asks `scripts/kit/migration-order.mjs` (host code under `scripts`, started with an empty environment) for the new
 names: if an added migration is older than an existing one, all added migrations in the copy, never in the

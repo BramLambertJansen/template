@@ -124,7 +124,7 @@ describe('the derivation of a starter agent', () => {
 
 // --- AC-4 and AC-5: what holds in both repositories -----------------------------------------------------------------------
 
-const TEMPLATE_ONLY = [/feiten\.mjs/, /\bR-[A-Z]+-\d+/, /\bframework §/i, /\bADR \d+/];
+const TEMPLATE_ONLY = [/facts\.mjs/, /\bR-[A-Z]+-\d+/, /\bframework §/i, /\bADR \d+/];
 
 const templateOnly = (text: string) =>
   TEMPLATE_ONLY.filter((pattern) => pattern.test(text)).map((pattern) => pattern.source);
@@ -301,7 +301,7 @@ const SAFETY: SafetyLine[] = [
     rule: 'the developer runs every destructive experiment in the cage',
     roles: ['developer'],
     pattern:
-      /outside the worktree, and every destructive experiment, runs only in the cage \(`scripts\/kit\/kooi\.mjs`\)\./,
+      /outside the worktree, and every destructive experiment, runs only in the cage \(`scripts\/kit\/cage\.mjs`\)\./,
     says: ['outside the worktree, and every destructive experiment, runs only in the cage (`scripts/kit/cage.mjs`).'],
     turned: ['outside the worktree runs only in the cage (`scripts/kit/cage.mjs`).'],
   },
@@ -343,7 +343,7 @@ const SAFETY: SafetyLine[] = [
     rule: 'destructive commands only in the cage',
     roles: ['developer', 'tester'],
     pattern:
-      /(?:^|\. )A command that can delete or overwrite outside the worktree(?:, and every destructive experiment,)? runs only in the cage(?: \(`scripts\/kit\/kooi\.mjs`\))?\./m,
+      /(?:^|\. )A command that can delete or overwrite outside the worktree(?:, and every destructive experiment,)? runs only in the cage(?: \(`scripts\/kit\/cage\.mjs`\))?\./m,
     says: [
       'Report it. A command that can delete or overwrite outside the worktree runs only in the cage (`scripts/kit/cage.mjs`).',
       'Report it. A command that can delete or overwrite outside the worktree, and every destructive experiment, runs only in the cage (`scripts/kit/cage.mjs`).',
@@ -610,7 +610,7 @@ describe('rights, roles, skills, size and trials', () => {
 const BUDGET =
   /^Budget: the first version of [^.\n]*\bskeleton\b[^.\n]*\bafter at most 15 tool calls; then fill it in\./m;
 const TEST_USERS =
-  /^3\. .*\btest kit\b[^()\n]*; real accounts for a race, a real session or committed rows: `docs\/gouden-pad\.md`/m;
+  /^3\. .*\btest kit\b[^()\n]*; real accounts for a race, a real session or committed rows: `docs\/golden-path\.md`/m;
 
 const THREE_CASES =
   /\. A route test that needs two requests at the same moment, a real sign-in or session, or rows that are committed uses real accounts\b/;

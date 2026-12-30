@@ -45,13 +45,13 @@ jobs:
   # The fast suite in three shards (ADR 0076, spec ci-in-delen): checks (everything except test:unit) and the two halves of
   # test:unit. Together exactly snelleGates() (test/rails/ci-in-parts.test.ts); the job gate:fast below is the mandatory check.
   gate-fast-part:
-    name: gate:fast (${{ matrix.deel }})
+    name: gate:fast (${{ matrix.shard }})
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        deel: [checks, test-1, test-2]
+        shard: [checks, test-1, test-2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,7 +73,7 @@ jobs:
           sudo apt-get install -y -q bubblewrap
           printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile bwrap /usr/bin/bwrap flags=(unconfined) {\n  userns,\n}\n' | sudo tee /etc/apparmor.d/bwrap > /dev/null
           sudo apparmor_parser -r /etc/apparmor.d/bwrap
-          node scripts/kit/cage.mjs --proef
+          node scripts/kit/cage.mjs --trial
       # Only the pnpm store (downloaded packages) comes from the GitHub cache; pnpm checks every package against the
       # integrity hash in pnpm-lock.yaml. node_modules, build output and results never go into a cache (R-CI-08, ADR 0096).
       - &pnpm-store
@@ -86,19 +86,19 @@ jobs:
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: pnpm-store-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
-      - run: pnpm gate:fast --deel "$SHARD"
+      - run: pnpm gate:fast --shard "$SHARD"
         env:
-          SHARD: ${{ matrix.deel }}
+          SHARD: ${{ matrix.shard }}
           # Read by check:floor (a Floor-drop: line), check:budget (a Factory-growth: line) and check:brief (the brief); an environment variable, never interpolated into a run line.
           PR_BODY: ${{ github.event.pull_request.body }}
-      - if: matrix.deel == 'checks'
+      - if: matrix.shard == 'checks'
         run: pnpm build
       # Warning, no block: src/ without docs/ or CHANGELOG.md (AGENTS.md "Docs in dezelfde PR").
-      - if: matrix.deel == 'checks'
+      - if: matrix.shard == 'checks'
         run: pnpm check:docs-drift
       # Metrics, never red: the reading path against the base in the summary of the job, also when gate:fast is red
       # (ADR 0070 point 3, meting-stuurt/AC-3). No extra rights.
-      - if: always() && matrix.deel == 'checks'
+      - if: always() && matrix.shard == 'checks'
         run: pnpm reading-path
 
   # The mandatory check gate:fast: green only when every shard succeeded (like gate:slow).
@@ -122,7 +122,7 @@ jobs:
   # The three slow gates of gate:slow run as parallel jobs, each with its own fresh stack (runner.sh brings it up anew per
   # suite anyway); the job gate:slow below keeps the name of the mandatory check.
   gate-slow-part:
-    name: gate:slow (${{ matrix.deel }})
+    name: gate:slow (${{ matrix.shard }})
     needs: docs-lane
     if: needs.docs-lane.outputs.lane == 'full'
     runs-on: ubuntu-26.04
@@ -132,10 +132,10 @@ jobs:
       # ui:check in two halves, each with its own stack (ADR 0076 point 4); an empty UI_SHARD runs everything.
       matrix:
         include:
-          - { deel: test:db, script: test:db, ui: "" }
-          - { deel: ui:check 1/2, script: ui:check, ui: 1/2 }
-          - { deel: ui:check 2/2, script: ui:check, ui: 2/2 }
-          - { deel: check:snapshot, script: check:snapshot, ui: "" }
+          - { shard: test:db, script: test:db, ui: "" }
+          - { shard: ui:check 1/2, script: ui:check, ui: 1/2 }
+          - { shard: ui:check 2/2, script: ui:check, ui: 2/2 }
+          - { shard: check:snapshot, script: check:snapshot, ui: "" }
     steps:
       # Full history (0) only for check:snapshot: it compares with origin/main which migrations were added
       # (spec template-update, AC-7); in a shallow checkout that fork point cannot be read and the check fails closed.
@@ -297,14 +297,14 @@ jobs:
   # also checks the format of the docs that the starter ships, and the test halves run in gate:fast on the same docs (ADR 0122).
   # The same three shards in the copy (ADR 0076 point 3): every shard makes its own copy of the assembled starter.
   new-resource-part:
-    name: check:new-resource (${{ matrix.deel }})
+    name: check:new-resource (${{ matrix.shard }})
     needs: docs-lane
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        deel: ${{ fromJSON(needs.docs-lane.outputs.lane == 'docs' && '["checks"]' || '["checks","test-1","test-2"]') }}
+        shard: ${{ fromJSON(needs.docs-lane.outputs.lane == 'docs' && '["checks"]' || '["checks","test-1","test-2"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -316,9 +316,9 @@ jobs:
       - *pnpm-store
       - *pnpm-cache
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check:new-resource --deel "$SHARD"
+      - run: pnpm check:new-resource --shard "$SHARD"
         env:
-          SHARD: ${{ matrix.deel }}
+          SHARD: ${{ matrix.shard }}
 
   # The mandatory check check:new-resource: green only when every shard succeeded.
   new-resource:

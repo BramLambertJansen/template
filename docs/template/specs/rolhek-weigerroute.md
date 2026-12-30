@@ -73,7 +73,7 @@ n/a — change to existing hooks; no new build pattern.
    - Only errors outside the role: no block. The hook gives `systemMessage` with
      `Tester: outside your role (not blocking; report this to the main session): …` and the files.
 5. **Comments.** `rails/hooks/lib/root.mjs` no longer says that the gates.json of the branch applies: in a hook the
-   configuration comes from the anchor (`rails/hooks/lib/role-gate-context.mjs:42`, ADR 0045). `rails/hooks/werkstraat.mjs` says
+   configuration comes from the anchor (`rails/hooks/lib/role-gate-context.mjs:42`, ADR 0045). `rails/hooks/workflow.mjs` says
    that post-edit reports with exit 2 (visible to Claude, the edit stays).
 
 ## Reuse and UX
@@ -146,7 +146,7 @@ n/a — change to existing hooks; no new build pattern.
 - The prose in `CLAUDE.md` about globs and the ad-hoc reviewer (WP9a).
 - `.claude/hooks/*` and `.claude/settings.json`: the sandbox cannot write them. The PR description gives the exact
   text for the dead push allow rules and the stub `effect.mjs` (WP17); the owner applies them.
-- `reviewerStop` and the closed path of `.claude/hooks/laden.mjs` (finding `tester-stop-lus`, counter-reading).
+- `reviewerStop` and the closed path of `.claude/hooks/loader.mjs` (finding `tester-stop-lus`, counter-reading).
 
 ## Test plan
 

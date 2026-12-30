@@ -58,7 +58,7 @@ export async function generate(root) {
   await run(root, 'node', ['scripts/kit/new-resource.mjs', NAME]);
   const spec = path.join(root, 'docs/specs', `${NAME}.md`);
   writeFileSync(spec, approveSkeleton(readFileSync(spec, 'utf8')));
-  await run(root, 'node', ['scripts/kit/new-resource.mjs', NAME, '--rollen', ROLES.join(','), '--dry-run']);
+  await run(root, 'node', ['scripts/kit/new-resource.mjs', NAME, '--roles', ROLES.join(','), '--dry-run']);
   // Phase 2 with the plan itself, so the check can apply the printed gate changes.
   const p = await plan(root, NAME, { roles: ROLES });
   await write(root, p);
@@ -92,7 +92,7 @@ export function keepsCopy(args) {
 }
 
 if (import.meta.main) {
-  // `--deel` (ADR 0076): every shard makes its own copy with the generator, and runs its part of the checks.
+  // `--shard` (ADR 0076): every shard makes its own copy with the generator, and runs its part of the checks.
   const argv = dutchArgs(process.argv.slice(2));
   const choice = partFromArgs(argv, 'check-new-resource.mjs');
   if (choice !== null && choice.part === null) {

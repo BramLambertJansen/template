@@ -302,9 +302,9 @@ describe('gate-basis/AC-5: without origin/main pnpm ratchet is red, locally and 
   const SHRINK_WHAT =
     'the shrink check, the fragment and changelog retention, the AC coverage and the AC text against main';
   const CHANNELS: readonly (readonly [string, string, string])[] = [
-    ['check-docs (krimp)', 'docs:normen:geen-basis', SHRINK_WHAT],
-    ['ac-toets', 'docs:ac-toets:geen-basis', 'ac-toets'],
-    ['eslint-onderdrukkingen', 'onderdrukkingen:geen-basis', 'the ratchet on eslint-suppressions.json'],
+    ['check-docs (shrink)', 'docs:normen:geen-basis', SHRINK_WHAT],
+    ['ac-check', 'docs:ac-toets:geen-basis', 'ac-check'],
+    ['eslint-suppressions', 'onderdrukkingen:geen-basis', 'the ratchet on eslint-suppressions.json'],
     // The schaduw-register channel is gone with shadow mode (spec schaduwmodus-weg).
   ];
 
@@ -470,8 +470,8 @@ describe('gate-basis/AC-7: no gate calls git merge-base itself', () => {
   ];
   const read = (name: string) => readFileSync(path.join(ROOT, 'scripts/kit', name), 'utf8');
   // Directly from base.mjs, or through `baseOf` from reading-budget.mjs (which itself imports comparisonBase).
-  const DIRECT = /import\s[^;]*\bcomparisonBase\b[^;]*from\s+'\.\/basis\.mjs'/;
-  const VIA_BASE_OF = /import\s[^;]*\bbaseOf\b[^;]*from\s+'\.\/leesbudget\.mjs'/;
+  const DIRECT = /import\s[^;]*\bcomparisonBase\b[^;]*from\s+'\.\/base\.mjs'/;
+  const VIA_BASE_OF = /import\s[^;]*\bbaseOf\b[^;]*from\s+'\.\/reading-budget\.mjs'/;
 
   test.each(GATES)("gate-basis/AC-7: %s passes no 'merge-base' as an argument to git", (name) => {
     expect(read(name)).not.toContain("['merge-base'");

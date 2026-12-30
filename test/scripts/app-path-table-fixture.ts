@@ -57,11 +57,11 @@ export function copyKit(dir: string) {
   }
 }
 
-export const MAINTENANCE_LINE = '  "onderhoud": { "repository": "BramLambertJansen/template" },\n';
+export const MAINTENANCE_LINE = '  "maintenance": { "repository": "BramLambertJansen/template" },\n';
 
 /**
  * A gates.json in the new form, one row per line; `extraRow` comes after the first row (in the middle of `paden`),
- * `onderhoud` and `goedkeurders` are below it, far from the rows.
+ * `maintenance` and `goedkeurders` are below it, far from the rows.
  */
 export function gatesText(extraRow?: string): string {
   const rows = Object.entries(newPaths()).map(([glob, row]) => `    ${JSON.stringify(glob)}: ${JSON.stringify(row)}`);

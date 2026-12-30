@@ -69,7 +69,7 @@ const lastLine = (text: string): string | undefined => text.split('\n').findLast
 
 describe('old-app-route-removed/AC-1: the trial is the assembled starter', () => {
   test('old-app-route-removed/AC-1 the generator and then every script run once, in that order, in one copy, with the closing line', () => {
-    const r = run(['second', 'first'], { flags: ['--bewaar'] });
+    const r = run(['second', 'first'], { flags: ['--keep'] });
     expect(r.code, r.all).toBe(0);
     expect(lastLine(r.stdout)).toBe(`${NAME}: time-entries passes the fast checks of the starter`);
     const done = steps(r.log);
@@ -80,7 +80,7 @@ describe('old-app-route-removed/AC-1: the trial is the assembled starter', () =>
   });
 
   test('old-app-route-removed/AC-1 the copy has the package.json of starter/ and the card, and nothing the manifest leaves out', () => {
-    const r = run(['first'], { flags: ['--bewaar'] });
+    const r = run(['first'], { flags: ['--keep'] });
     expect(r.code, r.all).toBe(0);
     const copy = keptPath(r.stdout);
     expect(JSON.parse(readFileSync(path.join(copy, 'package.json'), 'utf8'))).toMatchObject({ name: 'app' });
@@ -118,7 +118,7 @@ describe('old-app-route-removed/AC-3: a generator step that turns a script red',
 
 describe('old-app-route-removed/AC-4: a starter that cannot be assembled', () => {
   test('old-app-route-removed/AC-4 a manifest with a missing file: exit 1, the reason, nothing runs and no copy stays', () => {
-    const r = run(['first'], { missing: ['gone.txt'], flags: ['--bewaar'] });
+    const r = run(['first'], { missing: ['gone.txt'], flags: ['--keep'] });
     expect(r.code, r.all).toBe(1);
     expect(r.stderr).toContain(`✗ ${NAME}: the starter cannot be assembled: manifest file "gone.txt" does not exist`);
     expect(steps(r.log)).toEqual([]);
@@ -143,7 +143,7 @@ describe('old-app-route-removed/AC-6: the parts of the trial', () => {
     const half = part === 'checks' ? null : `--shard=${part.slice(-1)}/2`;
     const share =
       half === null ? starterFastChecks().filter((script) => script !== 'test:unit') : [`test:unit ${half}`];
-    const r = runCheckCli(newWorktree(dirs), ['--deel', part]);
+    const r = runCheckCli(newWorktree(dirs), ['--shard', part]);
     expect(r.code, r.all).toBe(0);
     expect(r.ran.map(({ step, args }) => [step, ...args].join(' ')).toSorted()).toEqual(share.toSorted());
     expect(lastLine(r.stdout)).toBe(

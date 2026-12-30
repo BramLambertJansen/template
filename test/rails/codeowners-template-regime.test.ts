@@ -107,7 +107,7 @@ describe('templateregime/AC-3 the real CODEOWNERS follows the path table', () =>
 
   test('templateregime/AC-3 the path table has the rows with decision owner for the self-loading and configuration paths', () => {
     const paden: unknown =
-      typeof realGates === 'object' && realGates !== null ? Reflect.get(realGates, 'paden') : undefined;
+      typeof realGates === 'object' && realGates !== null ? Reflect.get(realGates, 'paths') : undefined;
     const row = (glob: string): unknown =>
       typeof paden === 'object' && paden !== null ? Reflect.get(paden, glob) : undefined;
 
@@ -121,14 +121,14 @@ describe('templateregime/AC-3 the real CODEOWNERS follows the path table', () =>
       '**/package.json',
       '**/tsconfig*.json',
     ]) {
-      expect([glob, row(glob)]).toMatchObject([glob, { besluit: 'eigenaar' }]);
+      expect([glob, row(glob)]).toMatchObject([glob, { decision: 'owner' }]);
     }
   });
 
   test('templateregime/AC-3 the file .github/CODEOWNERS equals the derivation for the handle from the approvers list', async () => {
     const { codeownersText } = await demand();
     const goedkeurders: unknown =
-      typeof realGates === 'object' && realGates !== null ? Reflect.get(realGates, 'goedkeurders') : undefined;
+      typeof realGates === 'object' && realGates !== null ? Reflect.get(realGates, 'approvers') : undefined;
     const handle = Array.isArray(goedkeurders) ? String(goedkeurders[0]) : '';
 
     expect(handle).toBe(OWNER);
@@ -394,13 +394,13 @@ describe('templateregime/AC-3 codeownersText refuses a glob that GitHub reads di
     const { codeownersText } = await demand();
 
     expect(() => codeownersText({ goedkeurders: [OWNER] }, OWNER)).toThrow(
-      '.claude/gates.json: old form without paden',
+      '.claude/gates.json: old form without paths',
     );
   });
 
   test('templateregime/AC-3 every glob from the real .claude/gates.json works, also the whole table at once', async () => {
     const { codeownersText } = await demand();
-    const paden: unknown = typeof realGates === 'object' && realGates !== null ? Reflect.get(realGates, 'paden') : {};
+    const paden: unknown = typeof realGates === 'object' && realGates !== null ? Reflect.get(realGates, 'paths') : {};
     const globs = typeof paden === 'object' && paden !== null ? Object.keys(paden) : [];
 
     expect(globs.length).toBeGreaterThan(20);

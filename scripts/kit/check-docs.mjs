@@ -14,7 +14,7 @@
 //     (VLOER); the old form is red. CODEOWNERS equals the derivation from the path table for the first handle of
 //     `goedkeurders` (ADR 0089, scripts/kit/codeowners.mjs; key `docs:spiegel:codeowners`), the Edit rules in `ask` of
 //     .claude/settings.json are exactly the derived `altijdVragen` (ADR 0045 point 9). `onderhoud` has the form { repository }.
-//     `template` is mandatory with the same form, and `onderhoud.repository` equals `template.repository` (spec template-repo).
+//     `template` is mandatory with the same form, and `maintenance.repository` equals `template.repository` (spec template-repo).
 //     The app file `.claude/gates.app.json` (spec app-padtabel), only when it is tracked: form (`$comment` and `paden`),
 //     the same row rules, no altijdVragen, no decision agent, no glob of gates.json and not in the template itself
 //     (key `docs:gates-app:<…>`); the mirrors and check 5 run on the merged object (`combined`).
@@ -63,7 +63,7 @@
 //      already built there and its list item in the spec equals the one on the base: the AC text does not follow the
 //      test (lesson #940, R-WORK-15, key `docs:ac-tekst:<spec>:<AC-n>`, scripts/kit/ac-text.mjs). When the text still
 //      holds, `AC-tekst klopt` is in the comment. In `docsShrink`, so strict and never in the baseline.
-//  21. When `leerpunt` exists in .claude/gates.json, `leerpunt.accounts` is a non-empty list of exactly
+//  21. When `leerpunt` exists in .claude/gates.json, `lesson.accounts` is a non-empty list of exactly
 //      `{ id: <positief geheel getal>, login: <tekst> }` (spec leerlus-bewijs AC-22, key `docs:gates:leerpunt-accounts`).
 //  22. In a spec (not `vervallen`) a table with the columns `Code` and `HTTP` gives per error code the status of
 //      `statusFor` (src/core/api/errors.ts; app code 409), except a new core code in a template spec (lesson #1037, key
@@ -750,7 +750,7 @@ function paragraphViolations(files, read) {
 
 /**
  * A path in the rulebook has an extension or ends with `/`. So `origin/main`, `application/json` and a lint rule such as
- * `rails/klassen` do not count as a path.
+ * `rails/classes` do not count as a path.
  * @param {string} id
  */
 function rulebookPath(id) {
@@ -925,7 +925,7 @@ function howNormViolations(files, read) {
 }
 
 /**
- * The template itself: `onderhoud.repository` is in `.claude/gates.json` (an app does not have that field).
+ * The template itself: `maintenance.repository` is in `.claude/gates.json` (an app does not have that field).
  * @param {readonly string[]} files @param {(file: string) => string} read
  */
 function inTemplate(files, read) {
@@ -954,7 +954,7 @@ function importsAppMd(text) {
 }
 
 /**
- * Rule 13 (spec app-agentregels): `docs/app.md` is in the template (`onderhoud.repository` in gates.json) equal to
+ * Rule 13 (spec app-agentregels): `docs/app.md` is in the template (`maintenance.repository` in gates.json) equal to
  * `APP_MD_TEXT`: the file is in every session and `docs/**` lands without the owner, this script does not. Everywhere:
  * when `CLAUDE.md` imports the file, it is tracked. Key `docs:app-md:<…>`.
  * @param {readonly string[]} files @param {(file: string) => string} read @returns {Violation[]}
@@ -1409,7 +1409,7 @@ const object = (value) => (isObject(value) ? value : {});
 
 const APP_MESSAGE = `${APP_FILE}: `;
 const APP_TEMPLATE =
-  'exists in the template itself (onderhoud.repository is in .claude/gates.json); app rows belong in an app';
+  'exists in the template itself (maintenance.repository is in .claude/gates.json); app rows belong in an app';
 
 /**
  * The app file (spec app-padtabel, Design "check-docs, new rules"): only `$comment` and `paden`, `paden` an object, the
@@ -1623,7 +1623,7 @@ function maintenanceViolations(value) {
 
 /**
  * Spec template-repo AC-2: `template` is mandatory and exactly `{ "repository": "<owner>/<repo>" }` (the same form check
- * as the role gate), and `onderhoud.repository`, when it is validly there, equals `template.repository`.
+ * as the role gate), and `maintenance.repository`, when it is validly there, equals `template.repository`.
  * @param {unknown} value @param {unknown} maintenance @returns {Violation[]}
  */
 function templateViolations(value, maintenance) {
@@ -1645,13 +1645,13 @@ function templateViolations(value, maintenance) {
   return [
     {
       key: 'docs:gates:template-onderhoud',
-      message: `.claude/gates.json: onderhoud.repository (${maintenanceRepo}) differs from template.repository (${template.repository})`,
+      message: `.claude/gates.json: maintenance.repository (${maintenanceRepo}) differs from template.repository (${template.repository})`,
     },
   ];
 }
 
 /**
- * Spec leerlus-bewijs AC-22: when `leerpunt` exists in .claude/gates.json, `leerpunt.accounts` is a non-empty list of
+ * Spec leerlus-bewijs AC-22: when `leerpunt` exists in .claude/gates.json, `lesson.accounts` is a non-empty list of
  * exactly `{ "id": <positief geheel getal>, "login": "<naam>" }`; the same rule as the issue check (`ownerIds`).
  * @param {string} text @returns {Violation[]}
  */
@@ -1663,7 +1663,7 @@ function lessonAccountsViolations(text) {
     {
       key: 'docs:gates:leerpunt-accounts',
       message:
-        '.claude/gates.json: leerpunt.accounts is no non-empty list of { "id": <positive integer>, "login": "<name>" } (spec leerlus-bewijs AC-22)',
+        '.claude/gates.json: lesson.accounts is no non-empty list of { "id": <positive integer>, "login": "<name>" } (spec leerlus-bewijs AC-22)',
     },
   ];
 }

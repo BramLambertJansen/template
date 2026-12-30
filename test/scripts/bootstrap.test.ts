@@ -13,17 +13,17 @@ afterEach(cleanUp);
 const STEPS = ['mise-trust', 'mise-install', 'pnpm-install', 'lefthook', 'doctor-machine'];
 const Bootstrap = z.object({
   schema: z.literal(1),
-  commando: z.string(),
-  tijd: z.string(),
+  command: z.string(),
+  time: z.string(),
   head: z.string().nullable(),
   dryRun: z.boolean(),
-  uitslag: z.enum(['ok', 'fout']),
-  stappen: z.array(
+  result: z.enum(['ok', 'error']),
+  steps: z.array(
     z.object({
       id: z.string(),
-      status: z.enum(['ok', 'fout', 'overgeslagen']),
-      melding: z.string(),
-      herstel: z.string().nullable(),
+      status: z.enum(['ok', 'error', 'skipped']),
+      message: z.string(),
+      repair: z.string().nullable(),
     }),
   ),
 });
@@ -106,18 +106,12 @@ describe('nieuwe-app-script/AC-17: bootstrap writes its result, also on an error
     expect(r.status, r.stdout + r.stderr).not.toBe(0);
     expect(readdirSync(path.join(root, '.template')), 'the old file is gone').not.toContain('doctor-machine.json');
     const out = readBootstrap(root);
-    expect(out.commando).toBe('bootstrap');
-    expect(out.uitslag).toBe('fout');
+    expect(out.command).toBe('bootstrap');
+    expect(out.result).toBe('error');
     expect(out.head, 'no git repo: head is null').toBeNull();
-    expect(out.stappen.map((s) => s.id)).toStrictEqual(STEPS);
-    expect(out.stappen.map((s) => s.status)).toStrictEqual([
-      'ok',
-      'fout',
-      'overgeslagen',
-      'overgeslagen',
-      'overgeslagen',
-    ]);
-    expect(out.stappen[1]?.herstel, 'the failing step names a fix').not.toBeNull();
+    expect(out.steps.map((s) => s.id)).toStrictEqual(STEPS);
+    expect(out.steps.map((s) => s.status)).toStrictEqual(['ok', 'error', 'skipped', 'skipped', 'skipped']);
+    expect(out.steps[1]?.repair, 'the failing step names a fix').not.toBeNull();
     expect(r.log, 'pnpm, doctor and lefthook did not start').not.toContain('doctor');
     expect(r.log).not.toContain('pnpm');
   });
@@ -137,8 +131,8 @@ describe('nieuwe-app-script/AC-17: bootstrap writes its result, also on an error
     const r = run(root, options);
     expect(r.status).not.toBe(0);
     const out = readBootstrap(root);
-    expect(out.stappen.map((s) => s.status)).toStrictEqual(['ok', 'ok', 'ok', 'fout', 'overgeslagen']);
-    expect(out.uitslag).toBe('fout');
+    expect(out.steps.map((s) => s.status)).toStrictEqual(['ok', 'ok', 'ok', 'error', 'skipped']);
+    expect(out.result).toBe('error');
   });
 
   test('nieuwe-app-script/AC-17 a failing doctor --machine sets doctor-machine to failed and the result to failed', () => {
@@ -147,8 +141,8 @@ describe('nieuwe-app-script/AC-17: bootstrap writes its result, also on an error
     const r = run(root, options);
     expect(r.status).not.toBe(0);
     const out = readBootstrap(root);
-    expect(out.stappen.map((s) => s.status)).toStrictEqual(['ok', 'ok', 'ok', 'ok', 'fout']);
-    expect(out.uitslag).toBe('fout');
+    expect(out.steps.map((s) => s.status)).toStrictEqual(['ok', 'ok', 'ok', 'ok', 'error']);
+    expect(out.result).toBe('error');
     expect(r.log).toContain('doctor --machine');
   });
 
@@ -157,8 +151,8 @@ describe('nieuwe-app-script/AC-17: bootstrap writes its result, also on an error
     const r = run(root, {});
     expect(r.status, r.stdout + r.stderr).toBe(0);
     const out = readBootstrap(root);
-    expect(out.uitslag).toBe('ok');
-    expect(out.stappen.map((s) => [s.id, s.status])).toStrictEqual(STEPS.map((id) => [id, 'ok']));
+    expect(out.result).toBe('ok');
+    expect(out.steps.map((s) => [s.id, s.status])).toStrictEqual(STEPS.map((id) => [id, 'ok']));
     expect(readdirSync(path.join(root, '.template')), 'doctor-machine.json was removed at the start').not.toContain(
       'doctor-machine.json',
     );
@@ -169,13 +163,13 @@ describe('nieuwe-app-script/AC-17: bootstrap writes its result, also on an error
     { name: 'a failing mise install', options: { miseFails: 'install' } },
   ];
   test.each(RUNS)(
-    'nieuwe-app-script/AC-17 the file has the same shape as the other results: gegevens is an empty object for $name',
+    'nieuwe-app-script/AC-17 the file has the same shape as the other results: data is an empty object for $name',
     ({ options }) => {
       const root = fixture(options);
       run(root, options);
-      const raw = z.object({ gegevens: z.record(z.string(), z.unknown()) });
+      const raw = z.object({ data: z.record(z.string(), z.unknown()) });
       const out = raw.parse(JSON.parse(readFileSync(path.join(root, '.template/bootstrap.json'), 'utf8')));
-      expect(out.gegevens).toStrictEqual({});
+      expect(out.data).toStrictEqual({});
     },
   );
 });

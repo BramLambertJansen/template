@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { migrationFormLines } from '../../scripts/kit/check-migrations.mjs';
 
 // Migration gates (spec migratiepoorten, rule 5 and AC-5): the strict retention window.
-const FIXTURES = 'test/rails/fixtures/migrations-vorm';
+const FIXTURES = 'test/rails/fixtures/migrations-form';
 
 function fixture(name: string): unknown {
   return migrationFormLines([{ name, sql: readFileSync(path.join(FIXTURES, name), 'utf8') }]);

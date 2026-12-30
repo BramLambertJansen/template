@@ -103,7 +103,7 @@ session from the cache contains the `node_modules` of the repo, and whether one 
 | Route 1 to `PATH`: `~/.local/bin/node` and `~/.local/bin/pnpm` as a link to the path that `mise which` gives | The binary itself, not a mise shim (a shim refuses with an untrusted `mise.toml`). `~/.local/bin` came before the preinstalled Node 22 in two measured cloud sessions, among them a session of the owner (spec `cloud-zelfinstallatie`, F11 and M3; not yet measured for hooks); this is the only route that can also reach hooks and git hooks, which start `node` via `PATH`. A regular file in that place stays; an empty or failed `mise which` creates no link. Both give a `!` line. |
 | Route 2: one own `export PATH=` line in `CLAUDE_ENV_FILE`, if that variable is set | Claude Code puts that line before every Bash command. Idempotent on its own line; other lines, also an `export PATH=` from something else, stay. Not writable is a `!` line. |
 | Route 3: the same line in `~/.bashrc` | For the Bash tool. Not writable (for example read-only in the session) is a `!` line, not an error. |
-| `node scripts/kit/pnpm-install.mjs --modus setup --cloud` | Dependencies exactly according to the lockfile (`pnpm install --frozen-lockfile`), via the one installation path that `bootstrap.sh` and `worktree-install.mjs` also use (spec `pnpm-sandbox-installatie`). The module sets `XDG_RUNTIME_DIR` to its own `mkdtemp` directory, because pnpm 12 otherwise puts its store lock in `/tmp`, which is not writable inside the sandbox of a session (`ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK`, ADR 0110). The store stays the usual one. The module classifies an error itself (`scripts/kit/pnpm-install.mjs:178`); see Problemen. |
+| `node scripts/kit/pnpm-install.mjs --mode setup --cloud` | Dependencies exactly according to the lockfile (`pnpm install --frozen-lockfile`), via the one installation path that `bootstrap.sh` and `worktree-install.mjs` also use (spec `pnpm-sandbox-installatie`). The module sets `XDG_RUNTIME_DIR` to its own `mkdtemp` directory, because pnpm 12 otherwise puts its store lock in `/tmp`, which is not writable inside the sandbox of a session (`ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK`, ADR 0110). The store stays the usual one. The module classifies an error itself (`scripts/kit/pnpm-install.mjs:178`); see Problemen. |
 | `pnpm exec lefthook install` | Git hooks (lefthook has no postinstall). |
 | Precheck from `scripts/kit/toolchain.mjs` | Proves at the end of the setup the same exact Node and pnpm version and `node_modules` that every session checks first. |
 | Final check on `PATH` | Route 1 counts if the `PATH` from before the script gives the version of `mise current node` and both links (node and pnpm) are in place. If route 1 does not count and neither route 2 nor 3 was written, exit 1. If only route 2 or 3 works, exit 0 with a warning that hooks and git hooks stay on the system node. |
@@ -133,7 +133,7 @@ Why this way:
   `package.json`). There is no second version number in the script; a Renovate update also works for the fallback.
 - **No silent deviation.** If a checksum does not match or is missing, the script stops before anything is installed.
   The final check with `scripts/kit/toolchain.mjs` fails on any other Node or pnpm version.
-- **Invisible to mise.** `mise link` registers the directory (`~/.local/share/mise-terugval/<tool>-<versie>`) as that
+- **Invisible to mise.** `mise link` registers the directory (`~/.local/share/mise-fallback/<tool>-<versie>`) as that
   version, so that `mise exec`, the shims, the pre-commit hook (`mise exec -- bash`, which runs betterleaks) and the pre-push (`mise exec -- pnpm gate:push`)
   work as if mise installed it.
   `MISE_EXEC_AUTO_INSTALL=false` applies only during the script.
@@ -272,9 +272,9 @@ remote) records the start of a session and needs network; if the role gate refus
 with network.
 
 The anchor is per worktree in `.claude/hooks/.cache/main` (a worktree has its own) and is, as long as it is valid, refreshed only at the
-start of a session: new, resumed, after `/clear`, after compaction or on a fork (`bron` in `.claude/hooks/laden.mjs`).
+start of a session: new, resumed, after `/clear`, after compaction or on a fork (`bron` in `.claude/hooks/loader.mjs`).
 After that session start the loader deletes unpacked versions that do not belong to the anchor and have not been used for more than a day
-(`ruimOp` and `markeerGebruik` in `.claude/hooks/laden.mjs`); the anchor, symlinks and other names stay, and the output and
+(`ruimOp` and `markeerGebruik` in `.claude/hooks/loader.mjs`); the anchor, symlinks and other names stay, and the output and
 exit code of the hook do not change.
 During a session it does not move along with `main`. You notice that with `pnpm pr:merge <nummer>` and `pnpm pr:reply`
 (ADR 0120; there the refusal holds "(ADR 0120)"): the role gate lets them through only if `scripts/`, `rails/` and
@@ -327,7 +327,7 @@ sandbox for their `gh` reads: standalone only, and a variable before them is ref
 | Lessons | `pnpm issue:lesson create\|comment\|update\|close-duplicate\|close-resolved …` | REST, under the anchor check, main session only; the role gate refuses `gh issue` and the GitHub MCP issue tools (ADR 0120, spec `issue-leerpunt`) |
 
 Locally `pnpm pr:create` is the same route. Every action with git,
-gh and CI per runtime is in the [recipe card](operations/recipes.md) (`node scripts/kit/facts.mjs recepten`).
+gh and CI per runtime is in the [recipe card](operations/recipes.md) (`node scripts/kit/facts.mjs recipes`).
 
 The role gate refuses, locally and in the cloud, for every role a command that hits a pattern from `excludedCommands` but does
 not match it in its entirety: `git commit -F m 2>&1 | tail`, `git push -u origin <branch>`, `pnpm run test:db`. The reason names
@@ -375,7 +375,7 @@ established. Whether `gh api` gives a prompt locally is not measured.
   add no pnpm flag. In a cloud session (`CLAUDE_CODE_REMOTE=true`) the script also runs in the main checkout and
   itself passes `--config.confirm-modules-purge=false`: there the agent repairs a lagging `node_modules` with
   `node scripts/kit/worktree-install.mjs`, because the owner has no terminal there (spec cloud-werkmap-herstel). Node and pnpm stay with `scripts/bootstrap.sh`; a missing or invalid
-  `packageManager` pin also points there. `facts.mjs hoofdstuk <n>` and `facts.mjs pad <pad>` skip the precheck
+  `packageManager` pin also points there. `facts.mjs chapter <n>` and `facts.mjs path <pad>` skip the precheck
   (`scripts/kit/facts.mjs:83`), so the rulebook and path table stay readable.
 - **`✗ toolchain missing: pnpm does not respond within 20 s`**, or intermittently failing tests that start `facts.mjs`: the
   precheck waits at most `PNPM_TIMEOUT_MS` for `pnpm --version` (`scripts/kit/toolchain.mjs`). That becomes slow
@@ -466,7 +466,7 @@ toolchain line in the context of the start, or nothing if everything is right (t
   `packageManager` and with a `pnpm --version` that does not answer, it does not install.
 - **`✗ toolchain not repaired (scripts/cloud-setup.sh exit <code>, …)`** or **`✗ toolchain not repaired: aborted
   after <s> s`**: the script failed or ran longer than 540 s; the output is in
-  `~/.cache/werkstraat/toolchain-herstel.log`. See the messages of the script above.
+  `~/.cache/workflow/toolchain-repair.log`. See the messages of the script above.
 - **`! toolchain-herstel not started (ADR 0045)`**: the loader found no anchor (no network to the remote).
 - **`✗ toolchain-herstel failed: …`**: an error in the hook itself; report it as a lesson.
 

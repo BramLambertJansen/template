@@ -173,7 +173,7 @@ const FROZEN_SOURCE: Source = {
 // Only in the template (the onderhoud entry in .claude/gates.json; an app has none, so there the safeguard is skipped):
 // the frozen copy stays equal to the live template source.
 const gatesText: unknown = JSON.parse(readFileSync(path.join(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
-const IN_TEMPLATE = typeof gatesText === 'object' && gatesText !== null && 'onderhoud' in gatesText;
+const IN_TEMPLATE = typeof gatesText === 'object' && gatesText !== null && 'maintenance' in gatesText;
 
 const NO_SESSION: Kind = { kind: 'geenSessie', role: null, mfa: false };
 const WITHOUT_ROLE: Kind = { kind: 'zonderRol', role: null, mfa: false };

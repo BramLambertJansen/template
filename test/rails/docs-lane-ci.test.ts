@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { inKooi } from '../../scripts/kit/cage.mjs';
-import { vermogen } from '../setup/capability.ts';
+import { capability } from '../setup/capability.ts';
 import { expectAbsent } from '../support/absence.ts';
 import { expandAliases } from './workflow-text.ts';
 
@@ -93,7 +93,7 @@ function expected(): Outcome[] {
 }
 
 describe('docs-lane/AC-6: the summary jobs over every combination', () => {
-  test.skipIf(vermogen('kooi').missing).each(['gate-slow', 'image'])(
+  test.skipIf(capability('cage').missing).each(['gate-slow', 'image'])(
     'docs-lane/AC-6 %s is green only on a successful part or a skip the classifier decided',
     (id) => {
       const block = runBlock(id);
@@ -191,7 +191,7 @@ describe('docs-lane/AC-7: the copy and the jobs that stay as they were', () => {
     expect(jobKey('new-resource-part', 'needs')).toStrictEqual(['docs-lane']);
     expect(jobKey('new-resource-part', 'if')).toStrictEqual([]);
     expect(job('new-resource-part').split('\n')).toContain(
-      `        deel: \${{ fromJSON(needs.docs-lane.outputs.lane == 'docs' && '["checks"]' || '["checks","test-1","test-2"]') }}`,
+      `        shard: \${{ fromJSON(needs.docs-lane.outputs.lane == 'docs' && '["checks"]' || '["checks","test-1","test-2"]') }}`,
     );
   });
 

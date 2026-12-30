@@ -23,7 +23,7 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
 
 1. **Without a spec:** `pnpm new:resource <naam>` creates `docs/specs/<naam>.md` (status `proposed`) with the derived routes,
    permissions and policies; roles, fields, visibility for an admin, deleted accounts and texts are open questions, deliberately at the top, under an `OV-1 ⚠ open` line that blocks `approved` until the owner answers them; the section "Copy the shape of" points to `src/api/routes/files.ts`, also for deleting your own row (and, by analogy, changing it: `.returning()`, 0 rows is `NOT_FOUND`), and for the list to `src/web/features/files/files-page.tsx`.
-2. **Spec `approved`:** `pnpm new:resource <naam> --rollen user,admin` creates workflow step 2 (contract, handlers that return
+2. **Spec `approved`:** `pnpm new:resource <naam> --roles user,admin` creates workflow step 2 (contract, handlers that return
    501), without tests:
    - new: `src/shared/contracts/<naam>.ts`, `db/migrations/<tijdstempel>_<naam>.sql` (table pattern from
      the security review in ADR 0047; a name with `-` becomes `_` in SQL; the migration also registers the table in `app.retention`, framework §6), `src/api/routes/<naam>.ts`,
@@ -35,7 +35,7 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
      to be replaced by the ones from the spec), `src/web/lib/nav.ts` (menu item),
      `src/shared/permissions.ts` (`<naam>:read` and `<naam>:write`) and `src/api/app.ts` (the routes); those two are no longer a
      gate path (ADR 0046 point 32), but they are an owner path in the template (the owner merges; in an app the main session,
-     `node scripts/kit/facts.mjs pad <pad>`, framework R-REPO-03), and the reviewer checks the new permission and routes (R-WORK-09);
+     `node scripts/kit/facts.mjs path <pad>`, framework R-REPO-03), and the reviewer checks the new permission and routes (R-WORK-09);
      `docs/operations/privacyregister.md` (a line for the table, equal to its row in `app.retention`; spec privacy, AC-2);
    - existing tests, as a printed change that the main session applies with Edit: `src/shared/permissions.test.ts` and
      `src/web/routes.test.tsx` (menu per role); the output also names what to change by hand (`e2e/start-screens.spec.ts`). Reasons in the PR;
@@ -123,7 +123,7 @@ a call inside the `withUser` of a route or through `guardWithUser`, and in `afte
 ## Integration with an external service
 
 An integration follows the skill `new-integration`: first classify it on six properties and check them against
-`node scripts/kit/facts.mjs koppelingen` (a value without a building block: stop and report), then an app ADR that names the
+`node scripts/kit/facts.mjs integrations` (a value without a building block: stop and report), then an app ADR that names the
 partner and a spec with the section "Integration". The template itself names no existing service (ADR 0077 point 8): examples only with
 `<naam>`, `<host>` and `<partner>`. The route follows "Error order" in partnerstap; a switched-off integration and a 429 count as in
 uitgaande-client. The building blocks:
@@ -133,7 +133,7 @@ uitgaande-client. The building blocks:
 - Outbound client with timeout, retries and schema check: [uitgaande-client](template/specs/uitgaande-client.md).
 - Secrets in env with `secret()`: [geheimen-in-env](template/specs/geheimen-in-env.md).
 - Lint rules against network access and secrets outside the client: [netwerk-en-geheim-rails](template/specs/netwerk-en-geheim-rails.md).
-- The partner call in the route (`definePartnerRoute`, `rateLimit: 'duur'`): [partnerstap](template/specs/partnerstap.md).
+- The partner call in the route (`definePartnerRoute`, `rateLimit: 'expensive'`): [partnerstap](template/specs/partnerstap.md).
 - Fixed shape per integration with a contract test (`describeContract`) and check: [koppelingsvorm](template/specs/koppelingsvorm.md).
 
 ## Files

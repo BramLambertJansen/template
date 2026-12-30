@@ -107,7 +107,7 @@ For every role:
   (`-o`/`--pretty-print=f`, `-d`/`--dump-variables=f`).
 - `git restore <map>` and `git checkout -- <map>` for a locally missing folder: the folder rule looks at `isDir`, not at
   the tracked files below it.
-- An assignment `CLAUDE_CODE_REMOTE=` is not refused: `worktree-install` and `pr:verify --zonder-werkmap` recognise the
+- An assignment `CLAUDE_CODE_REMOTE=` is not refused: `worktree-install` and `pr:verify --without-worktree` recognise the
   cloud by this variable and behave differently there, and an agent can set it locally itself.
 
 The write side of these gaps (interpreters, scripts, globs, links, `git checkout <ref> <pad>`, `git -C`, awk output) is an
@@ -140,7 +140,7 @@ A boundary that stops these detours does not exist: the agent has the owner's lo
   The host files in `rails/hooks/lib/runner-authority.mjs` and `scripts/runner.sh` are the only check beforehand: scripts,
   package files, compose and the configs of vite, vitest and playwright. The test files themselves are not among them; those the
   agent asks precisely to be allowed to add and run.
-- The hooks read the trusted base from the anchor of the stub loader (R-ROLE-09, `.claude/hooks/laden.mjs`) and do no
+- The hooks read the trusted base from the anchor of the stub loader (R-ROLE-09, `.claude/hooks/loader.mjs`) and do no
   network work; only outside the loader (without `RAILS_ANCHOR`) does a script fall back to the local ref `origin/main`
   (`trustedBase` in `rails/hooks/lib/authority-context.mjs`). The role gate refuses every other
   way to change that ref or the remote `origin` than `git fetch origin` (`movesTrustedBase` in `rails/hooks/lib/role-gate.mjs`),

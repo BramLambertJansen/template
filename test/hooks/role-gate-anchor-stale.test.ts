@@ -10,7 +10,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 // Lesson #888: the role gate rightly refuses `pnpm pr:reply|merge|log` when the anchor lags after a merge on main,
 // but the message (only `script.base`) is then incomprehensible. Owner decision: keep refusing, explain it.
 // Tests before the fix: `anchorStale(root, basis)` in runner-authority.mjs and the ctx field `anchorStale` in
-// rolhek.mjs.
+// role-gate.mjs.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const HINT = 'the anchor is behind origin/main';
 // CHANGED (spec github-route, ADR 0120, R-TEST-02): `pr:reply` replaces the close script.

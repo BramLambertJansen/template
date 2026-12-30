@@ -107,13 +107,13 @@ registerHooks({
 });`,
     );
     const root = process.cwd();
-    const result = spawnSync(process.execPath, ['--import', hook, 'rails/hooks/rolhek.mjs'], {
+    const result = spawnSync(process.execPath, ['--import', hook, 'rails/hooks/role-gate.mjs'], {
       input: JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'pnpm test:db' }, cwd: root }),
       encoding: 'utf8',
       env: { ...process.env, CLAUDE_PROJECT_DIR: root },
     });
     expect([result.status, result.stdout]).toStrictEqual([2, '']);
-    expect(result.stderr).toContain('rolhek: internal error, so refused: runner broken');
+    expect(result.stderr).toContain('role gate: internal error, so refused: runner broken');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -9,7 +9,7 @@ import { applyIt, plan } from '../../scripts/kit/new-resource.mjs';
 
 // suitecontract/AC-4 (docs/template/specs/suite-volgt-contract.md, Ontwerp 2): next to the declaration for
 // test/security/app/resources.ts, pnpm new:resource also prints the lines that add <naam>:read and <naam>:write with the
-// roles from --rollen to APP_ORACLE (test/security/app/oracle.ts). Without those lines security/AC-4 ("the oracle
+// roles from --roles to APP_ORACLE (test/security/app/oracle.ts). Without those lines security/AC-4 ("the oracle
 // has exactly the keys of permissions.names") is red. The script does not write oracle.ts; without oracle.ts in the
 // copy it prints nothing for it. The app part in the copy is this test's own text, so no row of the repo plays a part
 // (spec kit-and-app-parts, AC-80).
@@ -194,7 +194,7 @@ describe('suitecontract/AC-4: the oracle line in the plan', () => {
     expect(out.after).not.toBe(out.original);
   });
 
-  test('suitecontract/AC-4: after applying, <naam>:read and <naam>:write with the roles from --rollen are in APP_ORACLE', async () => {
+  test('suitecontract/AC-4: after applying, <naam>:read and <naam>:write with the roles from --roles are in APP_ORACLE', async () => {
     const out = await compute('kit-probe-invoices', ['user']);
     const oracle = oracleOf(out.after);
 
@@ -207,7 +207,7 @@ describe('suitecontract/AC-4: the oracle line in the plan', () => {
     { roles: ['user', 'admin'], expected: ['admin', 'user'] },
     { roles: ['admin', 'user'], expected: ['admin', 'user'] },
   ])(
-    'suitecontract/AC-4: --rollen $roles gives the roles $expected in the oracle (order unimportant)',
+    'suitecontract/AC-4: --roles $roles gives the roles $expected in the oracle (order unimportant)',
     async ({ roles, expected }) => {
       const out = await compute('kit-probe-mixed-notes', roles);
       const oracle = oracleOf(out.after);
@@ -300,7 +300,7 @@ describe('suitecontract/AC-4: the output of pnpm new:resource --dry-run', () => 
 
     const output = execFileSync(
       process.execPath,
-      [script, 'kit-probe-invoices', '--rollen', 'user,admin', '--dry-run'],
+      [script, 'kit-probe-invoices', '--roles', 'user,admin', '--dry-run'],
       {
         cwd: root,
         encoding: 'utf8',

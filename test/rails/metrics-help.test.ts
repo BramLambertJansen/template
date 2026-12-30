@@ -4,8 +4,8 @@ import { expect, test } from 'vitest';
 import { cli, fixture, noGh, log, send } from './metrics-semantics-kit.ts';
 
 function expectHelp(stdout: string) {
-  for (const option of ['--json', '--sessie', '--branch', '--help']) expect(stdout).toContain(option);
-  expect(stdout).toMatch(/(?:gebruik|usage)[^\n]*meting/i);
+  for (const option of ['--json', '--session', '--branch', '--help']) expect(stdout).toContain(option);
+  expect(stdout).toMatch(/(?:gebruik|usage)[^\n]*metrics/i);
   expect(stdout).toMatch(/prompts[^\n]*PermissionRequest/i);
   expect(stdout).toMatch(/(?:not|no)[^\n]*UserPromptSubmit/i);
   expect(stdout).toMatch(/(?:not|no)[^\n]*owner messages/i);
@@ -26,8 +26,8 @@ test('direct CLI --help explains the counting meaning and all existing options',
 
 test.each([
   ['--help'],
-  ['--json', '--help', '--sessie', 'sessie', '--branch', 'feat/een'],
-  ['--sessie', 'sessie', '--branch', 'feat/een', '--help', '--json'],
+  ['--json', '--help', '--session', 'sessie', '--branch', 'feat/een'],
+  ['--session', 'sessie', '--branch', 'feat/een', '--help', '--json'],
 ])('help takes precedence over filters and JSON: %j', (...args) => {
   const f = fixture();
   send(f, { hook_event_name: 'PermissionRequest', tool_name: 'Bash', tool_input: { command: 'pnpm lint' } });

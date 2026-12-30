@@ -5,7 +5,7 @@ import { gateFast } from '../../scripts/kit/gate-fast.mjs';
 type Result = { script: string; code: number; output: string; seconds: number };
 
 const WARNING =
-  '⚠ skipped: 3 tests, because the cage cannot start here (✗ kooi: x); they run in CI, where skipping is red (ADR 0088)';
+  '⚠ skipped: 3 tests, because the cage cannot start here (✗ cage: x); they run in CI, where skipping is red (ADR 0088)';
 
 async function run(output: Record<string, string>, red: string[] = []) {
   const scripts = Object.keys(output);

@@ -127,7 +127,7 @@ describe('leerlus-bewijs/AC-14 deliver lesson step: align, update and close', ()
   // CHANGED (retro/AC-14): the label rule reads R-WORK-13 and the card row.
   test('leerlus-bewijs/AC-14: no other label than leerpunt is set, only at creation', () => {
     expect(rWork13()).toContain('no other label');
-    expect(row('Create a lesson')).toContain('the label `leerpunt` is set');
+    expect(row('Create a lesson')).toContain('the label `lesson` is set');
   });
 });
 

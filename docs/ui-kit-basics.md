@@ -100,8 +100,8 @@ Spec: [semantische-tokens](template/specs/semantische-tokens.md). An app overrid
 `src/web/styles/theme.css` (imported after the core index, `src/web/styles/app.css:2-3`); the default is in
 `src/core/web/styles/semantic.css`. Every token with class, default, app value and `bestand:regel`:
 `node scripts/tokens.mjs` (also `node scripts/kit/facts.mjs tokens`, the same listing; a name in `theme.css` that is
-not in `semantic.css`: `onbekend`, often a typo; an override of a token without a group, such as `--radius`:
-`overig`). Visible in the section "Tokens" on
+not in `semantic.css`: `unknown`, often a typo; an override of a token without a group, such as `--radius`:
+`other`). Visible in the section "Tokens" on
 `/design-system` (`src/web/features/design-system/tokens-examples.tsx`), with
 `TokenSwatch` and `TypeSample` from `src/web/ui`; those are only for the catalog.
 
@@ -163,7 +163,7 @@ template only).
 ### Rail on the kit
 
 Spec: [app-thema](template/specs/app-thema.md), part B. In `src/core/web/ui` and `src/web/ui` the lint rule
-`rails/klassen-kit` (`rails/eslint/classes-kit.mjs`, enabled in `eslint.config.js`) reports, per class in `className`,
+`rails/classes-kit` (`rails/eslint/classes-kit.mjs`, enabled in `eslint.config.js`) reports, per class in `className`,
 `cn(…)`, `cva(…)` and a constant read in them: an arbitrary value (`w-[13rem]`, `bg-[var(--x)]`), the form
 `border-(--x)`, a hex or oklch color, `!` and `dark:`; also a `style` with a fixed value. Arbitrary variants
 (`[&_svg]:size-4`, `data-[state=open]:`) and a `style` with only computed values are allowed. A size the kit needs
@@ -207,9 +207,9 @@ Evidence: `src/core/web/lib/theme-app.test.ts`, `test/ui/themes.test.ts`, `test/
 Adopting a design (HTML file, URL, image or nothing): the skill `adopt-design`
 (`.claude/skills/adopt-design/SKILL.md`, spec [ontwerp-overnemen](template/specs/ontwerp-overnemen.md)). Without
 a reference the existing style stays the base; with a reference,
-`node scripts/kit/measure-design.mjs <bron> --naam <naam>` measures screenshots at 375 and 1280 px and the computed
+`node scripts/kit/measure-design.mjs <bron> --name <naam>` measures screenshots at 375 and 1280 px and the computed
 styles (`oklch`, `rem`) into `.runner-output/ontwerp/<naam>/` (ignored by git; exit code 3 without Chromium).
-The translation into tokens and components is in `docs/ontwerp/<bron>.md`, following
+The translation into tokens and components is in `docs/design/<source>.md`, following
 [the template](design/_template.md). Then the reviewer in UX mode (`.claude/agents/reviewer.md`) checks the screenshots
 from `uxScreenshot(page, testInfo, naam)` (`e2e/support/ux.ts`, 375 and 1280 px, in the output folder of the test)
 against the UX checklist (`.claude/review/ux.md`) and against that mapping document.

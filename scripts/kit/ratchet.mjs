@@ -44,9 +44,9 @@ export const checks = {
 
 /** Violations that never go into the baseline (leesbudget/AC-6). @type {Record<string, () => Promise<Violation[]>>} */
 export const strict = {
-  'check-docs (krimp)': () => docsShrink(process.cwd()),
+  'check-docs (shrink)': () => docsShrink(process.cwd()),
   // No suppression in eslint-suppressions.json rises (spec onderdrukkingen-ratchet).
-  'eslint-onderdrukkingen': () =>
+  'eslint-suppressions': () =>
     Promise.resolve(suppressionsFromGit(process.cwd(), process.env['GITHUB_ACTIONS'] === 'true')),
   // No conflict marker in a tracked text file (lesson #495).
   conflictmarkers: () => Promise.resolve(conflictMarkerViolations(process.cwd())),
@@ -55,13 +55,13 @@ export const strict = {
   // No tracked name that the sandbox hides (lesson #1786).
   'hidden-names': () => Promise.resolve(hiddenNameViolations(process.cwd())),
   // pgTAP files in the shape of R-TEST-05 (spec proza-checks).
-  'pgtap-vorm': () => Promise.resolve(pgTapFormViolations(process.cwd())),
+  'pgtap-form': () => Promise.resolve(pgTapFormViolations(process.cwd())),
   // plan(n) equals the counted pgTAP assertions (lesson #1100).
   'pgtap-plan': () => Promise.resolve(pgTapPlanViolations(process.cwd())),
   // The row files of an app in db/tests/app hold rows only (spec kit-and-app-parts).
   'pgtap-rows': () => Promise.resolve(pgTapRowFileViolations(process.cwd())),
   // A new or changed AC names its test file (spec ac-toets).
-  'ac-toets': () => Promise.resolve(acChecksFromGit(process.cwd())),
+  'ac-check': () => Promise.resolve(acChecksFromGit(process.cwd())),
   // The rename map of the English conversion has a valid shape (spec english-conversion-tools, deel A).
   'rename-map': () => Promise.resolve(renameMapViolations(process.cwd())),
   // Each SHA in .git-blame-ignore-revs is full, single, commented and on main (spec english-conversion-tools, deel D).
@@ -86,7 +86,7 @@ export const strict = {
 /** Notices without a violation (leesbudget/AC-2). @type {Record<string, () => Promise<string[]>>} */
 export const messages = {
   'check-docs': () => docsMessages(process.cwd()),
-  'eslint-onderdrukkingen': () => Promise.resolve(suppressionMessagesFromGit(process.cwd())),
+  'eslint-suppressions': () => Promise.resolve(suppressionMessagesFromGit(process.cwd())),
   untracked: () => Promise.resolve([untrackedMessage(process.cwd())].filter((m) => m !== null)),
   // The same difference in a file with a statement that cannot be counted.
   'pgtap-plan': () => Promise.resolve(pgTapPlanMessages(process.cwd())),

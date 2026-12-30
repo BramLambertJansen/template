@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
 // tests-naar-vermogen/AC-6, branch "cage works": locally tests skip while the cage does start. Then there is still one
-// ⚠ line, but without the cage reason. The outcome of the cage is fixed in the fixture config (`provide: { kooi }`, the
+// ⚠ line, but without the cage reason. The outcome of the cage is fixed in the fixture config (`provide: { cage }`, the
 // shape that test/setup/capability.ts provides), so that the test measures the same everywhere. Same setup as
 // capability-reporter.test.ts.
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -24,7 +24,7 @@ const CONFIG = `export default {
         test: {
           name: 'unit',
           include: ['*.test.ts'],
-          provide: { kooi: { kind: 'goed', message: 'goed' } },
+          provide: { cage: { kind: 'good', message: 'good' } },
         },
       },
     ],

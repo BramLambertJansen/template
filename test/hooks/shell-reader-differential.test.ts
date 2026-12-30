@@ -10,6 +10,7 @@ import { heredocsBoth, parseCommands } from '../../rails/hooks/lib/shell.mjs';
 import { comparisonBase } from '../../scripts/kit/base.mjs';
 import {
   baseFile,
+  formerPath,
   gitIn,
   HINT,
   literalRows,
@@ -95,13 +96,19 @@ interface OldResult {
   readonly cause: string;
 }
 
+/** The module of the role gate, also on an origin/main from before the file names became English. */
+const roleGateIn = (files: readonly string[]): string => {
+  const now = `${LIB}/role-gate.mjs`;
+  return files.includes(now) ? now : formerPath(now);
+};
+
 /** Only a failing `git ls-tree` or `git show` means an unreadable `origin/main`. */
-function copyOld(): string | null {
+function copyOld(): { map: string; roleGate: string } | null {
   try {
     const files = git(['ls-tree', '-r', '--name-only', 'origin/main', '--', LIB])
       .split('\n')
       .filter((file) => file.endsWith('.mjs'));
-    if (!files.includes(`${LIB}/rolhek.mjs`) || !files.includes(`${LIB}/shell.mjs`)) return null;
+    if (!files.includes(roleGateIn(files)) || !files.includes(`${LIB}/shell.mjs`)) return null;
     const map = mkdtempSync(path.join(tmpdir(), 'reader-old-'));
     TMP.push(map);
     for (const file of files) {
@@ -109,17 +116,18 @@ function copyOld(): string | null {
       mkdirSync(path.dirname(target), { recursive: true });
       writeFileSync(target, git(['show', `origin/main:${file}`]));
     }
-    return map;
+    return { map, roleGate: path.relative(LIB, roleGateIn(files)) };
   } catch {
     return null;
   }
 }
 
 async function loadOld(): Promise<OldResult> {
-  const map = copyOld();
-  if (map === null) return { readers: null, cause: 'run git fetch origin' };
+  const old = copyOld();
+  if (old === null) return { readers: null, cause: 'run git fetch origin' };
+  const { map, roleGate: entry } = old;
   try {
-    const roleGate: unknown = await import(/* @vite-ignore */ pathToFileURL(path.join(map, 'rolhek.mjs')).href);
+    const roleGate: unknown = await import(/* @vite-ignore */ pathToFileURL(path.join(map, entry)).href);
     const shell: unknown = await import(/* @vite-ignore */ pathToFileURL(path.join(map, 'shell.mjs')).href);
     const [d, p, h] = [
       fn(roleGate, 'decide'),
@@ -453,6 +461,9 @@ describe('rolhek-leerpunten/AC-13, AC-14 and AC-16 on this repo: no row vanishes
   test('rolhek-leerpunten/AC-14: no row vanishes from the four corpora without an approval', async () => {
     const { base, now, causes } = await loadCorpora(REPO, baseRef, gitHere);
     expect(causes).toStrictEqual([]);
+    // A corpus that is not found on the base would make every drop invisible.
+    if (baseRef.baseRef !== null)
+      expect(Object.entries(now).filter(([name]) => (base[name] ?? []).length === 0)).toStrictEqual([]);
     expect(vanishedRows(base, now, approvals).map(vanishedLine)).toStrictEqual([]);
   });
 

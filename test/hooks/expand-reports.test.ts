@@ -177,7 +177,7 @@ function store(kind: 'dutch' | 'english'): string {
 
 function measurement(dir: string, ...args: string[]): string {
   const cwd = tmp('expand-metrics-cwd-');
-  const result = spawnSync('node', [path.join(REPO, 'scripts/kit/meting.mjs'), ...args], {
+  const result = spawnSync('node', [path.join(REPO, 'scripts/kit/metrics.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
     env: envWith(process.env, { METING_DIR: dir, ...MEASUREMENT_DIR_ENV }), // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
@@ -188,7 +188,7 @@ function measurement(dir: string, ...args: string[]): string {
 
 describe('english-conversion-expand/AC-25: metrics records', () => {
   // CHANGED (spec schaduwmodus-weg): the "Shadow" record part of this case went with shadow mode.
-  test('english-conversion-expand/AC-25: scripts/kit/meting.mjs reads "main-session" like "hoofdsessie"', () => {
+  test('english-conversion-expand/AC-25: scripts/kit/metrics.mjs reads "main-session" like "hoofdsessie"', () => {
     const dutch = measurement(store('dutch'), '--json');
     const english = measurement(store('english'), '--json');
 

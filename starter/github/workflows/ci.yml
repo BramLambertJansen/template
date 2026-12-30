@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         # prettier-ignore
-        check: [format:check, lint, typecheck, build, test:unit, check:secdef, check:catalogus, check:migrations, check:layers]
+        check: [format:check, lint, typecheck, build, test:unit, check:secdef, check:catalog, check:migrations, check:layers]
     steps:
       # Full history (0) only for check:migrations, which compares with origin/main which migrations were added; a
       # shallow checkout has no base and it fails closed. The text '0' is true in an expression, the number 0 is not.
@@ -44,7 +44,7 @@ jobs:
           sudo apt-get install -y -q bubblewrap
           printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile bwrap /usr/bin/bwrap flags=(unconfined) {\n  userns,\n}\n' | sudo tee /etc/apparmor.d/bwrap > /dev/null
           sudo apparmor_parser -r /etc/apparmor.d/bwrap
-          node scripts/kit/cage.mjs --proef
+          node scripts/kit/cage.mjs --trial
       # Only the pnpm store (downloaded packages) comes from the GitHub cache; pnpm checks every package against the
       # integrity hash in pnpm-lock.yaml. node_modules, build output and results never go into a cache.
       - id: pnpm-store

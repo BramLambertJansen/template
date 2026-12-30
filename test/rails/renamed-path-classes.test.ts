@@ -5,6 +5,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 const ROOT = path.join(import.meta.dirname, '../..');
 const read = (file: string): unknown => JSON.parse(readFileSync(path.join(ROOT, file), 'utf8'));
@@ -19,7 +20,7 @@ const MAP = z
 
 /** A file of `starter/` stands in an app without that folder. */
 const inApp = (file: string) => file.replace(/^starter\//, '');
-const CLASSES: ReadonlyMap<string, string> = plan(ROOT).classes;
+const CLASSES: ReadonlyMap<string, string> = inTemplate(ROOT) ? plan(ROOT).classes : new Map();
 
 describe('english-conversion-names/AC-28: the class of a renamed file', () => {
   test('english-conversion-names/AC-28: the fixture holds rows of the map only, the eight seed files among them', () => {

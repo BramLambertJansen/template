@@ -249,12 +249,12 @@ function withCount(w: World) {
 
 const reasons = (w: World) => judgeMerge(withCount(w).api, { repo: REPO, number: 7, head: HEAD }).reasons;
 
-// App mode: a path table without `onderhoud`; `docs/**` has decision agent, so a spec is free for the path check.
+// App mode: a path table without `maintenance`; `docs/**` has decision agent, so a spec is free for the path check.
 const APP = fresh();
-// Template mode: with `onderhoud` of this repository, and `docs/specs/**` as owner path (as the spec names it).
+// Template mode: with `maintenance` of this repository, and `docs/specs/**` as owner path (as the spec names it).
 const TEMPLATE = {
   ...fresh({ ...newPaths(), 'docs/specs/**': { besluit: 'eigenaar' } }),
-  onderhoud: { repository: REPO },
+  maintenance: { repository: REPO },
 };
 
 const spec = (filename: string, patch: string | null = '+status: goedgekeurd') => ({

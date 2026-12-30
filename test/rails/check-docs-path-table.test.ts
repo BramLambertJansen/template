@@ -164,11 +164,11 @@ describe('padtabel/AC-11 the old form in check-docs', () => {
     const list = (await result(OLD_GATES_TEXT, { codeowners, ask: textList(raw['altijdVragen']) })).map(
       (v) => v.message,
     );
-    expect(list).toContain('.claude/gates.json: old form without paden; convert the lists to paden (ADR 0079)');
+    expect(list).toContain('.claude/gates.json: old form without paths; convert the lists to paths (ADR 0079)');
   });
 
   test('paden next to the old lists is red (padtabel/AC-11)', async () => {
     const list = await messages(newPaths(), { gates: ['src/core/**'] });
-    expect(list).toContain('.claude/gates.json: paden next to the old lists');
+    expect(list).toContain('.claude/gates.json: paths next to the old lists');
   });
 });

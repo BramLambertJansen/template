@@ -201,7 +201,7 @@ describe('label option with edit → deny for every role', () => {
   const LABELS = [
     `gh issue edit --repo ${REPO} 5 --add-label leerpunt`,
     `gh issue edit --repo ${REPO} 5 --remove-label leerpunt`,
-    `gh issue edit --repo ${REPO} 5 --remove-label leerpunt-onvolledig -F f.md`,
+    `gh issue edit --repo ${REPO} 5 --remove-label lesson-incomplete -F f.md`,
     `gh issue edit --repo ${REPO} 5 --title Title --add-label x`,
     `gh issue edit --repo ${REPO} 5 --add-label=x -F f.md`,
   ];

@@ -140,7 +140,7 @@ describe('agent-recepten: agent instructions', () => {
     const error = await found({ ...skill, '.claude/settings.json': '{ broken' });
     expect(error.map((v) => v.key)).toStrictEqual(['docs:recept-rolhek:config']);
     expect(error[0]?.message).toBe('.claude/settings.json: no valid JSON');
-    const withoutTestPaths = GATES.replace('"testpaden":', '"testpadenWeg":');
+    const withoutTestPaths = GATES.replace('"testPaths":', '"testPathsGone":');
     expect(await found({ ...skill, '.claude/gates.json': withoutTestPaths })).toStrictEqual([]);
   });
 });

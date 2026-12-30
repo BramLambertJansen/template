@@ -13,7 +13,7 @@ import { wordTable } from './word-table.mjs';
 const NETWORK_ERROR = /ERR_PNPM_FETCH_|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/;
 // This many characters of the end of stdout and stderr `install` keeps to classify the error.
 const TAIL = 64 * 1024;
-const USAGE = 'usage: node scripts/kit/pnpm-install.mjs --modus werkmap|setup [--cloud]';
+const USAGE = 'usage: node scripts/kit/pnpm-install.mjs --mode worktree|setup [--cloud]';
 
 /**
  * @typedef {'werkmap' | 'setup'} InstallMode
@@ -346,16 +346,17 @@ const TABLE = await wordTable();
  * @returns {InstallOptions | null}
  */
 export function readArgs(argv) {
-  const [flag, word, ...rest] =
+  const [flag = '', word = '', ...rest] =
     TABLE === null ? argv : TABLE.dutchFlags('pnpm-install.mjs', argv, ['pnpmInstallFlags']);
-  const mode = word === undefined ? undefined : (TABLE?.canonical('pnpmInstallValues', word) ?? word);
-  if (flag !== '--modus' || (mode !== 'werkmap' && mode !== 'setup')) return null;
+  // `--mode` and `worktree` count here too: a copy without the word table has to read the documented call.
+  const mode = word === 'worktree' ? 'werkmap' : (TABLE?.canonical('pnpmInstallValues', word) ?? word);
+  if (!['--modus', '--mode'].includes(flag) || (mode !== 'werkmap' && mode !== 'setup')) return null;
   if (rest.length > 1 || (rest.length === 1 && rest[0] !== '--cloud')) return null;
   return { mode, cloud: rest[0] === '--cloud' };
 }
 
 /**
- * CLI: `--modus werkmap|setup [--cloud]`.
+ * CLI: `--mode worktree|setup [--cloud]`.
  * @param {string[]} argv
  * @returns {Promise<number>}
  */

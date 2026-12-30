@@ -114,7 +114,7 @@ describe('configuration', () => {
     expect(Reflect.get(Object(scripts), 'pr:snapshot')).toBe('node scripts/kit/pr-snapshot.mjs');
   });
 
-  test('.claude/gates.json gives scripts/kit/pr-snapshot.mjs besluit besluit-pr, like pr-log', () => {
+  test('.claude/gates.json gives scripts/kit/pr-snapshot.mjs decision decision-pr, like pr-log', () => {
     const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
     expect(pathLevel('scripts/kit/pr-snapshot.mjs', combined(gates, null)).besluit).toBe('besluit-pr');
   });

@@ -168,13 +168,13 @@ test('refusal: PreToolUse without Post counts, a PermissionDenied counts, with P
   expect(json(dir)).toMatchObject({ sessions: { a: { refusals: 1, refusalsPerKey: { b: 1 } } } });
 });
 
-test('filters --sessie and --branch', () => {
+test('filters --session and --branch', () => {
   const dir = map({
     a: [s('x', 'PermissionRequest', { k: 'k1' }), s('y', 'PermissionRequest', { k: 'k2' })],
     b: [{ e: 'PermissionRequest', s: 'b', b: 'x', k: 'k3' }],
   });
 
-  expect(sessions(dir, '--sessie', 'b').map(([name]) => name)).toStrictEqual(['b']);
+  expect(sessions(dir, '--session', 'b').map(([name]) => name)).toStrictEqual(['b']);
   expect(sessions(dir, '--branch', 'x').map(([name, v]) => [name, field(v, 'prompts')])).toStrictEqual([
     ['a', 1],
     ['b', 1],

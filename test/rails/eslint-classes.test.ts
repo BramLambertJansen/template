@@ -4,22 +4,22 @@ import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { describe, expect, test } from 'vitest';
 
-// Rail rails/klassen (docs/specs/klassenrail.md): the message and the current code. The fixtures per forbidden form
+// Rail rails/classes (docs/specs/klassenrail.md): the message and the current code. The fixtures per forbidden form
 // are in test/rails/eslint.test.ts.
 const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.configs.disableTypeChecked] });
 
 async function classesMessages(filePath: string, code: string): Promise<string[]> {
   const [result] = await eslint.lintText(code, { filePath });
-  return (result?.messages ?? []).filter((m) => m.ruleId === 'rails/klassen').map((m) => m.message);
+  return (result?.messages ?? []).filter((m) => m.ruleId === 'rails/classes').map((m) => m.message);
 }
 
-describe('rails/klassen', () => {
+describe('rails/classes', () => {
   // klassenrail/AC-10: the message points to the component list and framework §7.
   test('klassenrail/AC-10: message names the components facts command and framework §7', async () => {
     const messages = await classesMessages('src/web/features/x.tsx', 'export const x = <div className="text-sm" />;');
 
     expect(messages).toHaveLength(1);
-    expect(messages[0]).toContain('node scripts/kit/facts.mjs componenten');
+    expect(messages[0]).toContain('node scripts/kit/facts.mjs components');
     expect(messages[0]).toContain('framework §7');
   });
 
@@ -29,7 +29,7 @@ describe('rails/klassen', () => {
     expect(messages).toStrictEqual([
       'In features/ and routes/ only layout classes as a plain string (flex, grid, gap, padding, width); colour, ' +
         'typography, border, shadow, arbitrary values, `!`, `dark:` and `style` come from components. Use `Text`, ' +
-        "`Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/facts.mjs componenten`). If " +
+        "`Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/facts.mjs components`). If " +
         'none fits, propose a variant (framework §7).',
     ]);
   });
@@ -47,7 +47,7 @@ describe('rails/klassen', () => {
   );
 
   // klassenrail/AC-9: the rail is in the config and the current code gets no suppression for rails/klassen.
-  test('klassenrail/AC-9: no suppression for rails/klassen in eslint-suppressions.json', () => {
+  test('klassenrail/AC-9: no suppression for rails/classes in eslint-suppressions.json', () => {
     let suppressions = '{}';
     try {
       suppressions = readFileSync('eslint-suppressions.json', 'utf8');
@@ -55,13 +55,13 @@ describe('rails/klassen', () => {
       // Without a file there are no suppressions.
     }
 
-    expect(suppressions).not.toContain('rails/klassen');
+    expect(suppressions).not.toContain('rails/classes');
   });
 
-  test('klassenrail/AC-9: current features/ and routes/ without a report from rails/klassen', async () => {
+  test('klassenrail/AC-9: current features/ and routes/ without a report from rails/classes', async () => {
     const results = await eslint.lintFiles(['src/web/features/**/*.{ts,tsx}', 'src/web/routes/**/*.{ts,tsx}']);
     const breaches = results.flatMap((r) =>
-      r.messages.filter((m) => m.ruleId === 'rails/klassen').map((m) => `${r.filePath}:${String(m.line)}`),
+      r.messages.filter((m) => m.ruleId === 'rails/classes').map((m) => `${r.filePath}:${String(m.line)}`),
     );
 
     expect(results.length).toBeGreaterThan(0);

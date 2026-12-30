@@ -81,11 +81,11 @@ afterEach(() => {
 });
 
 const GATES_TEMPLATE = JSON.stringify({
-  onderhoud: { repository: 'acme/template' },
+  maintenance: { repository: 'acme/template' },
   template: { repository: 'acme/template' },
 });
 const GATES_APP = JSON.stringify({ template: { repository: 'acme/template' } });
-const GATES_BROKEN = JSON.stringify({ onderhoud: 'broken' });
+const GATES_BROKEN = JSON.stringify({ maintenance: 'broken' });
 const GATES_NO_JSON = '{ this is no json';
 
 function write(root: string, files: Record<string, string>) {
@@ -126,7 +126,7 @@ const PACKAGE = { 'package.json': '{ "scripts": {} }\n' };
 const NOTES = { 'src/api/routes/notes.ts': '// changed\n' };
 
 describe('template-release/AC-10: driftOfRepo recognizes the template by onderhoud in .claude/gates.json', () => {
-  test('template-release/AC-10: with onderhoud.repository a change outside docs/ and test/ gives the fragment warning', () => {
+  test('template-release/AC-10: with maintenance.repository a change outside docs/ and test/ gives the fragment warning', () => {
     expect(drift.driftOfRepo(repo({ gates: GATES_TEMPLATE, update: PACKAGE }))).toBe(FRAGMENT);
   });
 
@@ -140,7 +140,7 @@ describe('template-release/AC-10: driftOfRepo recognizes the template by onderho
     expect(drift.driftOfRepo(repo({ gates: GATES_APP, update: PACKAGE }))).toBeNull();
   });
 
-  test('template-release/AC-10: with "onderhoud": "broken" it is silent, no error and no warning', () => {
+  test('template-release/AC-10: with "maintenance": "broken" it is silent, no error and no warning', () => {
     expect(drift.driftOfRepo(repo({ gates: GATES_BROKEN, update: PACKAGE }))).toBeNull();
   });
 

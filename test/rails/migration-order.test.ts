@@ -30,7 +30,7 @@ const LATER = '20261011000000_later.sql';
 const LATER2 = '20261012000000_later2.sql';
 const TEMPLATE_REF = 'refs/remotes/template/main';
 const GATES_APP = '{ "paden": {} }\n';
-const GATES_TEMPLATE = '{ "onderhoud": { "repository": "example/template" } }\n';
+const GATES_TEMPLATE = '{ "maintenance": { "repository": "example/template" } }\n';
 
 interface Rename {
   from: string;
@@ -98,7 +98,7 @@ function highestVersion(root: string): number {
   );
 }
 
-// A repo on `main` with the given migrations in one first commit; `app` decides whether `onderhoud.repository` is
+// A repo on `main` with the given migrations in one first commit; `app` decides whether `maintenance.repository` is
 // missing.
 function repo(app: boolean, existing: readonly string[] = [BASE, NOTES]): string {
   const root = mkdtempSync(path.join(tmpdir(), 'migratie-volgorde-'));

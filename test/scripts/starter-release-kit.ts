@@ -123,7 +123,7 @@ function writeKitSource(source: string): void {
   }
   const gates = readFileSync(path.join(REAL, '.claude/gates.json'), 'utf8')
     .replace(/^ *"(?:onderhoud|maintenance)": .*\n/m, '')
-    .replace(/^\{/, `{ "onderhoud": { "repository": "${KIT}" },`);
+    .replace(/^\{/, `{ "maintenance": { "repository": "${KIT}" },`);
   write(source, '.claude/gates.json', gates);
   write(source, 'README.md', 'the kit\n');
   write(source, 'crlf.txt', 'a line that keeps its CR\r\n');

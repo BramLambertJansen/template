@@ -115,9 +115,9 @@ test('shared worktree storage keeps before/after and reused tool IDs apart, with
       },
     },
   });
-  const missing: unknown = JSON.parse(overview(f.primary, ['--json', '--sessie', 'missing']));
+  const missing: unknown = JSON.parse(overview(f.primary, ['--json', '--session', 'missing']));
   expect(missing).toEqual({ sessions: {} });
-  const text = overview(f.primary, ['--sessie', 'missing']);
+  const text = overview(f.primary, ['--session', 'missing']);
   expect(text).toContain('No measurements');
   expect(text).not.toMatch(/prompts 0|pushes 0|ci-rondes 0/);
 });

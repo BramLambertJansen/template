@@ -5,7 +5,7 @@ import { migrationFormLines } from '../../scripts/kit/check-migrations.mjs';
 import { lexPostgres } from '../../scripts/kit/postgres-tokens.mjs';
 
 // Migration gates (spec migratiepoorten, AC-5): the lexer reads comments and E-strings like Postgres.
-const FIXTURES = 'test/rails/fixtures/migrations-vorm';
+const FIXTURES = 'test/rails/fixtures/migrations-form';
 
 function fixture(name: string): string[] {
   const lines: unknown = migrationFormLines([{ name, sql: readFileSync(path.join(FIXTURES, name), 'utf8') }]);

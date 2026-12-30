@@ -110,7 +110,7 @@ test('only PermissionRequest counts modes, with a missing mode as onbekend, also
     plan: 1,
     onbekend: 1,
   });
-  const filtered = cli(f, ['--json', '--sessie', 'sessie', '--branch', 'feat/twee']);
+  const filtered = cli(f, ['--json', '--session', 'sessie', '--branch', 'feat/twee']);
   expect(filtered.status).toBe(0);
   const value: unknown = JSON.parse(filtered.stdout);
   expect(value).toMatchObject({ sessions: { sessie: { prompts: 2, promptsPerMode: { plan: 1, onbekend: 1 } } } });

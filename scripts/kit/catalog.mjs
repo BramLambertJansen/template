@@ -86,10 +86,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const source = uiSource();
   const errors = catalogueErrors('.', source);
   if (errors.length > 0) {
-    console.error(`✗ check:catalogus\n${errors.map((error) => `  - ${error}`).join('\n')}`);
+    console.error(`✗ check:catalog\n${errors.map((error) => `  - ${error}`).join('\n')}`);
     process.exit(1);
   }
   console.info(
-    `✓ check:catalogus: ${String(components('.', source).length)} UI components with reachable examples and variants`,
+    `✓ check:catalog: ${String(components('.', source).length)} UI components with reachable examples and variants`,
   );
 }

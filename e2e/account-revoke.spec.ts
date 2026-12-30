@@ -8,7 +8,7 @@ import { errorTexts } from '../src/web/copy/errors.ts';
 import { copy, roleLabels } from '../src/web/copy/ui.ts';
 
 // accounts/AC-15 and accounts/AC-19: UI revocation with CSP and axe. API: test/api/account-revoke.int.test.ts.
-// Inviting and revoking are `duur` calls: a test that makes another one ends the window first.
+// Inviting and revoking are `expensive` calls: a test that makes another one ends the window first.
 const { revokeDialog } = copy.accounts;
 
 async function axeAtBothWidths(page: Page): Promise<void> {

@@ -13,7 +13,7 @@ import {
 } from '../../scripts/kit/snapshot-from-ci.mjs';
 
 // Lessons #1079 and #1047: a cloud session has no docker and cannot generate db/schema.snapshot.sql and
-// src/api/db/schema.ts. `pnpm db:generate --van-pr <nr>` fetches them from the job log of the red check:snapshot, where
+// src/api/db/schema.ts. `pnpm db:generate --from-pr <nr>` fetches them from the job log of the red check:snapshot, where
 // scripts/check-snapshot.sh prints them between markers with sha256. Here the pure parts with a fake Api and a fixture
 // job log; without network.
 
@@ -48,9 +48,9 @@ const stamp = (n: number): string => `2026-11-30T09:12:${String(n % 60).padStart
 /** A block as check-snapshot.sh prints it (the content ends with a newline). */
 function block(path: string, content: string, hash = sha256(content)): string[] {
   return [
-    `>>> snapshot-van-ci begin ${path} sha256=${hash}`,
+    `>>> snapshot-from-ci begin ${path} sha256=${hash}`,
     ...content.replace(/\n$/, '').split('\n'),
-    `<<< snapshot-van-ci eind ${path}`,
+    `<<< snapshot-from-ci end ${path}`,
   ];
 }
 
@@ -65,7 +65,7 @@ function jobLog(
   const lines = [
     '##[group]Run pnpm check:snapshot',
     '--- .runner-output/gen/schema.snapshot.repo.sql',
-    '+++ .runner-output/gen/schema.snapshot.stabiel.sql',
+    '+++ .runner-output/gen/schema.snapshot.stable.sql',
     '::stop-commands::snapshot-1234',
     ...blocks.flat(),
     '::snapshot-1234::',
@@ -101,7 +101,7 @@ function fakeApi({
   };
   const runs = {
     workflow_runs: [
-      { id: 7, name: 'leerpunt', path: '.github/workflows/lesson.yml', status: 'completed', conclusion: 'success' },
+      { id: 7, name: 'lesson', path: '.github/workflows/lesson.yml', status: 'completed', conclusion: 'success' },
       { id: 9, name: 'ci', path: '.github/workflows/ci.yml', status: 'completed', conclusion: 'failure' },
     ],
   };
@@ -135,7 +135,7 @@ function fakeApi({
 
 describe('lesson #1079/#1047: argumenten', () => {
   test.each([[[]], [['0']], [['12', 'x']], [['abc']]])('%j gives the usage line', (args) => {
-    expect(() => parseSnapshotArgs(args)).toThrow('Usage: pnpm db:generate --van-pr <nummer>');
+    expect(() => parseSnapshotArgs(args)).toThrow('Usage: pnpm db:generate --from-pr <nummer>');
   });
 
   test('one positive number', () => {
@@ -211,7 +211,7 @@ describe('lesson #1079/#1047: fetchSnapshot', () => {
 
 describe('lesson #1079/#1047: writeSnapshot', () => {
   test('writes exactly the two generated paths', () => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'snapshot-van-ci-'));
+    const dir = mkdtempSync(path.join(tmpdir(), 'snapshot-from-ci-'));
     dirs.push(dir);
     writeSnapshot(dir, { [GENERATED[0]]: SNAPSHOT, [GENERATED[1]]: SCHEMA_TS, [GENERATED[2]]: CORE_TS });
     expect(readFileSync(path.join(dir, GENERATED[0]), 'utf8')).toBe(SNAPSHOT);

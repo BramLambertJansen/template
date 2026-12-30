@@ -4,8 +4,8 @@ const TABLE_MISSING = /Cannot find module '[^']*bilingual\.mjs'/;
 /**
  * The word table (rails/hooks/lib/bilingual.mjs), loaded dynamically by facts.mjs and pnpm-install.mjs: a copy of
  * only scripts/kit/ without rails/ (the toolchain tests, the worktree-install tests; worktree-install.mjs imports
- * pnpm-install.mjs) must keep working. When the module is missing, null and only the Dutch words apply; every other
- * error throws.
+ * pnpm-install.mjs) must keep working. When the module is missing, null: pnpm-install.mjs reads both names itself, facts.mjs then
+ * knows only the Dutch words; every other error throws.
  * @returns {Promise<typeof import('../../rails/hooks/lib/bilingual.mjs') | null>}
  */
 export async function wordTable() {

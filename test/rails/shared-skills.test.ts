@@ -48,7 +48,7 @@ const codeSpans = (text: string) => [...text.matchAll(CODESPAN)].map(([span]) =>
 
 /** AC-2: the references to the rulebook of the template. */
 function templateRefs(text: string): string[] {
-  const patterns = [/feiten\.mjs/g, /\bR-[A-Z]+-\d+/g, /\bframework §/gi];
+  const patterns = [/facts\.mjs/g, /\bR-[A-Z]+-\d+/g, /\bframework §/gi];
   return patterns.flatMap((pattern) => [...text.matchAll(pattern)].map(([found]) => found));
 }
 

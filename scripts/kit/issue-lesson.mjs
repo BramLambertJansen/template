@@ -29,7 +29,7 @@ const USAGE =
  */
 
 /**
- * `template.repository`, `leerpunt.accounts` and the lesson form of the anchor; signal-search.mjs reads them here too.
+ * `template.repository`, `lesson.accounts` and the lesson form of the anchor; signal-search.mjs reads them here too.
  * @param {string} root @param {string} [script] the name in a refusal @returns {Lessons}
  */
 export function lessons(root, script = SCRIPT) {
@@ -112,12 +112,12 @@ function checkLesson({ repo }, n) {
     throw new Refusal(`${SCRIPT}: #${n} is not an open lesson`);
 }
 
-/** A closing by another account would not count for `leerpunt-check`. @param {Lessons} to */
+/** A closing by another account would not count for `lesson-check`. @param {Lessons} to */
 function checkAccount({ accounts }) {
   const id = fieldOf(call({ method: 'GET', template: 'user', params: {}, jq: '{id}' }), 'id');
   if (typeof id !== 'number') throw new TypeError('no id in the answer');
   if (!accounts.includes(id))
-    throw new Refusal(`${SCRIPT}: account ${String(id)} is not in leerpunt.accounts; a closing would not count`);
+    throw new Refusal(`${SCRIPT}: account ${String(id)} is not in lesson.accounts; a closing would not count`);
 }
 
 /** Whether the first `Status:` line of the file says `accepted` and nothing else. @param {unknown} content base64 */
@@ -198,7 +198,7 @@ function update(to, [n = '', titleFile = '', bodyFile = '']) {
   return `lesson #${n} updated`;
 }
 
-/** The Dutch keyword stays: `leerpunt-check` parses it. @param {Lessons} to @param {string[]} args */
+/** The Dutch keyword stays: `lesson-check` parses it. @param {Lessons} to @param {string[]} args */
 function closeDuplicate(to, [n = '', m = '']) {
   checkLesson(to, n);
   if (m === n) throw new Refusal(`${SCRIPT}: #${m} is not an open lesson`);
@@ -209,7 +209,7 @@ function closeDuplicate(to, [n = '', m = '']) {
   return `lesson #${n} closed as duplicate of #${m}`;
 }
 
-/** The Dutch keyword stays: `leerpunt-check` parses it, an ADR as `ADR <nnnn>`. @param {Lessons} to @param {string[]} args */
+/** The Dutch keyword stays: `lesson-check` parses it, an ADR as `ADR <nnnn>`. @param {Lessons} to @param {string[]} args */
 function closeResolved(to, [n = '', reference = '']) {
   checkLesson(to, n);
   checkAccount(to);

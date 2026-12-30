@@ -91,7 +91,7 @@ async function strengths(userId: string): Promise<string[]> {
 
 describe('suitecontract/AC-17: a real third role from the registry', { timeout: LANG }, () => {
   test('suitecontract/AC-17: actor(suitetest_planner) has an account with role suitetest_planner and a password session', async () => {
-    const planner = await t.actor(PLANNER, 'lezen');
+    const planner = await t.actor(PLANNER, 'read');
 
     expect(planner.kind).toBe(PLANNER);
     expect(await roleOf(planner.userId)).toStrictEqual([PLANNER]);
@@ -125,7 +125,7 @@ describe('suitecontract/AC-17: a real third role from the registry', { timeout: 
   });
 
   test('suitecontract/AC-17: actor(suitetest_beheerZonderMfa) has role suitetest_beheer and only a password session', async () => {
-    const withoutMfa = await t.actor(`${BEHEER}ZonderMfa`, 'lezen');
+    const withoutMfa = await t.actor(`${BEHEER}ZonderMfa`, 'read');
 
     expect(await roleOf(withoutMfa.userId)).toStrictEqual([BEHEER]);
     const strength = await strengths(withoutMfa.userId);
@@ -147,14 +147,14 @@ describe('suitecontract/AC-17: a real third role from the registry', { timeout: 
     expect(route, 'the route registry has a route').toBeDefined();
     if (route === undefined) throw new Error('the route registry is empty');
 
-    await expect((async () => t.actor('bossMfa', 'lezen'))()).rejects.toThrow(message);
+    await expect((async () => t.actor('bossMfa', 'read'))()).rejects.toThrow(message);
     await expect((async () => t.sendAs('bossMfa', route, { sample: { params: {}, input: {} } }))()).rejects.toThrow(
       message,
     );
   });
 
   test('suitecontract/AC-17: after cleanupTestRoles the test roles are no longer in app.roles and no account still has them', async () => {
-    const planner = await t.actor(PLANNER, 'lezen');
+    const planner = await t.actor(PLANNER, 'read');
     expect(await roleOf(planner.userId)).toStrictEqual([PLANNER]);
 
     try {

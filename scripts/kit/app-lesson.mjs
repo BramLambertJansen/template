@@ -10,7 +10,7 @@ import { formProblems, isName, leakLine, leaks, readsAsClosing, signalName, sign
 
 const SCRIPT = 'issue:lesson';
 // Both names of the lesson label (spec english-conversion-names, rule 5 point 7): read both, write the first.
-const LABELS = ['leerpunt', 'lesson'];
+const LABELS = ['lesson', 'leerpunt'];
 const [LABEL] = LABELS;
 const TIMEOUT_MS = 30_000;
 const LINE_BYTES = 512;
@@ -393,7 +393,7 @@ function create(kit, text) {
   if (typeof number !== 'number') throw uncertain(call, 'no answer');
   if (!labelled(answer))
     throw new Stop(
-      `lesson #${String(number)} has no label, so the kit does not see it: tell the owner to add leerpunt`,
+      `lesson #${String(number)} has no label, so the kit does not see it: tell the owner to add lesson`,
       2,
     );
   return `lesson #${String(number)} ${addressOf(answer, call, kit)}`;

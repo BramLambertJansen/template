@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
 // template-update PR 2, AC-7, level 2 (docs/template/specs/template-update.md): scripts/check-snapshot.sh runs the second
-// build (`runner.sh gen-volgorde`) only when the helper script names migrations that are older than an existing one, and
+// build (`runner.sh gen-order`) only when the helper script names migrations that are older than an existing one, and
 // then compares the two schema dumps. The real dbmate build runs only in the runner; here runner and helper script are
 // simulated.
 //
@@ -17,7 +17,7 @@ import { expectAbsent } from '../support/absence.ts';
 // does: when the second build runs, how the dumps are compared, and what the message says.
 //
 // Choice of simulated runner: `scripts/runner.sh <doel>` writes the fixed `schema.snapshot.sql` and `schema.ts` of
-// fixture/<doel>/ to `.runner-output/gen/` (for `gen` and `gen-volgorde` both the same directory, as the real runner does
+// fixture/<doel>/ to `.runner-output/gen/` (for `gen` and `gen-order` both the same directory, as the real runner does
 // for `gen`) and writes the target to logs/runner-aanroepen. The script must therefore secure the first dump before it
 // starts the second build; a script that forgets that compares the second dump with itself and turns red in 'both dumps
 // differ'.
@@ -123,11 +123,11 @@ function fixture(setup: Setup = {}): string {
   write(dir, 'src/api/db/schema.ts', TS_FILE);
   write(dir, 'src/core/api/db/schema.ts', CORE_FILE);
   write(dir, 'fixture/gen/core-schema.ts', coreGen);
-  write(dir, 'fixture/gen-volgorde/core-schema.ts', coreGen);
+  write(dir, 'fixture/gen-order/core-schema.ts', coreGen);
   write(dir, 'fixture/gen/schema.snapshot.sql', gen);
   write(dir, 'fixture/gen/schema.ts', TS_FILE);
-  write(dir, 'fixture/gen-volgorde/schema.snapshot.sql', order);
-  write(dir, 'fixture/gen-volgorde/schema.ts', TS_FILE);
+  write(dir, 'fixture/gen-order/schema.snapshot.sql', order);
+  write(dir, 'fixture/gen-order/schema.ts', TS_FILE);
   if (renames.length > 0) write(dir, 'fixture/hernoemingen.txt', `${renames.join('\n')}\n`);
   git(dir, 'init', '-q', '-b', 'main');
   git(dir, 'add', '-A');
@@ -168,7 +168,7 @@ test('template-update/AC-7: without an older added migration only the normal bui
   expect(calls(dir)).toStrictEqual(['gen']);
 });
 
-test('template-update/AC-7: with an older added migration gen and then gen-volgorde run; equal dumps are green', () => {
+test('template-update/AC-7: with an older added migration gen and then gen-order run; equal dumps are green', () => {
   const dir = fixture({ renames: LINES });
 
   const result = run(dir);
@@ -176,7 +176,7 @@ test('template-update/AC-7: with an older added migration gen and then gen-volgo
   expect(result.status).toBe(0);
   expect(result.stderr).toBe('');
   expect(result.stdout).toContain('✓ check:snapshot');
-  expect(calls(dir)).toStrictEqual(['gen', 'gen-volgorde']);
+  expect(calls(dir)).toStrictEqual(['gen', 'gen-order']);
 });
 
 test('template-update/AC-7: if the dumps differ, the check is red with the names and the order of arrival', () => {
@@ -189,7 +189,7 @@ test('template-update/AC-7: if the dumps differ, the check is red with the names
   expect(result.stderr).toContain(BETWEEN);
   expect(result.stderr).toMatch(/order of arrival/);
   expect(result.stderr).toMatch(/schema differs/);
-  expect(calls(dir)).toStrictEqual(['gen', 'gen-volgorde']);
+  expect(calls(dir)).toStrictEqual(['gen', 'gen-order']);
 });
 
 // Design choice: the \restrict key and the version lines of Postgres and pg_dump are unstable and do not count in the
@@ -201,20 +201,20 @@ test('template-update/AC-7: dumps that differ only in the unstable lines are gre
 
   expect(result.status).toBe(0);
   expect(result.stderr).toBe('');
-  expect(calls(dir)).toStrictEqual(['gen', 'gen-volgorde']);
+  expect(calls(dir)).toStrictEqual(['gen', 'gen-order']);
 });
 
-test('template-update/AC-7: if gen-volgorde fails, the check is red with the names of the migrations', () => {
+test('template-update/AC-7: if gen-order fails, the check is red with the names of the migrations', () => {
   const dir = fixture({ renames: LINES });
 
-  const result = run(dir, 'gen-volgorde');
+  const result = run(dir, 'gen-order');
 
   expect(result.status).not.toBe(0);
   expect(result.stderr).toContain(EARLY);
   expect(result.stderr).toContain(BETWEEN);
   expect(result.stderr).toMatch(/order of arrival/);
   expect(result.stdout).not.toContain('✓ check:snapshot');
-  expect(calls(dir)).toStrictEqual(['gen', 'gen-volgorde']);
+  expect(calls(dir)).toStrictEqual(['gen', 'gen-order']);
 });
 
 // Design choice: the existing comparison of the first dump with db/schema.snapshot.sql stays, with the same message, also
@@ -241,7 +241,7 @@ test.each([
 test('lesson #810: if the build fails, the message points to the first error and holds the update back', () => {
   const dir = fixture({ renames: LINES });
 
-  const result = run(dir, 'gen-volgorde');
+  const result = run(dir, 'gen-order');
 
   expect(result.status).not.toBe(0);
   expect(result.stderr).toMatch(/first error/);
@@ -252,7 +252,7 @@ test('lesson #810: if the build fails, the message points to the first error and
 test('lesson #810: if the build fails, the message advises no new migration at the end', () => {
   const dir = fixture({ renames: LINES });
 
-  const result = run(dir, 'gen-volgorde');
+  const result = run(dir, 'gen-order');
 
   expect(result.status).not.toBe(0);
   expectAbsent(result.stderr, /new migration/i, {
@@ -358,7 +358,7 @@ test.each([
   'kit-migrations/AC-28: if the build in order of arrival leaves $dump, the message is that of a failed build',
   ({ leave }) => {
     const dir = fixture({ renames: LINES });
-    const second = `if [[ "$1" == gen-volgorde ]]; then ${leave}; exit 0; fi\n`;
+    const second = `if [[ "$1" == gen-order ]]; then ${leave}; exit 0; fi\n`;
     write(
       dir,
       'scripts/runner.sh',
@@ -378,10 +378,10 @@ test.each([
 test('kit-migrations/AC-28: a newer timestamp is advised only for a failing migration that is your own and not on main yet', () => {
   const dir = fixture({ renames: LINES });
 
-  const result = run(dir, 'gen-volgorde');
+  const result = run(dir, 'gen-order');
 
   expect(result.status).toBe(1);
-  expect(result.stderr).toBe(`runner: gen-volgorde fails (simulated)\n${arrivalMessage(TEMPLATE_CASE)}\n`);
+  expect(result.stderr).toBe(`runner: gen-order fails (simulated)\n${arrivalMessage(TEMPLATE_CASE)}\n`);
 });
 
 test('kit-migrations/AC-29: in the starter a failing build in version order waits for the kit', () => {
@@ -398,10 +398,10 @@ test('kit-migrations/AC-29: in the starter a failing build in version order wait
 test('kit-migrations/AC-30: in the starter a failing build in order of arrival names the migrations and waits for the kit', () => {
   const dir = fixture({ source: starterScript, renames: LINES });
 
-  const result = run(dir, 'gen-volgorde');
+  const result = run(dir, 'gen-order');
 
   expect(result.status).toBe(1);
-  expect(result.stderr).toBe(`runner: gen-volgorde fails (simulated)\n${arrivalMessage(STARTER_CASE)}\n`);
+  expect(result.stderr).toBe(`runner: gen-order fails (simulated)\n${arrivalMessage(STARTER_CASE)}\n`);
 });
 
 test('kit-migrations/AC-31: in the starter two different schemas give the starter text and no advice of a new migration', () => {

@@ -35,6 +35,6 @@ test('app-lessons/AC-30: the starter settings name the script twice: allowed, an
   const { permissions, sandbox } = read(file);
   expect(permissions.allow).toContain('Bash(pnpm issue:lesson *)');
   expect(sandbox.excludedCommands).toContain('pnpm issue:lesson *');
-  const named = readFileSync(file, 'utf8').match(/issue[:-]leerpunt|app-lesson/g) ?? [];
+  const named = readFileSync(file, 'utf8').match(/issue[:-](?:leerpunt|lesson)|app-lesson/g) ?? [];
   expect(named).toStrictEqual(['issue:lesson', 'issue:lesson']);
 });

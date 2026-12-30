@@ -7,6 +7,7 @@ import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { prText } from '../../scripts/kit/kit-pr-text.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import * as fx from './check-kit-fixture.ts';
 import * as kp from './kit-plan-fixture.ts';
 
@@ -37,7 +38,7 @@ const OLD_SCRIPTS = {
 };
 const NEW_NAMES = ['check:catalog', 'issue:lesson'];
 
-const SHIPPED: ReadonlyMap<string, string> = plan(ROOT).classes;
+const SHIPPED: ReadonlyMap<string, string> = inTemplate(ROOT) ? plan(ROOT).classes : new Map();
 const SCRIPTS = z
   .object({ scripts: z.record(z.string(), z.string()) })
   .parse(JSON.parse(read('starter/package.json'))).scripts;

@@ -1,7 +1,8 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
+import { z } from 'zod';
 import { comparisonBase, type ComparisonBase } from '../../scripts/kit/base.mjs';
 import {
   baseFile,
@@ -22,6 +23,17 @@ import {
 
 const HINT_TEXT =
   'one line per dropped row in test/hooks/dropped-rows.json, landed by the owner (spec rolhek-leerpunten/AC-13)';
+
+const RENAMES = z
+  .object({ entries: z.array(z.object({ old: z.string().optional(), new: z.string().optional() })) })
+  .parse(JSON.parse(readFileSync(path.join(import.meta.dirname, '../../.kit/rename-map.json'), 'utf8')));
+
+/** The old name of a renamed file or pnpm script, from the rename map. */
+function oldName(now: string): string {
+  const old = RENAMES.entries.find((one) => one.new === now)?.old;
+  if (old === undefined) throw new Error(`${now} has no old name in .kit/rename-map.json`);
+  return old;
+}
 
 // ---------- AC-13 ----------
 
@@ -389,6 +401,30 @@ describe('rolhek-leerpunten/AC-17 the corpora of the base and of now', () => {
     expect(causes).toStrictEqual([]);
     expect(vanishedRows(base, now, [])).toStrictEqual([gone('gone', 'PATH_CORPUS')]);
     expect(newApprovals(list(entry('rm a', 'PADCORPUS')), list(entry('rm a'))).approvals).toStrictEqual([]);
+  });
+
+  test('rolhek-leerpunten/AC-17: a base from before the renamed files loads its corpora, and a dropped row still shows', async () => {
+    const {
+      [ATTACK]: attack = '',
+      [PATHS]: paths = '',
+      ...rest
+    } = corpusFiles(`node ${oldName('scripts/kit/facts.mjs')} specs`);
+    const old: Files = {
+      ...rest,
+      [oldName(ATTACK)]: attack,
+      [oldName(PATHS)]: paths.replace(' }]', " }, { command: 'gone' }]"),
+    };
+    const root = worktree(corpusFiles('node scripts/kit/facts.mjs specs'));
+    const { base, now, causes } = await loadCorpora(root, AT, fakeGit(old));
+    expect(causes).toStrictEqual([]);
+    expect(base['BASES']).toHaveLength(1);
+    expect(vanishedRows(base, now, [])).toStrictEqual([gone('gone', 'PATH_CORPUS')]);
+  });
+
+  test('rolhek-leerpunten/AC-14: a row under a new name counts only for the row with the old name', () => {
+    const base = { BASES: [{ command: `pnpm ${oldName('metrics')} --all` }, { command: 'node my-kooi.mjs' }] };
+    const now = { BASES: [{ command: 'pnpm metrics --all' }, { command: 'node my-cage.mjs' }] };
+    expect(vanishedRows(base, now, [])).toStrictEqual([gone('node my-kooi.mjs', 'BASES')]);
   });
 
   test('rolhek-leerpunten/AC-17: a list under its former name in the worktree does not hide a dropped row', async () => {

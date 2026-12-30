@@ -151,7 +151,7 @@ describe('templateregime/AC-2 the review rules of the ruleset', () => {
 // CHANGED (agent-samenvoegen AC-5, ADR 0093): the option `--bypass-beheerder` no longer exists; the four cases about
 // the admin bypass are converted to what holds now: exit 2 with the usage line, and always an empty `bypass_actors`.
 describe('templateregime/AC-2 the admin bypass', () => {
-  const USAGE = 'Usage: scripts/github-ruleset.sh <owner>/<repo> [--zonder-codeql]';
+  const USAGE = 'Usage: scripts/github-ruleset.sh <owner>/<repo> [--without-codeql]';
 
   test('agent-samenvoegen/AC-5 templateregime/AC-2 with --bypass-beheerder: exit 2 with the usage line, without the option, and no call of gh', () => {
     const { status, stderr, calls, payload } = run(['eigenaar/app', '--bypass-beheerder']);
@@ -163,8 +163,8 @@ describe('templateregime/AC-2 the admin bypass', () => {
     expect(payload).toBeNull();
   });
 
-  test('agent-samenvoegen/AC-5 templateregime/AC-2 the payload has an empty bypass_actors and never contains an App, also with --zonder-codeql', () => {
-    for (const args of [['eigenaar/app'], ['eigenaar/app', '--zonder-codeql']]) {
+  test('agent-samenvoegen/AC-5 templateregime/AC-2 the payload has an empty bypass_actors and never contains an App, also with --without-codeql', () => {
+    for (const args of [['eigenaar/app'], ['eigenaar/app', '--without-codeql']]) {
       const { status, payload } = run(args);
 
       expect(status).toBe(0);
@@ -174,11 +174,11 @@ describe('templateregime/AC-2 the admin bypass', () => {
     }
   });
 
-  test('agent-samenvoegen/AC-5 templateregime/AC-2 --bypass-beheerder also gives exit 2 with an existing ruleset and combined with --zonder-codeql, in both orders', () => {
+  test('agent-samenvoegen/AC-5 templateregime/AC-2 --bypass-beheerder also gives exit 2 with an existing ruleset and combined with --without-codeql, in both orders', () => {
     const execute = [
       run(['eigenaar/app', '--bypass-beheerder'], 'bestaat'),
-      run(['eigenaar/app', '--zonder-codeql', '--bypass-beheerder']),
-      run(['eigenaar/app', '--bypass-beheerder', '--zonder-codeql']),
+      run(['eigenaar/app', '--without-codeql', '--bypass-beheerder']),
+      run(['eigenaar/app', '--bypass-beheerder', '--without-codeql']),
     ];
 
     for (const output of execute) {
@@ -188,8 +188,8 @@ describe('templateregime/AC-2 the admin bypass', () => {
     }
   });
 
-  test('agent-samenvoegen/AC-5 templateregime/AC-2 --zonder-codeql leaves bypass_actors empty, sets no code owner review and keeps the other rules', () => {
-    const { status, payload } = run(['eigenaar/app', '--zonder-codeql']);
+  test('agent-samenvoegen/AC-5 templateregime/AC-2 --without-codeql leaves bypass_actors empty, sets no code owner review and keeps the other rules', () => {
+    const { status, payload } = run(['eigenaar/app', '--without-codeql']);
 
     expect(status).toBe(0);
     expect(field(payload, 'bypass_actors')).toStrictEqual([]);

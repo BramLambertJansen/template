@@ -183,7 +183,7 @@ export function keywordRoot(entries: readonly KeywordEntry[]): string {
   return root;
 }
 
-export const GATES_TEMPLATE_MIN = JSON.stringify({ onderhoud: { repository: 'acme/template' } });
+export const GATES_TEMPLATE_MIN = JSON.stringify({ maintenance: { repository: 'acme/template' } });
 export const GATES_APP_MIN = JSON.stringify({ paden: {}, template: { repository: 'acme/template' } });
 
 export interface RepoSpec {

@@ -539,7 +539,7 @@ describe('the line of the leaks', () => {
       return `${rule} (body line ${numbers})`;
     });
     expect(line).toContain(`not sent; ${places.join(', ')}. Write it without them.`);
-    expect(Buffer.byteLength(`issue:leerpunt: ${line}\n`)).toBeLessThanOrEqual(512);
+    expect(Buffer.byteLength(`issue:lesson: ${line}\n`)).toBeLessThanOrEqual(512);
     for (const [, match] of BROKEN) expect(line).not.toContain(match);
   });
 
@@ -564,7 +564,7 @@ describe('the line of the leaks', () => {
     const listed = Array.from(line.matchAll(/body line ([\d, ]+)/g), (match) => (match[1] ?? '').split(', ').length);
     expect(listed).toHaveLength(BROKEN.length);
     expect(Math.max(...listed)).toBeLessThanOrEqual(3);
-    expect(Buffer.byteLength(`issue:leerpunt: ${line}\n`)).toBeLessThanOrEqual(512);
+    expect(Buffer.byteLength(`issue:lesson: ${line}\n`)).toBeLessThanOrEqual(512);
   });
 });
 

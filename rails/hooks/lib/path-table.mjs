@@ -56,8 +56,8 @@ export const FLOOR = [
   '.claude/gates.app.json',
 ];
 export const APP_FILE = '.claude/gates.app.json';
-export const OLD_FORM_WITHOUT_PATHS = '.claude/gates.json: old form without paden; convert the lists to paden (ADR 0079)';
-export const PATHS_BESIDES_OLD = '.claude/gates.json: paden next to the old lists';
+export const OLD_FORM_WITHOUT_PATHS = '.claude/gates.json: old form without paths; convert the lists to paths (ADR 0079)';
+export const PATHS_BESIDES_OLD = '.claude/gates.json: paths next to the old lists';
 
 /**
  * Glob language of the path table and the role gate: `**\/` zero or more directories, `**` everything, `*` within one
@@ -140,6 +140,9 @@ const DECISION_PAREN = [
   ['eigenaar', 'owner'],
   ['besluit-pr', 'decision-pr'],
 ];
+/** A level in English, for a text that someone reads; a value without a pair stays. @param {string} value */
+export const englishLevel = (value) =>
+  value === 'vrij' ? 'free' : ([...WRITE_PAREN, ...DECISION_PAREN].find(([dutch]) => dutch === value)?.[1] ?? value);
 /** @type {Paren} */
 const MERGE_PAREN = [
   ['eigenaar', 'owner'],
@@ -273,7 +276,7 @@ export function pathsOf(raw) {
   const dutch = dutchGates(raw);
   if (!has(dutch, 'paden')) return null;
   const paden = field(dutch, 'paden');
-  if (!isObject(paden)) throw new Error('.claude/gates.json: paden is not an object');
+  if (!isObject(paden)) throw new Error('.claude/gates.json: paths is not an object');
   const block = field(dutch, 'agentMerge');
   if (OLD_LISTS.some((key) => has(dutch, key)) || has(block, 'toegestaan') || has(block, 'kritiek'))
     throw new Error(PATHS_BESIDES_OLD);
@@ -312,7 +315,7 @@ export function pathLevel(path, raw) {
 function appPaths(app) {
   if (!isObject(app)) throw new Error(`${APP_FILE}: not an object`);
   const paden = field(dutchGates(app, APP_FILE), 'paden');
-  if (!isObject(paden)) throw new Error(`${APP_FILE}: paden is not an object`);
+  if (!isObject(paden)) throw new Error(`${APP_FILE}: paths is not an object`);
   return paden;
 }
 
@@ -371,7 +374,7 @@ export function combined(raw, app) {
 }
 
 /**
- * The globs from the app file, for the origin `<glob> (app)` in `facts.mjs pad`; with `raw` without the globs the template
+ * The globs from the app file, for the origin `<glob> (app)` in `facts.mjs path`; with `raw` without the globs the template
  * already has (in a green repo there are none).
  * @param {unknown} app @param {unknown} [raw] @returns {string[]}
  */
@@ -424,7 +427,7 @@ export function derived(raw) {
 }
 
 // The two repository keys of gates.json (ADR 0045 point 8, spec template-repo). Here, without imports, so that app:init and
-// check-core load them in a copy; rolhek.mjs exports them too.
+// check-core load them in a copy; role-gate.mjs exports them too.
 
 /** `{ "repository": "<owner>/<repo>" }` or missing; every other form throws. @param {unknown} found */
 export function maintenanceOf(found) {

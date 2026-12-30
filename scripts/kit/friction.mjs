@@ -174,7 +174,7 @@ Role-gate refusals of one branch (default: the current branch), read from the lo
   prefix such as \`git push\`, so a nearby passed call can match.
 - stop rows: the same rule, role and key refused 3 times or more on the branch. A signal for the stop rule of
   \`deliver\`, not proof of three in a row.
-These are role-gate refusals, not the upper bound that \`pnpm metrics --pr-tabel\` shows.
+These are role-gate refusals, not the upper bound that \`pnpm metrics --pr-table\` shows.
 `;
 
 /** @param {readonly string[]} argv @returns {{ help: boolean, branch: string | undefined } | string} a usage error as text */

@@ -6,7 +6,7 @@ import { guardEntries, guardImportViolations } from '../../scripts/kit/guard-imp
 // (only its own hook directory is there at runtime, R-ROLE-09) runs loads only Node builtins and files that are there
 // then. Locally node_modules and the whole repo are there, so lint, typecheck and unit tests do not see the difference.
 const fixtures = path.join(import.meta.dirname, 'fixtures/guard-imports');
-const flag = path.join(import.meta.dirname, 'fixtures/guard-imports-vlag');
+const flag = path.join(import.meta.dirname, 'fixtures/guard-imports-flag');
 
 describe('entry points', () => {
   test('come from the run steps of guard.yml and from both hook directories', () => {
@@ -63,8 +63,8 @@ describe('this repo', () => {
     expect(entries).not.toContain('scripts/kit/check-document-status.mjs');
     expect(entries).toContain('scripts/kit/check-core.mjs');
     expect(entries).not.toContain('scripts/kit/diff-guard.mjs');
-    expect(entries).toContain('rails/hooks/rolhek.mjs');
-    expect(entries).toContain('.claude/hooks/laden.mjs');
+    expect(entries).toContain('rails/hooks/role-gate.mjs');
+    expect(entries).toContain('.claude/hooks/loader.mjs');
   });
 
   test('everything guard and hooks load uses only Node builtins and own files', async () => {

@@ -27,7 +27,7 @@ gave the verdict, not that the review was good. No text may call this enforced i
 | Who | Does |
 |---|---|
 | Agent `reviewer` | ends its report with one verdict line; writes nothing itself |
-| SubagentStop hook (`rails/hooks/werkstraat.mjs`, run from `main`) | checks the line, records head and verdict |
+| SubagentStop hook (`rails/hooks/workflow.mjs`, run from `main`) | checks the line, records head and verdict |
 | Main session | reads the report; cannot write the record with its ordinary tools; runs `pnpm pr:merge`, which reads it |
 | Any other subagent, and the main session's own Stop | never gets a record: the hook records only for `agent_type` exactly `reviewer` |
 | Owner | lands what the script refuses, as today |
@@ -147,7 +147,7 @@ The landing then prints, after the existing notice:
 
 Nothing lifts a verdict reason, and an approval lifts no other reason.
 
-**7. Role gate.** Writing the record is refused already. Starting the hook by hand is not: `node rails/hooks/werkstraat.mjs subagent-stop`
+**7. Role gate.** Writing the record is refused already. Starting the hook by hand is not: `node rails/hooks/workflow.mjs subagent-stop`
 with a payload of its own passes for the main session and the developer (measured on `35bbc037`). New refusal for every role, id
 `kit-script`:
 `The stop hook of a subagent is started only by Claude Code: started by hand it could record a reviewer verdict (spec reviewer-verdict)`
@@ -229,7 +229,7 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
   without one, `null` only when the folder does not exist (ENOENT), and `undefined` when the folder cannot be listed for another reason or
   a file of that head cannot be read, is no JSON, or has another verdict word or a `package` that is neither `null` nor 64 lowercase hex
   characters. A temporary file and a file of another head do not count, also a broken one. Test: `test/hooks/review-verdict.test.ts`
-- **reviewer-verdict/AC-10** — The real hook (`node rails/hooks/werkstraat.mjs subagent-stop`, in the shape of signal-answers/AC-13) on a
+- **reviewer-verdict/AC-10** — The real hook (`node rails/hooks/workflow.mjs subagent-stop`, in the shape of signal-answers/AC-13) on a
   temporary repository with `refs/remotes/origin/main` set (without it there is no trusted base and no approval) writes the file for a reviewer's approval, and from a linked worktree into the folder of the main checkout. With
   `werkstraat/verdicts` made as a file instead of a folder it exits 0 with the message `writing failed (…)`. From a session whose `cwd` is
   the main checkout, a `blocked` on the head of the linked worktree is recorded under that head and an approval is not. The same payload with
@@ -240,11 +240,11 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
 - **reviewer-verdict/AC-11** — The role gate refuses, for the main session, developer, tester, architect, reviewer and an unknown
   agent, a command that names both `werkstraat.mjs` (also through a glob) and `subagent` and in which not every part starts nothing (`startNothing`),
   with the text of point 7. Built as two calls of `startKitScript` that must both be true: one with only the file name, one with only the word.
-  Refused: `node rails/hooks/werkstraat.mjs subagent-stop < x.json`, `node .claude/hooks/werkstraat.mjs subagent-stop`,
-  `bash -c "node rails/hooks/werkstraat.mjs subagent-stop"`, `S=subagent-stop; node rails/hooks/werkstraat.mjs $S`,
+  Refused: `node rails/hooks/workflow.mjs subagent-stop < x.json`, `node .claude/hooks/workflow.mjs subagent-stop`,
+  `bash -c "node rails/hooks/workflow.mjs subagent-stop"`, `S=subagent-stop; node rails/hooks/workflow.mjs $S`,
   `node rails/hooks/werkstr*.mjs subagent-stop`. For the main session the text does not appear on
-  `grep -n subagent-stop rails/hooks/werkstraat.mjs`, `pnpm exec eslint rails/hooks/werkstraat.mjs`,
-  `node rails/hooks/werkstraat.mjs session-start`, `git log -- rails/hooks/werkstraat.mjs` and
+  `grep -n subagent-stop rails/hooks/workflow.mjs`, `pnpm exec eslint rails/hooks/workflow.mjs`,
+  `node rails/hooks/workflow.mjs session-start`, `git log -- rails/hooks/workflow.mjs` and
   `git commit -m "fix subagent-stop in werkstraat.mjs"`. Writing, copying to and deleting
   `.git/werkstraat/verdicts/a.json` is refused for the main session (existing behaviour, pinned here).
   Test: `test/hooks/role-gate-verdict-hook.test.ts`
@@ -319,7 +319,7 @@ reviewed once more. No grace period: it would be a door that skips the check. Th
   and of the skill `deliver`, and the floor list (`scripts/kit/pr-merge.mjs` is a floor file). No `check:migrations`, `check:secdef`,
   policies, `test/security/resources.ts` or permission test: no database and no route.
 - R-ROLE-10 and R-ROLE-11: the new refusal strips no more text than the gate already does. Accepted false positive: one command that
-  names both words and also starts something, such as `pnpm lint && grep -n subagent rails/hooks/werkstraat.mjs`; route: two commands.
+  names both words and also starts something, such as `pnpm lint && grep -n subagent rails/hooks/workflow.mjs`; route: two commands.
 - Ticket 09 can drop the `ask` rule after this; ticket 88 can use the record. Neither is part of this PR.
 
 ## Out of scope

@@ -14,7 +14,7 @@ const NOTES = '20261010120000_notes.sql';
 const BETWEEN = '20261009120000_between.sql';
 const LATER = '20261011000000_later.sql';
 const TEMPLATE_REF = 'refs/remotes/template/main';
-const GATES_TEMPLATE = '{ "onderhoud": { "repository": "example/template" } }\n';
+const GATES_TEMPLATE = '{ "maintenance": { "repository": "example/template" } }\n';
 
 const dirs: string[] = [];
 

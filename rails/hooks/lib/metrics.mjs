@@ -1,5 +1,5 @@
 // Metrics per session and branch (ADR 0046 point 36): the pure parts of the metrics hook (rails/hooks/metrics.mjs) and the
-// storage the overview (scripts/kit/meting.mjs) reads. Only counts and keys: never prompt or answer text, command arguments
+// storage the overview (scripts/kit/metrics.mjs) reads. Only counts and keys: never prompt or answer text, command arguments
 // beyond the prefix, file content or secrets. Tested in test/hooks/metrics.test.ts.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';

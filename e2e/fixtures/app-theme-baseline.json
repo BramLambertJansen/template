@@ -1,6 +1,6 @@
 {
   "375": {
-    "standaard": {
+    "standard": {
       "licht": {
         "button-primary": {
           "border-radius": "6px",
@@ -820,7 +820,7 @@
         }
       }
     },
-    "semantisch": {
+    "semantic": {
       "licht": {
         "button-primary": {
           "border-radius": "10px",
@@ -1642,7 +1642,7 @@
     }
   },
   "1280": {
-    "standaard": {
+    "standard": {
       "licht": {
         "button-primary": {
           "border-radius": "6px",
@@ -2462,7 +2462,7 @@
         }
       }
     },
-    "semantisch": {
+    "semantic": {
       "licht": {
         "button-primary": {
           "border-radius": "10px",

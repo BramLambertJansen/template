@@ -1,4 +1,4 @@
-// The sections of scripts/kit/facts.mjs, without a CLI. `specs`, `adr` and `fase` are pure functions over a reader
+// The sections of scripts/kit/facts.mjs, without a CLI. `specs`, `adr` and `phase` are pure functions over a reader
 // (meting-stuurt/AC-5): facts.mjs reads the worktree, `pnpm reading-path` also the base from git. The sections from
 // code (gates, migraties, routes, permissies, foutcodes, koppelingen, componenten, tokens) always read the worktree;
 // TypeScript and the catalogue load only at their own section (test/scripts/facts-lazy.test.ts).
@@ -215,7 +215,7 @@ function adrSection(reader, { all, reserved, next }) {
 }
 
 /**
- * `specs`, `adr` and `fase` over a reader; `specs` and `adr` show a list per directory, app first
+ * `specs`, `adr` and `phase` over a reader; `specs` and `adr` show a list per directory, app first
  * (templateregime/AC-11). `next` (the free ADR number per directory) comes from the caller: from the Git history of
  * the worktree, the tips of `refs/remotes/origin/*` and the other worktrees (`reservedAdrNumbers`), also when the
  * reader is the base.
@@ -348,7 +348,7 @@ export const codeSections = {
     const groups = readTokens();
     return {
       json: jsonForm(groups),
-      heading: `klasse · standaard (licht) · donker · app (${THEME}) · bron; onbekend = not in semantic.css`,
+      heading: `class · default (light) · dark · app (${THEME}) · source; unknown = not in semantic.css`,
       content: tokensText(groups),
     };
   },

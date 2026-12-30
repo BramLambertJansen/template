@@ -342,7 +342,7 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 ## Also affects
 
 - `rails/hooks/lib/role-gate.mjs`, `rails/hooks/lib/role-gate-context.mjs`, `rails/hooks/lib/workflow.mjs` and
-  `rails/hooks/werkstraat.mjs`: protected paths; they only apply after the merge on `main` (the stub loads main).
+  `rails/hooks/workflow.mjs`: protected paths; they only apply after the merge on `main` (the stub loads main).
 - **Critical work:** `rails/hooks/**` is on `besluit-pr` (`.claude/gates.json`). Therefore a separate tester writes the
   AC tests, the developer builds, a separate review follows, and the owner approves and merges the PR (R-WORK-05, R-WORK-07).
 - `test/hooks/role-gate-attack-corpus.ts`: new member in `REGELS`.

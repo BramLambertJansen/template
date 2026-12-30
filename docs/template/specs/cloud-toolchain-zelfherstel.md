@@ -83,7 +83,7 @@ n/a — no external service of the app; the installation of Node and pnpm runs t
 ## Reuse and UX
 
 No UI. Reuse: `scripts/cloud-setup.sh` (unchanged, the only installation path), the stub
-`.claude/hooks/werkstraat.mjs` with a new subcommand, and the loader `.claude/hooks/laden.mjs` (adapted, Design, point 2).
+`.claude/hooks/workflow.mjs` with a new subcommand, and the loader `.claude/hooks/loader.mjs` (adapted, Design, point 2).
 Visible text, verbatim (one line, `<…>` filled in):
 
 - Repaired: `✓ toolchain repaired in <s> s: Node <gevonden> → <pin>, pnpm <gevonden> → <pin> (environment cache from before a pin bump; every new session repeats this until the "Setup script" field changes, docs/ENVIRONMENT.md, Problemen)`.
@@ -94,8 +94,8 @@ Visible text, verbatim (one line, `<…>` filled in):
 - Pin invalid: `! toolchain not repaired: packageManager must hold an exact pnpm@x.y.z version`.
 - Script fails: `✗ toolchain not repaired (scripts/cloud-setup.sh exit <code>, <s> s): environment cache from before a pin bump? Log: <logpad> → see docs/ENVIRONMENT.md, Problemen`.
 - Aborted: `✗ toolchain not repaired: aborted after <s> s (process group stopped). Log: <logpad> → see docs/ENVIRONMENT.md, Problemen`.
-- Loader cannot start the hook: `! toolchain-herstel not started (ADR 0045): <reden>`.
-- Unexpected error in the hook itself: `✗ toolchain-herstel failed: <melding> (report this; the session starts as usual)`.
+- Loader cannot start the hook: `! toolchain-repair not started (ADR 0045): <reden>`.
+- Unexpected error in the hook itself: `✗ toolchain-repair failed: <melding> (report this; the session starts as usual)`.
 - History not completed: `! git history incomplete: git fetch --unshallow failed; run: git fetch --unshallow origin main`. A completed history gives no line.
 - Everything right, or no cloud, or no `startup`: no output.
 - `facts.mjs` in the cloud on a deviating Node or pnpm version (one repair route; replaces the repair texts per
@@ -104,21 +104,21 @@ Visible text, verbatim (one line, `<…>` filled in):
 
 ## Design
 
-1. **Where.** A new subcommand `toolchain-herstel` of `rails/hooks/werkstraat.mjs`, code in
+1. **Where.** A new subcommand `toolchain-repair` of `rails/hooks/workflow.mjs`, code in
    `rails/hooks/lib/toolchain-repair.mjs`. It runs through the existing stub and the loader, so the code of the anchor (`main`,
    R1), not that of the branch. A SessionStart entry of its own in `.claude/settings.json` with matcher `startup` and
    `timeout: 600` (D5), next to the existing `session-start` (30 s, unchanged). The two run in parallel (D5).
-2. **The loader.** Four changes in `.claude/hooks/laden.mjs`:
-   - `werkstraat toolchain-herstel` refreshes the anchor like `session-start` (without an anchor the hook would not run on a fresh VM,
+2. **The loader.** Four changes in `.claude/hooks/loader.mjs`:
+   - `werkstraat toolchain-repair` refreshes the anchor like `session-start` (without an anchor the hook would not run on a fresh VM,
      R8), but does not clean up the cache (`ruimOp` stays with `session-start`);
    - `uitpakken` never deletes a directory that is intact. Two parallel runs unpack the same tree; now one can delete the just
      renamed, intact directory of the other while that one loads it. A non-intact target directory is first renamed to
      `<tree-oid>.tmp-<pid>-<tijd>`, a name that matches `OPRUIMBAAR`, so that `ruimOp` cleans it up later; then the
      new version takes its place atomically. If the rename fails because another run already put down an intact directory,
      it uses that one;
-   - a loader error on `toolchain-herstel` gives exit 0 and the `!` line from Reuse and UX, not "the hook fails
+   - a loader error on `toolchain-repair` gives exit 0 and the `!` line from Reuse and UX, not "the hook fails
      closed": SessionStart cannot block anything, and the text then misleads;
-   - `uitkomstBijGeplant` returns "meldt" for `werkstraat toolchain-herstel`, as for `session-start`: a planted
+   - `uitkomstBijGeplant` returns "meldt" for `werkstraat toolchain-repair`, as for `session-start`: a planted
      `.git/commondir` then gives a line in the context and exit 0, no block.
 3. **When.** Only if `CLAUDE_CODE_REMOTE=true` (D6) and `source` in the input is `startup` (the matcher plus a check of
    its own). Locally, and on `resume`, `clear`, `compact` and `fork`, the hook does nothing: there the worktree has been
@@ -170,16 +170,16 @@ Visible text, verbatim (one line, `<…>` filled in):
    `node_modules` and the mise installations come from the environment cache and are not compared; `pnpm install` with the
    lockfile of `main` puts them right.
 6. **Timeout and process tree.** The hook starts the script `detached` in a process group of its own, with stdout and stderr to
-   `$HOME/.cache/werkstraat/toolchain-herstel.log` (overwritten per run, outside the repo, not in the context). After a deadline of
+   `$HOME/.cache/workflow/toolchain-repair.log` (overwritten per run, outside the repo, not in the context). After a deadline of
    its own of 540 s, well within the 600 s of the entry, it sends `SIGTERM` to the whole group and after 5 s `SIGKILL`
    (`rails/hooks/lib/run.mjs` stops only the top process).
 7. **Synchronous.** The hook waits for the script: in the background the first `facts.mjs` ran in the middle of the installation. The
    waiting time falls only in a session that could not work otherwise, plus a few seconds for the history of a shallow clone (point 10).
-8. **Node 22.** Every module in the import tree of `rails/hooks/werkstraat.mjs` uses only `node:` modules and modules
+8. **Node 22.** Every module in the import tree of `rails/hooks/workflow.mjs` uses only `node:` modules and modules
    under `rails/hooks/`: on a cold VM without a configured environment the hook runs on `/opt/node22` (F2, D7) and then
    installs everything (zero manual work). CI does not run Node 22; step 3c measures it once.
 9. **Failing.** The session always starts (D5). The hook ends with exit 0 and the `✗` or `!` line, also on an unexpected
-   error: then `rails/hooks/werkstraat.mjs` writes the `✗` line for `toolchain-herstel` on stdout, so that it ends up in the
+   error: then `rails/hooks/workflow.mjs` writes the `✗` line for `toolchain-repair` on stdout, so that it ends up in the
    context (AC-13). `facts.mjs` then gives
    in the cloud the message with the cause "omgevingscache van vóór een pin-bump". `toolchainProblem` stays pure: a
    new parameter `cloud` (default `false`) chooses that text; only the entry point fills it, `facts.mjs` from
@@ -198,7 +198,7 @@ Visible text, verbatim (one line, `<…>` filled in):
 ## Acceptance criteria
 
 - **cloud-toolchain-zelfherstel/AC-1** — Given `CLAUDE_CODE_REMOTE` not `true`, or `source` other than `startup`, when
-  `toolchain-herstel` runs, then it starts no process, gives no output and ends with exit 0, even if the pins
+  `toolchain-repair` runs, then it starts no process, gives no output and ends with exit 0, even if the pins
   deviate. Test: `test/hooks/toolchain-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-2** — Given cloud and `startup`, a Node that is `fitting`, a `pnpm --version` equal to
   `packageManager` and all marker files present, when the hook runs, then the only started command is
@@ -210,7 +210,7 @@ Visible text, verbatim (one line, `<…>` filled in):
   and `toolchainProblemIn` in the project root does not change the outcome. A stub that does not answer within the
   timeout gives in the hook the line `! toolchain not repaired: pnpm --version gave no answer within` and no installation.
   Test: `test/hooks/toolchain-repair.test.ts`
-- **cloud-toolchain-zelfherstel/AC-4** — Every module in the import tree of `rails/hooks/werkstraat.mjs` (static and
+- **cloud-toolchain-zelfherstel/AC-4** — Every module in the import tree of `rails/hooks/workflow.mjs` (static and
   dynamic imports, recursively) imports only `node:` modules and modules under `rails/hooks/`, nothing under `scripts/`,
   `src/` or `node_modules`. Test: `test/hooks/toolchain-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-5** — The list `INVOER` covers: every path under the repo that `scripts/cloud-setup.sh` names,
@@ -250,17 +250,17 @@ Visible text, verbatim (one line, `<…>` filled in):
   the test sets small, when the deadline passes, then after the hook no process from that process group is alive any more, not even the
   grandchild, and the stdout is one line that starts with `✗ toolchain not repaired: aborted after`. Test: `test/hooks/toolchain-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-9** — `.claude/settings.json` has under `SessionStart` an entry with matcher exactly
-  `startup`, `timeout` 600 and the command `node "$CLAUDE_PROJECT_DIR/.claude/hooks/werkstraat.mjs" toolchain-herstel`; the
+  `startup`, `timeout` 600 and the command `node "$CLAUDE_PROJECT_DIR/.claude/hooks/workflow.mjs" toolchain-repair`; the
   existing entry for `session-start` is unchanged (matcher and `timeout: 30`). The deadline in the hook code is smaller than
   those 600 s. Test: `test/hooks/toolchain-repair.test.ts`
-- **cloud-toolchain-zelfherstel/AC-10** — The loader: (a) two parallel runs of `werkstraat toolchain-herstel` and
+- **cloud-toolchain-zelfherstel/AC-10** — The loader: (a) two parallel runs of `werkstraat toolchain-repair` and
   `werkstraat session-start` on an empty cache, repeated twenty times, each end with the output and exit code of the
   script, and afterwards the directory of the tree is intact; (b) `uitpakken` with an already intact target directory deletes and rewrites nothing,
   and a non-intact target directory is afterwards under a name that matches `OPRUIMBAAR` (`<tree-oid>.tmp-<pid>-<tijd>`), next to
-  an intact new version; (c) without an anchor `toolchain-herstel` refreshes the anchor, and `ruimOp` does not run after
-  `toolchain-herstel`; (d) a loader error on `toolchain-herstel` gives exit 0 and stdout
-  `! toolchain-herstel not started (ADR 0045):`, without "fails closed"; (e) with a planted `.git/commondir`
-  `toolchain-herstel` gives exit 0 and the message on stdout, like `session-start`. Test: `test/hooks/loader-parallel.test.ts`
+  an intact new version; (c) without an anchor `toolchain-repair` refreshes the anchor, and `ruimOp` does not run after
+  `toolchain-repair`; (d) a loader error on `toolchain-repair` gives exit 0 and stdout
+  `! toolchain-repair not started (ADR 0045):`, without "fails closed"; (e) with a planted `.git/commondir`
+  `toolchain-repair` gives exit 0 and the message on stdout, like `session-start`. Test: `test/hooks/loader-parallel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-11** — `toolchainProblem` without the parameter `cloud` gives for every input the same
   text as before this spec. With `cloud: true` and a deviating Node or pnpm version the message ends with
   `→ in the cloud probably an environment cache from before a pin bump: start a new session (the startup hook repairs it), or the owner changes the field "Setup script"; if this branch itself brings the higher pin (pin bump), a new session does not help: run `mise exec -- <commando>` (the pre-push does that itself), see docs/ENVIRONMENT.md`
@@ -273,13 +273,13 @@ Visible text, verbatim (one line, `<…>` filled in):
   (new session; lasting: changing the "Setup script" field). `docs/framework.md` names ADR 0112 at R-TOOL-01.
   Test: `test/docs/cloud-toolchain-self-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-13** — Given an error that the hook does not expect (for example a `deps.run` that throws an
-  exception), when `werkstraat toolchain-herstel` runs, then the stdout is exactly one line that starts with
-  `✗ toolchain-herstel failed:`, the exit code is 0, and the message is not only on stderr (unlike the current
-  `catch` in `rails/hooks/werkstraat.mjs`, which for events other than `stop` and `subagent-stop` writes only to stderr).
+  exception), when `werkstraat toolchain-repair` runs, then the stdout is exactly one line that starts with
+  `✗ toolchain-repair failed:`, the exit code is 0, and the message is not only on stderr (unlike the current
+  `catch` in `rails/hooks/workflow.mjs`, which for events other than `stop` and `subagent-stop` writes only to stderr).
   Test: `test/hooks/toolchain-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-14** — (risk) Exception to the one line of AC-6, AC-7, AC-8 and AC-13: those count the
   toolchain line, and at most the history line of this AC follows it. Given cloud and `startup`, a matching toolchain and a shallow clone, also in a
-  linked worktree, when `werkstraat toolchain-herstel` runs, then the clone is no longer shallow, `origin/main` has its whole
+  linked worktree, when `werkstraat toolchain-repair` runs, then the clone is no longer shallow, `origin/main` has its whole
   history and there is no output. Given a clone that is not shallow, then no git process starts for this. Given
   `CLAUDE_CODE_REMOTE` not `true` or another `source`, then the clone stays shallow. Given a remote that cannot be reached, a
   fetch that passes `limitMs`, or an `elapsedMs` that leaves less than 1 s of `BUDGET_MS`, then the result is the `!` line of Reuse and UX, exit code
@@ -303,7 +303,7 @@ Visible text, verbatim (one line, `<…>` filled in):
 | Real pnpm would switch to the pin in the project root, not in `$HOME` | hook sees a deviation that `facts.mjs` might not see; the script is idempotent, so at most one unnecessary run |
 | Cold VM without a configured environment (Node 22) | hook runs on Node 22 and installs everything; cold duration not measured (M5) |
 | No anchor and `main` not reachable | the loader does not start the hook: `!` line of the loader, exit 0 (AC-10); then the message of `facts.mjs` |
-| `session-start` and `toolchain-herstel` refresh and unpack in parallel | both write the same anchor; `uitpakken` deletes no intact directory (AC-10) |
+| `session-start` and `toolchain-repair` refresh and unpack in parallel | both write the same anchor; `uitpakken` deletes no intact directory (AC-10) |
 | `CLAUDE_ENV_FILE` missing (M4) | the script skips route 2; route 1 reaches the Bash tool and hooks (M3) |
 | Script hangs | process group stopped after 540 s (AC-8) |
 | A process in the script starts a new session itself (`setsid`) | it escapes the process group and keeps running after the deadline. Residual risk, accepted: the script and what it starts (mise, pnpm, apt-get, lefthook) do not do that; the VM is disposable |
@@ -312,7 +312,7 @@ Visible text, verbatim (one line, `<…>` filled in):
 ## Also affects
 
 - Protected (level per path: `node scripts/kit/facts.mjs pad <pad>`):
-  - `.claude/settings.json` (new SessionStart entry) and `.claude/hooks/laden.mjs` (Design, point 2): the Bash sandbox cannot
+  - `.claude/settings.json` (new SessionStart entry) and `.claude/hooks/loader.mjs` (Design, point 2): the Bash sandbox cannot
     write them, so Edit in the main session with the owner's approval;
   - `rails/hooks/**` (`werkstraat.mjs`, new `lib/toolchain-repair.mjs`; for AC-14 `lib/git-history.mjs`);
   - `scripts/kit/toolchain.mjs` (parameter `cloud`) and `scripts/kit/facts.mjs` (passes it on);
@@ -363,7 +363,7 @@ Result on 26 November 2026, after the merge of #1008, on the environment "templa
 | Step | Outcome |
 |---|---|
 | 3a | Measured. The environment had a cache from before the bumps. The start context gave `✓ toolchain hersteld in 44 s: Node v26.11.1 → 26.13.0, pnpm 11.28.2 → 12.21.0 (…)`; `node --version` gave v26.13.0. In the log: `mise install` got a 403 from the GitHub API for pnpm, and the fallback fetched pnpm 12.21.0 via npm. `pnpm install` reported "Lockfile is up to date", then `✓ toolchain compleet`. |
-| 3b | Measured. After a change of the "Setup script" field there was no line of the hook in the context in a new session. `~/.cache/werkstraat/` did not exist, `facts.mjs` gave no `✗ toolchain ontbreekt` and `~/.local/bin/node` pointed to 26.13.0. |
+| 3b | Measured. After a change of the "Setup script" field there was no line of the hook in the context in a new session. `~/.cache/workflow/` did not exist, `facts.mjs` gave no `✗ toolchain ontbreekt` and `~/.local/bin/node` pointed to 26.13.0. |
 | 3c | Not measured (decision of the owner, 26 November 2026). That the hook loads on Node 22 is tested by AC-4 only statically: the import tree contains only `node:` modules and modules under `rails/hooks/`. The cold duration (M5) stays unknown. |
 
 ## Open questions
@@ -374,5 +374,5 @@ All decided by the owner on 25 November 2026, after the spec review.
   is equal to the anchor (Design, point 5), so worktree and anchor copy are then equal in content.
 - **OV-2 ✅ decided** — Synchronous (Design, point 7); M7 is a stop condition in the Test plan.
 - **OV-3 ✅ decided** — Only `startup`, only in the cloud (OV-1 option b of cloud-zelfinstallatie).
-- **OV-4 ✅ decided** — No CI job on Node 22; AC-4 tests the whole import tree of `rails/hooks/werkstraat.mjs`.
+- **OV-4 ✅ decided** — No CI job on Node 22; AC-4 tests the whole import tree of `rails/hooks/workflow.mjs`.
 - **OV-5 ✅ decided** — One roadmap item with the incident of 25 November as its trigger, pointing to this spec.

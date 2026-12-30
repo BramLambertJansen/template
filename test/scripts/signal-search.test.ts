@@ -267,7 +267,7 @@ describe('signal-search: never a false "no hits"', () => {
     git(fixture.root, ['update-ref', 'refs/remotes/origin/main', commit(fixture.root, ['.claude/gates.json'])]);
     const result = search(fixture, [NAME]);
     expect({ status: result.status, stdout: result.stdout }).toStrictEqual({ status: 1, stdout: '' });
-    // The prefix of this line is not fixed by the spec (the reader is shared with issue:leerpunt).
+    // The prefix of this line is not fixed by the spec (the reader is shared with issue:lesson).
     expect(result.stderr).toMatch(/^[\w:-]+: \.claude\/gates\.json on main names no template\.repository\n$/);
     expect(ghCalls(fixture)).toStrictEqual([]);
   });

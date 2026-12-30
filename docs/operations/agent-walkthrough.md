@@ -63,8 +63,8 @@ and remove the incomplete branch with `git branch -D <naam>`. See `test/hooks/ro
 and `sessionStart` in `rails/hooks/lib/workflow.mjs`.
 
 A planted `.git/commondir` (a main checkout never has that file; git would follow config and hooks from elsewhere through it)
-is moved away by the stub loader as `.git/commondir.geplant-<tijd>` and blocks where the event knows that, without a git call
-(`geplantCommondir` in `.claude/hooks/laden.mjs`; `test/hooks/loader-commondir.test.ts`). If the rename fails, the
+is moved away by the stub loader as `.git/commondir.planted-<time>` and blocks where the event knows that, without a git call
+(`plantedCommondir` in `.claude/hooks/loader.mjs`; `test/hooks/loader-commondir.test.ts`). If the rename fails, the
 notice says how the owner removes the file outside Claude Code. The residual risk is in ADR 0083 point 1.
 
 **Worktree, for those who work in parallel (a choice, not a requirement).** The Claude Code tool `EnterWorktree` (name `<map>` = the
@@ -168,7 +168,7 @@ is not enough: local `main` can still contain old skill files. The existing cond
 and the cleanup after a merge keep applying.
 
 If the step must change a file the sandbox protects, do not try the switch with git itself. If it is about bringing in `main`
-or moving your own branch forward, use `node scripts/kit/sync.mjs main` or `volg <ref>` (spec bijhalen).
+or moving your own branch forward, use `node scripts/kit/sync.mjs main` or `follow <ref>` (spec bijhalen).
 The script writes only the writable files and names the protected ones. Update those with Edit (owner approval) before
 `git commit -F`: otherwise the pre-commit hook fails on `Read-only file system`. No `git add -u`, `-A`, `.` or `commit -a` as long as
 `git diff --quiet -- <paden>` fails or a deleted protected path still exists. Abort before the commit: `sync.mjs
@@ -188,7 +188,7 @@ change by the owner. Keep the error message and this diagnosis; commit, restore 
 ## Preparing the decision and task scope
 
 CODEOWNERS is generated from the decision column of the path table in
-`.claude/gates.json` (`node scripts/kit/codeowners.mjs --schrijf`): every path with a decision other than `agent` has the owner.
+`.claude/gates.json` (`node scripts/kit/codeowners.mjs --write`): every path with a decision other than `agent` has the owner.
 It is a readable list, not a boundary: the ruleset no longer demands a review by a code owner (ADR 0093 points 2 and 7).
 
 ADR numbers are unique per directory (`docs/adr/` of the app, `docs/template/adr/` of the template; ADR 0089 point 6). Deleted numbers stay reserved via
@@ -205,13 +205,13 @@ worktree from `git worktree list`, archive and uncommitted files included (`rese
 without network: first run `git fetch --prune origin` (all branches; `--prune` frees the number of a closed PR);
 an unpushed session on another machine stays invisible. Unreadable history is an error; with a fresh or incomplete checkout, fetch the history first.
 
-`pnpm check:new-resource` (mandatory CI check) runs in one temporary copy, the assembled starter, first `new:resource` and then the fast checks of the starter, so that a test that only passes in the template turns the template CI red (lesson #334, ADR 0073, ADR 0133). In CI that check, like `gate:fast` and `ui:check`, runs in shards side by side; the summarising job keeps the mandatory name and is red when one shard does not pass. On red, read the shard with the error (`gate:fast (test-1)` etc.) and replay it with `--deel` (ADR 0076).
+`pnpm check:new-resource` (mandatory CI check) runs in one temporary copy, the assembled starter, first `new:resource` and then the fast checks of the starter, so that a test that only passes in the template turns the template CI red (lesson #334, ADR 0073, ADR 0133). In CI that check, like `gate:fast` and `ui:check`, runs in shards side by side; the summarising job keeps the mandatory name and is red when one shard does not pass. On red, read the shard with the error (`gate:fast (test-1)` etc.) and replay it with `--shard` (ADR 0076).
 
 ### Routes and mini spec (ADR 0046)
 
 A decision costs one PR: the merge is the decision. Architect or main session puts the status line in the proposal; commit order,
 content after the status and committer do not matter (ADR 0046 point 7). The three PR forms below are a convention, checked by the
-reviewer; no check tests them anymore (ADR 0089 points 5 and 8). The main session opens the PR under the owner's account; there is no GitHub App and no token (ADR 0093 point 1). On an owner path and with a spec status, the decision is the merge by the owner (framework R-REPO-03: a gate path is about writing, an owner path about merging). A PR with an owner path the owner merges with the button on GitHub: `pnpm pr:merge` refuses with `touches a protected path (…): the owner lands it` (the script text still calls it that). A PR that touches the status line of a spec (`docs/specs/**`, `docs/template/specs/**`; also in an app) the script refuses with `changes the status line of a spec (…): the owner lands it`. A PR on route ultra the owner merges too: the script reads the one `Route:` line of the PR description and `## Route` of the review package, and refuses ultra, a missing or malformed line, a line below the reviewed route, an ultra minimum and a package without a route (spec minimum-route). A PR on full with added or changed behavior the owner merges as well, except one with only the text of `ownSkills` (ADR 0129); that the script does not see (ADR 0128). Any other PR without an owner path and without a status line the main session merges itself via `pnpm pr:merge` as soon as the required checks are green and `.reviewpakket/` holds a package of the head; a floor file, a deleted test file or a path under `.claude/`, `.github/` or `rails/hooks/` or a lefthook file the script always refuses, except the text of a skill on `ownSkills` ("Landing a skill yourself" in `docs/operations/behavior-baseline.md`) (ADR 0069, ADR 0093 point 3, spec agent-samenvoegen AC-14 to AC-16, skill `deliver`). A bot finding it processes, it answers in the thread with `pnpm pr:reply <nr> <id> <body-file>` (the root ids: `docs/operations/recipes.md`); nothing resolves a thread. `pnpm pr:merge` refuses while a review thread was not opened by a bot, or is neither answered (by an account in `leerpunt.accounts`, after the last bot comment) nor outdated; the owner lands such a PR (ADR 0120 point 3). When the PR that added this rule lands, the owner clears "Require conversation resolution before merging" in the `main` ruleset (Settings, Rules, Rulesets); otherwise GitHub refuses every `pr:merge` with an open thread. In the template an owner path is every path whose decision in the path table is not `agent`; in an app a path with `besluit-pr` or write `voorReview` or higher, a migration, `src/core/**` and `docs/template/**` (`protectedPath` in `scripts/kit/merge-door.mjs`; ADR 0093 point 4); per path `node scripts/kit/facts.mjs pad <pad>` shows it as `merge eigenaar` or `merge hoofdsessie`. That is a safety net, not a boundary: GitHub does not stop a merge under the owner's account.
+reviewer; no check tests them anymore (ADR 0089 points 5 and 8). The main session opens the PR under the owner's account; there is no GitHub App and no token (ADR 0093 point 1). On an owner path and with a spec status, the decision is the merge by the owner (framework R-REPO-03: a gate path is about writing, an owner path about merging). A PR with an owner path the owner merges with the button on GitHub: `pnpm pr:merge` refuses with `touches a protected path (…): the owner lands it` (the script text still calls it that). A PR that touches the status line of a spec (`docs/specs/**`, `docs/template/specs/**`; also in an app) the script refuses with `changes the status line of a spec (…): the owner lands it`. A PR on route ultra the owner merges too: the script reads the one `Route:` line of the PR description and `## Route` of the review package, and refuses ultra, a missing or malformed line, a line below the reviewed route, an ultra minimum and a package without a route (spec minimum-route). A PR on full with added or changed behavior the owner merges as well, except one with only the text of `ownSkills` (ADR 0129); that the script does not see (ADR 0128). Any other PR without an owner path and without a status line the main session merges itself via `pnpm pr:merge` as soon as the required checks are green and `.reviewpakket/` holds a package of the head; a floor file, a deleted test file or a path under `.claude/`, `.github/` or `rails/hooks/` or a lefthook file the script always refuses, except the text of a skill on `ownSkills` ("Landing a skill yourself" in `docs/operations/behavior-baseline.md`) (ADR 0069, ADR 0093 point 3, spec agent-samenvoegen AC-14 to AC-16, skill `deliver`). A bot finding it processes, it answers in the thread with `pnpm pr:reply <nr> <id> <body-file>` (the root ids: `docs/operations/recipes.md`); nothing resolves a thread. `pnpm pr:merge` refuses while a review thread was not opened by a bot, or is neither answered (by an account in `lesson.accounts`, after the last bot comment) nor outdated; the owner lands such a PR (ADR 0120 point 3). When the PR that added this rule lands, the owner clears "Require conversation resolution before merging" in the `main` ruleset (Settings, Rules, Rulesets); otherwise GitHub refuses every `pr:merge` with an open thread. In the template an owner path is every path whose decision in the path table is not `agent`; in an app a path with `decision-pr` or write `beforeReview` or higher, a migration, `src/core/**` and `docs/template/**` (`protectedPath` in `scripts/kit/merge-door.mjs`; ADR 0093 point 4); per path `node scripts/kit/facts.mjs path <pad>` shows it as `merge owner` or `merge main session`. That is a safety net, not a boundary: GitHub does not stop a merge under the owner's account.
 
 **Functional UI in the template (ADR 0056/0058):** a lite fix follows framework §8, without a document.
 Other functional UI starts from a brief (ADR 0128); a spec or mandate merged beforehand is not
@@ -228,7 +228,7 @@ Existing mini specs with `scope: functionele-ui` stay living (R-WORK-07); there 
 - **Spec with build (ultra, ADR 0062):** one or more specs with an owner status (new, full or mini, or new
   content of an approved spec) together with code, tests and docs. Everything may change along (also `CHANGELOG.md`, `scripts/`,
   `rails/`, other `src/core`, agent instructions and generated files such as the schema snapshot), in the template also an ADR or path of R-WORK-05 (ADR 0090 point 4;
-  `besluit-pr` or `altijdVragen` in the path table, among others `src/core/api/auth`, `src/core/api/db`, `db/init`, `rails/hooks/**`, every ADR and the decision, status and merge scripts);
+  `decision-pr` or `alwaysAsk` in the path table, among others `src/core/api/auth`, `src/core/api/db`, `db/init`, `rails/hooks/**`, every ADR and the decision, status and merge scripts);
   in any case not: a deleted existing test, a changed or deleted migration. A changed existing JS/TS test is in the PR with a reason and may not remove or skip cases; a changed pgTAP test falls outside this.
   The first commit that touches a decision spec comes before the first commit with a file outside `docs/` (spec review before building).
   A PR contains at most one new migration. It creates exactly one owner table in `public` following `pnpm new:resource`:
@@ -252,7 +252,7 @@ After pushing a commit with new or changed tests, read the last block of the job
 `early-tests (db)` first and fix every real failure in the tests before the build starts
 (`docs/operations/running-tests.md`, "In CI: the new and changed tests first").
 
-A `voorReview` path the developer does not write (in maintenance mode outside `altijdVragen` it does, with a notice); another
+A `beforeReview` path the developer does not write (in maintenance mode outside `alwaysAsk` it does, with a notice); another
 gate path it does, with the notice "name it in the PR" (R-WORK-10).
 Core can be developed exclusively in the template itself. App extensions keep going through registration and app
 code. Tests and safeguards keep their existing protection.
@@ -261,8 +261,8 @@ On a refusal the developer reports command/file and the actual role gate reason 
 handles the boundary or asks for a concrete scope extension. A blocking text does not switch off the green requirement.
 
 If the role gate blocks because of a malfunction (ADR 0045 point 3), Claude Code reports a hook error or timeout of
-`.claude/hooks/rolhek.mjs` that stops the call because `onFailure` is set to `"block"`; there is then no
-`rolhek:` reason with it. Reading (Read, Grep, Glob), starting a subagent and asking the owner still work; every Bash command
+`.claude/hooks/role-gate.mjs` that stops the call because `onFailure` is set to `"block"`; there is then no
+`role gate:` reason with it. Reading (Read, Grep, Glob), starting a subagent and asking the owner still work; every Bash command
 (also `git status`), every MCP tool (also from `mcpLezen`) and every write action does not, also in subagents. The session reports the
 error line as a lesson (`pnpm issue:lesson create`, as soon as Bash works again; otherwise to the owner), asks the
 owner and never switches the hook off and does not circumvent it (R-PRIN-09). At the third lesson about this the owner decides.
@@ -334,7 +334,7 @@ in the sandbox: then the remote read fails and the runner names the bare form, t
 (`trusted_base` in `scripts/runner.sh`; measurement in `docs/operations/sandbox-evidence.md`).
 
 With changed scripts, compose, package or other host configuration the main session uses the existing GitHub CI
-on a throwaway runner. No `--sta-wijzigingen-toe`, local `CI=true`, Docker call or weakened host check.
+on a throwaway runner. No `--allow-changes`, local `CI=true`, Docker call or weakened host check.
 `gate:slow` runs database, UI and snapshot checks on every PR except a docs-only one: there its green is no evidence for them. Report infrastructure failures with output; do not
 by default ask the owner to run safely executable tests themselves after all.
 
@@ -370,7 +370,7 @@ permission mode of the session. If the owner declines a prompt, for either form,
 `rails/hooks/lib/role-gate.mjs:2601`). The MCP write tools (`push_files`, `create_or_update_file`, `delete_file`) skip
 lefthook and put a question to the owner; push with `git push origin HEAD`. The full route and the error messages
 are in [ENVIRONMENT](../ENVIRONMENT.md#cloud-commit-push-pr-en-bewijs); the commands per action and runtime in the
-[recipe card](recipes.md) (`node scripts/kit/facts.mjs recepten`).
+[recipe card](recipes.md) (`node scripts/kit/facts.mjs recipes`).
 
 ### Migratie in de cloud
 
@@ -379,13 +379,13 @@ the role gate refuses. `pnpm db:generate` then reports this route (`scripts/db-g
 
 1. Commit the migration (with its pgTAP tests) and push with `git push origin HEAD`.
 2. Wait with `pnpm pr:verify <nr> --watch` until `gate:slow (check:snapshot)` is red. On a difference,
-   `scripts/check-snapshot.sh` in CI prints the three files in full between `>>> snapshot-van-ci begin <pad> sha256=…` and
-   `<<< snapshot-van-ci eind <pad>`, as numbered base64 lines (`snapshot-van-ci b64 <pad> <n> <base64>`): the Actions log
+   `scripts/check-snapshot.sh` in CI prints the three files in full between `>>> snapshot-from-ci begin <pad> sha256=…` and
+   `<<< snapshot-from-ci end <pad>`, as numbered base64 lines (`snapshot-from-ci b64 <pad> <n> <base64>`): the Actions log
    interleaves stdout and stderr per line (PR #1482: pnpm's `[ELIFECYCLE]` landed inside the file), and the reader keeps only
    the prefixed lines. The mismatch message follows the blocks on stdout in CI so GitHub cannot
    interleave it with the file contents. Locally it stays on stderr (`scripts/check-snapshot.sh:52`).
 3. Run `pnpm pr:snapshot <nr>` as a separate command (outside the sandbox; the role gate releases it
-   under the anchor check (ADR 0119, as for `pr:log` in ADR 0102); `pnpm db:generate --van-pr <nr>` does the same but asks, because `db:generate` starts docker).
+   under the anchor check (ADR 0119, as for `pr:log` in ADR 0102); `pnpm db:generate --from-pr <nr>` does the same but asks, because `db:generate` starts docker).
    The script (`scripts/kit/pr-snapshot.mjs`, logic in `scripts/kit/snapshot-from-ci.mjs`) demands that the PR head is your `HEAD` and that `db/migrations` is clean. It reads the job log
    via `gh api`, strips the timestamps, decodes the base64 lines and checks the sha256. Then it writes only those three paths.
 4. Commit and push them. The green `check:snapshot` in the next round is the evidence.
@@ -414,7 +414,7 @@ On ultra two extra readers go first, and their reports go whole to the reviewer 
 Before every review the main session runs `node scripts/kit/review-package.mjs` with `--route "<route>: <reason>"` and passes the path from stdout to the
 reviewer; its `## Route` heading puts the chosen route next to the minimum of the whole branch (spec minimum-route); the reviewer reads the package with Read instead of separate `git log`/`git diff` calls and does not run
 the script (the role gate refuses it for the reviewer, R-WORK-11). For a re-review:
-`--sinds <laatst gereviewde sha>`, then it contains only the fix commits. Further `--basis <ref>` (default `origin/main`) and
+`--since <laatst gereviewde sha>`, then it contains only the fix commits. Further `--base <ref>` (default `origin/main`) and
 `--spec <pad>`. The package is in `.reviewpakket/` (ignored); generated files appear only in Stat; an
 uncommitted change is not in it and gives a warning; only an uncommitted path table or floor list counts for `## Route`, which then says so (`scripts/kit/review-package.mjs:1`, spec `agents-leveren` point 1d).
 The `## Signals` heading after `## Spec` has fixed lines that are counts, not findings: suppressions, `.kit` baselines,
@@ -429,7 +429,7 @@ The main session copies them under `## Signals` in the PR description, which `pn
 line answered, and a circumvention only with the owner's approving review on the head (spec `signal-answers`).
 Where the project hooks do not run, as in a cloud thread of a Project, "refused then retried" is `unknown (no measurement data)` and the answer is `refused then retried: not measured`: `pnpm pr:merge` accepts it only on a docs-only PR, otherwise the owner lands it (ADR 0123). `Circumvention: none` counts the same there.
 A commit after the approval that is not a fix, such as bringing in `main`, also gets a
-fix-diff review (`--sinds <goedgekeurde sha>`) before `pnpm pr:merge`, with the exceptions from
+fix-diff review (`--since <goedgekeurde sha>`) before `pnpm pr:merge`, with the exceptions from
 `docs/operations/review-checklists.md`, "Way of working": there a full review of the touched part follows (R-WORK-11).
 
 The report ends with one verdict line, `Verdict: approved <sha>`, `Verdict: approved subject to runner checks <sha>` or
@@ -457,16 +457,16 @@ never the main session with `pnpm pr:merge` (spec ci-bewijs).
 
 ## Metingen lezen
 
-Use `pnpm metrics --help` for the count definitions and `--sessie <id>` or `--branch <naam>` for a fixed selection.
+Use `pnpm metrics --help` for the count definitions and `--session <id>` or `--branch <naam>` for a fixed selection.
 The metrics hook is for Claude Code; in other runtimes no metrics data arise from it by themselves. The metrics files
 are outside git tracking in `<git common dir>/agent-meting/`, also with worktrees; `METING_DIR` (or `METRICS_DIR`) picks another directory.
 Events without a session id (`onbekend.jsonl`: a test or a call by hand) count in none of the numbers of `pnpm metrics`, and a test run writes
 to its own directory: it fails when a test writes into the real one (spec `retro` AC-7, AC-8).
 
-What each number means, what to do at a "let op", and the commands `pnpm metrics --pr-tabel` (the table for the PR) and `pnpm reading-path`:
+What each number means, what to do at a "let op", and the commands `pnpm metrics --pr-table` (the table for the PR) and `pnpm reading-path`:
 [Measuring](measurements.md).
 
-The role gate (`rails/hooks/rolhek.mjs`, not the metrics hook) appends one `Refusal` line per refusal reason to the same
+The role gate (`rails/hooks/role-gate.mjs`, not the metrics hook) appends one `Refusal` line per refusal reason to the same
 file: `{t,e,s,b,a,k,r}` with `r` a rule id from `rails/hooks/lib/refusal-rules.mjs`, never text or content; an internal
 error records `internal-error`. It writes nothing for ask, allow or context, nor without a storage directory, and a failed
 write changes no verdict. `pnpm metrics` skips these lines: they count nowhere in the overview. It skips the `Signals`
@@ -477,7 +477,7 @@ and prints at most 15 lines: refusals per rule and role (one per reason), candid
 went through within the next three `PreToolUse` lines of the same role, not counting the refused call itself; a Bash key
 is only a prefix, so it stays a candidate) and stop rows (the
 same rule, role and key three times or more, a signal for the stop rule of `deliver`). The output goes into the `## Retro`
-heading of the PR. These are gate refusals of the role gate; the refusals in `pnpm metrics --pr-tabel` are an upper bound
+heading of the PR. These are gate refusals of the role gate; the refusals in `pnpm metrics --pr-table` are an upper bound
 over all refusals of a session and count differently, so do not compare the two numbers (spec `frictie`).
 
 `node scripts/kit/retro.mjs [--branch <naam>] [--transcripts <map>]` prints the whole `## Retro` block of a PR: tokens
@@ -584,15 +584,15 @@ point 1).
 ### When pr:verify does not start or the worktree refuses
 
 In the cloud the worktree sometimes cannot move to the PR head, for example after "Update branch" by the owner when that step
-touches `.claude/skills`. If the ordinary `pr:verify` refuses for that reason, `pnpm pr:verify <nr> --zonder-werkmap` counts as
+touches `.claude/skills`. If the ordinary `pr:verify` refuses for that reason, `pnpm pr:verify <nr> --without-worktree` counts as
 delivery evidence, only if the main session ran it itself and the PR states that. It checks the checks on the head SHA of the
 PR, which is fixed at the start, and not the local worktree; locally the flag refuses (spec cloud-werkmap-herstel).
 
-`pnpm pr:verify` refuses a dirty worktree, except untracked files under `werkmapNegeer` in `.claude/gates.json`
+`pnpm pr:verify` refuses a dirty worktree, except untracked files under `worktreeIgnore` in `.claude/gates.json`
 (from `origin/main`, never from the worktree; `scripts/kit/pr-verify.mjs`, ADR 0045 point 23). A tracked change under such a
 path is refused. `check-docs` demands that the paths fall under `.claude/` and are not tracked. Known limitation: `.mcp.json` and
 `.claude/commands/` are not in it; an app commits them, puts them in `.gitignore` or (only `.claude/commands/`, because it lies under
-`.claude/`) in `werkmapNegeer`. `.mcp.json` can only be committed or ignored.
+`.claude/`) in `worktreeIgnore`. `.mcp.json` can only be committed or ignored.
 
 Does the pnpm version check give a SQLite warning and then a version other than `packageManager` in `package.json`?
 
@@ -639,7 +639,7 @@ the environment; another call does not turn missing evidence green.
 With a dirty worktree `pr:verify` names the blocking paths, without file contents. An unreadable Git status gets
 a separate error and never counts as clean. Equal local and PR head SHAs do not rule out changes in worktree or index.
 Read `git status --porcelain`, `git diff --name-status` and `git diff --cached --name-status`; determine the
-origin before committing or restoring. Only the existing exceptions from `werkmapNegeer` on the trusted base
+origin before committing or restoring. Only the existing exceptions from `worktreeIgnore` on the trusted base
 apply. After a broken-off branch switch you follow "Branch switches in a sandbox" above (lesson #338); add no
 unknown paths to the exceptions to lift the refusal (lesson #329).
 

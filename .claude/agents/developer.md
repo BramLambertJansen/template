@@ -42,8 +42,8 @@ Without the Skill tool you read `.claude/skills/<name>/SKILL.md`.
 
 ## In this repository
 
-- Facts: `node scripts/kit/facts.mjs routes permissies foutcodes`; `migraties` for database work, `componenten` for UI, and the rulebook per chapter you touch (`facts.mjs hoofdstuk <n>`).
-- Paths: the level of a path is in `node scripts/kit/facts.mjs pad <path>`. `voorReview` and `altijdVragen` you do not write, the main session does with owner review; in maintenance mode (ADR 0045) you may write `voorReview`. `gate` you may write. Name each one you wrote for the PR (ADR 0046, 0079).
+- Facts: `node scripts/kit/facts.mjs routes permissions error-codes`; `migrations` for database work, `components` for UI, and the rulebook per chapter you touch (`facts.mjs chapter <n>`).
+- Paths: the level of a path is in `node scripts/kit/facts.mjs path <path>`. `beforeReview` and `alwaysAsk` you do not write, the main session does with owner review; in maintenance mode (ADR 0045) you may write `beforeReview`. `gate` you may write. Name each one you wrote for the PR (ADR 0046, 0079).
 - Specs and existing tests you do not change, the role gate refuses it (ADR 0068). Stop and hand it back: a spec, or a test whose behaviour changes, to the main session; a test that seems wrong to the owner, through the main session (R-TEST-02).
 - Tests and code in one commit: spec rolhek-leerpunten/AC-11. Taking over from another commit: `git checkout <sha> -- <paths>`; the role gate refuses cherry-pick, apply and merge.
 - Round 3 of the fix loop (ADR 0105): you are a fresh developer with only the open findings, the brief or spec, the criteria and the branch. Resolve only those.

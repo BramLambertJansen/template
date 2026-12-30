@@ -5,7 +5,7 @@
 // owner. That way a path has no owner exactly when the path table gives the decision `agent`. The decision per row comes
 // from `rowLevel` (rails/hooks/lib/path-table.mjs): a row with only `schrijven` counts as `eigenaar`, an unreadable one as
 // the strictest. check-docs requires the file to equal `codeownersText` for the first handle of `goedkeurders`.
-// Usage: node scripts/kit/codeowners.mjs [--schrijf]   (without option: the text on stdout; --schrijf: to .github/CODEOWNERS)
+// Usage: node scripts/kit/codeowners.mjs [--write]   (without option: the text on stdout; --write: to .github/CODEOWNERS)
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
@@ -19,7 +19,7 @@ import {
 } from '../../rails/hooks/lib/path-table.mjs';
 
 export const CODEOWNERS = '.github/CODEOWNERS';
-export const REPAIR = 'node scripts/kit/codeowners.mjs --schrijf';
+export const REPAIR = 'node scripts/kit/codeowners.mjs --write';
 
 const HEADING = [
   '# Generated from the path table `paden` in .claude/gates.json and .claude/gates.app.json (ADR 0089, scripts/kit/codeowners.mjs);',

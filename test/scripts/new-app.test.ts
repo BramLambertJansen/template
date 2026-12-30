@@ -23,12 +23,12 @@ import {
 // Tests for scripts/kit/new-app.mjs (spec docs/template/specs/nieuwe-app-script.md, build step 1), written before
 // the build. Here: AC-1 (no docker, pnpm, npm, sudo; only node: imports), AC-2 (result file and exit codes) and
 // AC-12 (preflight).
-// The tests of the subcommands poorten and db-bewijs are in new-app-ports.test.ts and
+// The tests of the subcommands ports and db-proof are in new-app-ports.test.ts and
 // new-app-db-proof.test.ts.
 afterEach(cleanUp);
 
 // CHANGED (old-app-route-removed, ADR 0133): koppel and repo-instellingen are gone from the usage line.
-const USAGE = 'Usage: node scripts/kit/new-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]';
+const USAGE = 'Usage: node scripts/kit/new-app.mjs <preflight|ports|db-proof> [options] [--dry-run]';
 
 function source(): string {
   requireScript();
@@ -36,7 +36,7 @@ function source(): string {
 }
 
 describe('nieuwe-app-script/AC-1: no docker, pnpm, npm or sudo, and only node: imports', () => {
-  const SUBCOMMANDS: string[][] = [['preflight'], ['poorten'], ['poorten', '--env'], ['db-bewijs', '--pg', '54332']];
+  const SUBCOMMANDS: string[][] = [['preflight'], ['ports'], ['ports', '--env'], ['db-proof', '--pg', '54332']];
 
   test.each(SUBCOMMANDS)(
     'nieuwe-app-script/AC-1 %s starts no docker, pnpm, npm or sudo, not even with --dry-run',
@@ -83,72 +83,72 @@ describe('nieuwe-app-script/AC-1: no docker, pnpm, npm or sudo, and only node: i
 });
 
 describe('nieuwe-app-script/AC-2: result file, exit code and usage', () => {
-  function check(fx: Fixture, commando: string, status: number | null): void {
-    const result = readResult(fx.repo, commando);
-    expect(result.commando).toBe(commando);
+  function check(fx: Fixture, command: string, status: number | null): void {
+    const result = readResult(fx.repo, command);
+    expect(result.command).toBe(command);
     expect(result.head, 'head is git rev-parse HEAD after the run').toBe(git(fx.repo, 'rev-parse', 'HEAD'));
-    expect(result.uitslag === 'ok', `uitslag ${result.uitslag} matches exit code ${String(status)}`).toBe(status === 0);
-    expect(result.stappen.length).toBeGreaterThan(0);
-    for (const s of result.stappen) {
-      expect(s.melding).not.toBe('');
-      if (s.status === 'fout') expect(s.herstel, `step ${s.id} is fout: herstel is not null`).not.toBeNull();
+    expect(result.result === 'ok', `result ${result.result} matches exit code ${String(status)}`).toBe(status === 0);
+    expect(result.steps.length).toBeGreaterThan(0);
+    for (const s of result.steps) {
+      expect(s.message).not.toBe('');
+      if (s.status === 'error') expect(s.repair, `step ${s.id} is error: repair is not null`).not.toBeNull();
     }
   }
 
   test.each([
-    { commando: 'preflight', args: ['preflight'] },
-    { commando: 'poorten', args: ['poorten'] },
-    { commando: 'db-bewijs', args: ['db-bewijs', '--pg', '54332'] },
+    { command: 'preflight', args: ['preflight'] },
+    { command: 'ports', args: ['ports'] },
+    { command: 'db-proof', args: ['db-proof', '--pg', '54332'] },
   ])(
-    'nieuwe-app-script/AC-2 $commando writes <git-root>/.template/nieuwe-app-$commando.json, also from a subdirectory',
-    ({ commando, args }) => {
+    'nieuwe-app-script/AC-2 $command writes <git-root>/.template/new-app-$command.json, also from a subdirectory',
+    ({ command, args }) => {
       const fx = makeFixture();
       const sub = path.join(fx.repo, 'db', 'migrations');
       const r = runApp(fx, args, { cwd: sub });
-      check(fx, commando, r.status);
+      check(fx, command, r.status);
       expect(readdirSync(sub), 'not in the subdirectory').not.toContain('.template');
       expect(r.stdout).toMatch(
-        new RegExp(`^(?:✗ )?nieuwe-app ${commando}: .* → \\.template/nieuwe-app-${commando}\\.json$`, 'm'),
+        new RegExp(`^(?:✗ )?new-app ${command}: .* → \\.template/new-app-${command}\\.json$`, 'm'),
       );
     },
   );
 
   test('nieuwe-app-script/AC-2 the closing line of a successful and a failed run', () => {
-    const ok = runApp(makeFixture(), ['db-bewijs', '--pg', '54332']);
+    const ok = runApp(makeFixture(), ['db-proof', '--pg', '54332']);
     expect(ok.status, ok.out).toBe(0);
-    expect(ok.stdout).toMatch(/^nieuwe-app db-bewijs: ok \(6 steps\) → \.template\/nieuwe-app-db-bewijs\.json$/m);
-    const error = runApp(makeFixture(), ['db-bewijs']);
+    expect(ok.stdout).toMatch(/^new-app db-proof: ok \(6 steps\) → \.template\/new-app-db-proof\.json$/m);
+    const error = runApp(makeFixture(), ['db-proof']);
     expect(error.status).toBe(1);
-    expect(error.stdout).toMatch(/^✗ nieuwe-app db-bewijs: 1 error\(s\) → \.template\/nieuwe-app-db-bewijs\.json$/m);
+    expect(error.stdout).toMatch(/^✗ new-app db-proof: 1 error\(s\) → \.template\/new-app-db-proof\.json$/m);
   });
 
   // CHANGED (old-app-route-removed, ADR 0133): the two cases below held these through koppel and repo-instellingen.
-  test('nieuwe-app-script/AC-2 a failed run writes a fout step with its repair in the result file', () => {
+  test('nieuwe-app-script/AC-2 a failed run writes a error step with its repair in the result file', () => {
     const fx = makeFixture();
-    const r = runApp(fx, ['db-bewijs']);
+    const r = runApp(fx, ['db-proof']);
     expect(r.status, r.out).toBe(1);
-    const result = readResult(fx.repo, 'db-bewijs');
-    expect(result.uitslag).toBe('fout');
-    expect(step(result, 'pg-poort').status).toBe('fout');
-    expect(step(result, 'pg-poort').herstel).toBe('first poorten, or pass --pg <port>');
+    const result = readResult(fx.repo, 'db-proof');
+    expect(result.result).toBe('error');
+    expect(step(result, 'pg-port').status).toBe('error');
+    expect(step(result, 'pg-port').repair).toBe('first ports, or pass --pg <port>');
   });
 
-  test('nieuwe-app-script/AC-5 a failing dry run gives exit code 1 and a result file with uitslag fout and dryRun true', () => {
+  test('nieuwe-app-script/AC-5 a failing dry run gives exit code 1 and a result file with result error and dryRun true', () => {
     const fx = makeFixture();
-    const r = runApp(fx, ['db-bewijs', '--dry-run']);
+    const r = runApp(fx, ['db-proof', '--dry-run']);
     expect(r.status, r.out).toBe(1);
     expect(r.stdout).toContain('✗ PG port unknown');
-    const result = readResult(fx.repo, 'db-bewijs');
-    expect(result.uitslag).toBe('fout');
+    const result = readResult(fx.repo, 'db-proof');
+    expect(result.result).toBe('error');
     expect(result.dryRun).toBe(true);
   });
 
   test('nieuwe-app-script/AC-2 an invalid option value gives exit code 2, the reason, the usage line and no gh call', () => {
     const fx = makeFixture();
-    const r = runApp(fx, ['preflight', '--zichtbaarheid', 'internal']);
+    const r = runApp(fx, ['preflight', '--visibility', 'internal']);
     expect(r.status, r.out).toBe(2);
     expect(r.stderr.split('\n')).toStrictEqual([
-      '✗ nieuwe-app: --zichtbaarheid internal: choose public or private',
+      '✗ new-app: --visibility internal: choose public or private',
       USAGE,
       '',
     ]);
@@ -163,20 +163,20 @@ describe('nieuwe-app-script/AC-2: result file, exit code and usage', () => {
 
   test('nieuwe-app-script/AC-2 outside a git repo preflight writes to $HOME/setup/.template/ with head null', () => {
     const fx = makeFixture();
-    const outside = temporary('nieuwe-app-outside-');
+    const outside = temporary('new-app-outside-');
     const r = runApp(fx, ['preflight'], { cwd: outside });
     const result = readResult(path.join(fx.home, 'setup'), 'preflight');
     expect(result.head).toBeNull();
-    expect(result.uitslag === 'ok', r.out).toBe(r.status === 0);
+    expect(result.result === 'ok', r.out).toBe(r.status === 0);
     expect(existsSync(path.join(outside, '.template')), 'not in the working directory').toBe(false);
   });
 
   test('nieuwe-app-script/AC-2 an unknown option gives exit code 2 and removes the old result file', () => {
     const fx = makeFixture();
-    const old = resultPath(fx.repo, 'poorten');
+    const old = resultPath(fx.repo, 'ports');
     mkdirSync(path.dirname(old), { recursive: true });
-    writeFileSync(old, JSON.stringify({ schema: 1, uitslag: 'ok' }));
-    const r = runApp(fx, ['poorten', '--unknown']);
+    writeFileSync(old, JSON.stringify({ schema: 1, result: 'ok' }));
+    const r = runApp(fx, ['ports', '--unknown']);
     expect(r.status, r.out).toBe(2);
     expect(existsSync(old), 'the old file is gone').toBe(false);
   });
@@ -185,24 +185,24 @@ describe('nieuwe-app-script/AC-2: result file, exit code and usage', () => {
     const fx = makeFixture();
     const map = path.join(fx.repo, '.template');
     mkdirSync(map);
-    writeFileSync(path.join(map, 'nieuwe-app-poorten.json'), '{"old":true}');
+    writeFileSync(path.join(map, 'new-app-ports.json'), '{"old":true}');
     for (const args of [['unknown'], []]) {
       const r = runApp(fx, args);
       expect(r.status, r.out).toBe(2);
       expect(r.out).toContain(USAGE);
-      expect(readdirSync(map)).toStrictEqual(['nieuwe-app-poorten.json']);
-      expect(readFileSync(path.join(map, 'nieuwe-app-poorten.json'), 'utf8')).toBe('{"old":true}');
+      expect(readdirSync(map)).toStrictEqual(['new-app-ports.json']);
+      expect(readFileSync(path.join(map, 'new-app-ports.json'), 'utf8')).toBe('{"old":true}');
     }
   });
 
   test('nieuwe-app-script/AC-2 a stale result file of the previous run is gone at the start (aborted run)', () => {
     const fx = makeFixture();
-    runApp(fx, ['db-bewijs', '--pg', '54332']);
-    const first = readResult(fx.repo, 'db-bewijs');
-    expect(first.uitslag).toBe('ok');
-    const second = runApp(fx, ['db-bewijs']);
+    runApp(fx, ['db-proof', '--pg', '54332']);
+    const first = readResult(fx.repo, 'db-proof');
+    expect(first.result).toBe('ok');
+    const second = runApp(fx, ['db-proof']);
     expect(second.status).toBe(1);
-    expect(readResult(fx.repo, 'db-bewijs').uitslag, 'no old ok stays behind').toBe('fout');
+    expect(readResult(fx.repo, 'db-proof').result, 'no old ok stays behind').toBe('error');
   });
 });
 
@@ -215,7 +215,7 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
 
   test('nieuwe-app-script/AC-12 a valid fixture gives exit code 0 and the closing line', () => {
     const fx = fixture();
-    const { r, result } = preflight(fx, {}, ['--slug', 'mijn-app', '--zichtbaarheid', 'public']);
+    const { r, result } = preflight(fx, {}, ['--slug', 'mijn-app', '--visibility', 'public']);
     // CHANGED (old-app-route-removed, ADR 0133): "no writing gh call" was only held by the removed subcommands. The
     // allowed calls are named, so that every other call is red, whatever its flags.
     expect(ghLog(fx)).toStrictEqual([
@@ -225,22 +225,22 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
       ['api', 'repos/tester/mijn-app', '--jq', '.full_name'],
     ]);
     expect(r.status, r.out).toBe(0);
-    expect(r.stdout).toMatch(/^nieuwe-app preflight: ok \(\d+ steps\) → \.template\/nieuwe-app-preflight\.json$/m);
-    for (const id of ['os', 'pad', 'tools', 'inotify', 'gh-login', 'template', 'slug'])
+    expect(r.stdout).toMatch(/^new-app preflight: ok \(\d+ steps\) → \.template\/new-app-preflight\.json$/m);
+    for (const id of ['os', 'path', 'tools', 'inotify', 'gh-login', 'template', 'slug'])
       expect(stepStatus(result, id), id).toBe('ok');
   });
 
   test.each([
     { name: 'Ubuntu 22.04', content: 'NAME="Ubuntu"\nID=ubuntu\nVERSION_ID="22.04"\n', contains: '22.04' },
     { name: 'macOS (no /etc/os-release)', content: null, contains: '' },
-  ])('nieuwe-app-script/AC-12 os is fout with $name', ({ content, contains }) => {
+  ])('nieuwe-app-script/AC-12 os is error with $name', ({ content, contains }) => {
     const fx = fixture();
     const env: Record<string, string> = {};
     if (content === null) env['NEW_APP_OS_RELEASE'] = path.join(fx.home, 'does-not-exist');
     else writeFileSync(path.join(fx.home, 'bestanden', 'os-release'), content);
     const { r, result } = preflight(fx, env);
     expect(r.status).toBe(1);
-    expect(stepStatus(result, 'os')).toBe('fout');
+    expect(stepStatus(result, 'os')).toBe('error');
     expect(r.stdout).toContain('✗ operating system not supported: ');
     expect(r.stdout).toContain(contains);
     expect(r.stdout).toContain('→ this setup supports Ubuntu 24.04 and 26.04 (START-NEW-APP.md)');
@@ -252,62 +252,62 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
     expect(stepStatus(preflight(fx).result, 'os')).toBe('ok');
   });
 
-  test.each(['/mnt/c/Users/bmj/code/app', '/mnt/d'])('nieuwe-app-script/AC-12 pad is fout under %s', (worktree) => {
+  test.each(['/mnt/c/Users/bmj/code/app', '/mnt/d'])('nieuwe-app-script/AC-12 pad is error under %s', (worktree) => {
     const { r, result } = preflight(fixture(), { NEW_APP_WORKTREE: worktree });
     expect(r.status).toBe(1);
-    expect(stepStatus(result, 'pad')).toBe('fout');
+    expect(stepStatus(result, 'path')).toBe('error');
   });
 
   test('nieuwe-app-script/AC-12 pad is ok on ext4 (/home/…)', () => {
-    expect(stepStatus(preflight(fixture(), { NEW_APP_WORKTREE: '/home/bmj/code/app' }).result, 'pad')).toBe('ok');
+    expect(stepStatus(preflight(fixture(), { NEW_APP_WORKTREE: '/home/bmj/code/app' }).result, 'path')).toBe('ok');
   });
 
-  test('nieuwe-app-script/AC-12 systemd is fout in WSL without systemd as PID 1', () => {
+  test('nieuwe-app-script/AC-12 systemd is error in WSL without systemd as PID 1', () => {
     const fx = fixture();
     writeFileSync(path.join(fx.home, 'bestanden', 'pid1'), 'init\n');
     const { r, result } = preflight(fx);
     expect(r.status).toBe(1);
-    expect(stepStatus(result, 'systemd')).toBe('fout');
+    expect(stepStatus(result, 'systemd')).toBe('error');
   });
 
-  test('nieuwe-app-script/AC-12 outside WSL PID 1 does not count (systemd is not fout)', () => {
+  test('nieuwe-app-script/AC-12 outside WSL PID 1 does not count (systemd is not error)', () => {
     const fx = fixture();
     writeFileSync(path.join(fx.home, 'bestanden', 'pid1'), 'init\n');
     const env = { ...fx.env };
     Reflect.deleteProperty(env, 'WSL_DISTRO_NAME');
     const r = runApp({ ...fx, env }, ['preflight']);
-    expect(stepStatus(readResult(fx.repo, 'preflight'), 'systemd')).not.toBe('fout');
+    expect(stepStatus(readResult(fx.repo, 'preflight'), 'systemd')).not.toBe('error');
     expect(r.stdout).not.toContain('✗ systemd');
   });
 
-  test('nieuwe-app-script/AC-12 tools is fout without psql, with psql in the message', () => {
+  test('nieuwe-app-script/AC-12 tools is error without psql, with psql in the message', () => {
     const { r, result } = preflight(fixture({ withoutPsql: true }));
     expect(r.status).toBe(1);
-    expect(stepStatus(result, 'tools')).toBe('fout');
-    expect(step(result, 'tools').melding).toContain('psql');
+    expect(stepStatus(result, 'tools')).toBe('error');
+    expect(step(result, 'tools').message).toContain('psql');
   });
 
-  test('nieuwe-app-script/AC-12 tools is fout without ~/.local/bin/mise', () => {
+  test('nieuwe-app-script/AC-12 tools is error without ~/.local/bin/mise', () => {
     const fx = makeFixture();
     rmSync(path.join(fx.home, '.local', 'bin', 'mise'));
     const r = runApp(fx, ['preflight']);
     expect(r.status).toBe(1);
     const result = readResult(fx.repo, 'preflight');
-    expect(stepStatus(result, 'tools')).toBe('fout');
-    expect(step(result, 'tools').melding).toContain('mise');
+    expect(stepStatus(result, 'tools')).toBe('error');
+    expect(step(result, 'tools').message).toContain('mise');
   });
 
-  test('nieuwe-app-script/AC-12 inotify is fout at 8192 and ok at 524288', () => {
+  test('nieuwe-app-script/AC-12 inotify is error at 8192 and ok at 524288', () => {
     const fx = fixture();
     writeFileSync(path.join(fx.home, 'bestanden', 'inotify'), '8192\n');
     const { r, result } = preflight(fx);
     expect(r.status).toBe(1);
-    expect(stepStatus(result, 'inotify')).toBe('fout');
+    expect(stepStatus(result, 'inotify')).toBe('error');
     writeFileSync(path.join(fx.home, 'bestanden', 'inotify'), '524288\n');
     expect(stepStatus(preflight(fx).result, 'inotify')).toBe('ok');
   });
 
-  test('nieuwe-app-script/AC-12 gh-login is fout without the scope workflow', () => {
+  test('nieuwe-app-script/AC-12 gh-login is error without the scope workflow', () => {
     const fx = fixture({
       gh: (db) => ({
         ...db,
@@ -318,10 +318,10 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
     });
     const { r, result } = preflight(fx);
     expect(r.status).toBe(1);
-    expect(stepStatus(result, 'gh-login')).toBe('fout');
+    expect(stepStatus(result, 'gh-login')).toBe('error');
   });
 
-  test('nieuwe-app-script/AC-12 template is fout when the repo is not a template', () => {
+  test('nieuwe-app-script/AC-12 template is error when the repo is not a template', () => {
     const fx = fixture({
       gh: (db) => ({
         ...db,
@@ -330,7 +330,7 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
     });
     const { r, result } = preflight(fx);
     expect(r.status).toBe(1);
-    expect(stepStatus(result, 'template')).toBe('fout');
+    expect(stepStatus(result, 'template')).toBe('error');
   });
 
   describe('outside a repo', () => {
@@ -383,37 +383,37 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
     });
     const { r, result } = preflight(fx);
     expect(r.status, r.out).toBe(1);
-    expect(step(result, 'template').melding).toBe('owner/template cannot be read: gh: Server Error (HTTP 500)');
+    expect(step(result, 'template').message).toBe('owner/template cannot be read: gh: Server Error (HTTP 500)');
     expect(r.stdout).toContain('✗ owner/template cannot be read: gh: Server Error (HTTP 500)\n  → ');
     expect(r.out).not.toContain('second line of gh');
   });
 
-  test('nieuwe-app-script/AC-12 plan is fout at null with --zichtbaarheid private, and only then', () => {
+  test('nieuwe-app-script/AC-12 plan is error at null with --visibility private, and only then', () => {
     const fx = fixture({
       gh: (db) => ({ ...db, api: { ...db.api, user: { login: 'tester', plan: { name: null } } } }),
     });
-    const privateRepo = preflight(fx, {}, ['--zichtbaarheid', 'private']);
+    const privateRepo = preflight(fx, {}, ['--visibility', 'private']);
     expect(privateRepo.r.status).toBe(1);
-    expect(stepStatus(privateRepo.result, 'plan')).toBe('fout');
-    const publicRepo = preflight(fx, {}, ['--zichtbaarheid', 'public']);
+    expect(stepStatus(privateRepo.result, 'plan')).toBe('error');
+    const publicRepo = preflight(fx, {}, ['--visibility', 'public']);
     expect(publicRepo.r.status, publicRepo.r.out).toBe(0);
   });
 
   test('nieuwe-app-script/AC-12 plan is ok with a known plan and private', () => {
-    const { r, result } = preflight(fixture(), {}, ['--zichtbaarheid', 'private']);
+    const { r, result } = preflight(fixture(), {}, ['--visibility', 'private']);
     expect(r.status, r.out).toBe(0);
     expect(stepStatus(result, 'plan')).toBe('ok');
   });
 
-  test('nieuwe-app-script/AC-12 poorten is overgeslagen (exit code 0) with 5173 taken', async () => {
+  test('nieuwe-app-script/AC-12 ports is skipped (exit code 0) with 5173 taken', async () => {
     await listen(5173, '127.0.0.1');
     const { r, result } = preflight(fixture());
     expect(r.status, r.out).toBe(0);
-    expect(stepStatus(result, 'poorten')).toBe('overgeslagen');
-    expect(step(result, 'poorten').melding).toContain('poorten');
+    expect(stepStatus(result, 'ports')).toBe('skipped');
+    expect(step(result, 'ports').message).toContain('ports');
   });
 
-  test('nieuwe-app-script/AC-12 slug is fout when ~/code/<slug> exists with another origin', () => {
+  test('nieuwe-app-script/AC-12 slug is error when ~/code/<slug> exists with another origin', () => {
     const fx = fixture();
     const target = path.join(fx.home, 'code', 'mijn-app');
     mkdirSync(target, { recursive: true });
@@ -421,10 +421,10 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
     git(target, 'remote', 'add', 'origin', 'https://github.com/iemand-anders/mijn-app.git');
     const { r, result } = preflight(fx, {}, ['--slug', 'mijn-app']);
     expect(r.status).toBe(1);
-    expect(stepStatus(result, 'slug')).toBe('fout');
+    expect(stepStatus(result, 'slug')).toBe('error');
   });
 
-  test('nieuwe-app-script/AC-12 slug is overgeslagen with the resume message when the origin is <login>/<slug>', () => {
+  test('nieuwe-app-script/AC-12 slug is skipped with the resume message when the origin is <login>/<slug>', () => {
     const fx = fixture({
       gh: (db) => ({
         ...db,
@@ -437,11 +437,11 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
     git(target, 'remote', 'add', 'origin', 'https://github.com/tester/mijn-app.git');
     const { r, result } = preflight(fx, {}, ['--slug', 'mijn-app']);
     expect(r.status, r.out).toBe(0);
-    expect(stepStatus(result, 'slug')).toBe('overgeslagen');
+    expect(stepStatus(result, 'slug')).toBe('skipped');
     expect(r.stdout).toContain('· resuming: check SETUP-PROGRESS.md (skipped)');
   });
 
-  test('nieuwe-app-script/AC-12 slug is fout when <login>/<slug> already exists on GitHub and ~/code/<slug> does not exist', () => {
+  test('nieuwe-app-script/AC-12 slug is error when <login>/<slug> already exists on GitHub and ~/code/<slug> does not exist', () => {
     const fx = fixture({
       gh: (db) => ({
         ...db,
@@ -450,13 +450,13 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
     });
     const { r, result } = preflight(fx, {}, ['--slug', 'bezet']);
     expect(r.status).toBe(1);
-    expect(stepStatus(result, 'slug')).toBe('fout');
+    expect(stepStatus(result, 'slug')).toBe('error');
   });
 
-  test('nieuwe-app-script/AC-12 an invalid slug is fout, a valid one is not', () => {
+  test('nieuwe-app-script/AC-12 an invalid slug is error, a valid one is not', () => {
     const fx = fixture();
     for (const slug of ['Mijn-App', '1app', 'a--b', 'a_b', 'a'.repeat(51)]) {
-      expect(stepStatus(preflight(fx, {}, ['--slug', slug]).result, 'slug'), slug).toBe('fout');
+      expect(stepStatus(preflight(fx, {}, ['--slug', slug]).result, 'slug'), slug).toBe('error');
     }
     for (const slug of ['a', 'mijn-app', `a${'b'.repeat(49)}`]) {
       expect(stepStatus(preflight(fx, {}, ['--slug', slug]).result, 'slug'), slug).toBe('ok');

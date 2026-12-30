@@ -70,7 +70,7 @@ n/a — no external service.
 ## Reuse and UX
 
 No UI. Reuse: `storageDir`, `regel` and `sleutel` from `rails/hooks/lib/metrics.mjs`, and `overview`, `prTable` and
-`weigeringen` from `scripts/kit/metrics.mjs`. `.claude/hooks/meting.mjs` (the shim) and the hook registration in
+`weigeringen` from `scripts/kit/metrics.mjs`. `.claude/hooks/metrics.mjs` (the shim) and the hook registration in
 `.claude/settings.json` stay unchanged. The metrics hook already receives `PostToolUse` for every tool.
 
 Texts, verbatim (historical quotes of PR-1 to PR-5; only the heading names follow the English agent files):

@@ -32,10 +32,10 @@ n/a — no routes.
 ## Acceptance criteria
 
 - **rolhek-dicht/AC-1** — Given `.claude/settings.json`, then `"onFailure": "block"` is on the hook object
-  (`hooks[0].onFailure`) of the PreToolUse entry that starts `.claude/hooks/rolhek.mjs`. No other hook object, under
+  (`hooks[0].onFailure`) of the PreToolUse entry that starts `.claude/hooks/role-gate.mjs`. No other hook object, under
   any event, has the key. The test reads all events and entries. Test: `test/hooks/role-gate-closed-settings.test.ts`
 - **rolhek-dicht/AC-2** — The timeout of the role gate stays 10 seconds. The build PR measures the whole chain, `node
-  .claude/hooks/rolhek.mjs` with a real anchor (stub, loader, hash check), with a warm cache and with a cold cache (first
+  .claude/hooks/role-gate.mjs` with a real anchor (stub, loader, hash check), with a warm cache and with a cold cache (first
   call after a new anchor), and puts the median and maximum with the machine in the PR description. If the maximum is above
   2 seconds, the build stops and a new decision PR comes first. Test: `test/docs/role-gate-closed-docs.test.ts`
 - **rolhek-dicht/AC-3** — Version check on Claude Code 2.1.314 or newer. `onFailure` arrived in 2.1.295; the minimum is set
@@ -56,7 +56,7 @@ n/a — no routes.
   `permissionDecisionReason`, `additionalContext`, and only next to `allow` also `updatedInput`, spec cloud-netwerkvorm AC-28). Test: `test/hooks/role-gate-output.test.ts`
 - **rolhek-dicht/AC-5** — Docs that would be untrue after the build go along: R-ROLE-09 in `docs/framework.md` (role gate closed on
   every failure; workflow and effect open on timeout; metrics hook, notification, status line always open), the comment in
-  `.claude/hooks/laden.mjs` ("timeout … fail-open"), `docs/ENVIRONMENT.md` (minimum version and why). The rulebook does not
+  `.claude/hooks/loader.mjs` ("timeout … fail-open"), `docs/ENVIRONMENT.md` (minimum version and why). The rulebook does not
   grow net: bytes of `docs/framework.md` before and after in the PR. Historical places (ADR 0046, spec `agent-merge`) stay
   as they are; this revision of 0045 takes precedence. Test: `test/docs/role-gate-closed-docs.test.ts`
 

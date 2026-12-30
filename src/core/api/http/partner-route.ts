@@ -139,13 +139,13 @@ export async function runPartnerRoute<Services>(
   return handlerStep(run, session, { input, partner });
 }
 
-// Startup (createApp): a partner route needs rateLimit 'duur' and an integration from the registry.
+// Startup (createApp): a partner route needs rateLimit 'expensive' and an integration from the registry.
 export function assertPartnerRoute<Services>(route: Route<Services>, integrations: Integrations | undefined): void {
   const { partner, contract } = route;
   if (partner === undefined) return;
   const where = `createApp: ${contract.method} ${contract.path}`;
-  if (rateLimitCategory(contract) !== 'duur') {
-    throw new Error(`${where}: route with partner step needs rateLimit: 'duur' (ADR 0077, spec partnerstap)`);
+  if (rateLimitCategory(contract) !== 'expensive') {
+    throw new Error(`${where}: route with partner step needs rateLimit: 'expensive' (ADR 0077, spec partnerstap)`);
   }
   if (integrations === undefined) {
     throw new Error(`${where}: route with partner step needs integrations (the integration registry)`);

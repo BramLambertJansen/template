@@ -63,7 +63,7 @@ function runWithFailingPull({ pull, info }: { pull: number; info: number | 'hang
     write(dir, `stubs/${name}`, stub);
     chmodSync(path.join(dir, 'stubs', name), 0o755);
   }
-  const result = spawnSync('bash', ['scripts/runner.sh', 'db', '--sta-wijzigingen-toe'], {
+  const result = spawnSync('bash', ['scripts/runner.sh', 'db', '--allow-changes'], {
     cwd: dir,
     encoding: 'utf8',
     timeout: 30_000,

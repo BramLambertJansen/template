@@ -6,23 +6,23 @@
 // The interface the developer builds in scripts/kit/new-app.mjs (only `node:` imports, entry behind
 // `import.meta.main`):
 //
-//   CLI: node scripts/kit/new-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]; exit 0 / 1 / 2;
+//   CLI: node scripts/kit/new-app.mjs <preflight|ports|db-proof> [options] [--dry-run]; exit 0 / 1 / 2;
 //        output, closing line and result file literally as in the spec ("How it works" 2 and 3, "Reuse and UX").
-//   Step ids: preflight `os pad systemd tools inotify gh-login template plan slug poorten`; poorten `env-bestaand`
-//        (and free to choose for the rest); db-bewijs
-//        `migraties schemas geen-superuser api-zonder-rol rol-zonder-gebruiker rolwissel-lokaal`.
+//   Step ids: preflight `os pad systemd tools inotify gh-login template plan slug ports`; ports `env-existing`
+//        (and free to choose for the rest); db-proof
+//        `migrations schemas no-superuser api-without-role role-without-user role-switch-local`.
 //   Exports (for the unit tests and for scripts/dev.mjs, which imports `isFree`; importing has no side effect):
 //     export const DEFAULT_PORTS: { pg: 54322; mailUi: 54324; smtp: 54325; api: 8787; web: 5173 }
 //     export const ENV_KEYS: readonly string[]   // the eleven keys of "How it works" 6, in `.env.example` order
 //     export type Bind = (poort: number, host: string) => Promise<boolean>
 //         // true: listen succeeded (and was released again)
-//     export function isFree(poort: number, opties?: { bind?: Bind; ipv6?: boolean }): Promise<boolean>
+//     export function isFree(poort: number, options?: { bind?: Bind; ipv6?: boolean }): Promise<boolean>
 //         // bind succeeds on '127.0.0.1' and '0.0.0.0', and with ipv6 (default: the machine has ::1) also on '::1'
 //         // and '::'
-//     export function choosePortSet(opties?: { bind?: Bind; ipv6?: boolean }):
+//     export function choosePortSet(options?: { bind?: Bind; ipv6?: boolean }):
 //         Promise<{ pg; mailUi; smtp; api; web; origin } | null>
 //         // first k in 0..9 with all five base + 10k free; else null
-//     export function makeEnvLocal(voorbeeld: string, poorten: { pg; mailUi; smtp; api; web; origin }): string
+//     export function makeEnvLocal(voorbeeld: string, ports: { pg; mailUi; smtp; api; web; origin }): string
 //   Supported test variables (only for tests, like DOCTOR_OS_RELEASE in scripts/doctor.sh): NEW_APP_OS_RELEASE
 //   (path of an os-release file), NEW_APP_PID1_COMM (path of a file with the name of PID 1),
 //   NEW_APP_INOTIFY_WATCHES (path of a file with fs.inotify.max_user_watches), NEW_APP_WORKTREE (the worktree for
@@ -249,7 +249,7 @@ export const MIGRATIONS = 3;
 const TEMPLATE_REPO = 'owner/template';
 
 function appFiles(): Record<string, string> {
-  const migraties = Object.fromEntries(
+  const migrations = Object.fromEntries(
     Array.from({ length: MIGRATIONS }, (_empty, i) => [
       `db/migrations/2026010100000${String(i)}_m${String(i)}.sql`,
       '-- migratie\n',
@@ -262,7 +262,7 @@ function appFiles(): Record<string, string> {
     '.gitignore': '.template/\n.env.*\n!.env.example\n',
     '.claude/gates.json': `{ "template": { "repository": "${TEMPLATE_REPO}" } }\n`,
     '.env.example': ENV_EXAMPLE,
-    ...migraties,
+    ...migrations,
   };
 }
 
@@ -314,7 +314,7 @@ const args = process.argv.slice(2);
 fs.appendFileSync(dir + '/gh.log', JSON.stringify(args) + '\\n');
 const db = JSON.parse(fs.readFileSync(dir + '/gh.json', 'utf8'));
 const MET_WAARDE = new Set(['--jq', '-q', '-X', '--method', '-H', '--header', '-f', '-F', '--field', '--raw-field', '--input', '--hostname', '--cache', '-t', '--template', '--json']);
-function opties(lijst) {
+function options(lijst) {
   const vlaggen = {};
   const los = [];
   for (let i = 0; i < lijst.length; i++) {
@@ -330,13 +330,13 @@ function jq(waarde, uitdrukking) {
   if (w === null || w === undefined) return 'null';
   return typeof w === 'string' ? w : JSON.stringify(w);
 }
-const [commando, ...rest] = args;
-if (commando === 'auth') {
+const [command, ...rest] = args;
+if (command === 'auth') {
   process.stdout.write(db.authStatus);
   process.exit(0);
 }
-if (commando === 'api') {
-  const { vlaggen, los } = opties(rest);
+if (command === 'api') {
+  const { vlaggen, los } = options(rest);
   const pad = (los[0] ?? '').replace(/^\\/+/, '').split('?')[0];
   const schrijvend = ['PUT', 'POST', 'PATCH', 'DELETE'].includes(String(vlaggen['-X'] ?? vlaggen['--method'] ?? 'GET').toUpperCase()) || vlaggen['--input'] !== undefined;
   if (schrijvend) { process.stdout.write('{}\\n'); process.exit(0); }
@@ -347,8 +347,8 @@ if (commando === 'api') {
   process.stdout.write(kop + (vlaggen['--jq'] ?? vlaggen['-q'] ? jq(waarde, vlaggen['--jq'] ?? vlaggen['-q']) : JSON.stringify(waarde)) + '\\n');
   process.exit(0);
 }
-if (commando === 'repo' && rest[0] === 'view') {
-  const { vlaggen, los } = opties(rest.slice(1));
+if (command === 'repo' && rest[0] === 'view') {
+  const { vlaggen, los } = options(rest.slice(1));
   const waarde = db.api['repos/' + los[0]];
   if (waarde === undefined) { process.stderr.write('GraphQL: Could not resolve to a Repository\\n'); process.exit(1); }
   const camel = { isTemplate: waarde.is_template, nameWithOwner: waarde.full_name };
@@ -409,7 +409,7 @@ export interface Fixture {
 export interface FixtureOptions {
   withoutPsql?: boolean;
   gh?: (db: GhDb) => GhDb;
-  migraties?: number;
+  migrations?: number;
 }
 
 export function makeFixture(options: FixtureOptions = {}): Fixture {
@@ -447,7 +447,7 @@ export function makeFixture(options: FixtureOptions = {}): Fixture {
       PATH: bin,
       HOME: home,
       STUB_DIR: stub,
-      STUB_MIGRATIONS: String(options.migraties ?? MIGRATIONS),
+      STUB_MIGRATIONS: String(options.migrations ?? MIGRATIONS),
       WSL_DISTRO_NAME: 'Ubuntu',
       NEW_APP_OS_RELEASE: path.join(files, 'os-release'),
       NEW_APP_PID1_COMM: path.join(files, 'pid1'),
@@ -535,35 +535,35 @@ export function runApp(fx: Fixture, args: string[], options: RunOptions = {}): O
 
 const StepSchema = z.object({
   id: z.string(),
-  status: z.enum(['ok', 'fout', 'overgeslagen']),
-  melding: z.string(),
-  herstel: z.string().nullable(),
+  status: z.enum(['ok', 'error', 'skipped']),
+  message: z.string(),
+  repair: z.string().nullable(),
 });
 const ResultSchema = z.object({
   schema: z.literal(1),
-  commando: z.string(),
-  tijd: z.string(),
+  command: z.string(),
+  time: z.string(),
   head: z.string().nullable(),
   dryRun: z.boolean(),
-  uitslag: z.enum(['ok', 'fout']),
-  stappen: z.array(StepSchema),
-  gegevens: z.record(z.string(), z.unknown()).optional(),
+  result: z.enum(['ok', 'error']),
+  steps: z.array(StepSchema),
+  data: z.record(z.string(), z.unknown()).optional(),
 });
 export type Result = z.infer<typeof ResultSchema>;
 
-export function resultPath(map: string, commando: string): string {
-  return path.join(map, '.template', `nieuwe-app-${commando}.json`);
+export function resultPath(map: string, command: string): string {
+  return path.join(map, '.template', `new-app-${command}.json`);
 }
 
-export function readResult(map: string, commando: string): Result {
-  const file = resultPath(map, commando);
+export function readResult(map: string, command: string): Result {
+  const file = resultPath(map, command);
   expect(existsSync(file), `${file} exists`).toBe(true);
   return ResultSchema.parse(JSON.parse(readFileSync(file, 'utf8')));
 }
 
-export function step(result: Result, id: string): Result['stappen'][number] {
-  const found = result.stappen.find((s) => s.id === id);
-  expect(found, `step ${id} is in the result (${result.stappen.map((s) => s.id).join(', ')})`).toBeDefined();
+export function step(result: Result, id: string): Result['steps'][number] {
+  const found = result.steps.find((s) => s.id === id);
+  expect(found, `step ${id} is in the result (${result.steps.map((s) => s.id).join(', ')})`).toBeDefined();
   if (found === undefined) throw new Error('unreachable');
   return found;
 }
@@ -573,5 +573,5 @@ export function stepStatus(result: Result, id: string): string {
 }
 
 export function given(result: Result, key: string): unknown {
-  return result.gegevens?.[key];
+  return result.data?.[key];
 }

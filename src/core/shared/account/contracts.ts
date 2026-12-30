@@ -25,7 +25,7 @@ export const reinviteContract = defineContract({
   output: z.null(),
   permission: 'accounts:invite',
   // Sends mail (spec rate-limit).
-  rateLimit: 'duur',
+  rateLimit: 'expensive',
 });
 
 // Revoke an invitation (spec accountbeheer-uitbreiding, accounts/AC-15): only an account with status invited.
@@ -36,7 +36,7 @@ export const revokeInvitationContract = defineContract({
   output: z.null(),
   permission: 'accounts:invite',
   // Same category as re-inviting: the same management action on an invitation.
-  rateLimit: 'duur',
+  rateLimit: 'expensive',
 });
 
 // Send a reset link (spec accountbeheer-uitbreiding, accounts/AC-16): only an active account; the mail goes via the
@@ -48,7 +48,7 @@ export const resetLinkContract = defineContract({
   output: z.null(),
   permission: 'accounts:manage',
   // Sends mail (spec rate-limit).
-  rateLimit: 'duur',
+  rateLimit: 'expensive',
 });
 
 // Block and unblock (spec accountbeheer-uitbreiding, ADR 0043); idempotent.
@@ -85,7 +85,7 @@ export const activateContract = defineContract({
 });
 
 // Delete an account (spec privacy, part C): app.delete_account and then every eraser, in the tx of an admin with MFA.
-// No rateLimit: the default category 'schrijven' (no mail, no expensive computation), like blocking and deactivating.
+// No rateLimit: the default category 'write' (no mail, no expensive computation), like blocking and deactivating.
 export const deleteAccountContract = defineContract({
   method: 'DELETE',
   path: '/accounts/:id',
@@ -159,7 +159,7 @@ export const confirmEmailContract = defineContract({
   output: z.object({ step: z.enum(['old', 'new']) }).strict(),
   permission: 'me:update',
   // Can send mail (step 1 sends mail 2).
-  rateLimit: 'duur',
+  rateLimit: 'expensive',
 });
 
 // Spec privacy, parts B and D: everything the app stores about the own user. `core` has the shape of app.kit_export_me();
@@ -209,7 +209,7 @@ export const exportContract = defineContract({
   output: exportOutput,
   permission: 'app.use',
   // Reads all own data and runs every exporter.
-  rateLimit: 'duur',
+  rateLimit: 'expensive',
 });
 
 // `Roles.names` is text, so the types below do not depend on the registry; only the accepted values do.
@@ -382,7 +382,7 @@ function createInvite(roles: Roles, texts: ValidationTexts): Pick<AccountContrac
     output: z.object({ id: z.string() }).strict(),
     permission: 'accounts:invite',
     // Sends mail (spec rate-limit).
-    rateLimit: 'duur',
+    rateLimit: 'expensive',
   });
   return { inviteContract, inviteInput };
 }

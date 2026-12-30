@@ -8,13 +8,13 @@ namespace: __naam__
 Skeleton of `pnpm new:resource __naam__` (phase 1, ADR 0047). Routes, permissions and the table are derived from the
 name; the owner answers the questions under "Open questions" (first on purpose, unlike in `_template.md`). Every heading
 stays and has content; if a heading does not apply, write "n/a — reason" (spec spec-koppen). If an answer is missing,
-the agent asks for it. After `approved`, `pnpm new:resource __naam__ --rollen <rollen>` makes the contract, the 501
+the agent asks for it. After `approved`, `pnpm new:resource __naam__ --roles <roles>` makes the contract, the 501
 handlers, the migration, the queries, the screen, the route and the menu item; the tester writes the tests.
 
 ## Open questions
 
 - **OV-1 ⚠ open** — the owner answers the questions below; then OV-1 goes to `✅ decided` (only then does `check-docs` allow `approved`); options: see the questions (no recommendation: the owner chooses)
-- **Roles:** which roles may `__naam__:read` and `__naam__:write`? (becomes `--rollen`; the generator does not choose by itself)
+- **Roles:** which roles may `__naam__:read` and `__naam__:write`? (becomes `--roles`; the generator does not choose by itself)
 - **Fields:** which columns, with type, limit (`src/shared/limits.ts`) and whether the user sets them on create and update?
 - **Admin:** does an admin see rows of others? If so: a separate policy `__tabel___select_admin` with
   `(select app.is_mfa_admin())`, never `using (true)` (table-pattern review, B2).
@@ -81,7 +81,7 @@ path.
 
 - Existing components: `PageHeader`, `AsyncView` (with `refresh`, so that a failed load of more rows keeps the list),
   `DataTable` with `loadMore`, `ListToolbar` and `useListSearch` for search and sort in the search params
-  (`node scripts/kit/facts.mjs componenten`).
+  (`node scripts/kit/facts.mjs components`).
 - States per screen: loading, empty, error, busy, success, stale
 - All visible text verbatim: see "Open questions".
 - Focus order and keyboard:

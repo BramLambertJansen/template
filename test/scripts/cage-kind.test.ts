@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { MESSAGE_NO_BWRAP, MESSAGE_TRIAL } from '../../scripts/kit/cage.mjs';
 
 // tests-naar-vermogen/AC-1: the trial of the cage gives, besides the message, a structured kind
-// (`goed`, `start-niet`, `schermt-niet-af`). `verdictTrial(r, writtenInside)` is the new export with the same
+// (`good`, `no-start`, `no-isolation`). `verdictTrial(r, writtenInside)` is the new export with the same
 // input as `judgeTrial`; it returns `{ soort, melding }`.
 type Input = { error?: Error; stdout: string; stderr: string };
 type Verdict = { kind: string; message: string };
@@ -28,52 +28,52 @@ describe('kooi: kind of the trial result (tests-naar-vermogen/AC-1)', () => {
     expect(await loadVerdict(), 'export verdictTrial of scripts/kit/cage.mjs').toBeTypeOf('function');
   });
 
-  test('AC-1: a trial that cannot write in the system directory is kind goed', async () => {
+  test('AC-1: a trial that cannot write in the system directory is kind good', async () => {
     const verdict = await loadVerdict();
     expect(verdict).toBeTypeOf('function');
     if (verdict === undefined) return;
     expect(verdict({ stdout: 'x: Read-only file system', stderr: '' }, true)).toStrictEqual({
-      kind: 'goed',
-      message: 'goed',
+      kind: 'good',
+      message: 'good',
     });
   });
 
-  test('AC-1: bubblewrap missing (ENOENT) is start-niet with the installation message', async () => {
+  test('AC-1: bubblewrap missing (ENOENT) is no-start with the installation message', async () => {
     const verdict = await loadVerdict();
     expect(verdict).toBeTypeOf('function');
     if (verdict === undefined) return;
     expect(verdict({ error: enoent(), stdout: '', stderr: '' }, false)).toStrictEqual({
-      kind: 'start-niet',
+      kind: 'no-start',
       message: MESSAGE_NO_BWRAP,
     });
   });
 
-  test('AC-1: another spawn error is start-niet', async () => {
+  test('AC-1: another spawn error is no-start', async () => {
     const verdict = await loadVerdict();
     expect(verdict).toBeTypeOf('function');
     if (verdict === undefined) return;
     const r = verdict({ error: Object.assign(new Error('x'), { code: 'EACCES' }), stdout: '', stderr: '' }, false);
-    expect(r.kind).toBe('start-niet');
+    expect(r.kind).toBe('no-start');
     expect(r.message).toContain('does not start');
   });
 
-  test('AC-1: bubblewrap runs but the worktree got nothing (namespace refused) is start-niet', async () => {
+  test('AC-1: bubblewrap runs but the worktree got nothing (namespace refused) is no-start', async () => {
     const verdict = await loadVerdict();
     expect(verdict).toBeTypeOf('function');
     if (verdict === undefined) return;
     const r = verdict({ stdout: '', stderr: 'bwrap: No permissions to create new namespace' }, false);
-    expect(r.kind).toBe('start-niet');
+    expect(r.kind).toBe('no-start');
     expect(r.message).toContain('bubblewrap does not start');
   });
 
-  test('AC-1: the trial wrote outside the worktree is schermt-niet-af with MESSAGE_TRIAL', async () => {
+  test('AC-1: the trial wrote outside the worktree is no-isolation with MESSAGE_TRIAL', async () => {
     const verdict = await loadVerdict();
     expect(verdict).toBeTypeOf('function');
     if (verdict === undefined) return;
     expect(verdict({ stdout: '', stderr: '' }, true)).toStrictEqual({
-      kind: 'schermt-niet-af',
+      kind: 'no-isolation',
       message: MESSAGE_TRIAL,
     });
-    expect(verdict({ stdout: 'Permission denied', stderr: '' }, true).kind).toBe('schermt-niet-af');
+    expect(verdict({ stdout: 'Permission denied', stderr: '' }, true).kind).toBe('no-isolation');
   });
 });

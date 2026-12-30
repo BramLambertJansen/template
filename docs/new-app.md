@@ -110,7 +110,7 @@ Stop when all of this is true, not earlier:
 4. The repo has the ruleset of `.github/ruleset.json` on `main` and the settings from Phase 6 (or the owner knows why that was not possible).
 5. The owner ran `scripts/bootstrap.sh`: toolchain from `mise.toml`, dependencies and git hooks (pre-commit, commit-msg, pre-push) are in place.
 6. The local stack runs through `pnpm dev`: Postgres 17 + pgTAP and Mailpit, on ports that do not clash with another app.
-7. The migrations are applied, and `new-app.mjs db-bewijs` has proven what Fase 8 names.
+7. The migrations are applied, and `new-app.mjs db-proof` has proven what Fase 8 names.
 8. The setup opened the correct app window on `~/code/<slug>`; sandbox and deny rules are checked following Phase 9 and the test session is closed.
    The browser, login and MFA checks from Phase 9 stay mandatory.
 9. You reported the cut-off point from Phase 10, with the correct window, the absolute app path and one copyable block
@@ -122,7 +122,7 @@ Stop when all of this is true, not earlier:
 - **Never push to `main`.** The owner pushes the one setup commit themselves (Phase 6). After that everything goes through a PR. Never `--force`, never `--no-verify`, never merge.
 - **Change nothing in the app** except what Phase 5 names. No "improving" rules, no cleaning up files, no adding dependencies.
   If you see something that looks wrong in the starter: note it for the final report.
-- **`.env.local` only created with `node ~/setup/new-app.mjs poorten --env`** (Phase 7.1): a copy of `.env.example` in which only the ports and the ports in the matching URLs differ. Nobody overwrites an existing `.env.local`. No other values, no real secrets, never change `.env.example`.
+- **`.env.local` only created with `node ~/setup/new-app.mjs ports --env`** (Phase 7.1): a copy of `.env.example` in which only the ports and the ports in the matching URLs differ. Nobody overwrites an existing `.env.local`. No other values, no real secrets, never change `.env.example`.
 - **No destructive commands.** Never `docker compose down -v`, `docker system prune`, `rm -rf` outside folders you created yourself in this run, `wsl --unregister`.
 - **`wsl --shutdown` only in Phase 3.3**, before a stack runs. If you run in WSL yourself, it ends your session — then it is an owner step.
 - **You install no toolchain and run no checks or tests.** The owner runs `scripts/bootstrap.sh` (Phase 7.2), which installs the toolchain,
@@ -181,8 +181,8 @@ In non-interactive shells `~/.bashrc` is not loaded. So always call mise as `~/.
 ## The setup script
 
 `new-app.mjs` carries out the deterministic steps and reports per step `✓`, `·` (skipped) or `✗` with a repair line
-(spec [nieuwe-app-script](template/specs/nieuwe-app-script.md)). For an app from the starter you use `preflight` (Phase 4.2), `poorten` (7.1)
-and `db-bewijs` (8).
+(spec [nieuwe-app-script](template/specs/nieuwe-app-script.md)). For an app from the starter you use `preflight` (Phase 4.2), `ports` (7.1)
+and `db-proof` (8).
 Exit code 0: every step ok or skipped; 1: an error; 2: wrong usage. The script starts no Docker, package manager or root command and does not push.
 
 - **Always the copy in `~/setup`** (START-NEW-APP.md, step 6), also for steps in the app: the app does not hold the script.
@@ -190,19 +190,19 @@ Exit code 0: every step ok or skipped; 1: an error; 2: wrong usage. The script s
 
   ```bash
   versie=$(curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/app-starter/main/mise.toml | sed -nE 's/^node = "([^"]+)"/\1/p')
-  cd ~/setup && ~/.local/bin/mise exec "node@$versie" -- node ~/setup/new-app.mjs preflight --slug <slug> --zichtbaarheid public
+  cd ~/setup && ~/.local/bin/mise exec "node@$versie" -- node ~/setup/new-app.mjs preflight --slug <slug> --visibility public
   ```
 
   That is `mise exec node@<versie> --`, never `mise exec node --` without a version. In the app folder, after `mise trust`, its own `mise.toml` gives the version:
-  `cd ~/code/<slug> && ~/.local/bin/mise exec node -- node ~/setup/new-app.mjs <deelcommando>`.
-- **Windows mode.** The same line through WSL, never from the Windows working directory (then the step `pad` fails):
+  `cd ~/code/<slug> && ~/.local/bin/mise exec node -- node ~/setup/new-app.mjs <subcommand>`.
+- **Windows mode.** The same line through WSL, never from the Windows working directory (then the step `path` fails):
   `wsl.exe -d <distro> -- bash -lc "cd ~/setup && ~/.local/bin/mise exec node@<versie> -- node ~/setup/new-app.mjs preflight"`.
   Read a result file with `wsl.exe -d <distro> -- bash -lc "cat <pad>"`, not through `\\wsl$`.
-- **Result file.** Every subcommand writes `.template/nieuwe-app-<deelcommando>.json` at the git root (outside a
-  repo: `~/setup/.template/`), with `uitslag` (`ok` or `fout`), per step `id`, `status`, `melding` and `herstel`, and `gegevens`.
+- **Result file.** Every subcommand writes `.template/new-app-<subcommand>.json` at the git root (outside a
+  repo: `~/setup/.template/`), with `result` (`ok` or `error`), per step `id`, `status`, `message` and `repair`, and `data`.
   `.template/` is in `.gitignore`.
 - **Freshness.** A result file counts only if `head` equals your `git rev-parse HEAD` right after the step (or
-  `null` outside a repo) and `tijd` lies after the moment you gave the step or the owner step; note that moment in
+  `null` outside a repo) and `time` lies after the moment you gave the step or the owner step; note that moment in
   `SETUP-PROGRESS.md`. Otherwise it counts as missing: run the step again or ask for the output.
 - The file is evidence of what the script saw, not a boundary: it counts next to your own check from this playbook, not
   instead of it.
@@ -480,8 +480,8 @@ Note the plan and the choice in the progress file. CodeQL is off in the starter 
    curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/docs/new-app.md | diff -q - ~/setup/new-app.md
    ```
 
-2. Run `preflight` from `~/setup` (*The setup script*, with `--slug <slug>` and `--zichtbaarheid <public|private>`) and
-   read `~/setup/.template/nieuwe-app-preflight.json`. In one go it checks the Ubuntu version, working directory, systemd,
+2. Run `preflight` from `~/setup` (*The setup script*, with `--slug <slug>` and `--visibility <public|private>`) and
+   read `~/setup/.template/new-app-preflight.json`. In one go it checks the Ubuntu version, working directory, systemd,
    tools, inotify, the `gh` login with scope `workflow`, the starter, the plan when private, the slug and the five
    default ports. You fix a `✗` following the repair line before you create the repo; `· resuming: check
    SETUP-PROGRESS.md` means that the folder and repo already exist. The step `template` is about the starter: on
@@ -626,11 +626,11 @@ You create `.env.local` (7.1); the owner installs the toolchain (7.2) and starts
 ```bash
 cd ~/code/<slug>
 ~/.local/bin/mise trust
-~/.local/bin/mise exec node -- node ~/setup/new-app.mjs poorten --env --dry-run
-~/.local/bin/mise exec node -- node ~/setup/new-app.mjs poorten --env
+~/.local/bin/mise exec node -- node ~/setup/new-app.mjs ports --env --dry-run
+~/.local/bin/mise exec node -- node ~/setup/new-app.mjs ports --env
 ```
 
-`poorten` picks the first free set: the five default ports, or with a taken port (usually another app) +10 on
+`ports` picks the first free set: the five default ports, or with a taken port (usually another app) +10 on
 **all five**, up to +90. Never stop another app to free ports. With `--env` it writes `.env.local` as a copy of
 `.env.example` in which only this differs; protocol, host, user name, password and database path stay:
 
@@ -642,13 +642,13 @@ cd ~/code/<slug>
 | `API_PORT` and `WEB_PORT` | chosen API and web port |
 | `APP_ORIGIN` and `AUTH_BASE_URL` | both exactly `http://localhost:<web>` |
 
-Read `.template/nieuwe-app-poorten.json` and record the five ports and the origin from `gegevens` (`pg`, `mailUi`, `smtp`, `api`,
+Read `.template/new-app-ports.json` and record the five ports and the origin from `data` (`pg`, `mailUi`, `smtp`, `api`,
 `web`, `origin`) in the progress file. Do not read or show `.env.local` yourself to check ports.
 
 If `.env.local` already existed, the script picks and writes nothing: it takes the ports over from it
-(`✓ .env.local exists; ports taken over …`). On `✗ .env.local exists with ports that do not match: <sleutels>` you ask
+(`✓ .env.local exists; ports taken over …`). On `✗ .env.local exists with ports that do not match: <keys>` you ask
 the owner for the limited port change; the agent changes no other values. On
-`✗ .env.local not readable or without …` (the sandbox masks `.env.*`) you run `poorten` outside the sandbox, or in
+`✗ .env.local not readable or without …` (the sandbox masks `.env.*`) you run `ports` outside the sandbox, or in
 Fase 8 you give `--pg <poort>` from the owner's report. At start, `pnpm dev` checks that `API_PORT` and `WEB_PORT`
 are free and creates a missing `.env.local` only if all five default ports are free (otherwise `✗ port … is in use
 and .env.local is missing`, without a copy); that is why this step is needed before starting.
@@ -707,22 +707,22 @@ curl -fsS -o /dev/null http://localhost:<web> && echo web-ok
 Then prove it with the script (*The setup script*), from the app folder:
 
 ```bash
-cd ~/code/<slug> && ~/.local/bin/mise exec node -- node ~/setup/new-app.mjs db-bewijs
+cd ~/code/<slug> && ~/.local/bin/mise exec node -- node ~/setup/new-app.mjs db-proof
 ```
 
-The PG port comes from `.template/nieuwe-app-poorten.json` (7.1) or from `--pg <poort>`; on `✗ PG port unknown` you
-first run `poorten` or give the port from the owner's report. The script never reads `.env.local`; users and passwords are
+The PG port comes from `.template/new-app-ports.json` (7.1) or from `--pg <poort>`; on `✗ PG port unknown` you
+first run `ports` or give the port from the owner's report. The script never reads `.env.local`; users and passwords are
 the local demo values from `.env.example`. With `psql` it proves six claims, each a step in
-`.template/nieuwe-app-db-bewijs.json`:
+`.template/new-app-db-proof.json`:
 
 | Step | Claim | Expected |
 |---|---|---|
-| `migraties` | all migrations applied (as `app_migrator`) | number in `schema_migrations` equal to `db/migrations/*.sql` |
+| `migrations` | all migrations applied (as `app_migrator`) | number in `schema_migrations` equal to `db/migrations/*.sql` |
 | `schemas` | the schemas exist | `app,better_auth,tap` |
-| `geen-superuser` | the migrator is no superuser (RLS applies to it too) | `rolsuper` is `f` |
-| `api-zonder-rol` | `api_user` sees nothing without a role switch | `permission denied for schema app` |
-| `rol-zonder-gebruiker` | with `SET LOCAL ROLE app_authenticated` it does, without a user | `<null>` |
-| `rolwissel-lokaal` | the role switch does not linger after `commit` | `current_user` is `api_user` |
+| `no-superuser` | the migrator is no superuser (RLS applies to it too) | `rolsuper` is `f` |
+| `api-without-role` | `api_user` sees nothing without a role switch | `permission denied for schema app` |
+| `role-without-user` | with `SET LOCAL ROLE app_authenticated` it does, without a user | `<null>` |
+| `role-switch-local` | the role switch does not linger after `commit` | `current_user` is `api_user` |
 
 A deviation is a finding about the starter, not a setup error: do not repair it, note it for the final report.
 

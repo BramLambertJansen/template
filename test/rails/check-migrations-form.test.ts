@@ -10,7 +10,7 @@ import { plan } from '../../scripts/kit/new-resource.mjs';
 // surface is fixed in the spec: check-migrations exports `migrationFormLines(files)` with
 // `bestanden: { naam, sql }[]`. The export does not exist yet; the tests read it through the namespace, so that
 // typecheck and lint pass.
-const FIXTURES = 'test/rails/fixtures/migrations-vorm';
+const FIXTURES = 'test/rails/fixtures/migrations-form';
 
 type File = { name: string; sql: string };
 

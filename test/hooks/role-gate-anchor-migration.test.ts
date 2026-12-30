@@ -7,7 +7,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 
 // ADR 0045: a migration is also "committed" when it is on the tip of the anchor, not only on the local origin/main
 // (#927). An agent can reset that ref (`git update-ref`); it cannot move the anchor. Real temporary repos.
-const hook = path.join(process.cwd(), 'rails/hooks/rolhek.mjs');
+const hook = path.join(process.cwd(), 'rails/hooks/role-gate.mjs');
 const gates = path.join(process.cwd(), '.claude/gates.json');
 const MIGRATION = 'db/migrations/20261012000000_x.sql';
 const dirs: string[] = [];

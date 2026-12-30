@@ -44,7 +44,7 @@ describe('meting-stuurt/AC-3: workflow, skill and role gate', () => {
     const ci = read('.github/workflows/ci.yml');
     // CHANGED (ADR 0076): the step is in the part `checks` of the matrix job `gate-fast-part`, still with always().
     const job = ci.slice(ci.indexOf('  gate-fast-part:'), ci.indexOf('\n  gate-fast:'));
-    expect(job).toMatch(/- if: always\(\) && matrix\.deel == 'checks'\n\s+run: pnpm reading-path\n/);
+    expect(job).toMatch(/- if: always\(\) && matrix\.shard == 'checks'\n\s+run: pnpm reading-path\n/);
     expect(job).not.toContain('permissions:');
     expect(ci).toMatch(/^permissions: read-all$/m);
   });
@@ -76,13 +76,13 @@ describe('meting-stuurt/AC-3: workflow, skill and role gate', () => {
 
   // The same value check as --ref: the role gate also refuses an attached value (`--ref=…`) (rolhek-lezen/AC-3).
   test.each([
-    ['pnpm reading-path --basis origin/main', false],
-    ['pnpm reading-path --basis 39fd473b428b9b4081d454ae5ca904035ba07a1c', false],
-    ['pnpm reading-path --json --ref HEAD --basis origin/main', false],
-    ['pnpm reading-path --basis=39fd473b428b9b4081d454ae5ca904035ba07a1c', true],
-    ["pnpm reading-path --basis '$(touch x)'", true],
-    ["pnpm reading-path --basis 'a;touch x'", true],
-    ["pnpm reading-path --basis 'a b'", true],
+    ['pnpm reading-path --base origin/main', false],
+    ['pnpm reading-path --base 39fd473b428b9b4081d454ae5ca904035ba07a1c', false],
+    ['pnpm reading-path --json --ref HEAD --base origin/main', false],
+    ['pnpm reading-path --base=39fd473b428b9b4081d454ae5ca904035ba07a1c', true],
+    ["pnpm reading-path --base '$(touch x)'", true],
+    ["pnpm reading-path --base 'a;touch x'", true],
+    ["pnpm reading-path --base 'a b'", true],
   ])('meting-stuurt/AC-3 reviewer: %s → refused %s', (command, expected) => {
     expect(refuses(command)).toBe(expected);
   });
@@ -97,10 +97,10 @@ describe('meting-stuurt/AC-5: ceilings in facts.mjs', () => {
     { spec: 'e.md', status: 'gebouwd' },
   ];
 
-  test('meting-stuurt/AC-5 specs: only voorstel and goedgekeurd, a count line per other status; --alle everything', () => {
+  test('meting-stuurt/AC-5 specs: only voorstel and goedgekeurd, a count line per other status; --all everything', () => {
     expect(specsOverview(specs, false)).toStrictEqual({
       list: [specs[1], specs[3]],
-      rest: '2 gebouwd, 1 vervallen (feiten specs --alle or docs/specs/)',
+      rest: '2 gebouwd, 1 vervallen (feiten specs --all or docs/specs/)',
     });
     expect(specsOverview(specs, true)).toStrictEqual(specs);
   });
@@ -131,7 +131,7 @@ describe('meting-stuurt/AC-5: ceilings in facts.mjs', () => {
     ]);
     expect(overview).toHaveProperty(
       'rest',
-      expect.stringMatching(/^4 older geaccepteerd, 1 superseded\/withdrawn \(feiten adr --alle/),
+      expect.stringMatching(/^4 older geaccepteerd, 1 superseded\/withdrawn \(feiten adr --all/),
     );
     expect(adrOverview(list, true).list).toHaveLength(16);
   });

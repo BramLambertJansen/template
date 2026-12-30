@@ -8,7 +8,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 // WS-04 point 5: a migration is "committed" when it is on the tip of origin/main or the anchor (#927; check:migrations
 // uses the merge-base), not as soon as it is in HEAD. CHANGED (#927, R-TEST-02): only this text and the titles.
 // Real temporary repos with a bare remote, judged by the real hook script.
-const hook = path.join(process.cwd(), 'rails/hooks/rolhek.mjs');
+const hook = path.join(process.cwd(), 'rails/hooks/role-gate.mjs');
 const gates = path.join(process.cwd(), '.claude/gates.json');
 const MIGRATION = 'db/migrations/20261012000000_x.sql';
 const dirs: string[] = [];
@@ -60,7 +60,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('rolhek: committed migration = is on the tip of origin/main', () => {
+describe('role gate: committed migration = is on the tip of origin/main', () => {
   test('committed only on the branch: Edit by the developer is allowed', () => {
     const dir = makeRepo(true);
     git(dir, 'checkout', '-q', '-b', 'feat/x');

@@ -14,10 +14,10 @@ const TRIAL_PATH = '/usr/.kooi-proef';
 const DEFAULT_TIMEOUT = 30_000;
 const PROC_READ_ONLY = ['/proc/sys', '/proc/sysrq-trigger', '/proc/irq', '/proc/bus'];
 export const MESSAGE_NO_BWRAP =
-  '✗ kooi: bubblewrap is missing; the command was not run → install it with the package manager of the machine (Ubuntu: sudo apt-get install bubblewrap)';
-export const MESSAGE_TRIAL = '✗ kooi: the trial wrote outside the worktree; the command was not run';
+  '✗ cage: bubblewrap is missing; the command was not run → install it with the package manager of the machine (Ubuntu: sudo apt-get install bubblewrap)';
+export const MESSAGE_TRIAL = '✗ cage: the trial wrote outside the worktree; the command was not run';
 
-/** @type {'goed' | string | null} */
+/** @type {'good' | string | null} */
 let trialResult = null;
 
 /** @param {string} p */
@@ -41,11 +41,11 @@ export function checkWorktree(worktree) {
   const map = real(worktree);
   const tmp = real(tmpdir());
   if (tmp === '/')
-    throw new Error('✗ kooi: the temporary directory of the system is /; set TMPDIR to a real temporary directory');
-  if (!insideOf(map, tmp)) throw new Error(`✗ kooi: worktree ${map} is not a subdirectory of ${tmp}`);
+    throw new Error('✗ cage: the temporary directory of the system is /; set TMPDIR to a real temporary directory');
+  if (!insideOf(map, tmp)) throw new Error(`✗ cage: worktree ${map} is not a subdirectory of ${tmp}`);
   for (const forbidden of ['/', homedir(), ROOT]) {
     const v = existsSync(forbidden) ? real(forbidden) : forbidden;
-    if (map === v || insideOf(v, map)) throw new Error(`✗ kooi: worktree ${map} is or contains ${v}`);
+    if (map === v || insideOf(v, map)) throw new Error(`✗ cage: worktree ${map} is or contains ${v}`);
   }
   return map;
 }
@@ -58,11 +58,17 @@ export function checkWorktree(worktree) {
  */
 function toolchainDirs(home) {
   const dirs = new Set();
-  // mise-terugval: in the cloud scripts/cloud-setup.sh puts tools there and `mise link` points to them
+  // mise-fallback: in the cloud scripts/cloud-setup.sh puts tools there and `mise link` points to them
   // (docs/ENVIRONMENT.md, "Invisible to mise"); without this bind the links resolve to an empty home directory in the
   // strict cage.
   const share = path.join(home, '.local', 'share');
-  const candidates = [path.join(share, 'mise'), path.join(share, 'mise-terugval'), path.dirname(process.execPath)];
+  // `mise-terugval` is the name before the rename: a cloud container set up earlier still links there (until phase 9).
+  const candidates = [
+    path.join(share, 'mise'),
+    path.join(share, 'mise-fallback'),
+    path.join(share, 'mise-terugval'),
+    path.dirname(process.execPath),
+  ];
   for (const part of (process.env['PATH'] ?? '').split(':')) if (path.isAbsolute(part)) candidates.push(part);
   for (const candidate of candidates) {
     if (!existsSync(candidate)) continue;
@@ -122,11 +128,11 @@ function run(worktree, command, { env, timeout, strict }) {
 
 /**
  * Verdict on the trial (AC-3): the trial wrote in the worktree and got `Read-only file system` on the system directory.
- * Besides the message the kind (tests-naar-vermogen AC-1): `start-niet` is an environment without a working bubblewrap,
- * `schermt-niet-af` a cage that runs but lets writes through outside the worktree.
+ * Besides the message the kind (tests-naar-vermogen AC-1): `no-start` is an environment without a working bubblewrap,
+ * `no-isolation` a cage that runs but lets writes through outside the worktree.
  * @param {{ error?: Error, stdout: string, stderr: string }} r
  * @param {boolean} writtenInside
- * @returns {{ kind: 'goed' | 'start-niet' | 'schermt-niet-af', message: string }}
+ * @returns {{ kind: 'good' | 'no-start' | 'no-isolation', message: string }}
  */
 export function verdictTrial(r, writtenInside) {
   if (r.error !== undefined) {
@@ -134,24 +140,24 @@ export function verdictTrial(r, writtenInside) {
     const message =
       code === 'ENOENT'
         ? MESSAGE_NO_BWRAP
-        : `✗ kooi: bubblewrap does not start (${String(code)}); the command was not run`;
-    return { kind: 'start-niet', message };
+        : `✗ cage: bubblewrap does not start (${String(code)}); the command was not run`;
+    return { kind: 'no-start', message };
   }
   if (!writtenInside)
     return {
-      kind: 'start-niet',
-      message: `✗ kooi: bubblewrap does not start; the command was not run (${r.stderr.trim()})`,
+      kind: 'no-start',
+      message: `✗ cage: bubblewrap does not start; the command was not run (${r.stderr.trim()})`,
     };
   return r.stdout.includes('Read-only file system')
-    ? { kind: 'goed', message: 'goed' }
-    : { kind: 'schermt-niet-af', message: MESSAGE_TRIAL };
+    ? { kind: 'good', message: 'good' }
+    : { kind: 'no-isolation', message: MESSAGE_TRIAL };
 }
 
 /**
- * The message of `verdictTrial`: `goed` or the error message.
+ * The message of `verdictTrial`: `good` or the error message.
  * @param {{ error?: Error, stdout: string, stderr: string }} r
  * @param {boolean} writtenInside
- * @returns {'goed' | string}
+ * @returns {'good' | string}
  */
 export function judgeTrial(r, writtenInside) {
   return verdictTrial(r, writtenInside).message;
@@ -163,7 +169,7 @@ export function judgeTrial(r, writtenInside) {
  * Returns the kind and the message (tests-naar-vermogen AC-1); `trial` returns only the message.
  * @param {(worktree: string) => string[]} [build]
  * @param {string} [searchPath]
- * @returns {{ kind: 'goed' | 'start-niet' | 'schermt-niet-af', message: string }}
+ * @returns {{ kind: 'good' | 'no-start' | 'no-isolation', message: string }}
  */
 export function trialVerdict(build = bwrapArgs, searchPath = TRIAL_PATH) {
   const map = real(mkdtempSync(path.join(tmpdir(), 'kooi-proef-')));
@@ -183,10 +189,10 @@ export function trialVerdict(build = bwrapArgs, searchPath = TRIAL_PATH) {
 }
 
 /**
- * The message of `trialVerdict`: `goed` or the error message.
+ * The message of `trialVerdict`: `good` or the error message.
  * @param {(worktree: string) => string[]} [build]
  * @param {string} [searchPath]
- * @returns {'goed' | string}
+ * @returns {'good' | string}
  */
 export function trial(build = bwrapArgs, searchPath = TRIAL_PATH) {
   return trialVerdict(build, searchPath).message;
@@ -195,7 +201,7 @@ export function trial(build = bwrapArgs, searchPath = TRIAL_PATH) {
 /** Throws when the cage does not shield; one trial per process. */
 export function requireCage() {
   trialResult ??= trial();
-  if (trialResult !== 'goed') throw new Error(trialResult);
+  if (trialResult !== 'good') throw new Error(trialResult);
 }
 
 /**
@@ -215,15 +221,19 @@ export function inKooi(command, { worktree, env = {}, timeout = DEFAULT_TIMEOUT,
   return { status: r.status, stdout: r.stdout, stderr: r.stderr };
 }
 
+const TRIAL_FLAG = '--trial';
+const STRICT_FLAG = '--strict';
+const WORKTREE_FLAG = '--worktree';
+
 /**
- * CLI: `--proef`, or `[--streng] --werkmap <map> -- <commando>` (English flag names only in the starter).
+ * CLI: `--trial`, or `[--strict] --worktree <folder> -- <command>` (English flag names only in the starter).
  * @param {string[]} raw
  */
 async function main(raw) {
   try {
     const argv = raw;
-    const usage = 'usage: node scripts/kit/cage.mjs --proef | [--streng] --werkmap <map> -- <commando>';
-    if (argv[0] === '--proef') {
+    const usage = 'usage: node scripts/kit/cage.mjs --trial | [--strict] --worktree <folder> -- <command>';
+    if (argv[0] === TRIAL_FLAG) {
       if (argv.length !== 1) {
         console.error(usage);
         return 2;
@@ -232,10 +242,10 @@ async function main(raw) {
       console.log('✓ kooi: the trial confines writes');
       return 0;
     }
-    const strict = argv[0] === '--streng';
+    const strict = argv[0] === STRICT_FLAG;
     const rest = strict ? argv.slice(1) : argv;
     const separator = rest.indexOf('--');
-    if (rest[0] !== '--werkmap' || rest[1] === undefined || separator !== 2 || rest.length < 4) {
+    if (rest[0] !== WORKTREE_FLAG || rest[1] === undefined || separator !== 2 || rest.length < 4) {
       console.error(usage);
       return 2;
     }

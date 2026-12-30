@@ -119,7 +119,7 @@ const agent = (model: string, effort: string) => `---\nname: quartz\nmodel: ${mo
 const manifest = (files: string[]) => JSON.stringify({ files, rootFiles: [], trees: [] });
 
 const BASE_FILES: Record<string, string> = {
-  '.claude/gates.json': JSON.stringify({ onderhoud: { repository: 'x/y' } }),
+  '.claude/gates.json': JSON.stringify({ maintenance: { repository: 'x/y' } }),
   '.kit/starter.json': manifest([PRODUCT]),
   '.kit/floor.json': floorList([LISTED]),
   [LISTED]: text(20),
@@ -819,7 +819,7 @@ describe('floor-gate/AC-6: check:budget exempts the floor', () => {
 });
 
 test('budget-per-pr/AC-7: preflight prints an unknown model or effort, since CI is red on it', () => {
-  const gatesJson = { '.claude/gates.json': JSON.stringify({ onderhoud: { repository: 'x/y' }, paden: {} }) };
+  const gatesJson = { '.claude/gates.json': JSON.stringify({ maintenance: { repository: 'x/y' }, paden: {} }) };
   const root = pr({ [AGENT]: agent('gpt', 'medium') }, gatesJson);
   const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/pr-preflight.mjs')], {
     cwd: root,

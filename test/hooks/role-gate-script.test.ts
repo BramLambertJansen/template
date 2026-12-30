@@ -5,7 +5,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
-// The real hook script (rails/hooks/rolhek.mjs) with real stdin payloads: exit code and output as Claude Code reads
+// The real hook script (rails/hooks/role-gate.mjs) with real stdin payloads: exit code and output as Claude Code reads
 // them.
 // Exit 2 blocks; an internal error is exit 2 too (fails closed, framework §8).
 const root = process.cwd();
@@ -21,7 +21,7 @@ function run(
   input: string,
   origin: Record<string, string> = APP_ORIGIN,
 ): { status: number | null; stdout: string; stderr: string } {
-  const result = spawnSync('node', ['rails/hooks/rolhek.mjs'], {
+  const result = spawnSync('node', ['rails/hooks/role-gate.mjs'], {
     input,
     encoding: 'utf8',
     env: { ...process.env, ...origin, CLAUDE_PROJECT_DIR: root },
@@ -38,7 +38,7 @@ test('forbidden: exit 2 with the reason on stderr', () => {
   // dropped off (follow-up to the review of #890, N-5).
   expect([result.status, result.stderr.trim()]).toStrictEqual([
     2,
-    ['rolhek: push to main is forbidden; open a PR'].join('\n'),
+    ['role gate: push to main is forbidden; open a PR'].join('\n'),
   ]);
 });
 
@@ -84,9 +84,9 @@ test('changing an existing test: passes, with context for the PR', () => {
   const payload = JSON.stringify({
     tool_name: 'Edit',
     tool_input: {
-      file_path: `${root}/test/hooks/role-gate.test.ts`,
-      old_string: 'Role gate',
-      new_string: 'The role gate',
+      file_path: `${root}/test/hooks/git-history.test.ts`,
+      old_string: 'Real local repositories',
+      new_string: 'Real local git repositories',
     },
     cwd: root,
   });
@@ -121,14 +121,14 @@ test('in another worktree: scripts/ of that worktree is a gate in voorReview (as
 test('broken input: fails closed (exit 2)', () => {
   const result = run('no json');
 
-  expect([result.status, result.stderr.startsWith('rolhek: internal error, so refused')]).toStrictEqual([2, true]);
+  expect([result.status, result.stderr.startsWith('role gate: internal error, so refused')]).toStrictEqual([2, true]);
 });
 
 test('.claude/settings.json registers the role gate for Edit, Write and Bash', () => {
   const settings = readFileSync('.claude/settings.json', 'utf8');
 
   expect(settings).toContain('"matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|mcp__.*"');
-  expect(settings).toContain('.claude/hooks/rolhek.mjs');
+  expect(settings).toContain('.claude/hooks/role-gate.mjs');
 });
 
 // WS-06: MCP tools under the role gate. A subagent may not use them (exit 2); the main session asks the owner (ask).
@@ -138,7 +138,7 @@ const mcpCall = (tool: string, extra: Record<string, unknown> = {}) =>
 test('MCP tool by a subagent: exit 2 with the reason on stderr', () => {
   const result = run(mcpCall('mcp__claude_ai_Supabase__apply_migration', { agent_type: 'developer' }));
 
-  expect([result.status, result.stderr.startsWith('rolhek: ')]).toStrictEqual([2, true]);
+  expect([result.status, result.stderr.startsWith('role gate: ')]).toStrictEqual([2, true]);
   expect(result.stderr).not.toContain('internal error');
 });
 
@@ -156,13 +156,13 @@ test('.claude/settings.json: the role gate matcher catches mcp__.*', () => {
   const settings: unknown = JSON.parse(readFileSync('.claude/settings.json', 'utf8'));
   const hooks = JSON.stringify(settings);
 
-  expect(hooks).toMatch(/"matcher":"[^"]*\|mcp__\.\*"[^}]*rolhek\.mjs/);
+  expect(hooks).toMatch(/"matcher":"[^"]*\|mcp__\.\*"[^}]*role-gate\.mjs/);
 });
 
-test('.claude/gates.json: mcpLezen is a list of tool names (empty by default)', () => {
+test('.claude/gates.json: mcpReadOnly is a list of tool names (empty by default)', () => {
   const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
 
-  expect(gates).toMatchObject({ mcpLezen: [] });
+  expect(gates).toMatchObject({ mcpReadOnly: [] });
 });
 
 // Fail-closed: without a readable gates.json an MCP tool may never pass.

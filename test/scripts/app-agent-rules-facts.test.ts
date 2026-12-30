@@ -7,8 +7,8 @@ import { describe, expect, test } from 'vitest';
 // .claude/gates.json.
 const REPO = path.join(import.meta.dirname, '../..');
 
-describe('app-agentregels/AC-6 facts.mjs pad docs/app.md', () => {
-  test('app-agentregels/AC-6: gives schrijven vrij and besluit agent', () => {
+describe('app-agentregels/AC-6 facts.mjs path docs/app.md', () => {
+  test('app-agentregels/AC-6: gives write free and decision agent', () => {
     const out = spawnSync(process.execPath, ['scripts/kit/facts.mjs', 'pad', 'docs/app.md'], {
       cwd: REPO,
       encoding: 'utf8',
@@ -16,7 +16,7 @@ describe('app-agentregels/AC-6 facts.mjs pad docs/app.md', () => {
 
     expect(out.status, out.stderr).toBe(0);
     expect(out.stdout).toContain('docs/app.md: ');
-    expect(out.stdout).toContain('schrijven vrij');
-    expect(out.stdout).toContain('besluit agent');
+    expect(out.stdout).toContain('write free');
+    expect(out.stdout).toContain('decision agent');
   });
 });

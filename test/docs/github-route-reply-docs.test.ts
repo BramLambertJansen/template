@@ -87,7 +87,7 @@ const SET = [
 
 describe('pr:resolve is gone', () => {
   test('github-route/AC-14: no file of the AC-20 set names pr:resolve or pr-resolve', () => {
-    // `rolhek.mjs` is outside the set: the refusal of the replaced form names it.
+    // `role-gate.mjs` is outside the set: the refusal of the replaced form names it.
     const files = SET.flatMap((pattern) => globSync(pattern)).filter((file) => file !== 'rails/hooks/lib/role-gate.mjs');
     expect(files).toContain('docs/operations/recipes.md');
     expect(files).toContain('.claude/skills/deliver/landing.md');

@@ -15,7 +15,7 @@ const STACK_OFF = [
       `✗ ${String(name)} not reachable on 127.0.0.1:${String(port)}\n  → the owner starts the stack with \`pnpm dev\``,
   )
   .join('\n');
-const FACTS = 'node scripts/kit/facts.mjs gates specs fase';
+const FACTS = 'node scripts/kit/facts.mjs gates specs phase';
 
 interface Options {
   readonly branch?: string;
@@ -66,7 +66,7 @@ describe('sessionstart-slank AC-1: no spec list', () => {
     expect(calls.filter((call) => call.includes('facts.mjs'))).toStrictEqual([]);
   });
 
-  test('sessionstart-slank AC-1: the closing line points to facts.mjs gates specs fase', () => {
+  test('sessionstart-slank AC-1: the closing line points to facts.mjs gates specs phase', () => {
     expect(content().split('\n').at(-1)).toContain(FACTS);
   });
 });

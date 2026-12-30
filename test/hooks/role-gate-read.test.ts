@@ -838,7 +838,7 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed and ls for the reviewer', () =
   });
 });
 
-// The entry: `roleGateContext` builds the ctx of `rails/hooks/rolhek.mjs`. `followed` reads the index with one
+// The entry: `roleGateContext` builds the ctx of `rails/hooks/role-gate.mjs`. `followed` reads the index with one
 // `git --literal-pathspecs ls-files -s -- <paden>`, after the realpath of each path.
 describe('rolhek-lezen/AC-11: the hook entry reports only tracked regular files (ctx.followed)', () => {
   const dirs: string[] = [];

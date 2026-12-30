@@ -66,7 +66,7 @@ describe('signal-answers/AC-14 pnpm metrics skips a Signals line like a Refusal 
   test('signal-answers/AC-14: per branch and per session selections are equal too', () => {
     for (const args of [
       ['--branch', 'feat/x'],
-      ['--sessie', 'sess-g', '--json'],
+      ['--session', 'sess-g', '--json'],
     ]) {
       expect(measurement(storeWith(true), ...args)).toBe(measurement(storeWith(false), ...args));
     }

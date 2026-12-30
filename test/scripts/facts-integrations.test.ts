@@ -70,7 +70,7 @@ function linesUnderHeading(content: unknown): string[] {
 
 const catalogue = integrationTraitCatalog();
 
-describe('koppeling-agentlaag/AC-1: facts.mjs koppelingen on the empty template registry', () => {
+describe('koppeling-agentlaag/AC-1: facts.mjs integrations on the empty template registry', () => {
   test('koppeling-agentlaag/AC-1: exit 0, the heading from "Tekst", (none) under registered: and six property lines from the catalog', () => {
     const r = facts(['koppelingen']);
 
@@ -240,7 +240,7 @@ registerHooks({ resolve(specifier, context, nextResolve) {
   const WITHOUT = new Set(['DATABASE_URL', 'AUTH_SECRET', 'APP_ENV']);
   const env: NodeJS.ProcessEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !WITHOUT.has(key)));
 
-  test('koppeling-agentlaag/AC-5: facts.mjs koppelingen --json gives exit 0 with the section', () => {
+  test('koppeling-agentlaag/AC-5: facts.mjs integrations --json gives exit 0 with the section', () => {
     const r = facts(['koppelingen', '--json'], { env, hook });
 
     expect(r.stderr).not.toContain('BLOCKED_IMPORT');
@@ -286,11 +286,11 @@ describe('koppeling-agentlaag/AC-6: place in the order and in the choice list', 
     expect(choiceList.split(', ')).toContain('koppelingen');
   });
 
-  test('koppeling-agentlaag/AC-6: the usage line of facts.mjs names koppelingen', () => {
+  test('koppeling-agentlaag/AC-6: the usage line of facts.mjs names integrations', () => {
     const source = readFileSync(path.join(REPO, 'scripts/kit/facts.mjs'), 'utf8');
     // CHANGED (english-conversion-comments/AC-14): the usage comment of facts.mjs is translated, so the matcher keys on
     // the English word `Usage:` (D11).
-    const usage = /^\/\/ Usage: node scripts\/kit\/feiten\.mjs \[([^\]]+)\]/m.exec(source)?.[1] ?? '';
+    const usage = /^\/\/ Usage: node scripts\/kit\/facts\.mjs \[([^\]]+)\]/m.exec(source)?.[1] ?? '';
 
     expect(usage.split('|')).toContain('koppelingen');
   });

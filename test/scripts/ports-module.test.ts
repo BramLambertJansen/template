@@ -39,8 +39,8 @@ describe('repo split step 1: the ports helpers for dev.mjs', () => {
 
   test('dev.mjs imports the ports helpers from ./ports.mjs and nothing from new-app.mjs', () => {
     const dev = readFileSync(path.join(REPO, 'scripts/dev.mjs'), 'utf8');
-    expect(dev).toMatch(/from '\.\/poorten\.mjs'/);
-    expectAbsent(dev, /nieuwe-app\.mjs'/, { recognizes: ["import { isFree } from './kit/new-app.mjs';"] });
+    expect(dev).toMatch(/from '\.\/ports\.mjs'/);
+    expectAbsent(dev, /new-app\.mjs'/, { recognizes: ["import { isFree } from './kit/new-app.mjs';"] });
   });
 
   test('the default ports are the same in both copies', async () => {

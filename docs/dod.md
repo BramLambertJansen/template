@@ -1,6 +1,6 @@
 # Definition of Done
 
-The reviewer first determines the phase from the work itself (R-PHASE-01): evidence for a decision is phase 0, the template itself phase 1, a feature phase 2 ("Features"), a release or the choice of a provider phase 3. `node scripts/kit/facts.mjs fase` names the phases. If the PR touches several phases, go through all those phases; choosing a lower phase than the work requires is not allowed. Record the chosen phase with a reason in the PR; when in doubt, the owner decides. Then go through "Always" and the criteria of the chosen phase(s); record evidence, or a concrete reason why a criterion does not apply, in the PR.
+The reviewer first determines the phase from the work itself (R-PHASE-01): evidence for a decision is phase 0, the template itself phase 1, a feature phase 2 ("Features"), a release or the choice of a provider phase 3. `node scripts/kit/facts.mjs phase` names the phases. If the PR touches several phases, go through all those phases; choosing a lower phase than the work requires is not allowed. Record the chosen phase with a reason in the PR; when in doubt, the owner decides. Then go through "Always" and the criteria of the chosen phase(s); record evidence, or a concrete reason why a criterion does not apply, in the PR.
 
 ## Always
 

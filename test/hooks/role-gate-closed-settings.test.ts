@@ -3,9 +3,9 @@ import { expect, test } from 'vitest';
 
 // Spec rolhek-dicht (ADR 0045 point 3, revised): the role gate fails closed when the stub does not start, crashes or
 // hits its timeout. `onFailure: "block"` on the hook object of the PreToolUse entry that starts
-// `.claude/hooks/rolhek.mjs` arranges that; on no other hook object, under any event (workflow, effect, metrics hook,
+// `.claude/hooks/role-gate.mjs` arranges that; on no other hook object, under any event (workflow, effect, metrics hook,
 // notification stay open on a failure).
-const ROLE_GATE = '.claude/hooks/rolhek.mjs';
+const ROLE_GATE = '.claude/hooks/role-gate.mjs';
 
 function child(value: unknown, key: string): unknown {
   if (typeof value !== 'object' || value === null) return undefined;

@@ -17,11 +17,11 @@ afterEach(removeFixtures);
 
 const gates = z.object({
   template: z.object({ repository: z.string() }),
-  leerpunt: z.object({ accounts: z.array(z.object({ id: z.number() })).min(1) }),
+  lesson: z.object({ accounts: z.array(z.object({ id: z.number() })).min(1) }),
 });
-const { template, leerpunt } = gates.parse(JSON.parse(readFileSync('.claude/gates.json', 'utf8')));
+const { template, lesson } = gates.parse(JSON.parse(readFileSync('.claude/gates.json', 'utf8')));
 const REPO = template.repository;
-const ACCOUNT = leerpunt.accounts[0]?.id ?? 0;
+const ACCOUNT = lesson.accounts[0]?.id ?? 0;
 const SHA = '0123456789abcdef0123456789abcdef01234567';
 const ADR = 'docs/template/adr/0120-one-github-route.md';
 
@@ -66,7 +66,7 @@ const patched = (state_reason: string): Route => ({
 
 function issue(extra: Record<string, unknown> = {}): Route {
   const repository_url = `https://api.github.com/repos/${REPO}`;
-  return { body: { state: 'open', labels: [{ name: 'leerpunt' }], repository_url, body: 'SECRET-BODY', ...extra } };
+  return { body: { state: 'open', labels: [{ name: 'lesson' }], repository_url, body: 'SECRET-BODY', ...extra } };
 }
 const pull = (merged: string | null = '2026-12-01T00:00:00Z', ref = 'main'): Route => ({
   body: { merged_at: merged, base: { ref }, body: 'SECRET-BODY' },
@@ -114,12 +114,12 @@ const writes = (fixture: ScriptFixture) =>
 
 const CREATE_ARGS = ['create', 'title.txt', 'body.txt'];
 
-describe('issue:leerpunt create, comment and update', () => {
-  test('issue-leerpunt/AC-3: one issue in template.repository with the label leerpunt only, and the lesson line', () => {
+describe('issue:lesson create, comment and update', () => {
+  test('issue-leerpunt/AC-3: one issue in template.repository with the label lesson only, and the lesson line', () => {
     const fixture = lessonFixture();
     expect(runLesson(fixture, CREATE_ARGS)).toStrictEqual(printed(`lesson #7 ${NEW_URL}`));
     expect(calls(fixture)).toStrictEqual([CREATE]);
-    expect(writes(fixture)).toStrictEqual([[CREATE, { title: TITLE, body: BODY, labels: ['leerpunt'] }]]);
+    expect(writes(fixture)).toStrictEqual([[CREATE, { title: TITLE, body: BODY, labels: ['lesson'] }]]);
   });
 
   test('issue-leerpunt/AC-7: comment posts the body and prints the comment line', () => {
@@ -146,7 +146,7 @@ const ON_A_LESSON = [
 const NOT_A_LESSON = [
   { name: 'gives 404', route: NOT_FOUND },
   { name: 'is a PR', route: issue({ pull_request: { url: 'u' } }) },
-  { name: 'has no label leerpunt', route: issue({ labels: [{ name: 'bug' }] }) },
+  { name: 'has no label lesson', route: issue({ labels: [{ name: 'bug' }] }) },
   { name: 'is closed', route: issue({ state: 'closed' }) },
   // GitHub answers a transferred issue with a redirect, which gh follows to the other repository.
   {
@@ -155,19 +155,19 @@ const NOT_A_LESSON = [
   },
 ];
 
-describe('issue:leerpunt target check', () => {
+describe('issue:lesson target check', () => {
   test.each(NOT_A_LESSON.flatMap((row) => ON_A_LESSON.map((args) => ({ ...row, args, what: args[0] }))))(
     'issue-leerpunt/AC-4: $what on a number that $name writes nothing',
     ({ route, args }) => {
       const fixture = lessonFixture();
       fixture.routes[ISSUE] = route;
-      expect(runLesson(fixture, args)).toStrictEqual(refused('issue:leerpunt: #5 is not an open lesson'));
+      expect(runLesson(fixture, args)).toStrictEqual(refused('issue:lesson: #5 is not an open lesson'));
       expect(writes(fixture)).toStrictEqual([]);
     },
   );
 });
 
-describe('issue:leerpunt close-duplicate', () => {
+describe('issue:lesson close-duplicate', () => {
   test('issue-leerpunt/AC-5: the duplicate comment first, then the close as duplicate', () => {
     const fixture = lessonFixture();
     fixture.routes[PATCH] = patched('duplicate');
@@ -187,19 +187,19 @@ describe('issue:leerpunt close-duplicate', () => {
   ])('issue-leerpunt/AC-5: a target that is $name is refused without a write', ({ target, route }) => {
     const fixture = lessonFixture();
     if (target !== '5') fixture.routes[OTHER] = route;
-    const line = `issue:leerpunt: #${target} is not an open lesson`;
+    const line = `issue:lesson: #${target} is not an open lesson`;
     expect(runLesson(fixture, ['close-duplicate', '5', target])).toStrictEqual(refused(line));
     expect(writes(fixture)).toStrictEqual([]);
   });
 });
 
-const ACCOUNT_LINE = 'issue:leerpunt: account 1 is not in leerpunt.accounts; a closing would not count';
+const ACCOUNT_LINE = 'issue:lesson: account 1 is not in lesson.accounts; a closing would not count';
 
-describe('issue:leerpunt closing account', () => {
+describe('issue:lesson closing account', () => {
   test.each([
     ['close-duplicate', '5', '3'],
     ['close-resolved', '5', '#12'],
-  ])('issue-leerpunt/AC-5 and AC-6: %s by an account outside leerpunt.accounts writes nothing', (...args) => {
+  ])('issue-leerpunt/AC-5 and AC-6: %s by an account outside lesson.accounts writes nothing', (...args) => {
     const fixture = lessonFixture();
     fixture.routes[USER] = { body: { id: 1 } };
     expect(runLesson(fixture, args)).toStrictEqual(refused(ACCOUNT_LINE));
@@ -223,7 +223,7 @@ const NO_EVIDENCE = [
   { name: 'an ADR that is not there', reference: ADR, key: CONTENTS, route: NOT_FOUND },
 ];
 
-describe('issue:leerpunt close-resolved', () => {
+describe('issue:lesson close-resolved', () => {
   test.each(EVIDENCE)(
     'issue-leerpunt/AC-6: $reference on main: the comment, then the close as completed',
     ({ reference, key, route }) => {
@@ -260,7 +260,7 @@ describe('issue:leerpunt close-resolved', () => {
   test.each(NO_EVIDENCE)('issue-leerpunt/AC-6: $name is refused without a write', ({ reference, key, route }) => {
     const fixture = lessonFixture();
     fixture.routes[key] = route;
-    const line = `issue:leerpunt: ${reference} is not on main`;
+    const line = `issue:lesson: ${reference} is not on main`;
     expect(runLesson(fixture, ['close-resolved', '5', reference])).toStrictEqual(refused(line));
     expect(writes(fixture)).toStrictEqual([]);
   });
@@ -277,11 +277,11 @@ const NOT_ACCEPTED = [
   },
 ];
 
-describe('issue:leerpunt close-resolved on an ADR', () => {
+describe('issue:lesson close-resolved on an ADR', () => {
   test.each(NOT_ACCEPTED)('issue-leerpunt/AC-6: an ADR that is $name is refused without a write', ({ route }) => {
     const fixture = lessonFixture();
     fixture.routes[CONTENTS] = route;
-    const line = `issue:leerpunt: ${ADR} is not an accepted ADR`;
+    const line = `issue:lesson: ${ADR} is not an accepted ADR`;
     expect(runLesson(fixture, ['close-resolved', '5', ADR])).toStrictEqual(refused(line));
     expect(writes(fixture)).toStrictEqual([]);
   });
@@ -310,11 +310,11 @@ const UNAPPLIED = [
   { name: 'another state_reason', args: ['close-duplicate', '5', '3'], route: patched('completed') },
 ];
 
-describe('issue:leerpunt PATCH answer', () => {
+describe('issue:lesson PATCH answer', () => {
   test.each(UNAPPLIED)('issue-leerpunt/AC-7: $name is exit 2, not a success line', ({ args, route }) => {
     const fixture = lessonFixture();
     fixture.routes[PATCH] = route;
-    const stderr = 'issue:leerpunt: failed (Error)\n';
+    const stderr = 'issue:lesson: failed (Error)\n';
     expect(runLesson(fixture, args)).toStrictEqual({ status: 2, stdout: '', stderr });
   });
 
@@ -329,10 +329,10 @@ describe('issue:leerpunt PATCH answer', () => {
 });
 
 const USAGE =
-  'issue:leerpunt: usage: pnpm issue:lesson create <title-file> <body-file> | comment <nr> <body-file> | ' +
+  'issue:lesson: usage: pnpm issue:lesson create <title-file> <body-file> | comment <nr> <body-file> | ' +
   'update <nr> <title-file> <body-file> | close-duplicate <nr> <nr> | close-resolved <nr> <reference>';
 
-describe('issue:leerpunt usage and file rules', () => {
+describe('issue:lesson usage and file rules', () => {
   test.each([
     [[]],
     [['reopen', '5']],
@@ -351,7 +351,7 @@ describe('issue:leerpunt usage and file rules', () => {
   test('issue-leerpunt/AC-7: a file that breaks a file rule: the file-rule line and no call', () => {
     const fixture = lessonFixture();
     write(fixture.root, 'secret.txt', 'x\n');
-    const line = 'issue:leerpunt: secret.txt is not allowed (a secret by its name)';
+    const line = 'issue:lesson: secret.txt is not allowed (a secret by its name)';
     expect(runLesson(fixture, ['comment', '5', 'secret.txt'])).toStrictEqual(refused(line));
     expect(ghCalls(fixture)).toStrictEqual([]);
   });
@@ -366,11 +366,11 @@ const ERRORS = [
   { args: ['close-resolved', '5', '#12'], key: PULL, label: 'GET repos/{repo}/pulls/{n}', status: 500 },
 ];
 
-describe('issue:leerpunt on a GitHub error', () => {
+describe('issue:lesson on a GitHub error', () => {
   test.each(ERRORS)('issue-leerpunt/AC-7: HTTP $status on $label is exit 2', ({ args, key, label, status }) => {
     const fixture = lessonFixture();
     fixture.routes[key] = { status, body: { message: 'SECRET-MESSAGE' } };
-    const stderr = `issue:leerpunt: GitHub ${String(status)} on ${label}\n`;
+    const stderr = `issue:lesson: GitHub ${String(status)} on ${label}\n`;
     expect(runLesson(fixture, args)).toStrictEqual({ status: 2, stdout: '', stderr });
     expect(calls(fixture).at(-1)).toBe(key);
   });
@@ -380,7 +380,7 @@ describe('issue:leerpunt on a GitHub error', () => {
     fixture.routes[CREATE] = { raw: '<html>SECRET\n\n</html>' };
     const result = runLesson(fixture, CREATE_ARGS);
     expect({ status: result.status, stdout: result.stdout }).toStrictEqual({ status: 2, stdout: '' });
-    expect(result.stderr).toMatch(/^issue:leerpunt: failed \(\w+\)\n$/);
+    expect(result.stderr).toMatch(/^issue:lesson: failed \(\w+\)\n$/);
     expectAbsent(result.stderr, /SECRET/, { recognizes: ['<html>SECRET'] });
   });
 });
@@ -404,7 +404,7 @@ function outsideImports(entry: string): string[] {
   return bad;
 }
 
-describe('issue:leerpunt imports and script line', () => {
+describe('issue:lesson imports and script line', () => {
   test('issue-leerpunt/AC-7: issue-lesson.mjs reaches only node: modules, scripts/ and rails/', () => {
     expect(existsSync('scripts/kit/issue-lesson.mjs')).toBe(true);
     expect(outsideImports('scripts/kit/issue-lesson.mjs')).toStrictEqual([]);
@@ -418,7 +418,7 @@ describe('issue:leerpunt imports and script line', () => {
   });
 });
 
-const NOT_THE_FORM = 'issue:leerpunt: not the lesson form: ';
+const NOT_THE_FORM = 'issue:lesson: not the lesson form: ';
 const BAD_TITLE = 'title must start with "Lesson: "';
 const REQUIRED = ['Kind', 'Source', 'Cost', 'Generic reproduction', 'Proposed place', 'Template SHA of the app'];
 const UPDATE_ARGS = ['update', '5', 'title.txt', 'body.txt'];
@@ -456,7 +456,7 @@ function expectRefused(args: readonly string[], input: Parameters<typeof runForm
   expect(ghCalls(fixture)).toStrictEqual([]);
 }
 
-describe('issue:leerpunt lesson form: accepted', () => {
+describe('issue:lesson lesson form: accepted', () => {
   test.each([
     { case: 'a full English body', args: CREATE_ARGS, input: {} },
     {
@@ -484,7 +484,7 @@ describe('issue:leerpunt lesson form: accepted', () => {
   });
 });
 
-describe('issue:leerpunt lesson form: refused before any GitHub call', () => {
+describe('issue:lesson lesson form: refused before any GitHub call', () => {
   test.each(REQUIRED.flatMap((heading) => [CREATE_ARGS, UPDATE_ARGS].map((args) => ({ heading, args }))))(
     'issue-leerpunt/AC-11: $args.0 without the heading $heading',
     ({ heading, args }) => {
@@ -565,7 +565,7 @@ describe('issue:leerpunt lesson form: refused before any GitHub call', () => {
 
   test('issue-leerpunt/AC-11: without lesson.yml on the trusted base create is refused', () => {
     const { fixture, result } = runForm(CREATE_ARGS, { form: false });
-    expect(result).toStrictEqual(refused(`issue:leerpunt: ${FORM} is not on main`));
+    expect(result).toStrictEqual(refused(`issue:lesson: ${FORM} is not on main`));
     expect(ghCalls(fixture)).toStrictEqual([]);
   });
 

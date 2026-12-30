@@ -161,7 +161,7 @@ describe('rolhek-aanvalscorpus/AC-2 forms: a refusal stands, whatever surrounds 
   });
 
   // Every uncertain cd can double the possible directories; above 32 the directory is unknown (`uniqueDirs` in
-  // rolhek.mjs).
+  // role-gate.mjs).
   test('rolhek-aanvalscorpus/AC-2 above 32 possible directories the directory is unknown and the self-loading check refuses', () => {
     const cds = (n: number): string => Array.from({ length: n }, (_, i) => `cd m${String(i)}; `).join('');
     // Five cds: exactly 32 directories, still known; six: 64, unknown.

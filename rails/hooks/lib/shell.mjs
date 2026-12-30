@@ -408,7 +408,7 @@ function validClass(parts, negation) {
  * there is no closing `]`: then the `[` is literal (`g[!]`, `[^]h`). After `[` a `!` or `^` (negation) may stand; a `]`
  * right after it belongs to the class. The content is read as atoms (`classPiece`): literal characters, `\x`,
  * `[:naam:]`, `[=x=]` and `[.x.]` (spec rolhek-vooraf AC-3 and AC-2 (c), lessons #618 and #622). Used by
- * `globTextRegex`, and through that function by `globForGh` (rolhek.mjs) and `pieceRegex` (self-loading.mjs).
+ * `globTextRegex`, and through that function by `globForGh` (role-gate.mjs) and `pieceRegex` (self-loading.mjs).
  * @param {string} text @param {number} index
  * @returns {{ regex: string, end: number } | null} `end`: the index of the closing `]`
  */

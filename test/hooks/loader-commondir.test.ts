@@ -18,11 +18,11 @@ import { GIT_ENV } from '../support/git-env.ts';
 
 // ADR 0083 point 1 (lesson #553), rolhek-vooraf/AC-5: a planted `.git/commondir` (in the main checkout it does not
 // exist, the sandbox then masks the path with /dev/null) breaks every git call. The loader checks that before its
-// first git call: it renames the path to `commondir.geplant-<tijd>`, calls no git and reports or blocks per event.
+// first git call: it renames the path to `commondir.planted-<tijd>`, calls no git and reports or blocks per event.
 // A fake `git` at the front of PATH proves "no git call": it writes a marker file and returns exit 0.
 const STUB_SOURCE = path.join(process.cwd(), '.claude/hooks');
-const STUBS = ['rolhek', 'effect', 'werkstraat', 'meting', 'melding', 'statusregel', 'laden'];
-const PLANTED = /^commondir\.geplant-\d+$/;
+const STUBS = ['role-gate', 'effect', 'workflow', 'metrics', 'notification', 'status-line', 'loader'];
+const PLANTED = /^commondir\.planted-\d+$/;
 const IS_ROOT = process.getuid?.() === 0;
 const dirs: string[] = [];
 const repaired: string[] = [];
@@ -115,22 +115,15 @@ afterEach(() => {
 
 type Kind = 'blokkeert' | 'meldt' | 'zwijgt';
 const EVENTS: { name: string; args: string[]; kind: Kind }[] = [
-  { name: 'rolhek', args: [], kind: 'blokkeert' },
-  { name: 'rolhek', args: ['arbitrary'], kind: 'blokkeert' },
-  { name: 'effect', args: ['pre'], kind: 'blokkeert' },
-  { name: 'effect', args: ['post'], kind: 'blokkeert' },
-  { name: 'effect', args: ['edit-post'], kind: 'blokkeert' },
-  { name: 'effect', args: ['stop'], kind: 'blokkeert' },
-  { name: 'effect', args: ['subagent-stop'], kind: 'blokkeert' },
-  { name: 'werkstraat', args: ['post-edit'], kind: 'blokkeert' },
-  { name: 'werkstraat', args: ['stop'], kind: 'blokkeert' },
-  { name: 'werkstraat', args: ['subagent-stop'], kind: 'blokkeert' },
-  { name: 'werkstraat', args: ['session-start'], kind: 'meldt' },
-  { name: 'melding', args: [], kind: 'meldt' },
-  { name: 'effect', args: ['subagent-start'], kind: 'meldt' },
-  { name: 'effect', args: ['post-failure'], kind: 'meldt' },
-  { name: 'meting', args: [], kind: 'zwijgt' },
-  { name: 'statusregel', args: [], kind: 'zwijgt' },
+  { name: 'role-gate', args: [], kind: 'blokkeert' },
+  { name: 'role-gate', args: ['arbitrary'], kind: 'blokkeert' },
+  { name: 'workflow', args: ['post-edit'], kind: 'blokkeert' },
+  { name: 'workflow', args: ['stop'], kind: 'blokkeert' },
+  { name: 'workflow', args: ['subagent-stop'], kind: 'blokkeert' },
+  { name: 'workflow', args: ['session-start'], kind: 'meldt' },
+  { name: 'notification', args: [], kind: 'meldt' },
+  { name: 'metrics', args: [], kind: 'zwijgt' },
+  { name: 'status-line', args: [], kind: 'zwijgt' },
 ];
 
 /** Checks the outcome of one event on a planted commondir that could be renamed. */
@@ -161,7 +154,7 @@ describe('rolhek-vooraf/AC-5: laden: a planted .git/commondir is renamed, withou
   });
 
   test('symlink as .git/commondir fails closed (rolhek and session-start)', () => {
-    for (const { name, args, kind } of EVENTS.filter((e) => e.name === 'rolhek' || e.args[0] === 'session-start')) {
+    for (const { name, args, kind } of EVENTS.filter((e) => e.name === 'role-gate' || e.args[0] === 'session-start')) {
       const root = newRepo();
       writeFileSync(path.join(root, 'target'), 'x\n');
       symlinkSync(path.join(root, 'target'), path.join(gitDir(root), 'commondir'));
@@ -171,7 +164,7 @@ describe('rolhek-vooraf/AC-5: laden: a planted .git/commondir is renamed, withou
   });
 
   test('directory as .git/commondir fails closed (rolhek and session-start)', () => {
-    for (const { name, args, kind } of EVENTS.filter((e) => e.name === 'rolhek' || e.args[0] === 'session-start')) {
+    for (const { name, args, kind } of EVENTS.filter((e) => e.name === 'role-gate' || e.args[0] === 'session-start')) {
       const root = newRepo();
       mkdirSync(path.join(gitDir(root), 'commondir'));
 
@@ -180,7 +173,7 @@ describe('rolhek-vooraf/AC-5: laden: a planted .git/commondir is renamed, withou
   });
 
   test.skipIf(IS_ROOT)('unreadable file (chmod 000) fails closed (rolhek and session-start)', () => {
-    for (const { name, args, kind } of EVENTS.filter((e) => e.name === 'rolhek' || e.args[0] === 'session-start')) {
+    for (const { name, args, kind } of EVENTS.filter((e) => e.name === 'role-gate' || e.args[0] === 'session-start')) {
       const root = newRepo();
       plant(root);
       chmodSync(path.join(gitDir(root), 'commondir'), 0o000);
@@ -195,7 +188,7 @@ describe('rolhek-vooraf/AC-5: laden: a planted .git/commondir is renamed, withou
     repaired.push(gitDir(root));
     chmodSync(gitDir(root), 0o555);
 
-    const outcome = run(root, 'rolhek');
+    const outcome = run(root, 'role-gate');
     chmodSync(gitDir(root), 0o755);
 
     expect(outcome.status).toBe(2);
@@ -211,7 +204,7 @@ describe('rolhek-vooraf/AC-5: laden: a planted .git/commondir is renamed, withou
     repaired.push(gitDir(root));
     chmodSync(gitDir(root), 0o555);
 
-    const outcome = run(root, 'werkstraat', ['session-start']);
+    const outcome = run(root, 'workflow', ['session-start']);
     chmodSync(gitDir(root), 0o755);
 
     expect([outcome.status, existsSync(outcome.marker)]).toStrictEqual([0, false]);
@@ -224,7 +217,7 @@ describe('rolhek-vooraf/AC-5: laden: a planted .git/commondir is renamed, withou
     repaired.push(gitDir(root));
     chmodSync(gitDir(root), 0o000);
 
-    const outcome = run(root, 'rolhek');
+    const outcome = run(root, 'role-gate');
     chmodSync(gitDir(root), 0o755);
 
     expect(outcome.status).toBe(2);
@@ -237,7 +230,7 @@ describe('rolhek-vooraf/AC-5: laden: a planted .git/commondir is renamed, withou
     copyStubs(root);
     setAnchor(root);
 
-    const outcome = run(root, 'rolhek');
+    const outcome = run(root, 'role-gate');
 
     expect(existsSync(path.join(root, '.git'))).toBe(false);
     expect(existsSync(outcome.marker)).toBe(true);
@@ -255,7 +248,7 @@ describe('rolhek-vooraf/AC-5: laden: a planted .git/commondir is renamed, withou
     setAnchor(wt);
 
     expect(lstatSync(path.join(wt, '.git')).isFile()).toBe(true);
-    const outcome = run(wt, 'rolhek');
+    const outcome = run(wt, 'role-gate');
 
     expect(existsSync(outcome.marker)).toBe(true);
     expect(planted(main)).toStrictEqual([]);

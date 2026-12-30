@@ -48,7 +48,7 @@ describe('docs-lane/AC-2: one other path makes the lane full', () => {
     'test/docs/readme.md',
     'src/docs/a.md',
     'docsx/a.md',
-    'docs/ontwerp/tokens.json',
+    'docs/design/tokens.json',
     'docs/a.mdx',
     'docs/a.md.sh',
     '.kit/other.json',

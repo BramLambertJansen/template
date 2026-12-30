@@ -220,17 +220,17 @@ describe('the real repo', () => {
     assemble(target, { repo: REAL_REPO, trial: true });
 
     const kitOnly: [string, RegExp, [string, ...string[]]][] = [
-      ['--van-pr', /--van-pr|--from-pr/, ['--van-pr', '--from-pr']],
-      ['snapshot-van-ci', /snapshot-van-ci/, ['snapshot-from-ci.mjs']],
-      ['agent-doorloop', /agent-doorloop/, ['docs/operations/agent-walkthrough.md']],
+      ['--from-pr', /--from-pr|--van-pr/, ['--from-pr', '--van-pr']],
+      ['snapshot-from-ci', /snapshot-(from|van)-ci/, ['snapshot-from-ci.mjs']],
+      ['agent-walkthrough', /agent-(walkthrough|doorloop)/, ['docs/operations/agent-walkthrough.md']],
       ['a template ADR number', /\bADR \d{4}\b/, ['ADR 0042', '(ADR 0104)']],
       ['the ratchet', /ratchet/i, ['pnpm ratchet']],
       ['the Dutch golden-path heading', /Padparameters/, ['"Padparameters en foutvolgorde"']],
       ['a kit spec name', /\(spec [a-z-]+/, ['(spec spec-koppen)']],
       ['framework §', /framework\s§/, ['framework §6']],
-      ['docs/new-app.md', /nieuwe-app/, ['(docs/new-app.md, error table)']],
+      ['docs/new-app.md', /nieuwe-app|new-app/, ['(docs/new-app.md, error table)']],
       ['check-docs', /check-docs/, ['`check-docs` checks the']],
-      ['facts.mjs', /feiten/, ['node scripts/kit/facts.mjs componenten']],
+      ['facts.mjs', /feiten|facts\.mjs/, ['node scripts/kit/facts.mjs components']],
       ['the table-pattern review', /table-pattern review/, ['(table-pattern review, B2)']],
       ['Wat standhoudt', /Wat standhoudt/, ['rows under `Wat standhoudt` and']],
       ['a lesson number', /lesson #\d+/, ['(lesson #810)']],

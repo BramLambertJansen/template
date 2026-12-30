@@ -511,7 +511,7 @@ export function createSecurityFixtures(
     const existing = named.get(key);
     if (existing !== undefined) return existing;
     const kind = source.mfaRoles.includes(role) ? `${role}Mfa` : role;
-    const fresh = name === 'A' ? actor(kind, 'lezen') : make(kind);
+    const fresh = name === 'A' ? actor(kind, 'read') : make(kind);
     named.set(key, fresh);
     return fresh;
   }

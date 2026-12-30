@@ -106,7 +106,7 @@ function fixture() {
 }
 
 function entry(input: string, cwd: string, bin: string) {
-  const result = spawnSync(process.execPath, [path.join(root, 'rails/hooks/statusregel.mjs')], {
+  const result = spawnSync(process.execPath, [path.join(root, 'rails/hooks/status-line.mjs')], {
     cwd,
     input,
     encoding: 'utf8',
@@ -116,7 +116,7 @@ function entry(input: string, cwd: string, bin: string) {
   return { status: result.status, stdout: result.stdout };
 }
 
-describe('entry rails/hooks/statusregel.mjs', () => {
+describe('entry rails/hooks/status-line.mjs', () => {
   test('one line with branch, changes, stack status and model; no fetch', () => {
     const { repo, bin, log } = fixture();
     const result = entry(JSON.stringify({ cwd: repo, model: { display_name: 'Opus' } }), repo, bin);
@@ -160,7 +160,7 @@ function payload(cwd: string, contextWindow: string) {
   return `{"cwd":${JSON.stringify(cwd)},"model":{"display_name":"Opus"},"context_window":${contextWindow}}`;
 }
 
-describe('entry rails/hooks/statusregel.mjs: share of context in use', () => {
+describe('entry rails/hooks/status-line.mjs: share of context in use', () => {
   test('handoff/AC-13: a used_percentage of 42 in the payload is on the line', () => {
     const { repo, bin } = fixture();
 

@@ -42,7 +42,7 @@ export function cli(f: Fixture, args: string[], storage = f.storage) {
 }
 
 export function send(f: Fixture, event: Record<string, unknown>) {
-  const result = spawnSync(process.execPath, [path.join(root, 'rails/hooks/meting.mjs')], {
+  const result = spawnSync(process.execPath, [path.join(root, 'rails/hooks/metrics.mjs')], {
     input: JSON.stringify({ session_id: 'sessie', cwd: f.cwd, ...event }),
     env: envWith(process.env, { METING_DIR: f.storage, METING_GH: undefined, METING_GH_TIMEOUT_MS: undefined }), // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
     encoding: 'utf8',

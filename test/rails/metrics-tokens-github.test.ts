@@ -8,7 +8,7 @@ import { main } from '../../scripts/kit/metrics-tokens.mjs';
 // attempts per run (main session and subagents together), and the refusals and repeats of git forms.
 
 const REFUSAL =
-  'PreToolUse:Bash hook error: [node "$CLAUDE_PROJECT_DIR"/.claude/hooks/rolhek.mjs]: rolhek: not allowed';
+  'PreToolUse:Bash hook error: [node "$CLAUDE_PROJECT_DIR"/.claude/hooks/role-gate.mjs]: role gate: not allowed';
 
 type Call = { id: string; command?: string; tool?: string; result?: string; error?: boolean; at?: string };
 
@@ -94,7 +94,7 @@ test('github-route/AC-19: a refused call counts once, a repeat after a failure c
       { id: 'c', command: 'gh api user', result: 'Exit code 1\nHTTP 502', error: true },
       { id: 'd', command: 'gh api user' },
       { id: 'e', command: 'gh api user' },
-      { id: 'f', command: 'gh api other', result: 'rolhek: only printed by a successful read' },
+      { id: 'f', command: 'gh api other', result: 'role gate: only printed by a successful read' },
     ]),
   });
 
@@ -106,7 +106,7 @@ test('github-route/AC-19: more than three refusals or retries prints the safety 
   const dir = transcripts({
     's1.jsonl': lines([
       { id: 'a', command: 'gh pr view 1', result: REFUSAL, error: true },
-      { id: 'b', command: 'gh pr list', result: 'rolhek: refused', error: true },
+      { id: 'b', command: 'gh pr list', result: 'role gate: refused', error: true },
       { id: 'c', command: 'gh api user', result: 'Exit code 1', error: true },
       { id: 'd', command: 'gh api user', result: 'Exit code 1', error: true },
     ]),

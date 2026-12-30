@@ -23,10 +23,10 @@ afterEach(cleanUp);
 
 const Result = z.object({
   schema: z.literal(1),
-  tijd: z.string(),
+  time: z.string(),
   head: z.string().nullable(),
-  uitslag: z.enum(['ok', 'fout']),
-  stappen: z.array(z.unknown()),
+  result: z.enum(['ok', 'error']),
+  steps: z.array(z.unknown()),
 });
 
 function stub(root: string, name: string, body: string): void {
@@ -112,9 +112,9 @@ describe('nieuwe-app-script/AC-13: doctor checks the port consistency and writes
       expect(r.status, r.stdout).toBe(1);
       expect(r.stdout).toContain('✗ .env.local: port in DATABASE_URL does not match PG_PORT');
       expect(r.stdout).toContain(
-        "→ node scripts/kit/new-app.mjs poorten; change .env.local only with the owner's approval",
+        "→ node scripts/kit/new-app.mjs ports; change .env.local only with the owner's approval",
       );
-      expect(readResult(root, name).uitslag).toBe('fout');
+      expect(readResult(root, name).result).toBe('error');
       for (const secret of ['api_user:api_user', 'local-demo-secret'])
         expect(`${r.stdout}${r.stderr}`, 'only ports, never values').not.toContain(secret);
     },
@@ -130,10 +130,10 @@ describe('nieuwe-app-script/AC-13: doctor checks the port consistency and writes
       writeEnvLocal(root, envLocalFor(PLUS_TEN));
       const r = run(root, args, options);
       expect(r.status, r.stdout).toBe(0);
-      const uitslag = readResult(root, name);
-      expect(uitslag.uitslag).toBe('ok');
-      expect(uitslag.head).toBe(git(root, 'rev-parse', 'HEAD'));
-      expect(Date.parse(uitslag.tijd)).not.toBeNaN();
+      const result = readResult(root, name);
+      expect(result.result).toBe('ok');
+      expect(result.head).toBe(git(root, 'rev-parse', 'HEAD'));
+      expect(Date.parse(result.time)).not.toBeNaN();
     },
   );
 
@@ -142,7 +142,7 @@ describe('nieuwe-app-script/AC-13: doctor checks the port consistency and writes
     const r = run(root, ['--machine']);
     expect(r.status, r.stdout).toBe(0);
     expect(r.stdout).not.toContain('.env.local');
-    expect(readResult(root, 'doctor-machine.json').uitslag).toBe('ok');
+    expect(readResult(root, 'doctor-machine.json').result).toBe('ok');
   });
 
   test('nieuwe-app-script/AC-13 the port check also names APP_ORIGIN when the web port does not match', () => {
@@ -164,7 +164,7 @@ describe('nieuwe-app-script/AC-13: doctor checks the port consistency and writes
     expect(readFileSync(file, 'utf8')).toBe('{"old":true}');
   });
 
-  test('nieuwe-app-script/AC-13 a doctor that aborts before the count sets an old ok file to fout with a new time', () => {
+  test('nieuwe-app-script/AC-13 a doctor that aborts before the count sets an old ok file to error with a new time', () => {
     const root = fixture();
     const file = path.join(root, '.template', 'doctor-full.json');
     const oldTime = '2020-01-01T00:00:00.000Z';
@@ -172,39 +172,39 @@ describe('nieuwe-app-script/AC-13: doctor checks the port consistency and writes
       file,
       JSON.stringify({
         schema: 1,
-        commando: 'doctor-full',
-        tijd: oldTime,
+        command: 'doctor-full',
+        time: oldTime,
         head: null,
         dryRun: false,
-        uitslag: 'ok',
-        stappen: [],
+        result: 'ok',
+        steps: [],
       }),
     );
     const r = run(root, [], { stack: true, watches: 'abc' });
     expect(r.status, 'the doctor aborted').not.toBe(0);
     expect(r.stdout, 'the doctor aborted before the count').not.toContain('problem(s)');
-    const uitslag = readResult(root, 'doctor-full.json');
-    expect(uitslag.uitslag).toBe('fout');
-    expect(Date.parse(uitslag.tijd)).toBeGreaterThan(Date.parse(oldTime));
+    const result = readResult(root, 'doctor-full.json');
+    expect(result.result).toBe('error');
+    expect(Date.parse(result.time)).toBeGreaterThan(Date.parse(oldTime));
   });
 
-  test('nieuwe-app-script/AC-13 an abort in --machine also leaves doctor-machine.json at fout', () => {
+  test('nieuwe-app-script/AC-13 an abort in --machine also leaves doctor-machine.json at error', () => {
     const root = fixture();
     writeFileSync(
       path.join(root, '.template', 'doctor-machine.json'),
       JSON.stringify({
         schema: 1,
-        commando: 'doctor-machine',
-        tijd: '2020-01-01T00:00:00.000Z',
+        command: 'doctor-machine',
+        time: '2020-01-01T00:00:00.000Z',
         head: null,
         dryRun: false,
-        uitslag: 'ok',
-        stappen: [],
+        result: 'ok',
+        steps: [],
       }),
     );
     const r = run(root, ['--machine'], { watches: 'abc' });
     expect(r.status).not.toBe(0);
-    expect(readResult(root, 'doctor-machine.json').uitslag).toBe('fout');
+    expect(readResult(root, 'doctor-machine.json').result).toBe('error');
   });
 
   test.each([
@@ -222,13 +222,13 @@ describe('nieuwe-app-script/AC-13: doctor checks the port consistency and writes
       options: { watches: 'abc' },
     },
   ])(
-    'nieuwe-app-script/AC-13 $name has the same shape as the other results: gegevens is an empty object',
+    'nieuwe-app-script/AC-13 $name has the same shape as the other results: data is an empty object',
     ({ args, file, options }) => {
       const root = fixture();
       run(root, args, options);
-      const raw = z.object({ gegevens: z.record(z.string(), z.unknown()) });
+      const raw = z.object({ data: z.record(z.string(), z.unknown()) });
       const out = raw.parse(JSON.parse(readFileSync(path.join(root, '.template', file), 'utf8')));
-      expect(out.gegevens).toStrictEqual({});
+      expect(out.data).toStrictEqual({});
     },
   );
 });

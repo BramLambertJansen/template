@@ -7,7 +7,7 @@ import { APP_PAYMENTS, loadLoadConfig, loadCombined } from '../rails/app-path-ta
 import { object } from '../rails/path-table-kit.ts';
 import { MAINTENANCE_LINE, run, gatesText, git, copyKit, newDir, write } from './app-path-table-fixture.ts';
 
-// app-padtabel/AC-12: an app starts with its own gates.json (`goedkeurders` changed, `onderhoud` gone) and has its own
+// app-padtabel/AC-12: an app starts with its own gates.json (`goedkeurders` changed, `maintenance` gone) and has its own
 // `.claude/gates.app.json`. The template adds a row to `.claude/gates.json` and the app runs `git merge template/main`:
 // no conflict in gates.json, both rows apply.
 // CODEOWNERS can conflict; the repair is generating it again (docs/new-app.md).
@@ -85,7 +85,7 @@ describe('app-padtabel/AC-12 a template update in an app with an app file', () =
     // The template row has come in and the changes of the app have stayed.
     expect(gates).toContain(TEMPLATE_ROW);
     expect(gates).toContain(`"goedkeurders": ["${APP_OWNER}"]`);
-    expect(gates).not.toContain('"onderhoud"');
+    expect(gates).not.toContain('"maintenance"');
     expect(read(app, '.claude/gates.app.json')).toContain('payments/**');
   });
 
@@ -114,7 +114,7 @@ describe('app-padtabel/AC-12 a template update in an app with an app file', () =
   test('app-padtabel/AC-12: the repair is generating CODEOWNERS again: the CLI gives the derivation from both files', () => {
     const { app } = build();
 
-    const out = run(app, [process.execPath, 'scripts/kit/codeowners.mjs', '--schrijf']);
+    const out = run(app, [process.execPath, 'scripts/kit/codeowners.mjs', '--write']);
 
     expect(out.status).toBe(0);
     const expected = codeowners(read(app, '.claude/gates.json'), read(app, '.claude/gates.app.json'), APP_OWNER);

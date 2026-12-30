@@ -38,8 +38,8 @@ import { GIT_ENV } from '../support/git-env.ts';
 //   - reads `process.version` (at the moment of the call, not when the module loads) for the Node check.
 //   - starts commands via the PATH of `deps.env` (pnpm, git, bash); pnpm with cwd = deps.env.HOME.
 //   - stdout is one line (ending in \n) or absent/empty; exit is always 0.
-//   - log file: `<env.HOME>/.cache/werkstraat/toolchain-herstel.log` (stdout+stderr of the script).
-//   rails/hooks/werkstraat.mjs: subcommand `toolchain-herstel` (runs toolchainRepair with deps.root = project root,
+//   - log file: `<env.HOME>/.cache/workflow/toolchain-repair.log` (stdout+stderr of the script).
+//   rails/hooks/workflow.mjs: subcommand `toolchain-repair` (runs toolchainRepair with deps.root = project root,
 //   deps.env = process.env); on an unexpected error it writes `✗ toolchain-herstel failed: <melding> (report this; the session starts as usual)`
 //   to stdout and ends with exit 0.
 const REPO = path.join(import.meta.dirname, '../..');
@@ -195,7 +195,7 @@ function makeWorktree(o: Options = {}): Worktree {
     CLAUDE_CODE_REMOTE: 'true',
     ...GIT_ENV,
   };
-  return { root, home, log, anchor, env, logFile: path.join(home, '.cache/werkstraat/toolchain-herstel.log') };
+  return { root, home, log, anchor, env, logFile: path.join(home, '.cache/workflow/toolchain-repair.log') };
 }
 
 /** The calls the stubs recorded: `{ naam, args, cwd }`. */
@@ -364,12 +364,12 @@ function specifiers(source: string): string[] {
   return found;
 }
 
-describe('cloud-toolchain-zelfherstel/AC-4 import tree of rails/hooks/werkstraat.mjs', () => {
+describe('cloud-toolchain-zelfherstel/AC-4 import tree of rails/hooks/workflow.mjs', () => {
   test('cloud-toolchain-zelfherstel/AC-4 every module imports only node: modules and modules under rails/hooks/', () => {
     const hooks = path.join(REPO, 'rails/hooks');
     const visited = new Set<string>();
     const violations: string[] = [];
-    const wait = [path.join(hooks, 'werkstraat.mjs')];
+    const wait = [path.join(hooks, 'workflow.mjs')];
     for (let file = wait.pop(); file !== undefined; file = wait.pop()) {
       if (visited.has(file)) continue;
       visited.add(file);
@@ -904,10 +904,10 @@ describe('cloud-toolchain-zelfherstel/AC-9 settings and deadline', () => {
     });
   }
 
-  test('cloud-toolchain-zelfherstel/AC-9 an entry with matcher startup, timeout 600 and the toolchain-herstel command', () => {
+  test('cloud-toolchain-zelfherstel/AC-9 an entry with matcher startup, timeout 600 and the toolchain-repair command', () => {
     expect(sessionStart()).toContainEqual({
       matcher: 'startup',
-      command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/werkstraat.mjs" toolchain-herstel',
+      command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/workflow.mjs" toolchain-repair',
       timeout: 600,
     });
   });
@@ -915,7 +915,7 @@ describe('cloud-toolchain-zelfherstel/AC-9 settings and deadline', () => {
   test('cloud-toolchain-zelfherstel/AC-9 the entry for session-start is unchanged', () => {
     expect(sessionStart()).toContainEqual({
       matcher: 'startup|resume|clear|compact|fork',
-      command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/werkstraat.mjs" session-start',
+      command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/workflow.mjs" session-start',
       timeout: 30,
     });
   });
@@ -933,7 +933,7 @@ describe('cloud-toolchain-zelfherstel/AC-13 unexpected error in the hook', () =>
     const cwd = tmp('th-entry-');
     const environment: Record<string, string | undefined> = { ...process.env, ...env, HOME: cwd };
     if (!('CLAUDE_CODE_REMOTE' in env)) delete environment['CLAUDE_CODE_REMOTE'];
-    return spawnSync(process.execPath, [path.join(REPO, 'rails/hooks/werkstraat.mjs'), 'toolchain-herstel'], {
+    return spawnSync(process.execPath, [path.join(REPO, 'rails/hooks/workflow.mjs'), 'toolchain-repair'], {
       cwd,
       input,
       encoding: 'utf8',

@@ -26,7 +26,7 @@ function repo(setup: Setup): string {
     voorReview: setup.voorReview,
     jsonGates: { 'package.json': ['scripts'] },
     ...(setup.altijdVragen === undefined ? {} : { altijdVragen: setup.altijdVragen }),
-    ...('onderhoud' in setup ? { onderhoud: setup.onderhoud } : {}),
+    ...('onderhoud' in setup ? { maintenance: setup.onderhoud } : {}),
   };
   const files: Record<string, string> = {
     'package.json': JSON.stringify({ scripts: {} }),
@@ -147,13 +147,13 @@ test('B4: onderhoud with exactly { repository: "<owner>/<repo>" } is valid, also
     onderhoud: { repository: 'BramLambertJansen/template' },
   });
 
-  expect(names(await messages(root), /onderhoud/i)).toStrictEqual([]);
+  expect(names(await messages(root), /maintenance|onderhoud/i)).toStrictEqual([]);
 });
 
 test('B4: without onderhoud there is no report about onderhoud', async () => {
   const root = repo({ gates: GATES, voorReview: ['scripts/**'], ask: ['Edit(scripts/**)'] });
 
-  expect(names(await messages(root), /onderhoud/i)).toStrictEqual([]);
+  expect(names(await messages(root), /maintenance|onderhoud/i)).toStrictEqual([]);
 });
 
 test.each([
@@ -170,7 +170,7 @@ test.each([
 ])('B4: onderhoud as $name is a report', async ({ onderhoud }) => {
   const root = repo({ gates: GATES, voorReview: ['scripts/**'], ask: ['Edit(scripts/**)'], onderhoud });
 
-  expect(names(await messages(root), /onderhoud/i)).not.toStrictEqual([]);
+  expect(names(await messages(root), /maintenance|onderhoud/i)).not.toStrictEqual([]);
 });
 
 // ---------- the real repo ----------
@@ -196,7 +196,7 @@ function read(file: string): Record<string, unknown> {
 test('B4: onderhoud belongs to the template, not to a renamed app', () => {
   const expected =
     read('package.json')['name'] === 'app-template' ? { repository: 'BramLambertJansen/template' } : undefined;
-  expect(read('.claude/gates.json')['onderhoud']).toStrictEqual(expected);
+  expect(read('.claude/gates.json')['maintenance']).toStrictEqual(expected);
 });
 
 // The real lists are derived from the path table (ADR 0079); the expected lists are unchanged.

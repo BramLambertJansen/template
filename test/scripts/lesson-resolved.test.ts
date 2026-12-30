@@ -46,7 +46,7 @@ function prs(table: Record<number, unknown>) {
 }
 
 // CHANGED (leerlus-bewijs/AC-22, ADR 0101 Revised 2026-11-24): an opgelost comment counts only from an id in
-// leerpunt.accounts, no longer on author_association; comments get an id and the source gets the list.
+// lesson.accounts, no longer on author_association; comments get an id and the source gets the list.
 const ID_PRIVATE = 282014853;
 const ID_WORK = 194213038;
 const ACCOUNTS = [
@@ -236,7 +236,7 @@ describe('leerlus-bewijs/AC-20 label on or off; AC-6 and AC-13 unchanged', () =>
   });
 
   test('leerlus-bewijs/AC-13: a duplicate closing stays duplicaat', async () => {
-    const target = { number: 7, labels: [{ name: 'leerpunt' }] };
+    const target = { number: 7, labels: [{ name: 'lesson' }] };
     const source = { prs: [], reason: 'duplicate', accounts: ACCOUNTS, comments: [comment('duplicaat van #7')] };
     await expect(judgeClosing(NR, source, () => Promise.resolve(target))).resolves.toBe('duplicaat');
   });

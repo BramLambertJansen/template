@@ -126,8 +126,8 @@ describe('leerlus: final step in deliver', () => {
   // CHANGED (spec agent-recepten AC-8, lesson #807): the lesson target is template.repository, as in the role gate.
   // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 and English key words for the app exception.
   // CHANGED (issue-leerpunt/AC-8, R-TEST-02; AC-tekst klopt): the lesson is filed with the kit script, which sets the label; was
-  // `gh issue create` with `--label leerpunt`.
-  test('leerlus/AC-3: the final step names issue:leerpunt create, template.repository and the app exception', () => {
+  // `gh issue create` with `--label lesson`.
+  test('leerlus/AC-3: the final step names issue:lesson create, template.repository and the app exception', () => {
     const step = flat(lessonStep());
     expect(step).toContain('pnpm issue:lesson create <title-file> <body-file>');
     expect(step).toContain('template.repository');
@@ -161,11 +161,11 @@ describe('leerlus: final step in deliver', () => {
 });
 
 describe('leerlus: framework and ST-09 protocol', () => {
-  test('leerlus/AC-9: framework §10 "Template updates to an app" names the label leerpunt with a link to ADR 0059 (english-conversion-rulebook/AC-9)', () => {
+  test('leerlus/AC-9: framework §10 "Template updates to an app" names the label lesson with a link to ADR 0059 (english-conversion-rulebook/AC-9)', () => {
     // GEWIJZIGD (english-conversion-rulebook/AC-9): the §10 heading is translated; was /^### Template-updates naar een app/m
     const text = flat(section(framework, /^### Template updates to an app/m, /^#{2,3} /m));
     expect(text.length).toBeGreaterThan(0);
-    expect(text).toContain('leerpunt');
+    expect(text).toContain('lesson');
     expect(text).toContain(ADR_0059);
   });
 
@@ -178,22 +178,22 @@ describe('leerlus: framework and ST-09 protocol', () => {
       .join('\n');
     // CHANGED (issue-leerpunt, Also affects: R-ROLE-07): was `gh issue create`.
     expect(rows).toContain('pnpm issue:lesson');
-    expect(rows).toContain('leerpunt');
-    expect(rows).toContain('onderhoud.repository');
+    expect(rows).toContain('lesson');
+    expect(rows).toContain('maintenance.repository');
     expect(rows).toContain('writing gh issue');
   });
 
-  test.each(['ST09-08', 'ST09-09', 'ST09-11'])('leerlus/AC-9: the protocol names the label leerpunt at %s', (id) => {
+  test.each(['ST09-08', 'ST09-09', 'ST09-11'])('leerlus/AC-9: the protocol names the label lesson at %s', (id) => {
     // CHANGED (english-conversion-docs/AC-17): the ST09-09 row names the label as "lesson issue" in English prose; the
-    // label `leerpunt` stays in the rows of ST09-08 and ST09-11 (units() drops the backticks).
-    const label = id === 'ST09-09' ? 'lesson issue' : 'leerpunt';
+    // label `lesson` stays in the rows of ST09-08 and ST09-11 (units() drops the backticks).
+    const label = id === 'ST09-09' ? 'lesson issue' : 'lesson';
     expect(units(protocol).some((unit) => unit.includes(id) && unit.includes(label))).toBe(true);
   });
 
-  test('leerlus/AC-9: the protocol links to ADR 0059 and names leerpunt in the final report', () => {
+  test('leerlus/AC-9: the protocol links to ADR 0059 and names lesson in the final report', () => {
     expect(protocol).toContain(`../${ADR_0059}`);
     // CHANGED (english-conversion-docs/AC-17): the heading is English; was /^### 5\. Eindrapport/m.
-    expect(flat(section(protocol, /^### 5\. Final report/m, /^#{2,3} /m))).toContain('leerpunt');
+    expect(flat(section(protocol, /^### 5\. Final report/m, /^#{2,3} /m))).toContain('lesson');
   });
 
   test('leerlus/AC-9: at ST09-09 the evidence is the chain lesson issue → template PR with merge commit', () => {
@@ -210,7 +210,7 @@ describe('leerlus: framework and ST-09 protocol', () => {
     const report = flat(section(protocol, /^### 5\. Final report/m, /^#{2,3} /m));
     // CHANGED (issue-leerpunt/AC-8, R-TEST-02): `gh issue list` is refused; the report uses the query of the baseline count.
     expect(report).toContain('"Baseline count of lessons"');
-    expect(protocol).toContain('issues?state=all&labels=leerpunt');
+    expect(protocol).toContain('issues?state=all&labels=lesson');
     expect(report).toMatch(/total/i);
     expect(report).toMatch(/picked up/i);
     expect(report).toMatch(/repeat/i);

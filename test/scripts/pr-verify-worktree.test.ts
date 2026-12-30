@@ -171,7 +171,7 @@ describe('werkmapNegeer: the list comes from origin/main, never from the worktre
 describe('repo facts: initial list and .gitignore', () => {
   test('.claude/gates.json contains exactly the initial list of ADR 0045 point 23', () => {
     const gates: unknown = JSON.parse(readFileSync(path.join(REPO, '.claude/gates.json'), 'utf8'));
-    const list = typeof gates === 'object' && gates !== null && 'werkmapNegeer' in gates ? gates.werkmapNegeer : null;
+    const list = typeof gates === 'object' && gates !== null && 'worktreeIgnore' in gates ? gates.worktreeIgnore : null;
 
     expect(list).toStrictEqual([
       '.claude/launch.json',

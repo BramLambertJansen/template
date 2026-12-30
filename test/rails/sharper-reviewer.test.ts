@@ -66,7 +66,7 @@ function code(text: string): { spans: string[]; fenced: string[] } {
 /** AC-2: rulebook references and commands in a shared review file. */
 function ownRepoRefs(text: string): string[] {
   const { spans, fenced } = code(text);
-  const refs = [/\bR-[A-Z]+-\d+/g, /feiten\.mjs/g, /\bframework §/gi].flatMap((pattern) =>
+  const refs = [/\bR-[A-Z]+-\d+/g, /facts\.mjs/g, /\bframework §/gi].flatMap((pattern) =>
     [...text.matchAll(pattern)].map(([found]) => found),
   );
   return [...refs, ...[...spans, ...fenced].filter((line) => /^(?:git|gh|pnpm|node)(?:\s|$)/.test(line))];
@@ -234,10 +234,10 @@ describe('sharper reviewer: the agent files', () => {
     const named = [
       '`.claude/review/ux.md`',
       '`docs/ui-kit-basics.md`',
-      '`docs/ontwerp/<bron>.md`',
+      '`docs/design/<source>.md`',
       '`src/web/{features,routes,ui,styles}/`',
       '`src/core/web/ui/`',
-      '`docs/ontwerp/`',
+      '`docs/design/`',
     ];
 
     expect(named.filter((name) => !ux.includes(name))).toStrictEqual([]);

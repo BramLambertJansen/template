@@ -100,7 +100,7 @@ test('UI index shows the tab without source path or import name; both toast exam
   await expect(page).toHaveURL(/q=RouteError/);
   await page.reload();
   await expect(index.getByLabel('Search components')).toHaveValue('RouteError');
-  // designsystem-toolbox/AC-9: source path and import name are only in facts.mjs componenten (ADR 0048).
+  // designsystem-toolbox/AC-9: source path and import name are only in facts.mjs components (ADR 0048).
   const row = index.getByRole('row', { name: /RouteError/ });
   await expect(row).toContainText('Notices and status');
   await expect(row).not.toContainText('src/core/web/ui/route-error.tsx');

@@ -39,7 +39,7 @@ export function adrOverview(list, all, reserved = []) {
   const parent = accepted.length - newest.size;
   return {
     list: list.filter((adr) => newest.has(adr) || (adr.status !== 'geaccepteerd' && !isHistorical(adr.status))),
-    rest: `${String(parent)} older geaccepteerd, ${String(historical)} superseded/withdrawn (feiten adr --alle, also for a valid ADR outside the ten)`,
+    rest: `${String(parent)} older geaccepteerd, ${String(historical)} superseded/withdrawn (feiten adr --all, also for a valid ADR outside the ten)`,
     next,
   };
 }
@@ -62,7 +62,7 @@ export function specsOverview(list, all, map = 'docs/specs/') {
   const telling = [...otherwise].map(([status, count]) => `${String(count)} ${status}`).join(', ');
   return {
     list: list.filter(({ status }) => isOpen(status)),
-    rest: `${telling === '' ? 'no others' : telling} (feiten specs --alle or ${map})`,
+    rest: `${telling === '' ? 'no others' : telling} (feiten specs --all or ${map})`,
   };
 }
 
@@ -125,7 +125,7 @@ export function componentsText(list) {
 }
 
 /**
- * The section `fase`: how the reviewer chooses the phase, and the headings of the DoD (roadmap-removed/AC-1 and AC-2).
+ * The section `phase`: how the reviewer chooses the phase, and the headings of the DoD (roadmap-removed/AC-1 and AC-2).
  * @param {string | null} dod the text of docs/dod.md
  */
 export function phaseOverview(dod) {

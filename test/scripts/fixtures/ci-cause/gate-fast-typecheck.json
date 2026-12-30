@@ -7,7 +7,7 @@
     "<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS40MS40IiwibGFiZWxzIjpbImRlcGVuZGVuY2llcyIsIm1ham9yIl0sInRhcmdldEJyYW5jaCI6Im1haW4iLCJ1cGRhdGVkSW5WZXIiOiI0NS40MS40In0=-->",
     "",
     "2026-12-21T09:11:52.5510144Z ##[endgroup]",
-    "2026-12-21T09:11:52.5795732Z $ node scripts/kit/gate-fast.mjs --deel checks",
+    "2026-12-21T09:11:52.5795732Z $ node scripts/kit/gate-fast.mjs --shard checks",
     "2026-12-21T09:13:12.2815742Z ✗ gate:fast (checks) red: typecheck",
     "2026-12-21T09:13:12.2816088Z ── typecheck ──",
     "2026-12-21T09:13:12.2816298Z $ tsc -b",

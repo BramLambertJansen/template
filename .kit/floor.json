@@ -219,7 +219,7 @@
       {
         "file": "test/rails/eslint-network.test.ts",
         "titles": [
-          "netwerk-en-geheim-rails/AC-13: current zone without a message from rails/netwerk-api or rails/geheim"
+          "netwerk-en-geheim-rails/AC-13: current zone without a message from rails/network-api or rails/secret"
         ]
       }
     ],

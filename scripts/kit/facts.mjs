@@ -1,15 +1,15 @@
 // Live facts (framework §8, ADR 0045): every role starts with these, not with what prose says.
-// Usage: node scripts/kit/facts.mjs [gates|adr|specs|migraties|routes|permissies|foutcodes|koppelingen|componenten|tokens|fase|recepten] [--alle] [--json]
-//        node scripts/kit/facts.mjs hoofdstuk <n>: the text before the first `## ` heading of docs/framework.md plus
+// Usage: node scripts/kit/facts.mjs [gates|adr|specs|migrations|routes|permissions|error-codes|integrations|components|tokens|phase|recipes] [--all] [--json]
+//        node scripts/kit/facts.mjs chapter <n>: the text before the first `## ` heading of docs/framework.md plus
 //        chapter <n> (for 8 also 8a, 8b…; as `pnpm reading-path` counts); unknown: error message and exit 1 (ADR 0065).
-//        node scripts/kit/facts.mjs pad <pad>: write level and decision from the path table, with the globs that give them
-//        (ADR 0079), and who merges (`merge eigenaar` or `merge hoofdsessie`, spec agent-samenvoegen/AC-13).
+//        node scripts/kit/facts.mjs path <pad>: write level and decision from the path table, with the globs that give them
+//        (ADR 0079), and who merges (`merge owner` or `merge main session`, spec agent-samenvoegen/AC-13).
 //        node scripts/kit/facts.mjs route <path>...: the lowest allowed work route of these paths (spec minimum-route).
 //        node scripts/kit/facts.mjs where <word...>: where something is in the code, without a word the areas; the
 //        words stay as typed (spec code-map, code-map.mjs).
 // English sections, `path`, `chapter` and `--all` read as the Dutch ones (english-conversion-expand/AC-19, D2).
 // Without a section everything; every role asks in step 1 of its agent file only for what it needs (.claude/agents/*.md).
-// `specs` and `adr` show a capped list with a count line by default; `--alle` shows everything (meting-stuurt/AC-5).
+// `specs` and `adr` show a capped list with a count line by default; `--all` shows everything (meting-stuurt/AC-5).
 // The sections are in facts-sections.mjs, rendering and filters in facts-text.mjs; this file is only the CLI.
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +30,7 @@ if (process.env['CLAUDECODE'] === '1')
 /**
  * The arguments in their Dutch form (D2, english-conversion-expand/AC-19 and AC-35): `--all` reads as `--alle`, an
  * English section or `path`/`chapter` as the Dutch one, so keys and messages stay Dutch. The argument after `pad` or
- * `hoofdstuk` stays as it is; an unknown word too. `--alle` and `--all` together count as `--alle` given twice (D23); a
+ * `chapter` stays as it is; an unknown word too. `--alle` and `--all` together count as `--alle` given twice (D23); a
  * value flag under both names gives the message and exit 2.
  * @param {readonly string[]} raw @param {typeof import('../../rails/hooks/lib/bilingual.mjs') | null} table
  * @returns {string[]}
@@ -74,7 +74,7 @@ async function chapter(n) {
   const text = book === null || n === undefined ? null : chapterText(book, n);
   if (text === null) {
     console.error(
-      `Unknown chapter: ${n ?? '(none)'}. Usage: node scripts/kit/facts.mjs hoofdstuk <n>, with <n> a \`## <n>.\` heading of docs/framework.md`,
+      `Unknown chapter: ${n ?? '(none)'}. Usage: node scripts/kit/facts.mjs chapter <n>, with <n> a \`## <n>.\` heading of docs/framework.md`,
     );
     process.exit(1);
   }
@@ -87,10 +87,10 @@ if (args[0] === 'hoofdstuk') await chapter(args[1]);
 /** Prints the level of one path from the path table (ADR 0079 point 7, spec padtabel AC-13) and stops. @param {string | undefined} rel */
 async function pathLine(rel) {
   if (rel === undefined || rel === '') {
-    console.error('Usage: node scripts/kit/facts.mjs pad <pad>');
+    console.error('Usage: node scripts/kit/facts.mjs path <path>');
     process.exit(1);
   }
-  const { APP_FILE, pathLevel } = await import('../../rails/hooks/lib/path-table.mjs');
+  const { APP_FILE, englishLevel, pathLevel } = await import('../../rails/hooks/lib/path-table.mjs');
   /** @type {ReturnType<typeof pathLevel>} */
   let level;
   /** @type {string[]} */
@@ -105,22 +105,30 @@ async function pathLine(rel) {
     fromApp = parsed.fromApp;
     level = pathLevel(rel, table);
     // Spec agent-samenvoegen/AC-13: who merges, with the same function as the merge script.
-    merge = mergedBy(rel, table);
+    merge = mergedBy(rel, table)
+      .replace('hoofdsessie', 'main session')
+      .replace('eigenaar', 'owner')
+      .replace('(modus)', '(mode)');
   } catch (error) {
     const text = error instanceof Error ? error.message : String(error);
     console.error(text.startsWith(APP_FILE) ? text : `.claude/gates.json: ${text}`);
     process.exit(1);
   }
   /** @param {string[]} globs */
-  const sources = (globs) => globs.map((glob) => (fromApp.includes(glob) ? `${glob} (app)` : glob)).join(', ');
-  const line = `${rel}: schrijven ${level.schrijven} (${sources(level.sources.schrijven)}), besluit ${level.besluit} (${sources(level.sources.besluit)}), merge ${merge}\n`;
+  const sources = (globs) =>
+    globs
+      .map((glob) => (fromApp.includes(glob) ? `${glob} (app)` : glob === 'standaard' ? 'default' : glob))
+      .join(', ');
+  const write = `write ${englishLevel(level.schrijven)} (${sources(level.sources.schrijven)})`;
+  const decision = `decision ${englishLevel(level.besluit)} (${sources(level.sources.besluit)})`;
+  const line = `${rel}: ${write}, ${decision}, merge ${merge}\n`;
   await new Promise((done) => process.stdout.write(line, done));
   process.exit(0);
 }
 
 if (args[0] === 'pad') await pathLine(args[1]);
 
-// `hoofdstuk` and `pad` above load no dependencies and so also work with a broken toolchain: the rulebook and the path
+// `chapter` and `pad` above load no dependencies and so also work with a broken toolchain: the rulebook and the path
 // table stay readable while the agent works out the repair. The Node version check is skipped for them too; they use
 // only built-in modules. The sections below load typescript (catalog.mjs),
 // so without node_modules a stack trace otherwise (docs/ENVIRONMENT.md).
@@ -138,7 +146,7 @@ async function whereAnswer(rest) {
   const { codeMap, write } = await import('./code-map.mjs');
   const answer = await codeMap(
     rest.map((arg) => (arg === '--alle' ? '--all' : arg)),
-    { command: 'node scripts/kit/facts.mjs where', allFlag: '--alle' },
+    { command: 'node scripts/kit/facts.mjs where', allFlag: '--all' },
   );
   await write(answer);
   process.exit();
@@ -164,7 +172,7 @@ const sections = {
     return { json, content: specsText(json) };
   },
   fase: plain(() => fromReader({}).fase()),
-  // Spec agent-recepten: the recipe card for the own runtime; `--alle` shows both columns.
+  // Spec agent-recepten: the recipe card for the own runtime; `--all` shows both columns.
   recepten: async () => {
     const { CARD, recipesSection } = await import('./recipes.mjs');
     return recipesSection(worktree.read(CARD), { cloud: process.env['CLAUDE_CODE_REMOTE'] === 'true', all });

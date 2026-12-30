@@ -26,7 +26,7 @@ the existing lesson issues and their highest issue number N (0 if there are none
 including closed issues. Replace `<template-repo>` with the repository from the setup, in the form `owner/repo`:
 
 ```sh
-gh api --paginate 'repos/<template-repo>/issues?state=all&labels=leerpunt&per_page=100' \
+gh api --paginate 'repos/<template-repo>/issues?state=all&labels=lesson&per_page=100' \
   --jq '.[] | select(.pull_request == null) | {number, created_at, html_url, user: .user.login, body}'
 ```
 
@@ -53,10 +53,10 @@ the app repo, not with sample data in the template. The existing requirements fo
 | ST09-05 | Invalid input and missing or expired authentication change no data | Negative integration tests with relevant error codes |
 | ST09-06 | App and template checks stay green | Exact SHA, required gates, build and actual CI output |
 | ST09-07 | Mobile, desktop, keyboard and accessibility | Playwright/axe at 375 and 1280 px, manual focus and keyboard check, and limitations |
-| ST09-08 | Friction is visible from the setup on | Ongoing log of owner tasks, errors, recovery and measured time; generic friction as an issue with label `leerpunt` |
+| ST09-08 | Friction is visible from the setup on | Ongoing log of owner tasks, errors, recovery and measured time; generic friction as an issue with label `lesson` |
 | ST09-09 | A real template improvement has been brought back and taken over | The chain lesson issue → template PR with a merge commit; conflicts expected beforehand and the actual conflicts |
 | ST09-10 | The update keeps app functionality, data conventions and settings | The same regression matrix before and after the update on two exact SHAs |
-| ST09-11 | Evidence and follow-up stay findable | Checkpoint reports in the app repo, CI links and template findings as issues with label `leerpunt` |
+| ST09-11 | Evidence and follow-up stay findable | Checkpoint reports in the app repo, CI links and template findings as issues with label `lesson` |
 
 Test at least two independent users and an administrator, including missing required MFA. Test horizontal and
 vertical authorization via the direct API and RLS, not only hidden buttons. Use isolated fixtures in the app,
@@ -136,7 +136,7 @@ improvement PR goes into the template, without app data or a second results regi
 Only a working demo, setup or mock test is not enough. If a prerequisite is missing, record blocked with the reason;
 lower no gate and claim no green for checks that did not run.
 
-Template findings go to the template repo only as an issue with label `leerpunt` ([ADR 0059](../template/adr/0059-leerlus-van-app-naar-template.md),
+Template findings go to the template repo only as an issue with label `lesson` ([ADR 0059](../template/adr/0059-leerlus-van-app-naar-template.md),
 skill `deliver`, lesson step); no second register in the app. The final report counts with
 the command from "Baseline count of lessons" on the template repo, with all its pages: a single page proves no complete
 total.
@@ -144,7 +144,7 @@ Also keep the end reference moment and the output. Select issues with a number g
 and with source evidence from this trial; findings from other apps at the same time do not count.
 
 Within that selection, report the total, the number of lessons picked up (closed with closing evidence or as outdated,
-[ADR 0078](../template/adr/0078-leerlus-met-bewijs.md) point 6; a label `leerpunt-zonder-bewijs` does not count as picked up) and the number of repeats (with `eerder:`). Compare these three counts with the baseline count 0 new
+[ADR 0078](../template/adr/0078-leerlus-met-bewijs.md) point 6; a label `lesson-without-evidence` does not count as picked up) and the number of repeats (with `eerder:`). Compare these three counts with the baseline count 0 new
 trial findings. A closed issue keeps counting; a repeat may point to an issue from before the boundary,
 but only the new issue counts as a repeat. State N, the start and end reference moments and the selected issue numbers,
 so that the selection can be checked. The total number of lessons in the repository may be given separately as context and is

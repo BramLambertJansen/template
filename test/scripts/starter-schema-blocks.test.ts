@@ -194,7 +194,7 @@ describe('check-snapshot.sh of the starter', () => {
     {
       name: 'the second build fails',
       gen: { snapshot: dump('red'), schema: OLD[SCHEMA], core: OLD[CORE] },
-      env: { STUB_FAILS: 'gen-volgorde' },
+      env: { STUB_FAILS: 'gen-order' },
       spoil: arrival,
       status: 1,
       says: 'the build in order of arrival fails',
@@ -301,7 +301,7 @@ describe('what ships', () => {
     const text = read(file);
 
     for (const needle of holds) expect(text).toContain(needle);
-    for (const name of ['BramLambertJansen/template', 'snapshot-van-ci', 'pr:snapshot'])
+    for (const name of ['BramLambertJansen/template', 'snapshot-van-ci', 'snapshot-from-ci', 'pr:snapshot'])
       expect(text).not.toContain(name);
     expect(docPaths(text).filter((doc) => !existsSync(path.join(target, doc)))).toStrictEqual([]);
   });

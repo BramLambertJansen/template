@@ -4,7 +4,7 @@ import path from 'node:path';
 import { adrOverview, componentsText, phaseOverview, toText } from '../../scripts/kit/facts-text.mjs';
 import { describe, expect, test } from 'vitest';
 
-// scripts/kit/facts.mjs and facts-text.mjs: readable components, ADR filter with --alle, next number and the fase
+// scripts/kit/facts.mjs and facts-text.mjs: readable components, ADR filter with --all, next number and the fase
 // section.
 const REPO = path.join(import.meta.dirname, '../..');
 
@@ -70,11 +70,11 @@ describe('adr', () => {
     // CHANGED (meting-stuurt/AC-5): the count line also counts the older accepted ADRs outside the ten newest.
     expect(overview).toHaveProperty(
       'rest',
-      '0 older geaccepteerd, 2 superseded/withdrawn (feiten adr --alle, also for a valid ADR outside the ten)',
+      '0 older geaccepteerd, 2 superseded/withdrawn (feiten adr --all, also for a valid ADR outside the ten)',
     );
   });
 
-  test('--alle: the full list, without a count line', () => {
+  test('--all: the full list, without a count line', () => {
     const overview = adrOverview(ADRS, true);
 
     expect(overview.list).toStrictEqual(ADRS);
@@ -82,7 +82,7 @@ describe('adr', () => {
   });
 
   // CHANGED (templateregime AC-11, ADR 0089 point 6): the two tests on the next number (series 0099/0100) and on
-  // `--alle` in the real repo are in the new form in test/scripts/facts-per-folder.test.ts.
+  // `--all` in the real repo are in the new form in test/scripts/facts-per-folder.test.ts.
 });
 
 const DOD = '# Definition of Done\n\n## Always\n\n- [ ] x\n\n## Phase 0 — Evidence\n\n## Phase 3 — Release\n';

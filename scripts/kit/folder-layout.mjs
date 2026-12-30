@@ -2,7 +2,7 @@
 // directories and modules at the first level, and R-ARCH-08 asks for a rule for a new layer. This check holds the list
 // against the tracked files, in two directions: what is on disk and not in the list, and what is in the list and not
 // on disk. Checked: every directory at the first level of the layers below, and with `modules` also every `.ts` file
-// directly in the layer that is not a test (name without extension). Only in the template (`onderhoud.repository` in
+// directly in the layer that is not a test (name without extension). Only in the template (`maintenance.repository` in
 // `.claude/gates.json`): in an app the rulebook is closed and an app ADR records an own directory (R-ARCH-07).
 // Key `docs:mapindeling:<laag>:<naam>`. Called from `docsViolations` (check-docs.mjs).
 

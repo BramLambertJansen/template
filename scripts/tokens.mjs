@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 /** @typedef {{ selector: string, name: string, value: string, line: number }} Declaration */
 /** @typedef {{ token: string, classes: string[], light: string, dark?: string, app?: string, source: string, layer?: string, component?: string, standard?: string }} TokenItem */
 
-const TOKEN_GROUPS = ['kleur', 'typografie', 'dichtheid', 'lagen', 'beweging'];
+const TOKEN_GROUPS = ['color', 'typography', 'density', 'layers', 'motion'];
 const DARK = "[data-theme='dark']";
 
 // Component tokens (spec app-thema, part A): the fixed list of component names; `focus-ring`, `layer` and `qr` are base groups.
@@ -36,15 +36,15 @@ const isRootBlock = (selector) => selector === ':root' || selector === '[data-ap
 // Order counts: the longest namespace first (`--font-weight-` before `--font-`).
 /** @type {readonly { prefix: RegExp, group: string, classes: (name: string) => string[] }[]} */
 const NAMESPACES = [
-  { prefix: /^--color-(.+)$/, group: 'kleur', classes: (n) => [`bg-${n}`, `text-${n}`, `border-${n}`] },
-  { prefix: /^--font-weight-(.+)$/, group: 'typografie', classes: (n) => [`font-${n}`] },
-  { prefix: /^--font-(sans|mono)$/, group: 'typografie', classes: (n) => [`font-${n}`] },
-  { prefix: /^--text-(\w+?)(?:--line-height)?$/, group: 'typografie', classes: (n) => [`text-${n}`] },
-  { prefix: /^--spacing$/, group: 'dichtheid', classes: () => ['p-*', 'm-*', 'gap-*'] },
-  { prefix: /^--spacing-(.+)$/, group: 'dichtheid', classes: (n) => [`min-h-${n}`, `h-${n}`] },
-  { prefix: /^--z-index-(.+)$/, group: 'lagen', classes: (n) => [`z-${n}`] },
-  { prefix: /^--transition-duration-(.+)$/, group: 'beweging', classes: (n) => [`duration-${n}`] },
-  { prefix: /^--ease-(.+)$/, group: 'beweging', classes: (n) => [`ease-${n}`] },
+  { prefix: /^--color-(.+)$/, group: 'color', classes: (n) => [`bg-${n}`, `text-${n}`, `border-${n}`] },
+  { prefix: /^--font-weight-(.+)$/, group: 'typography', classes: (n) => [`font-${n}`] },
+  { prefix: /^--font-(sans|mono)$/, group: 'typography', classes: (n) => [`font-${n}`] },
+  { prefix: /^--text-(\w+?)(?:--line-height)?$/, group: 'typography', classes: (n) => [`text-${n}`] },
+  { prefix: /^--spacing$/, group: 'density', classes: () => ['p-*', 'm-*', 'gap-*'] },
+  { prefix: /^--spacing-(.+)$/, group: 'density', classes: (n) => [`min-h-${n}`, `h-${n}`] },
+  { prefix: /^--z-index-(.+)$/, group: 'layers', classes: (n) => [`z-${n}`] },
+  { prefix: /^--transition-duration-(.+)$/, group: 'motion', classes: (n) => [`duration-${n}`] },
+  { prefix: /^--ease-(.+)$/, group: 'motion', classes: (n) => [`ease-${n}`] },
 ];
 
 /**
@@ -125,14 +125,14 @@ function appValue(app, token, path) {
   const dark = valueFor(app, token, DARK);
   const parts = [
     ...(light === undefined ? [] : [`${light.value} (${path}:${String(light.line)})`]),
-    ...(dark === undefined ? [] : [`donker ${dark.value} (${path}:${String(dark.line)})`]),
+    ...(dark === undefined ? [] : [`dark ${dark.value} (${path}:${String(dark.line)})`]),
   ];
   return parts.length === 0 ? undefined : parts.join('; ');
 }
 
 /**
  * Tokens per group with class, default (light/dark), app value and source; an app override of a known token without a
- * group under `overig`, theme.css names that are not in semantic.css under `onbekend`.
+ * group under `other`, theme.css names that are not in semantic.css under `unknown`.
  * @param {{ semantic: string, components: string, index: string, theme: string | null }} css
  * @param {{ semantic: string, components: string, theme: string }} paths
  * @returns {Record<string, TokenItem[]>}
@@ -144,7 +144,7 @@ export function tokenOverview(css, paths) {
   const app = css.theme === null ? [] : cssDeclarations(css.theme);
   const integration = themeLinks(theme, components);
   /** @type {Record<string, TokenItem[]>} */
-  const groups = Object.fromEntries([...TOKEN_GROUPS, 'overig'].map((group) => [group, []]));
+  const groups = Object.fromEntries([...TOKEN_GROUPS, 'other'].map((group) => [group, []]));
   const sources = [
     { decls: semantic, path: paths.semantic, semantisch: true },
     { decls: components, path: paths.components, semantisch: false },
@@ -154,7 +154,7 @@ export function tokenOverview(css, paths) {
       const linked = integration.get(decl.name);
       const own = semantisch ? appValue(app, decl.name, paths.theme) : undefined;
       // Known but without a group (`--radius`): only visible when the app overrides it.
-      const group = linked?.group ?? (own === undefined ? undefined : 'overig');
+      const group = linked?.group ?? (own === undefined ? undefined : 'other');
       if (group === undefined) continue;
       const dark = semantisch ? valueFor(semantic, decl.name, DARK) : undefined;
       groups[group]?.push({
@@ -167,7 +167,7 @@ export function tokenOverview(css, paths) {
       });
     }
   }
-  groups['componenten'] = components
+  groups['components'] = components
     .filter((decl) => isRootBlock(decl.selector) && !decl.name.startsWith('--layer-'))
     .map((decl) => {
       const own = appValue(app, decl.name, paths.theme);
@@ -184,7 +184,7 @@ export function tokenOverview(css, paths) {
     });
   // An override of a component token in theme.css is no typo.
   const known = new Set([...semantic, ...components].map((decl) => decl.name));
-  groups['onbekend'] = app
+  groups['unknown'] = app
     .filter((decl) => !known.has(decl.name))
     .map((decl) => ({
       token: decl.name,
@@ -206,11 +206,11 @@ export function tokensText(groups) {
       items.map(({ token, classes, light, dark, app, source, layer, component }) =>
         [
           token,
-          ...(layer === undefined ? [] : [`laag ${layer}`]),
+          ...(layer === undefined ? [] : [`layer ${layer}`]),
           ...(component === undefined ? [] : [`component ${component}`]),
-          `klasse ${classes.length === 0 ? '(none)' : classes.join(', ')}`,
-          `standaard ${light}`,
-          ...(dark === undefined ? [] : [`donker ${dark}`]),
+          `class ${classes.length === 0 ? '(none)' : classes.join(', ')}`,
+          `default ${light}`,
+          ...(dark === undefined ? [] : [`dark ${dark}`]),
           ...(app === undefined ? [] : [`app ${app}`]),
           source,
         ].join(' · '),
@@ -245,14 +245,14 @@ export function jsonForm(groups) {
       group,
       items.map(({ token, classes, light, dark, app, source, layer, component, standard }) => ({
         token,
-        klassen: classes,
-        licht: light,
-        donker: dark,
+        classes,
+        light,
+        dark,
         app,
-        bron: source,
-        laag: layer,
+        source,
+        layer,
         component,
-        standaard: standard,
+        standard,
       })),
     ]),
   );

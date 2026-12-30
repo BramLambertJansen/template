@@ -38,7 +38,7 @@ describe('kooi/AC-7: the cage in the job gate:fast', () => {
   test('kooi/AC-7: one step installs bubblewrap, always (without if:)', () => {
     expect(cage).toContain(INSTALL);
     expectAbsent(cage, /^ {6}- if:|^ {8}if:/m, {
-      recognizes: ["      - if: matrix.deel == 'checks'", "        if: github.event_name == 'push'"],
+      recognizes: ["      - if: matrix.shard == 'checks'", "        if: github.event_name == 'push'"],
       allows: ['      - run: |', `          ${INSTALL}`],
     });
   });

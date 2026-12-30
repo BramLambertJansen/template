@@ -90,7 +90,7 @@ function unknownInApp(text: string, { paths, scripts, templateSkills }: Assemble
   const all = [...spans, ...lines].join('\n');
   const has = (file: string) => paths.some((p) => p === file || p.startsWith(`${file.replace(/\/$/, '')}/`));
   const skill = (name: string) => has(`.claude/skills/${name}/SKILL.md`);
-  const rulebook = [...text.matchAll(/feiten\.mjs|\bR-[A-Z]+-\d+|\bframework (§|chapter)/gi)].map(([found]) => found);
+  const rulebook = [...text.matchAll(/facts\.mjs|\bR-[A-Z]+-\d+|\bframework (§|chapter)/gi)].map(([found]) => found);
   const relative = [...text.matchAll(/\]\((?!https?:)([^)#\s]+)/g)].map((match) =>
     path.posix.join(DIR, match[1] ?? ''),
   );

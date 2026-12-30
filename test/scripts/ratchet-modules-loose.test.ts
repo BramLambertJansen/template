@@ -9,8 +9,8 @@ const root = path.join(import.meta.dirname, '../..');
 describe.each([
   'conflictmarkers',
   'depcruise',
-  'onderdrukkingen',
-  'ac-toets',
+  'suppressions',
+  'ac-check',
   // CHANGED (spec schaduwmodus-weg): 'schaduw' left the list with scripts/kit/schaduw.mjs.
   'rename-map',
   'blame-ignore-revs',
@@ -52,11 +52,11 @@ describe('importing by the ratchet', () => {
   test.each([
     ['conflictmarkers', ['markerLines', 'conflictMarkerViolations']],
     ['depcruise', ['dependencyViolations']],
-    ['onderdrukkingen', ['suppressionViolations', 'suppressionMessages', 'suppressionsFromGit']],
+    ['suppressions', ['suppressionViolations', 'suppressionMessages', 'suppressionsFromGit']],
     // CHANGED (gate-basis/AC-5): `acToetsMeldingen` is withdrawn (no "let op" lines without a base); new: the module
     // base.mjs.
-    ['ac-toets', ['acItems', 'validCheck', 'acChecksFromGit']],
-    ['basis', ['comparisonBase']],
+    ['ac-check', ['acItems', 'validCheck', 'acChecksFromGit']],
+    ['base', ['comparisonBase']],
     // CHANGED (english-conversion-tools/AC-1, AC-2): the spec adds this module to the list.
     ['rename-map', ['renameMapViolations', 'aliasLines']],
     ['check-language', ['checkLanguage', 'extractUnits', 'perDirectory']],

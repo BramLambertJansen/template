@@ -134,7 +134,7 @@ export function oldSkillsViolations(root) {
   );
 }
 
-// Run on its own this file would report nothing and exit 0; only the ratchet calls the check (leerpunt #752).
+// Run on its own this file would report nothing and exit 0; only the ratchet calls the check (lesson #752).
 if (import.meta.main) {
   console.error('✗ old-rids runs only through the ratchet (strict channel): use `pnpm ratchet`.');
   process.exitCode = 1;

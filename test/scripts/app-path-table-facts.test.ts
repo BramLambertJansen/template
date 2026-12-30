@@ -5,7 +5,7 @@ import { APP_PAYMENTS } from '../rails/app-path-table-kit.ts';
 import { fresh } from '../rails/path-table-kit.ts';
 import { ROOT, run, newDir, write } from './app-path-table-fixture.ts';
 
-// app-padtabel/AC-10: `node scripts/kit/facts.mjs pad <pad>` reads `.claude/gates.json` and the app file from the
+// app-padtabel/AC-10: `node scripts/kit/facts.mjs path <pad>` reads `.claude/gates.json` and the app file from the
 // worktree and names a source from the app file as `<glob> (app)`. The CLI runs in a fixture directory (cwd), the script is
 // the repo's.
 const FACTS = path.join(ROOT, 'scripts/kit/facts.mjs');
@@ -23,13 +23,13 @@ function factsPath(path: string, setup: { app?: string | object }) {
   return run(dir, [process.execPath, FACTS, 'pad', path]);
 }
 
-describe('app-padtabel/AC-10 facts.mjs pad with the app file', () => {
-  test('app-padtabel/AC-10: payments/x.ts shows schrijven voorReview and besluit besluit-pr, both from payments/** (app)', () => {
+describe('app-padtabel/AC-10 facts.mjs path with the app file', () => {
+  test('app-padtabel/AC-10: payments/x.ts shows write beforeReview and decision decision-pr, both from payments/** (app)', () => {
     const out = factsPath('payments/x.ts', { app: APP_PAYMENTS });
 
     expect(out.status).toBe(0);
     expect(out.stdout).toBe(
-      'payments/x.ts: schrijven voorReview (payments/** (app)), besluit besluit-pr (payments/** (app)), merge eigenaar\n',
+      'payments/x.ts: write beforeReview (payments/** (app)), decision decision-pr (payments/** (app)), merge owner\n',
     );
   });
 
@@ -37,9 +37,7 @@ describe('app-padtabel/AC-10 facts.mjs pad with the app file', () => {
     const out = factsPath('payments/x.ts', {});
 
     expect(out.status).toBe(0);
-    expect(out.stdout).toBe(
-      'payments/x.ts: schrijven vrij (standaard), besluit eigenaar (standaard), merge hoofdsessie\n',
-    );
+    expect(out.stdout).toBe('payments/x.ts: write free (default), decision owner (default), merge main session\n');
   });
 
   test('app-padtabel/AC-10: a template row stays without (app); without an app file and with an app file', () => {
@@ -47,7 +45,7 @@ describe('app-padtabel/AC-10 facts.mjs pad with the app file', () => {
     const withIt = factsPath('src/core/x.ts', { app: APP_PAYMENTS });
 
     expect(without.status).toBe(0);
-    expect(without.stdout).toContain('schrijven gate (src/core/**)');
+    expect(without.stdout).toContain('write gate (src/core/**)');
     expect(without.stdout).not.toContain('(app)');
     expect(withIt.stdout).toBe(without.stdout);
   });
@@ -57,7 +55,7 @@ describe('app-padtabel/AC-10 facts.mjs pad with the app file', () => {
 
     expect(out.status).toBe(0);
     expect(out.stdout).toBe(
-      'src/core/api/x.ts: schrijven gate (src/core/**), besluit besluit-pr (src/core/api/** (app)), merge eigenaar\n',
+      'src/core/api/x.ts: write gate (src/core/**), decision decision-pr (src/core/api/** (app)), merge owner\n',
     );
   });
 
@@ -65,8 +63,8 @@ describe('app-padtabel/AC-10 facts.mjs pad with the app file', () => {
     const out = factsPath('payments/x.ts', { app: { paden: { 'payments/**': { besluit: 'agent' } } } });
 
     expect(out.status).toBe(0);
-    expect(out.stdout).toContain('besluit eigenaar');
-    expect(out.stdout).not.toContain('besluit agent');
+    expect(out.stdout).toContain('decision owner');
+    expect(out.stdout).not.toContain('decision agent');
   });
 
   test('app-padtabel/AC-10: an app file with invalid JSON gives exit 1, no level', () => {

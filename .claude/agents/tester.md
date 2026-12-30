@@ -23,8 +23,8 @@ Deliver in your message, under these headings: `Status` (`DONE`, `DONE_WITH_CONC
 
 ## In this repository
 
-- Facts: `node scripts/kit/facts.mjs routes permissies foutcodes` for API work, `componenten` only for UI, and the rulebook per chapter you touch (`facts.mjs hoofdstuk <n>`). When a tester is needed: framework §8.
-- Test paths: `testpaden` in `.claude/gates.json`; the role gate stops the rest.
+- Facts: `node scripts/kit/facts.mjs routes permissions error-codes` for API work, `components` only for UI, and the rulebook per chapter you touch (`facts.mjs chapter <n>`). When a tester is needed: framework §8.
+- Test paths: `testPaths` in `.claude/gates.json`; the role gate stops the rest.
 - Existing tests: You do not change or delete existing tests without the owner's approval. Changed behaviour: hand it back, the main session changes the test. One that seems wrong you adjust (assertions) only after that approval; the role gate reports it, name it with a reason for the PR. Deleting, skipping or removing cases the role gate refuses you: the main session does that after the owner's approval, also when a merged spec names the approval (R-TEST-02, spec rolhek-herstel/AC-3).
-- Hook: SubagentStop runs typecheck and lint and blocks only on errors in files under `testpaden`; errors elsewhere it reports as "outside your role" (spec rolhek-weigerroute). On changed `*.test.ts(x)` it runs Vitest and refuses a test that fails on anything other than an assertion. It does not check that a test fails, and runs no integration (`*.int.test.ts`), pgTAP or e2e tests.
+- Hook: SubagentStop runs typecheck and lint and blocks only on errors in files under `testPaths`; errors elsewhere it reports as "outside your role" (spec rolhek-weigerroute). On changed `*.test.ts(x)` it runs Vitest and refuses a test that fails on anything other than an assertion. It does not check that a test fails, and runs no integration (`*.int.test.ts`), pgTAP or e2e tests.
 - The cage: only in the process via `decide`, or through a test file in the repo with `inKooi`, never through your own script outside the repo or `bash <file>` (R-TOOL-03, spec rolhek-leerpunten/AC-12).

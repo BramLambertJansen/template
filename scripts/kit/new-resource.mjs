@@ -1,6 +1,6 @@
 // pnpm new:resource <naam>: a resource along the golden path, in two phases.
 //  - Without docs/specs/<naam>.md: only the spec skeleton (status voorstel). With status voorstel: refuse.
-//  - With an approved spec (with --rollen): the skeleton of the build: contract, handlers that return 501, migration with
+//  - With an approved spec (with --roles): the skeleton of the build: contract, handlers that return 501, migration with
 //    the table pattern, branded ID, queries, screen, route, menu item and texts. No tests: the tester writes those.
 // It does not write existing tests (permissions.test.ts, the menu test): it prints the exact change and the main session
 // applies it with Edit and names it with a reason in the PR. Tests it cannot change safely it names, to change by hand.
@@ -92,12 +92,12 @@ export function phase(spec, name) {
  */
 export function parseRoles(given) {
   if (given === undefined || given.trim() === '')
-    throw new NewResourceError(`--rollen is required (e.g. --rollen ${roles.names.join(',')}); there is no default`);
+    throw new NewResourceError(`--roles is required (e.g. --roles ${roles.names.join(',')}); there is no default`);
   const list = given.split(',').map((role) => role.trim());
   const unknown = list.filter((role) => roles.parse(role) === null);
   if (unknown.length > 0)
     throw new NewResourceError(`unknown role: ${unknown.join(', ')} (roles: ${roles.names.join(', ')})`);
-  if (new Set(list).size !== list.length) throw new NewResourceError(`--rollen names a role twice`);
+  if (new Set(list).size !== list.length) throw new NewResourceError(`--roles names a role twice`);
   // Order of the registry (src/shared/roles.ts), so that the permission table does not depend on the order on the command line.
   return roles.names.filter((role) => list.includes(role));
 }
@@ -484,7 +484,7 @@ function appendEntry(list, entry) {
 
 /**
  * The menu test names the links per role, literally or from `copy.nav`; the new menu item is added for every role from
- * --rollen, by its text when the list reads `copy.nav`. The role of an expectation is that of the last `show(…, <rol>)`
+ * --roles, by its text when the list reads `copy.nav`. The role of an expectation is that of the last `show(…, <rol>)`
  * before it.
  * @param {string} root
  * @param {Names} n
@@ -721,7 +721,7 @@ export async function plan(root, name, options = {}) {
     throw new NewResourceError(`already exists, nothing was written:\n  ${occupied.join('\n  ')}`);
   if (current === 'skelet') {
     if (options.roles !== undefined)
-      throw new NewResourceError('--rollen belongs to phase 2; first the spec skeleton and an approved spec');
+      throw new NewResourceError('--roles belongs to phase 2; first the spec skeleton and an approved spec');
     return {
       phase: current,
       files: [{ filePath: `docs/specs/${name}.md`, content: fill('spec.md.tmpl', n), fresh: true }],
@@ -815,7 +815,7 @@ function report(p, trial) {
     return [
       ...lines,
       '',
-      'Fill in the spec; build only once it is approved (the architect sets the status, the merge by the owner is the decision (R-WORK-08)). Then run again with --rollen.',
+      'Fill in the spec; build only once it is approved (the architect sets the status, the merge by the owner is the decision (R-WORK-08)). Then run again with --roles.',
     ];
   /** @param {GateChange} w */
   const block = ({ filePath, search, replace }) => ['', `--- ${filePath}`, 'replace:', search, 'with:', replace];
@@ -874,7 +874,7 @@ async function main(argv) {
   });
   const [name, ...rest] = positionals;
   if (name === undefined || rest.length > 0)
-    throw new NewResourceError('usage: pnpm new:resource <name> [--rollen user,admin] [--dry-run]');
+    throw new NewResourceError('usage: pnpm new:resource <name> [--roles user,admin] [--dry-run]');
   const given = values[ROLES_KEY];
   const p = await plan('.', name, given === undefined ? {} : { roles: given.split(',') });
   if (!values['dry-run']) await write('.', p);

@@ -54,7 +54,7 @@ try {
 } catch (error) {
   if (read.payload !== undefined) recordRefusals(read.payload, ['internal-error']);
   process.stderr.write(
-    `rolhek: internal error, so refused: ${error instanceof Error ? error.message : String(error)}\n`,
+    `role gate: internal error, so refused: ${error instanceof Error ? error.message : String(error)}\n`,
   );
   process.exit(2);
 }

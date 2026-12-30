@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 
-// The real entry script (rails/hooks/werkstraat.mjs) via stdin, on the fast paths (no gate:fast inside gate:fast).
+// The real entry script (rails/hooks/workflow.mjs) via stdin, on the fast paths (no gate:fast inside gate:fast).
 const root = process.cwd();
 
 function run(event: string, input: string, projectDir: string = root) {
-  const result = spawnSync('node', [path.join(root, 'rails/hooks/werkstraat.mjs'), event], {
+  const result = spawnSync('node', [path.join(root, 'rails/hooks/workflow.mjs'), event], {
     cwd: root,
     input,
     encoding: 'utf8',
@@ -50,7 +50,7 @@ test('.claude/settings.json registers the four werkstraat hooks', () => {
   const settings = readFileSync('.claude/settings.json', 'utf8');
 
   for (const event of ['post-edit', 'stop', 'subagent-stop', 'session-start'])
-    expect(settings).toContain(`.claude/hooks/werkstraat.mjs\\" ${event}`);
+    expect(settings).toContain(`.claude/hooks/workflow.mjs\\" ${event}`);
   expect(settings).toContain('"matcher": "developer|tester|reviewer"');
 });
 

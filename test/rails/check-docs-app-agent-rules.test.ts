@@ -8,7 +8,7 @@ import { codeownersText } from '../../scripts/kit/codeowners.mjs';
 import { NEW_ALWAYS_ASK, REPO, fresh } from './path-table-kit.ts';
 
 // check-docs rule 13 on temporary git repos (spec app-agentregels AC-3, spec old-app-route-removed AC-13): where
-// `CLAUDE.md` imports `docs/app.md`, the file exists, in the template (`onderhoud.repository` in .claude/gates.json) and
+// `CLAUDE.md` imports `docs/app.md`, the file exists, in the template (`maintenance.repository` in .claude/gates.json) and
 // in an app; in the template its text is fixed, in an app it is free. Key `docs:app-md:<…>`, text after `docs/app.md: `.
 // CHANGED (old-app-route-removed, ADR 0133): the text no longer comes from `app-init.mjs` (app-agentregels/AC-2 is now
 // old-app-route-removed/AC-13), and the skeleton in the cases of AC-3 is gone.
@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 interface Setup {
-  /** `true`: gates.json has `onderhoud.repository` (the template itself). */
+  /** `true`: gates.json has `maintenance.repository` (the template itself). */
   template: boolean;
   files: Record<string, string>;
   /** Files that are in the worktree but not tracked. */
@@ -47,7 +47,7 @@ function repo({ template, files, untracked = {} }: Setup): string {
   const gates = {
     ...fresh(),
     template: { repository: TEMPLATE_REPO },
-    ...(template ? { onderhoud: { repository: TEMPLATE_REPO } } : {}),
+    ...(template ? { maintenance: { repository: TEMPLATE_REPO } } : {}),
   };
   write(root, {
     'package.json': JSON.stringify({ scripts: {} }),

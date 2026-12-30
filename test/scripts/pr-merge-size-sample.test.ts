@@ -36,7 +36,7 @@ function good(): World {
     [`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`]: {
       content: b64({
         merge: 'niet-kritiek',
-        onderhoud: { repository: REPO },
+        maintenance: { repository: REPO },
         paden: { 'src/**': { besluit: 'agent' } },
       }),
     },

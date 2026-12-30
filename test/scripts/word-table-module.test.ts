@@ -114,6 +114,6 @@ describe('open point D #1316: the callers no longer define their own loader (str
       recognizes: ['async function woordtabel() {', 'function  woordtabel('],
     });
     expectAbsent(source, /TABLE_MISSING/, { recognizes: ['const TABLE_MISSING = /x/;'] });
-    expect(source).toMatch(/from\s+'\.\/woordtabel\.mjs'/);
+    expect(source).toMatch(/from\s+'\.\/word-table\.mjs'/);
   });
 });

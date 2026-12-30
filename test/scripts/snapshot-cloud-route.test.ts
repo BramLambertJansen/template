@@ -10,7 +10,7 @@ import { fetchSnapshot, writeSnapshot } from '../../scripts/kit/snapshot-from-ci
 // - scripts/check-snapshot.sh prints in CI (GITHUB_ACTIONS=true), on a difference, every generated file in full between
 //   markers with sha256, in exactly the form `pnpm db:generate` would write (the \restrict lines out, the
 //   version lines in). Not locally: there you simply run `pnpm db:generate`.
-// - scripts/db-generate.sh passes `--van-pr <nr>` on to scripts/kit/snapshot-from-ci.mjs and, without a working docker,
+// - scripts/db-generate.sh passes `--from-pr <nr>` on to scripts/kit/snapshot-from-ci.mjs and, without a working docker,
 //   reports that route instead of a bare compose error.
 // Runner, docker and the cut script are simulated, in the style of check-snapshot-order.test.ts.
 const root = path.join(import.meta.dirname, '../..');
@@ -116,9 +116,9 @@ describe('lesson #1079/#1047: check-snapshot.sh prints the generated files betwe
     expect(result.status).not.toBe(0);
     const block = (path: string): { hash: string; content: string } => {
       const lines = result.stdout.split('\n');
-      const begin = lines.findIndex((line) => line.startsWith(`>>> snapshot-van-ci begin ${path} sha256=`));
-      const end = lines.indexOf(`<<< snapshot-van-ci eind ${path}`);
-      const chunks = lines.slice(begin + 1, end).map((line) => line.replace(`snapshot-van-ci b64 ${path} `, ''));
+      const begin = lines.findIndex((line) => line.startsWith(`>>> snapshot-from-ci begin ${path} sha256=`));
+      const end = lines.indexOf(`<<< snapshot-from-ci end ${path}`);
+      const chunks = lines.slice(begin + 1, end).map((line) => line.replace(`snapshot-from-ci b64 ${path} `, ''));
       expect(chunks.map((chunk) => Number(chunk.split(' ')[0]))).toStrictEqual(chunks.map((_, index) => index));
       const content = Buffer.from(chunks.map((chunk) => chunk.split(' ')[1]).join(''), 'base64').toString('utf8');
       return { hash: lines[begin]?.split('sha256=')[1] ?? '', content };
@@ -127,8 +127,8 @@ describe('lesson #1079/#1047: check-snapshot.sh prints the generated files betwe
     expect(block('db/schema.snapshot.sql')).toStrictEqual({ hash: sha256(expected), content: expected });
     expect(block('src/api/db/schema.ts')).toStrictEqual({ hash: sha256(TS_GEN), content: TS_GEN });
     expect(result.stderr).toBe('');
-    expect(result.stdout.split('<<< snapshot-van-ci eind src/api/db/schema.ts').at(1)).toContain(
-      'pnpm db:generate --van-pr',
+    expect(result.stdout.split('<<< snapshot-from-ci end src/api/db/schema.ts').at(1)).toContain(
+      'pnpm db:generate --from-pr',
     );
   });
 
@@ -159,7 +159,7 @@ describe('lesson #1079/#1047: check-snapshot.sh prints the generated files betwe
     const result = run(dir, ['scripts/check-snapshot.sh'], true);
 
     expect(result.status).toBe(0);
-    expect(result.stdout).not.toContain('snapshot-van-ci');
+    expect(result.stdout).not.toContain('snapshot-from-ci');
   });
 
   test('local (without GITHUB_ACTIONS) with a difference: red, but no markers', () => {
@@ -168,16 +168,16 @@ describe('lesson #1079/#1047: check-snapshot.sh prints the generated files betwe
     const result = run(dir, ['scripts/check-snapshot.sh'], false);
 
     expect(result.status).not.toBe(0);
-    expect(result.stderr).toContain('pnpm db:generate --van-pr');
-    expect(result.stdout).not.toContain('>>> snapshot-van-ci');
+    expect(result.stderr).toContain('pnpm db:generate --from-pr');
+    expect(result.stdout).not.toContain('>>> snapshot-from-ci');
   });
 });
 
 describe('lesson #1079/#1047: db-generate.sh', () => {
-  test('--van-pr <nr> goes to the cut script, without runner', () => {
+  test('--from-pr <nr> goes to the cut script, without runner', () => {
     const dir = fixture({ snapshot: dump('red'), ts: TS_REPO });
 
-    const result = run(dir, ['scripts/db-generate.sh', '--van-pr', '42'], false);
+    const result = run(dir, ['scripts/db-generate.sh', '--from-pr', '42'], false);
 
     expect(result.status).toBe(0);
     expect(existsSync(path.join(dir, 'logs/knipscript'))).toBe(true);
@@ -191,12 +191,12 @@ describe('lesson #1079/#1047: db-generate.sh', () => {
     const result = run(dir, ['scripts/db-generate.sh'], false);
 
     expect(result.status).not.toBe(0);
-    expect(result.stderr).toContain('pnpm db:generate --van-pr <nr>');
+    expect(result.stderr).toContain('pnpm db:generate --from-pr <nr>');
     expect(() => readFileSync(path.join(dir, 'logs/runner-aanroepen'), 'utf8')).toThrow();
   });
 });
 
-// Spec account-module, PR 1: the cloud route carries three generated files. What `pnpm db:generate --van-pr` does after
+// Spec account-module, PR 1: the cloud route carries three generated files. What `pnpm db:generate --from-pr` does after
 // the argument (fetchSnapshot, then writeSnapshot), with a fake GitHub Api and a temporary working tree.
 const PATHS = ['db/schema.snapshot.sql', 'src/api/db/schema.ts', 'src/core/api/db/schema.ts'];
 const HEAD = 'a'.repeat(40);
@@ -246,7 +246,7 @@ test('account-module/AC-6: the log of a red check:snapshot gives the cloud route
 
 test('account-module/AC-6: an older CI log without the core block is refused with "misses"', () => {
   const block = (file: string, text: string): string =>
-    `>>> snapshot-van-ci begin ${file} sha256=${sha256(text)}\n${text}<<< snapshot-van-ci eind ${file}\n`;
+    `>>> snapshot-from-ci begin ${file} sha256=${sha256(text)}\n${text}<<< snapshot-from-ci end ${file}\n`;
   const log = block('db/schema.snapshot.sql', 'select 1;\n') + block('src/api/db/schema.ts', TS_GEN);
   const target = oldTree();
 

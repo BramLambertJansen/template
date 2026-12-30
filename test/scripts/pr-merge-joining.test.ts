@@ -31,11 +31,11 @@ function asObject(raw: unknown): Record<string, unknown> {
 }
 
 const REAL: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
-// The path table of the template: the real gates.json with `onderhoud.repository` equal to REPO. Set explicitly,
-// because an app has no `onderhoud`: there the file lacks it.
-const TEMPLATE_TABLE = { ...asObject(REAL), merge: 'niet-kritiek', onderhoud: { repository: REPO } };
-// The same table without `onderhoud`: this is what the path table of an app looks like.
-const APP_TABLE = Object.fromEntries(Object.entries(TEMPLATE_TABLE).filter(([key]) => key !== 'onderhoud'));
+// The path table of the template: the real gates.json with `maintenance.repository` equal to REPO. Set explicitly,
+// because an app has no `maintenance`: there the file lacks it.
+const TEMPLATE_TABLE = { ...asObject(REAL), merge: 'niet-kritiek', maintenance: { repository: REPO } };
+// The same table without `maintenance`: this is what the path table of an app looks like.
+const APP_TABLE = Object.fromEntries(Object.entries(TEMPLATE_TABLE).filter(([key]) => key !== 'maintenance'));
 
 function protectedPath(path: string, table: unknown, repo: string): unknown {
   const fn: unknown = Reflect.get(prMerge, 'protectedPath');
@@ -227,7 +227,7 @@ describe('agent-samenvoegen/AC-3 the path check on the files of the PR', () => {
     const renamed = [{ filename: 'docs/x.md', previous_filename: 'docs/new-app.md', status: 'renamed' }];
     const reasons = template(putFiles(REPO, renamed));
     expect(reasons).toHaveLength(1);
-    expect(reasons[0]).toMatch(/^touches a protected path \(.*docs\/nieuwe-app\.md.*\): the owner lands it$/);
+    expect(reasons[0]).toMatch(/^touches a protected path \(.*docs\/new-app\.md.*\): the owner lands it$/);
   });
 
   test('agent-samenvoegen/AC-3: renaming a free path to a protected path is protected (filename)', () => {

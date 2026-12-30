@@ -87,13 +87,13 @@ describe('code map on this repo: facts.mjs where', () => {
     const dutch = run('facts.mjs', 'where', 'button', '--alle');
     expect(dutch.status, dutch.stderr).toBe(0);
     expectAbsent(dutch.stdout, /\d+ more in \S+: --al/, {
-      recognizes: ['2 more in src: --alle', '2 more in src: --all'],
+      recognizes: ['2 more in src: --all', '2 more in src: --alle'],
     });
     expect(dutch.stdout).toBe(run('facts.mjs', 'where', 'button', '--all').stdout);
   });
 
-  test('code-map/AC-14: the count line names --alle', () => {
-    expect(run('facts.mjs', 'where', 'button').stdout).toMatch(/more in \S+: --alle\n/);
+  test('code-map/AC-14: the count line names --all', () => {
+    expect(run('facts.mjs', 'where', 'button').stdout).toMatch(/more in \S+: --all\n/);
   });
 
   test('code-map/AC-14: an unknown option of where gives the usage', () => {

@@ -9,12 +9,12 @@
 # existing ruleset. Never changes the visibility.
 # `bypass_actors` is always empty: not even the owner passes a red mandatory check. Who merges a PR with a protected path
 # is no longer guarded by GitHub; the merge script of the main session does that on the path table (safety net, no boundary).
-# Usage: scripts/github-ruleset.sh <owner>/<repo> [--zonder-codeql]
+# Usage: scripts/github-ruleset.sh <owner>/<repo> [--without-codeql]
 set -euo pipefail
 
 usage() {
-  echo "Usage: scripts/github-ruleset.sh <owner>/<repo> [--zonder-codeql]" >&2
-  echo "  --zonder-codeql  only the ruleset without CodeQL; changes neither the workflow nor pr:verify" >&2
+  echo "Usage: scripts/github-ruleset.sh <owner>/<repo> [--without-codeql]" >&2
+  echo "  --without-codeql  only the ruleset without CodeQL; changes neither the workflow nor pr:verify" >&2
   exit 2
 }
 
@@ -27,20 +27,20 @@ repo="${1:-}"
 [[ "$repo" =~ ^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$ ]] || usage
 shift
 codeql=true
-for optie in "$@"; do
+for option in "$@"; do
   # --without-codeql is the English synonym and first becomes the Dutch one (spec english-conversion-expand, D2 and D22);
   # both names count as a repeated flag, which this script already accepts (D23). test/scripts/expand-cli.test.ts keeps
   # the pair equal to bilingual.mjs.
-  case "$optie" in
-    --zonder-codeql|--without-codeql) optie=--zonder-codeql ;;
+  case "$option" in
+    --zonder-codeql|--without-codeql) option=--without-codeql ;;
   esac
-  case "$optie" in
-    --zonder-codeql) codeql=false ;;
+  case "$option" in
+    --without-codeql) codeql=false ;;
     *) usage ;;
   esac
 done
 if ! $codeql; then
-  echo 'Note: --zonder-codeql changes only the ruleset, not codeql.yml or the required checks of pr:verify.' >&2
+  echo 'Note: --without-codeql changes only the ruleset, not codeql.yml or the required checks of pr:verify.' >&2
   echo 'This is not a complete CI profile; do not finish the setup without a decided and checked app configuration.' >&2
 fi
 
@@ -49,19 +49,19 @@ fi
 register="$(dirname "${BASH_SOURCE[0]}")/../.claude/decisions.json"
 [[ -r "$register" ]] || stop "$register is not readable; without requiredChecks no ruleset."
 # Line endings stay: a line ending inside a name then falls outside the allowed characters and stops the script.
-inhoud=$(<"$register")
-lijst_patroon='"requiredChecks"[[:space:]]*:[[:space:]]*\[([^]]*)\]'
-naam_patroon='"([^"]*)"(.*)'
-[[ "$inhoud" =~ $lijst_patroon ]] || stop "requiredChecks is missing in $register."
+content=$(<"$register")
+list_pattern='"requiredChecks"[[:space:]]*:[[:space:]]*\[([^]]*)\]'
+name_pattern='"([^"]*)"(.*)'
+[[ "$content" =~ $list_pattern ]] || stop "requiredChecks is missing in $register."
 rest="${BASH_REMATCH[1]}"
 checks=()
-while [[ "$rest" =~ $naam_patroon ]]; do
-  naam="${BASH_REMATCH[1]}"
+while [[ "$rest" =~ $name_pattern ]]; do
+  name="${BASH_REMATCH[1]}"
   rest="${BASH_REMATCH[2]}"
   # Only characters that occur in a check name: the name goes into the JSON payload unchanged.
-  [[ "$naam" =~ ^[A-Za-z0-9\ _:().-]+$ ]] || stop "unexpected check name in requiredChecks: $naam"
-  if ! $codeql && [[ "$naam" == "codeql ("* ]]; then continue; fi
-  checks+=("$naam")
+  [[ "$name" =~ ^[A-Za-z0-9\ _:().-]+$ ]] || stop "unexpected check name in requiredChecks: $name"
+  if ! $codeql && [[ "$name" == "codeql ("* ]]; then continue; fi
+  checks+=("$name")
 done
 ((${#checks[@]} > 0)) || stop "requiredChecks in $register is empty."
 

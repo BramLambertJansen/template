@@ -386,7 +386,7 @@ function waitOnScript(kind, { deadlineMs, killGraceMs }) {
  * @param {RepairDeps} deps @param {string[]} parts @param {string} home
  */
 async function repair(deps, parts, home) {
-  const log = path.join(home, '.cache', 'werkstraat', 'toolchain-herstel.log');
+  const log = path.join(home, '.cache', 'workflow', 'toolchain-repair.log');
   const begin = Date.now();
   const times = { deadlineMs: deps.deadlineMs ?? DEADLINE_MS, killGraceMs: deps.killGraceMs ?? KILL_GRACE_MS };
   const result = await waitOnScript(startScript(deps, log), times);

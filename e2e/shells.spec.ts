@@ -12,14 +12,14 @@ import { coreTexts } from './support/language.ts';
 // (CSP style-src 'self'): the test serves the file with page.route on the same origin and loads it with
 // page.addStyleTag({ url }), as e2e/support/app-theme.ts does.
 
-const FIXTURE_DIR = path.join(import.meta.dirname, 'fixtures/schillen');
-const FIXTURE_PATH = '/__e2e__/schillen/';
-type Fixture = 'schiltokens' | 'tekst-200';
+const FIXTURE_DIR = path.join(import.meta.dirname, 'fixtures/shells');
+const FIXTURE_PATH = '/__e2e__/shells/';
+type Fixture = 'shell-tokens' | 'text-200';
 
 // The example items of the shell switch, in the order of the bar; an app can give them its own texts.
-const items = copy.schillen.voorbeeld;
+const items = copy.shells.example;
 const NINE = [
-  items.schillen,
+  items.shells,
   items.basis,
   items.acties,
   items.formulieren,
@@ -150,7 +150,7 @@ test.describe('shells at 1280 px', () => {
     page,
   }) => {
     await signInAsAdmin(page);
-    await open(page, '/design-system?schil=topbalk&items=9', 'tekst-200');
+    await open(page, '/design-system?schil=topbalk&items=9', 'text-200');
     await expect(menuButton(page)).toBeVisible();
     await expect(topNav(page)).toBeHidden();
     await noHorizontalScroll(page, 'text at 200 %');
@@ -171,12 +171,12 @@ test.describe('shells at 1280 px', () => {
 
   test('schillen/AC-6: with the shell tokens sidebar, bar and main follow the computed sizes', async ({ page }) => {
     await signInAsAdmin(page);
-    await open(page, '/design-system?schil=sidebar&items=3', 'schiltokens');
+    await open(page, '/design-system?schil=sidebar&items=3', 'shell-tokens');
     expect((await shellAside(page).boundingBox())?.width).toBeCloseTo(320, 0);
     expect(await height(page.locator('header'))).toBeGreaterThanOrEqual(80);
     expect(await cssValue(page.getByRole('main'), 'max-width')).toBe('640px');
     expect((await page.getByRole('main').boundingBox())?.width).toBeLessThanOrEqual(640);
-    await open(page, '/design-system?schil=topbalk&items=3', 'schiltokens');
+    await open(page, '/design-system?schil=topbalk&items=3', 'shell-tokens');
     expect(await height(page.locator('header'))).toBeGreaterThanOrEqual(80);
     expect(await cssValue(page.getByRole('main'), 'max-width')).toBe('640px');
   });

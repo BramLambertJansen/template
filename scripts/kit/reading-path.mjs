@@ -1,13 +1,13 @@
-// Bytes of the mandatory reading path per scenario (V2 measuring): `pnpm reading-path [--json] [--ref <git-ref>] [--basis <git-ref>]`.
+// Bytes of the mandatory reading path per scenario (V2 measuring): `pnpm reading-path [--json] [--ref <git-ref>] [--base <git-ref>]`.
 // Without --ref from the worktree, with --ref from git (`<ref>:<pad>`). A file that is not there counts 0 and is listed
 // in `missing`.
 // Of docs/framework.md only the text before the first `## ` heading counts, plus chapter 8 with 8a, 8b… (`chapterText`,
-// like `facts.mjs hoofdstuk 8`); without §8 the whole file. Per scenario the facts output that the scenario files
+// like `facts.mjs chapter 8`); without §8 the whole file. Per scenario the facts output that the scenario files
 // prescribe (reading-path-facts.mjs) counts too and, for `nieuwe-feature`, the path rules of an app feature (meting-stuurt/AC-4).
 // "Let op" comes only from the difference with the base (ADR 0070 point 1, meting-stuurt/AC-1): by default
 // `git merge-base origin/main <ref|HEAD>`, measured with this code on the files of the base. A scenario reports from
 // 1 KB of growth; a kind when a unit newly goes over the target value or grows above it by at least 1 KB (5 lines).
-// Target and threshold are shown without "let op". Never a violation; exit 1 only on an invalid --ref or --basis
+// Target and threshold are shown without "let op". Never a violation; exit 1 only on an invalid --ref or --base
 // (English `--base`) or on `--basis` and `--base` together.
 // With $GITHUB_STEP_SUMMARY it also writes the output to the summary of the CI job (meting-stuurt/AC-3).
 // `docs/app.md` counts in every scenario with CLAUDE.md, which imports it (spec app-agentregels).
@@ -128,7 +128,7 @@ const KINDS = /** @type {const} */ ({
   app: { aimValue: 60, unit: 'regels', filePath: /^docs\/app\.md$/ },
   skills: { aimValue: 200, unit: 'regels', filePath: /^\.claude\/skills\/[^/]+\/SKILL\.md$/ },
   operations: { aimValue: null, unit: 'bytes', filePath: /^docs\/operations\/.+\.md$/ },
-  playbook: { aimValue: 35 * KB, unit: 'bytes', filePath: /^docs\/nieuwe-app\.md$/ },
+  playbook: { aimValue: 35 * KB, unit: 'bytes', filePath: /^docs\/new-app\.md$/ },
 });
 
 /**
@@ -252,7 +252,7 @@ async function meetScenarios(reading, code) {
     /** @type {FactsResult} */
     const facts =
       without.length > 0
-        ? { bytes: null, reason: `line without a recognised feiten call: ${without.join(', ')}` }
+        ? { bytes: null, reason: `line without a recognised facts call: ${without.join(', ')}` }
         : await factsBytes(call, reading.reader, code);
     const own = files[name] ?? { bytes: 0, missing: [] };
     const pathRules = lines[name] ?? { bytes: 0, missing: [] };
@@ -363,7 +363,7 @@ async function reading(cwd, ref, files) {
       .filter((p) => p.startsWith(`${map}/`))
       .map((p) => p.slice(map.length + 1))
       .filter((name) => !name.includes('/'));
-  // `boom` is the tree for the AC coverage of `feiten specs` (ADR 0104): test files, specs and ADRs at the ref.
+  // `boom` is the tree for the AC coverage of `facts.mjs specs` (ADR 0104): test files, specs and ADRs at the ref.
   return {
     read,
     reader: { read: (filePath) => read(filePath)?.toString() ?? null, list, boom: () => treeAtBase(cwd, ref) },
@@ -371,7 +371,7 @@ async function reading(cwd, ref, files) {
 }
 
 /**
- * The base: `--basis <ref>`, otherwise `git merge-base origin/main <ref|HEAD>`; when it cannot be determined, a reason.
+ * The base: `--base <ref>`, otherwise `git merge-base origin/main <ref|HEAD>`; when it cannot be determined, a reason.
  * @param {readonly string[]} argv @param {string} cwd @param {string | undefined} ref
  * @returns {{ ref: string } | { reason: string }}
  */

@@ -1,4 +1,4 @@
-// Spec agent-recepten: the recipe card docs/operations/recipes.md as the facts section `recepten` and as the source for
+// Spec agent-recepten: the recipe card docs/operations/recipes.md as the facts section `recipes` and as the source for
 // the check docs:recept-rolhek (recipe-role-gate.mjs). Pure: the caller reads the file.
 
 import { canonical, pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
@@ -55,7 +55,7 @@ export function recipeRows(text) {
  * @param {string | null} text @param {{ cloud: boolean, all: boolean }} options @returns {Section}
  */
 export function recipesSection(text, { cloud, all }) {
-  const heading = `runtime ${cloud ? 'cloud' : 'local'} (CLAUDE_CODE_REMOTE); source ${CARD}; --alle shows both columns`;
+  const heading = `runtime ${cloud ? 'cloud' : 'local'} (CLAUDE_CODE_REMOTE); source ${CARD}; --all shows both columns`;
   const rows = text === null ? [] : recipeRows(text);
   /** @type {unknown[]} */
   let content;

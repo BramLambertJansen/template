@@ -74,7 +74,7 @@ function place(kind: Place) {
   return { ...repo, dir: kind === 'session root' ? repo.root : tree };
 }
 
-describe('role gate releases the exact issue:leerpunt forms', () => {
+describe('role gate releases the exact issue:lesson forms', () => {
   test.each(PLACES.flatMap((kind) => [...FORMS, ...MORE_FORMS].map((command) => ({ kind, command }))))(
     'issue-leerpunt/AC-1: main session in the $kind: allow ($command)',
     ({ kind, command }) => {
@@ -99,7 +99,7 @@ function anchorRefusal(cwd: string, projectDir: string | null) {
   return decision.allow !== true && good && !fallback ? 'refused' : verdict(decision);
 }
 
-describe('issue:leerpunt is under the anchor check', () => {
+describe('issue:lesson is under the anchor check', () => {
   test.each(PLACES)('issue-leerpunt/AC-1: a subdirectory of the %s', (kind) => {
     const { dir, root } = place(kind);
     expect(anchorRefusal(path.join(dir, 'scripts'), root)).toBe('refused');
@@ -203,7 +203,7 @@ const OTHER_FORMS = [
 ];
 const SUBAGENTS = ['developer', 'tester', 'architect', 'reviewer', 'unknown'];
 
-describe('role gate on another form of issue:leerpunt', () => {
+describe('role gate on another form of issue:lesson', () => {
   test.each(OTHER_FORMS)('issue-leerpunt/AC-1: main session gets the form message (%s)', (command) => {
     expect(refusals(command, '', FORM), stubDecide(command).deny.join('\n')).toHaveLength(1);
   });
@@ -225,7 +225,7 @@ describe('role gate on another form of issue:leerpunt', () => {
 
 /** The no-root message; `create` is the form of the filing command as the message names it. */
 const noRoot = (file: string, create: string) =>
-  `issue:leerpunt is refused here: ${file} ${NO_COPY} Put the lesson text in the PR body under "## Lesson (to file)" ` +
+  `issue:lesson is refused here: ${file} ${NO_COPY} Put the lesson text in the PR body under "## Lesson (to file)" ` +
   `and file it with the same pnpm issue:lesson create ${create} once the PR has landed. ${CARD}`;
 
 /** A repository whose branch in `kind` commits a change to a checked file; the disk equals HEAD. */
@@ -252,7 +252,7 @@ function fallback(command: string, { kind, remote, file = SCRIPT }: Fallback) {
 
 const CASES = PLACES.flatMap((kind) => [false, true].map((remote) => ({ kind, remote })));
 
-describe('role gate: issue:leerpunt in the no-root state', () => {
+describe('role gate: issue:lesson in the no-root state', () => {
   test.each(CASES.flatMap((row) => FORMS.slice(1).map((command) => ({ ...row, command }))))(
     'issue-leerpunt/AC-10: $kind, cloud $remote, gets the no-root message verbatim ($command)',
     ({ kind, command, remote }) => {

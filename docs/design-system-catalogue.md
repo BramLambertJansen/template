@@ -4,7 +4,7 @@ The admin page `/design-system` is the toolbox of the app: the same UI kit as th
 theme ([spec designsystem-toolbox](template/specs/designsystem-toolbox.md)). At the top is the **Component index**:
 search by name or variant, with the search parameter `q`. The list of all components (internal parts too, with tab,
 variants and a Show button) is collapsed and opens as soon as you search. Source path and import name are not on the
-page; you look them up with `node scripts/kit/facts.mjs componenten` ([ADR 0048](template/adr/0048-ui-catalogus.md)).
+page; you look them up with `node scripts/kit/facts.mjs components` ([ADR 0048](template/adr/0048-ui-catalogus.md)).
 
 Below the index are the examples, spread over tabs. The search parameter `vak` opens the matching tab. On
 `/design-system?vak=schillen`, for example, you compare navigation in a sidebar and in the top bar. To add such a layout

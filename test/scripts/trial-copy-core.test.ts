@@ -66,7 +66,7 @@ describe('een-proefkopie/AC-13: shared by both checks', () => {
   // CHANGED (old-app-route-removed, ADR 0133): kopie() is no longer a required import.
   test.each(['run-trial.mjs'])('%s imports script from ./trial-copy-core.mjs and does not define it itself', (name) => {
     const text = read(name);
-    const importLine = /import\s*\{([^}]*)\}\s*from\s*'\.\/proef-kopie\.mjs'/.exec(text);
+    const importLine = /import\s*\{([^}]*)\}\s*from\s*'\.\/trial-copy-core\.mjs'/.exec(text);
     expect(importLine, `${name} does not import from ./trial-copy-core.mjs`).not.toBeNull();
     const names = (importLine?.[1] ?? '').split(',').map((part) => part.trim().split(/\s+as\s+/)[0]);
     expect(names).toContain('script');
@@ -80,7 +80,7 @@ describe('een-proefkopie/AC-13: shared by both checks', () => {
 
   test('check-new-resource.mjs uses runTrial from ./run-trial.mjs and does not define kopie and script', () => {
     const text = read('check-new-resource.mjs');
-    expect(text).toMatch(/import\s*\{\s*runTrial\s*\}\s*from\s*'\.\/draai-proef\.mjs'/);
+    expect(text).toMatch(/import\s*\{\s*runTrial\s*\}\s*from\s*'\.\/run-trial\.mjs'/);
     expectAbsent(text, /function\s+(kopie|script)\b/, { recognizes: ['function kopie(', 'function  script('] });
     expectAbsent(text, /(const|let)\s+(kopie|script)\s*=/, { recognizes: ['const kopie =', 'let script='] });
   });
@@ -99,7 +99,7 @@ describe('the copy of the trial', () => {
 
   function trialCopy(worktree: Worktree, env: Record<string, string> = {}): string {
     const result = runNode(
-      [writeDriver(worktree), worktree.source, JSON.stringify(['ok']), '--bewaar'],
+      [writeDriver(worktree), worktree.source, JSON.stringify(['ok']), '--keep'],
       worktree.source,
       {
         TMPDIR: worktree.tmp,
@@ -326,10 +326,10 @@ describe('onSignal', () => {
   test('check:new-resource uses it, and a red gate gives a ✗ line without a stack trace', () => {
     // CHANGED (ADR 0073): check:new-resource uses onSignal via draaiProef from run-trial.mjs.
     expect(readFileSync(path.join(ROOT, 'scripts/kit/check-new-resource.mjs'), 'utf8')).toMatch(
-      /import \{[^}]*\brunTrial\b[^}]*\} from '\.\/draai-proef\.mjs'/,
+      /import \{[^}]*\brunTrial\b[^}]*\} from '\.\/run-trial\.mjs'/,
     );
     expect(readFileSync(path.join(ROOT, 'scripts/kit/run-trial.mjs'), 'utf8')).toMatch(
-      /import \{[^}]*\bonSignal\b[^}]*\} from '\.\/proef-kopie\.mjs'/,
+      /import \{[^}]*\bonSignal\b[^}]*\} from '\.\/trial-copy-core\.mjs'/,
     );
     const worktree = newWorktree(dirs);
     // Without scripts/kit/new-resource.mjs in the copy the first step of genereer() fails.

@@ -420,13 +420,16 @@ spec also lists what phase 9 then holds).
       (ticket 84, spec build-skills).
 - [x] Both names work, and the proof for a rename: `check:invariance` kind `paths`, `rename-paths.mjs`, the map and the
       Dutch file names in `check:language` (spec, PR 1).
-- [ ] File names, the skill `/deliver` (done in ticket 78), hooks, scripts, jobs (C2, C3).
-- [ ] The old code names in the text of `docs/template/specs/` (443 names in 110 files), together with the old file names
-      there: the same lines, so one pass (spec english-conversion-identifiers, D8).
-- [ ] The names inside `.claude/hooks/`, in a commit of their own (moved here from phase 7; owner approval per change).
-- [ ] Double CI names where a check is renamed (C2): both in `requiredChecks` and the ruleset, before the old name
-      goes (moved here from phase 2: nothing is renamed before phase 8).
-- [ ] Label `leerpunt` → `lesson` (renamed) and labels `leerpunt-onvolledig` → `lesson-incomplete`, `leerpunt-zonder-bewijs` → `lesson-without-evidence`; the code
+- [x] File names, the skill `/deliver` (done in ticket 78), hooks, scripts, flags, keys, output fields, jobs (C2, C3)
+      (spec, PR 2). In `.kit/rename-map.json` a name in state `both` still has its Dutch double.
+- [x] The old code names in the text of `docs/template/specs/` (443 names in 110 files), together with the old file names
+      there: the same lines, so one pass (spec english-conversion-identifiers, D8). The old names of ESLint rules, output
+      fields, workflow jobs and rate limits (rule 4 of the spec) stay in the specs, ADRs and plans: those are records, and
+      the table of rule 4 gives the name of today.
+- [x] The names inside `.claude/hooks/`, in a commit of their own (moved here from phase 7; owner approval per change).
+- [x] Double CI names where a check is renamed (C2): not needed, no required check of this repository is renamed. An app
+      gets the steps for `check:catalog` in the text of its update PR (spec, AC-27).
+- [x] Label `leerpunt` → `lesson` (renamed by the owner when PR 2 lands) and labels `leerpunt-onvolledig` → `lesson-incomplete`, `leerpunt-zonder-bewijs` → `lesson-without-evidence`; the code
       accepts both names before GitHub changes (C2).
 
 ### UI language

@@ -12,9 +12,9 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 const read = (file: string): string =>
   existsSync(path.join(ROOT, file)) ? readFileSync(path.join(ROOT, file), 'utf8') : '';
 
-// Only the template has `onderhoud` in its gates; an app may change or delete these files.
+// Only the template has `maintenance` in its gates; an app may change or delete these files.
 const gates: unknown = JSON.parse(read('.claude/gates.json'));
-const IS_TEMPLATE = typeof gates === 'object' && gates !== null && 'onderhoud' in gates;
+const IS_TEMPLATE = typeof gates === 'object' && gates !== null && 'maintenance' in gates;
 
 const CONTRIBUTING = 'CONTRIBUTING.md';
 const CONFIG = '.github/ISSUE_TEMPLATE/config.yml';
@@ -161,11 +161,11 @@ test('github-front/AC-11: README.md holds no authenticator URI, demo password or
   if (!IS_TEMPLATE) return;
   const text = read('README.md');
   expect(text).not.toBe('');
-  expectAbsent(text, /otpauth:|lokaal-demo-wachtwoord|poorten --env/, {
+  expectAbsent(text, /otpauth:|lokaal-demo-wachtwoord|ports --env/, {
     recognizes: [
       'otpauth://totp/localhost:someone',
       `The password is \`${SEED_DEMO_WACHTWOORD}\`.`,
-      'node scripts/kit/new-app.mjs poorten --env',
+      'node scripts/kit/new-app.mjs ports --env',
     ],
   });
 });

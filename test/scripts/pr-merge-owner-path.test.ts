@@ -156,10 +156,10 @@ const readJson = (file: string): unknown =>
   JSON.parse(readFileSync(path.join(import.meta.dirname, '../..', file), 'utf8'));
 const GATES = readJson('.claude/gates.json');
 const FLOOR = readJson('.kit/floor.json');
-/** The same table without `onderhoud`: an app. */
+/** The same table without `maintenance`: an app. */
 const APP_GATES =
   typeof GATES === 'object' && GATES !== null
-    ? Object.fromEntries(Object.entries(GATES).filter(([key]) => key !== 'onderhoud'))
+    ? Object.fromEntries(Object.entries(GATES).filter(([key]) => key !== 'maintenance'))
     : {};
 
 const PACKAGE = [`feat-x-${HEAD.slice(0, 7)}.md`];

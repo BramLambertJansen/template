@@ -10,9 +10,9 @@ import { lastLines } from '../../rails/hooks/lib/workflow.mjs';
 // then `run` reports "aborted after <ms> ms: <commando>" or "output too large: <commando>" respectively, with the
 // partial output there was. The code stays 1 (red) in all three cases.
 //
-// Contract for the developer: the `run` from makeDeps (rails/hooks/werkstraat.mjs) moves to
+// Contract for the developer: the `run` from makeDeps (rails/hooks/workflow.mjs) moves to
 // rails/hooks/lib/run.mjs as `createRun(root)`, which returns `(command, args, options)` (at most three parameters,
-// R-CODE-02), with options `{ timeout?, env? }` and as result `{ code, output }`; werkstraat.mjs uses it (the entry script cannot be imported: it reads stdin and
+// R-CODE-02), with options `{ timeout?, env? }` and as result `{ code, output }`; workflow.mjs uses it (the entry script cannot be imported: it reads stdin and
 // calls process.exit). Via the entry script a timeout cannot be seen: the output of the 5000 ms calls
 // (git fetch, gh, claude --version) never reaches a hook message.
 const RUN_MODULE = path.join(process.cwd(), 'rails/hooks/lib/run.mjs');

@@ -1,5 +1,5 @@
 import { fileStorageContract } from '#core/api/storage/testing.ts';
-import { hostAdapter } from './opslag.ts';
+import { hostAdapter } from './storage.ts';
 
 fileStorageContract('host', () =>
   Promise.resolve({ storage: hostAdapter, fetch: () => Promise.resolve(new Response(null)), advance: () => undefined }),

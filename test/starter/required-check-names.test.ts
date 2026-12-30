@@ -6,6 +6,7 @@ import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import * as fx from '../scripts/check-kit-fixture.ts';
 import * as fa from '../scripts/kit-update-apply-fixture.ts';
 import * as ku from '../scripts/kit-update-fixture.ts';
@@ -24,7 +25,7 @@ const required = [...rulesetText.matchAll(/"context": "([^"]+)"/g)].map((match) 
 const scripts = z
   .object({ scripts: z.record(z.string(), z.string()) })
   .parse(JSON.parse(read('starter/package.json'))).scripts;
-const shipped: ReadonlyMap<string, string> = plan(ROOT).classes;
+const shipped: ReadonlyMap<string, string> = inTemplate(ROOT) ? plan(ROOT).classes : new Map();
 
 /** A job of a starter workflow: the check names it gives, and its text. A matrix job runs `pnpm <check>`. */
 interface Job {

@@ -47,7 +47,7 @@ describe('reviewer.md step 1: read the package, do not make it', () => {
   });
 
   test('step 1 does not prescribe running node scripts/kit/review-package.mjs', () => {
-    expectAbsent(step1, /node\s+(?:\.\/)?scripts\/kit\/reviewpakket\.mjs/, {
+    expectAbsent(step1, /node\s+(?:\.\/)?scripts\/kit\/review-package\.mjs/, {
       recognizes: [
         'node scripts/kit/review-package.mjs',
         'node scripts/kit/review-package.mjs --sinds <sha>',
@@ -62,7 +62,7 @@ describe('reviewer.md step 1: read the package, do not make it', () => {
   });
 
   test('step 1 keeps the facts command and the diff fallback', () => {
-    expect(step1).toMatch(/node scripts\/kit\/feiten\.mjs gates specs fase/);
+    expect(step1).toMatch(/node scripts\/kit\/facts\.mjs gates specs phase/);
     expect(step1).toMatch(/git diff origin\/main\.\.\.HEAD/);
   });
 });

@@ -38,7 +38,7 @@ const output = z.object({ ok: z.boolean() }).strict();
 const input = z.object({}).strict();
 
 function contractFor<const M extends Method>(method: M, path: `/${string}`) {
-  return defineContract({ method, path, input, output, permission: 'notes:read', rateLimit: 'duur' });
+  return defineContract({ method, path, input, output, permission: 'notes:read', rateLimit: 'expensive' });
 }
 
 const partnerStep = { integration: INTEGRATION, call: () => Promise.resolve('from-call') };

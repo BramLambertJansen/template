@@ -2,7 +2,7 @@
 
 ## Merging
 
-A PR that touches an owner path (`node scripts/kit/facts.mjs pad <pad>` shows `merge eigenaar`), changes the status line of a
+A PR that touches an owner path (`node scripts/kit/facts.mjs path <path>` shows `merge owner`), changes the status line of a
 spec, is on route ultra, or is full with added or changed behavior (also after a yes on the plan card, ADR 0128) is merged by the owner with the button on GitHub: open the PR under their account, notify them and wait. Exception: only text of skills on `ownSkills`, see "Landing a skill yourself" in `docs/operations/behavior-baseline.md`. Other work
 (ADR 0069, ADR 0093) is merged by the main session, only like this:
 

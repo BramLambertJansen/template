@@ -9,7 +9,7 @@ import { PageHeader } from './page-header.tsx';
 import { ShellSessionProvider } from './shell-frame.tsx';
 import { ToastProvider } from './toast.tsx';
 
-// Only for test files (dependency-cruiser: testing-alleen-in-tests): the contract test of a shell (spec schillen).
+// Only for test files (dependency-cruiser: testing-only-in-tests): the contract test of a shell (spec schillen).
 // shellContract(Schil, opties) demands what ShellFrame guarantees: one main; the skip link is the first Tab stop and
 // moves the focus to main; after a change of routeKey, and on a mount after the document already showed a screen, the
 // focus is on the h1; on the first display the shell does not move the focus, not even under StrictMode; OfflineNotice

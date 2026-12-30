@@ -42,7 +42,7 @@ export const OVERLAYS = /** @type {const} */ ([
 
 const ESLINT_HEADER =
   '// Starter overlay of eslint.config.js (scripts/kit/starter-assemble.mjs): the template config without its KIT-ONLY block\n' +
-  '// (the ac-sjabloon rule, which names the AC coverage that stays in the kit). Derived by scripts/kit/starter-overlays.mjs.\n';
+  '// (the ac-template rule, which names the AC coverage that stays in the kit). Derived by scripts/kit/starter-overlays.mjs.\n';
 const KOOI_HEADER =
   '// Starter overlay of scripts/kit/cage.mjs (scripts/kit/starter-assemble.mjs): the template file without the lazy import of\n' +
   '// rails/hooks/lib/bilingual.mjs (Dutch flag names). Derived by scripts/kit/starter-overlays.mjs.\n';
@@ -82,13 +82,13 @@ export function deriveEslintOverlay(source) {
     what: 'KIT-ONLY start marker',
     file: 'eslint.config.js',
   });
-  const end = onlyLine(lines, (line) => line.includes('// END KIT-ONLY (ac-sjabloon)'), {
+  const end = onlyLine(lines, (line) => line.includes('// END KIT-ONLY (ac-template)'), {
     what: 'KIT-ONLY end marker',
     file: 'eslint.config.js',
   });
   if (end <= start) throw new Error('eslint.config.js: the KIT-ONLY end marker comes before its start marker');
-  const entry = onlyLine(lines, (line) => line.includes("'ac-sjabloon',") && line.includes('KIT-ONLY'), {
-    what: "'ac-sjabloon' ruleNames entry",
+  const entry = onlyLine(lines, (line) => line.includes("'ac-template',") && line.includes('KIT-ONLY'), {
+    what: "'ac-template' ruleNames entry",
     file: 'eslint.config.js',
   });
   const constant = onlyLine(lines, (line) => line.startsWith('const TEST_FUNCTION ='), {
@@ -106,16 +106,21 @@ export function deriveKooiOverlay(source) {
   const cuts = [
     ["    const { dutchFlags, refuseBothNames } = await import('../../rails/hooks/lib/bilingual.mjs');\n", ''],
     [
-      '    // kooi refuses a repeated flag (`--proef` stands alone, a second `--streng` is not `--werkmap`), so it also refuses\n' +
+      '    // kooi refuses a repeated flag (`--trial` stands alone, a second `--strict` is not `--worktree`), so it also refuses\n' +
         '    // a boolean flag under both names (D23), before the proof can start.\n',
       '',
     ],
     ["    refuseBothNames('cage.mjs', raw, ['sandboxCageFlags']);\n", ''],
     ["const argv = dutchFlags('cage.mjs', raw, ['sandboxCageFlags']);", 'const argv = raw;'],
     [
-      ' * CLI: `--proef`, or `[--streng] --werkmap <map> -- <commando>`; dutchFlags reads the English names from the shared word\n' +
+      ' * CLI: `--trial`, or `[--strict] --worktree <folder> -- <command>`; dutchFlags reads the English names from the shared word\n' +
         ' * table (sandboxCageFlags, AC-19). The table loads only here, so inKooi stays importable without rails/.\n',
-      ' * CLI: `--proef`, or `[--streng] --werkmap <map> -- <commando>` (English flag names only in the starter).\n',
+      ' * CLI: `--trial`, or `[--strict] --worktree <folder> -- <command>` (English flag names only in the starter).\n',
+    ],
+    [
+      '// What dutchFlags returns: the flags of the word table, not names of this file.\n' +
+        "const TRIAL_FLAG = '--proef';\nconst STRICT_FLAG = '--streng';\nconst WORKTREE_FLAG = '--werkmap';\n",
+      "const TRIAL_FLAG = '--trial';\nconst STRICT_FLAG = '--strict';\nconst WORKTREE_FLAG = '--worktree';\n",
     ],
     [
       'install it (scripts/bootstrap.sh locally, scripts/cloud-setup.sh in the cloud), see docs/ENVIRONMENT.md',
@@ -145,16 +150,16 @@ export function deriveDevOverlay(source) {
       ],
       [', like `port()` in scripts/doctor.sh', ''],
       [
-        '(the stack of another app), stop before the copy: `poorten --env` takes over an existing .env.local and then\n' +
+        '(the stack of another app), stop before the copy: `ports --env` takes over an existing .env.local and then\n' +
           ' * shifts nothing any more.',
         '(the stack of another app), stop before the copy, so that nothing connects to that stack.',
       ],
       [
-        'or choose ports with node scripts/kit/new-app.mjs poorten`',
+        'or choose ports with node scripts/kit/new-app.mjs ports`',
         'or give this app its own ports: copy .env.example to .env.local if that is missing and change the port everywhere it occurs`',
       ],
       [
-        'choose a free set with node scripts/kit/new-app.mjs poorten --env`',
+        'choose a free set with node scripts/kit/new-app.mjs ports --env`',
         'copy .env.example to .env.local and change the port everywhere it occurs`',
       ],
       ['sudo systemctl start docker; then scripts/doctor.sh', 'sudo systemctl start docker; then run pnpm dev again'],
@@ -180,7 +185,7 @@ export function deriveSpecSkeletonOverlay(source) {
       ['Search and sort (spec lijstpagina): ', 'Search and sort: '],
       [' (spec lijstpagina, key budget)', ''],
       ['what you take over; `check-docs` checks the\npath.', 'what you take over.'],
-      ['\n  (`node scripts/kit/facts.mjs componenten`)', ''],
+      ['\n  (`node scripts/kit/facts.mjs components`)', ''],
       [
         'A new or changed AC without a valid `Test:` turns `pnpm ratchet` red at once. When that test file names the id,\n' +
           'the AC is built; in the PR that builds or changes it, the `Test:` path must then exist, without `(new)`, and name the id,\n' +
@@ -301,7 +306,7 @@ export function deriveDbGenerateOverlay(source) {
       ],
       [
         '(the runner needs it). In a cloud session: commit and push the" \\\n' +
-          '    "migration, wait for the red gate:slow (check:snapshot) and then run pnpm pr:snapshot <nr> (or pnpm db:generate --van-pr <nr>)" \\\n' +
+          '    "migration, wait for the red gate:slow (check:snapshot) and then run pnpm pr:snapshot <nr> (or pnpm db:generate --from-pr <nr>)" \\\n' +
           '    "(docs/operations/agent-walkthrough.md, \\"Migratie in de cloud\\")." >&2',
         '(the runner needs it). Start docker and run pnpm db:generate again. Without docker: commit and push the ' +
           'migration, open the PR, wait until check:snapshot is red and run pnpm schema:from-ci." >&2',
@@ -369,11 +374,11 @@ export function deriveCheckSnapshotOverlay(source) {
           'waits for the kit: leave the PR open and report it as a kit lesson. Nobody edits a migration of the kit or gives it a new timestamp"',
       ],
       [
-        'herstel="record the intended end result in a new migration (docs/new-app.md, \\"Een template-update binnenhalen\\")"',
-        'herstel="give an older migration of your own, not on main yet, a newer timestamp; $kit_case"',
+        'repair="record the intended end result in a new migration (docs/new-app.md, \\"Een template-update binnenhalen\\")"',
+        'repair="give an older migration of your own, not on main yet, a newer timestamp; $kit_case"',
       ],
       [
-        ' (without docker, in a cloud session: pnpm pr:snapshot <nr>, or pnpm db:generate --van-pr <nr>).',
+        ' (without docker, in a cloud session: pnpm pr:snapshot <nr>, or pnpm db:generate --from-pr <nr>).',
         ", except src/core/api/db/schema.ts: that file is the kit's. When it differs, a migration of this app changed " +
           'a table of the kit: undo that with a new migration." >&2\n' +
           '  echo "  Without docker: commit and push, open the PR, and when this check is red there run pnpm schema:from-ci. ' +
@@ -414,6 +419,7 @@ export function deriveMeasureOverlay(source) {
           '  const parsed = readArgv(translated.args);\n',
         '  const parsed = readArgv(argv);\n',
       ],
+      ["const NAME_KEY = 'naam';\nconst OUT_KEY = 'uit';\n", "const NAME_KEY = 'name';\nconst OUT_KEY = 'out';\n"],
       [' do not belong in the repo (OV-1).', ' do not belong in the repo.'],
     ],
     'scripts/kit/measure-design.mjs',

@@ -1,6 +1,6 @@
 // Lesson #432: what the guard or a hook runs loads only Node built-ins and files that are there at runtime.
 // The guard jobs in .github/workflows/guard.yml run without install on a checkout of the whole commit (ADR 0045
-// point 15–19): there anything in the repo may load, but no npm package. The loader (.claude/hooks/laden.mjs) unpacks
+// point 15–19): there anything in the repo may load, but no npm package. The loader (.claude/hooks/loader.mjs) unpacks
 // only the tree `rails/hooks` of main and starts the hook there (R-ROLE-09): so a hook may not import outside
 // `rails/hooks/`, and a stub in `.claude/hooks` not outside `.claude/hooks/`. Lint, typecheck and unit tests see
 // neither, because locally node_modules and the whole repo are there. This module walks the import graph with

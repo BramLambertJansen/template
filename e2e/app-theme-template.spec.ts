@@ -197,21 +197,21 @@ for (const width of [375, 1280]) {
       page,
     }) => {
       test.setTimeout(120_000);
-      expectBaseline(width, 'standaard', await measure(page, 'standaard'));
+      expectBaseline(width, 'standard', await measure(page, 'standard'));
     });
 
     test('app-thema/AC-18: with only semantic tokens on :root the style equals the baseline with that variant', async ({
       page,
     }) => {
       test.setTimeout(120_000);
-      expectBaseline(width, 'semantisch', await measure(page, 'semantisch'));
+      expectBaseline(width, 'semantic', await measure(page, 'semantic'));
     });
 
     test('app-thema/AC-2: --button-radius gives every Button variant that radius and changes no other component', async ({
       page,
     }) => {
       test.setTimeout(120_000);
-      const expected = withButtonRadius(pick(pick(readBaseline(), String(width)), 'standaard'), '20px');
+      const expected = withButtonRadius(pick(pick(readBaseline(), String(width)), 'standard'), '20px');
       expect(await measure(page, 'button-radius')).toStrictEqual(expected);
     });
   });

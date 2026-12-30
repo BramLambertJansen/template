@@ -18,7 +18,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 
 // cloud-werkmap-herstel (docs/template/specs/cloud-werkmap-herstel.md): in a cloud session (CLAUDE_CODE_REMOTE=true)
 // worktree-install also installs in the main checkout, with `--config.confirm-modules-purge=false`, and
-// `pnpm pr:verify <nr> --zonder-werkmap` fetches CI evidence on a PR head without a worktree. The modules are loaded
+// `pnpm pr:verify <nr> --without-worktree` fetches CI evidence on a PR head without a worktree. The modules are loaded
 // dynamically, so that a missing export is a failing assertion and not an import error.
 const REPO = path.join(import.meta.dirname, '../..');
 const INSTALL_MODULE = '../../scripts/kit/worktree-install.mjs';
@@ -29,8 +29,8 @@ const verifyMod: unknown = await import(VERIFY_MODULE);
 const PURGE_FLAG = '--config.confirm-modules-purge=false';
 const MAIN_CHECKOUT_MESSAGE =
   '✗ worktree-install refused: this is the main checkout; the owner sets it up with scripts/bootstrap.sh (docs/ENVIRONMENT.md)';
-const USAGE = 'Usage: pnpm pr:verify <nummer> [--watch] [--zonder-werkmap]';
-const CLOUD_MESSAGE = '--zonder-werkmap works only in a cloud session (CLAUDE_CODE_REMOTE=true)';
+const USAGE = 'Usage: pnpm pr:verify <nummer> [--watch] [--without-worktree]';
+const CLOUD_MESSAGE = '--without-worktree works only in a cloud session (CLAUDE_CODE_REMOTE=true)';
 
 type Decision = { action: 'installeren' } | { action: 'weigeren'; message: string };
 type Command = { command: string; args: string[]; env: Record<string, string> };
@@ -388,9 +388,9 @@ describe('cloud-werkmap-herstel: argumentsFor', () => {
   test.each([
     { args: ['12'], watch: false, withoutWorktree: false },
     { args: ['12', '--watch'], watch: true, withoutWorktree: false },
-    { args: ['12', '--zonder-werkmap'], watch: false, withoutWorktree: true },
-    { args: ['12', '--watch', '--zonder-werkmap'], watch: true, withoutWorktree: true },
-    { args: ['12', '--zonder-werkmap', '--watch'], watch: true, withoutWorktree: true },
+    { args: ['12', '--without-worktree'], watch: false, withoutWorktree: true },
+    { args: ['12', '--watch', '--without-worktree'], watch: true, withoutWorktree: true },
+    { args: ['12', '--without-worktree', '--watch'], watch: true, withoutWorktree: true },
   ])('cloud-werkmap-herstel/AC-6: valid in the cloud: $args', ({ args, watch, withoutWorktree }) => {
     expect(argumentsFor(args, true)).toStrictEqual({
       ok: true,
@@ -405,9 +405,9 @@ describe('cloud-werkmap-herstel: argumentsFor', () => {
     { name: 'invalid number', args: ['0'] },
     { name: 'unknown flag', args: ['12', '--unknown'] },
     { name: 'double --watch', args: ['12', '--watch', '--watch'] },
-    { name: 'double --zonder-werkmap', args: ['12', '--zonder-werkmap', '--zonder-werkmap'] },
+    { name: 'double --without-worktree', args: ['12', '--without-worktree', '--without-worktree'] },
     { name: 'second number', args: ['12', '13'] },
-    { name: 'more than three arguments', args: ['12', '--watch', '--zonder-werkmap', '--watch'] },
+    { name: 'more than three arguments', args: ['12', '--watch', '--without-worktree', '--watch'] },
     { name: 'unknown flag as the third', args: ['12', '--watch', '--unknown'] },
   ])('cloud-werkmap-herstel/AC-6: the usage message for $name', ({ args }) => {
     expect(argumentsFor(args, true)).toStrictEqual({ ok: false, error: USAGE });
@@ -415,8 +415,8 @@ describe('cloud-werkmap-herstel: argumentsFor', () => {
   });
 
   test.each([
-    { name: 'only --zonder-werkmap', args: ['12', '--zonder-werkmap'] },
-    { name: '--watch and --zonder-werkmap', args: ['12', '--watch', '--zonder-werkmap'] },
+    { name: 'only --without-worktree', args: ['12', '--without-worktree'] },
+    { name: '--watch and --without-worktree', args: ['12', '--watch', '--without-worktree'] },
   ])('cloud-werkmap-herstel/AC-6: outside the cloud $name gives the cloud notice', ({ args }) => {
     expect(argumentsFor(args, false)).toStrictEqual({ ok: false, error: CLOUD_MESSAGE });
   });

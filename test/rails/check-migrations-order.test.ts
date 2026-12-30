@@ -19,7 +19,7 @@ const LATER = '20261011000000_later.sql';
 const LATER2 = '20261012000000_later2.sql';
 const TEMPLATE_REF = 'refs/remotes/template/main';
 const GATES_APP = '{ "paden": {} }\n';
-const GATES_TEMPLATE = '{ "onderhoud": { "repository": "voorbeeld/template" } }\n';
+const GATES_TEMPLATE = '{ "maintenance": { "repository": "voorbeeld/template" } }\n';
 
 function git(root: string, ...args: string[]): void {
   execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.test', ...args], {
@@ -36,7 +36,7 @@ function write(root: string, name: string, sql: string): void {
   writeFileSync(path.join(root, 'db/migrations', name), sql);
 }
 
-// A repo on `main` with the given migrations in one first commit; `app` decides whether `onderhoud.repository` is
+// A repo on `main` with the given migrations in one first commit; `app` decides whether `maintenance.repository` is
 // missing.
 function repo(app: boolean, existing: readonly string[] = [BASE, NOTES]): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-migrations-volgorde-'));
@@ -228,7 +228,7 @@ test('template-update/AC-3: without an older added migration the check passes al
 
 // AC-4 ---------------------------------------------------------------------------------------------------------------
 
-// Design choice: the template recognises itself by `onderhoud.repository` in `.claude/gates.json` of the repo itself.
+// Design choice: the template recognises itself by `maintenance.repository` in `.claude/gates.json` of the repo itself.
 test('template-update/AC-4: in the template an older migration is red, also when the template ref holds the same file', () => {
   const root = workRepo(false);
   add(root, [BETWEEN]);

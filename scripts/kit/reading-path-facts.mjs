@@ -3,15 +3,17 @@
 // a line that starts with "1. Begin met de feiten" (agent files) or "- Begin met taakrelevante feiten" (AGENTS.md).
 // A shared agent keeps the call in its last section: then the line "- Facts:" counts for the step (shared-agents/AC-12).
 // `hoofdstuk <n>` and a bare call do not count (reading-path.mjs counts the rulebook itself). The sections of all calls
-// together count once; one `--alle` applies to the whole. `specs`, `adr` and `fase` come from the reader (worktree or
+// together count once; one `--all` applies to the whole. `specs`, `adr` and `phase` come from the reader (worktree or
 // base), the sections from code and the line `next` of `adr` always from the worktree, so they drop out of the
 // difference with the base.
 // Tested in test/rails/metrics-steer-reading-path.test.ts.
 import { Buffer } from 'node:buffer';
 import { canonical, pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
 
-const INJECTION = /!`node scripts\/kit\/feiten\.mjs([^`]*)`/g;
-const CALL = /`node scripts\/kit\/feiten\.mjs([^`]*)`/;
+// Under both names: the base of a comparison can be from before the rename.
+const INJECTION = /!`node scripts\/kit\/(?:facts|feiten)\.mjs([^`]*)`/g;
+const CALL = /`node scripts\/kit\/(?:facts|feiten)\.mjs([^`]*)`/;
+const INJECTION_START = /!`node scripts\/kit\/(?:facts|feiten)/;
 // The facts line in Dutch or English, from the shared word table (spec english-conversion-expand, AC-45).
 const BEGIN = new RegExp(
   `^(?:\\d+\\. ${pairAlternation('factsStart', 'Begin met de feiten')}|- ${pairAlternation('factsStart', 'Begin met taakrelevante feiten')})`,
@@ -52,7 +54,7 @@ export function factsCalls(text) {
     const injections = [...line.matchAll(INJECTION)].map(([, args = '']) => call(args));
     const begin = BEGIN.test(line) ? (CALL.exec(line) ?? CALL.exec(section)) : null;
     const found = [...injections, ...(begin === null ? [] : [call(begin[1] ?? '')])];
-    const asks = BEGIN.test(line) || line.includes('!`node scripts/kit/feiten');
+    const asks = BEGIN.test(line) || INJECTION_START.test(line);
     for (const a of found) if (a.sections.length > 0) calls.push(a);
     if (asks && found.length === 0) without.push(index + 1);
   });

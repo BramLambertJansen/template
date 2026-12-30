@@ -10,9 +10,9 @@ function readTestPaths(): string[] {
   const raw: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
   const list: unknown =
     typeof raw === 'object' && raw !== null
-      ? Object.entries(raw).find(([name]) => name === 'testpaden')?.[1]
+      ? Object.entries(raw).find(([name]) => name === 'testPaths')?.[1]
       : undefined;
-  if (!Array.isArray(list)) throw new Error('testpaden is missing in .claude/gates.json');
+  if (!Array.isArray(list)) throw new Error('testPaths is missing in .claude/gates.json');
   return list.map(String);
 }
 

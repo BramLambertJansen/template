@@ -73,15 +73,15 @@ describe('template-repo/AC-3: the lesson target is template.repository', () => {
 
   test('template-repo/AC-3: template.repository leads, also when maintenance has another value', () => {
     const config = loadConfig(
-      gatesWith({ template: { repository: TEMPLATE }, onderhoud: { repository: 'acme/maintenance' } }),
+      gatesWith({ template: { repository: TEMPLATE }, maintenance: { repository: 'acme/maintenance' } }),
     );
 
     expect(reads(config, TEMPLATE)).toBe(true);
     expect(reads(config, 'acme/maintenance')).toBe(false);
   });
 
-  test('template-repo/AC-3: without a template the role gate does not fall back on onderhoud.repository', () => {
-    const without = loadConfig(gatesWith({ template: undefined, onderhoud: { repository: TEMPLATE } }));
+  test('template-repo/AC-3: without a template the role gate does not fall back on maintenance.repository', () => {
+    const without = loadConfig(gatesWith({ template: undefined, maintenance: { repository: TEMPLATE } }));
 
     expect(reads(without, TEMPLATE)).toBe(false);
   });
@@ -133,7 +133,7 @@ describe('template-repo/AC-4: the core UI notice compares origin with template.r
   });
 
   test('template-repo/AC-4: the template itself (maintenance and template equal) gives the same outcome', () => {
-    const config = loadConfig(gatesWith({ template: { repository: TEMPLATE }, onderhoud: { repository: TEMPLATE } }));
+    const config = loadConfig(gatesWith({ template: { repository: TEMPLATE }, maintenance: { repository: TEMPLATE } }));
 
     expect(write(config, TEMPLATE).context.join('\n')).toContain(MESSAGE);
   });

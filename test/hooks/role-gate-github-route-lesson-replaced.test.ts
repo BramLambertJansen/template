@@ -177,7 +177,7 @@ describe('what keeps passing', () => {
   );
 });
 
-/** The gates of an app: no `onderhoud`, so `{owner}/{repo}` is another repository than `template.repository`. */
+/** The gates of an app: no `maintenance`, so `{owner}/{repo}` is another repository than `template.repository`. */
 function appConfig(template: string) {
   const gates = readFileSync('.claude/gates.json', 'utf8').replace(/^ *"(?:onderhoud|maintenance)": .*\n/m, '');
   return loadConfig(gates.replace(/("template": \{ "repository": )"[^"]*"/, `$1"${template}"`));

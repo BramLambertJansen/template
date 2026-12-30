@@ -213,12 +213,12 @@ describe('leerpunt-sjabloon: fields and layout', () => {
     expect(form.fields.map((field) => field.extra)).toStrictEqual(form.fields.map(() => []));
   });
 
-  test('leerlus/AC-1: name, title and labels [leerpunt]', () => {
+  test('leerlus/AC-1: name, title and labels [lesson]', () => {
     expect([...form.top.keys()].sort()).toStrictEqual(['body', 'description', 'labels', 'name', 'title']);
     // CHANGED (leerlus/AC-1): AC text holds, its "Reuse and UX" moved with the form; name and title prefix are English (spec english-conversion-strings, part Z); was 'Leerpunt' and 'Leerpunt: '.
     expect(form.top.get('name')).toBe('Lesson');
     expect(form.top.get('title')).toBe('Lesson: ');
-    expect(form.top.get('labels')).toBe('[leerpunt]');
+    expect(form.top.get('labels')).toBe('[lesson]');
   });
 
   test('leerlus/AC-1: exactly the eight fields (leerlus-herzien/AC-1), in order, with type, label and requirement', () => {
@@ -300,8 +300,8 @@ describe('leerlus-bewijs/AC-9 and AC-10 presorting, metrics and status', () => {
     });
     // CHANGED (english-conversion-docs/AC-17): the bin name is English; was '**Sjabloon of bewijs ontbreekt**'.
     const bak = text.split('\n').find((line) => line.includes('**Template or evidence missing**')) ?? '';
-    expect(bak).toContain('`leerpunt-onvolledig`');
-    expect(text).toContain('`leerpunt-zonder-bewijs`');
+    expect(bak).toContain('`lesson-incomplete`');
+    expect(text).toContain('`lesson-without-evidence`');
   });
 
   // CHANGED (gebouwd-zonder-nummer/AC-27, ADR 0104): `status: gebouwd` is converted to `goedgekeurd`; the comment

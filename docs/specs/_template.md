@@ -34,7 +34,7 @@ A new error code goes in a table `| Code | Place | HTTP |`; an app code always g
 
 Without an external service: "n/a — reason". Otherwise following the skill `new-integration` and the app ADR that names
 the partner. Classification: authorization, direction, cadence, sensitivity, cost and quotas, source of truth; every
-value built according to `node scripts/kit/facts.mjs koppelingen`. Per call:
+value built according to `node scripts/kit/facts.mjs integrations`. Per call:
 
 | Method | Path template | Timeout | Retryable | Schema | Error code |
 |---|---|---|---|---|---|

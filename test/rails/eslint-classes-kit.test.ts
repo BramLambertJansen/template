@@ -4,13 +4,13 @@ import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { describe, expect, test } from 'vitest';
 
-// Rail rails/klassen-kit (spec app-thema, part B): the kit (src/core/web/ui and src/web/ui) may not put arbitrary
+// Rail rails/classes-kit (spec app-thema, part B): the kit (src/core/web/ui and src/web/ui) may not put arbitrary
 // values, hex or oklch colours, `!`, `dark:` or fixed `style` values in class strings. Own fixtures, no names from
 // the app zone.
 const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.configs.disableTypeChecked] });
 
 const KIT_PATHS = ['src/core/web/ui/x.tsx', 'src/web/ui/x.tsx'];
-const KIT_RULE = 'rails/klassen-kit';
+const KIT_RULE = 'rails/classes-kit';
 
 async function messages(filePath: string, code: string, line = KIT_RULE): Promise<string[]> {
   const [result] = await eslint.lintText(code, { filePath });
@@ -65,7 +65,7 @@ const forbiddenRows = KIT_PATHS.flatMap((path) =>
   DRAGERS.flatMap((carrier) => FORBIDDEN.map((className) => ({ path, carrier, className }))),
 );
 
-describe('rails/klassen-kit: forbidden forms (AC-8)', () => {
+describe('rails/classes-kit: forbidden forms (AC-8)', () => {
   test.each(forbiddenRows)(
     'app-thema/AC-8: $className in $carrier ($path) gives one report',
     async ({ path, carrier, className }) => {
@@ -103,7 +103,7 @@ describe('rails/klassen-kit: forbidden forms (AC-8)', () => {
   });
 });
 
-describe('rails/klassen-kit: style (AC-8)', () => {
+describe('rails/classes-kit: style (AC-8)', () => {
   const fixed = [
     'export const x = <div style={{ width: 240 }} />;',
     "export const x = <div style={{ width: '240px' }} />;",
@@ -135,7 +135,7 @@ describe('rails/klassen-kit: style (AC-8)', () => {
   );
 });
 
-describe('rails/klassen-kit: allowed forms (AC-8)', () => {
+describe('rails/classes-kit: allowed forms (AC-8)', () => {
   const rows = KIT_PATHS.flatMap((path) =>
     DRAGERS.flatMap((carrier) => PERMITTED.map((className) => ({ path, carrier, className }))),
   );
@@ -151,7 +151,7 @@ describe('rails/klassen-kit: allowed forms (AC-8)', () => {
   );
 });
 
-describe('rails/klassen-kit: scope in the config (AC-8)', () => {
+describe('rails/classes-kit: scope in the config (AC-8)', () => {
   test('app-thema/AC-8: test files in the kit are excepted', async () => {
     const code = withCarrier('className', 'w-[13rem]');
 
@@ -160,7 +160,7 @@ describe('rails/klassen-kit: scope in the config (AC-8)', () => {
     expect(await messages('src/web/ui/x.test.tsx', code)).toStrictEqual([]);
   });
 
-  test('app-thema/AC-8: outside the kit (features/, routes/) rails/klassen-kit does not report', async () => {
+  test('app-thema/AC-8: outside the kit (features/, routes/) rails/classes-kit does not report', async () => {
     const code = withCarrier('className', 'w-[13rem]');
 
     expect(await messages('src/web/features/x.tsx', code)).toStrictEqual([]);
@@ -168,7 +168,7 @@ describe('rails/klassen-kit: scope in the config (AC-8)', () => {
   });
 });
 
-describe('rails/klassen-kit: constants in the same file (AC-8)', () => {
+describe('rails/classes-kit: constants in the same file (AC-8)', () => {
   test.each(KIT_PATHS)('app-thema/AC-8: an object constant read in cn(…) is followed (%s)', async (path) => {
     const code = "const k = { a: 'w-[13rem]' };\nexport const x = <div className={cn('flex', k[v])} />;";
 
@@ -232,7 +232,7 @@ describe('rails/klassen-kit: constants in the same file (AC-8)', () => {
   });
 });
 
-describe('rails/klassen-kit: the kit itself (AC-9)', () => {
+describe('rails/classes-kit: the kit itself (AC-9)', () => {
   function suppressionList(): Record<string, Record<string, { count: number }>> {
     try {
       const parsed: unknown = JSON.parse(readFileSync('eslint-suppressions.json', 'utf8'));
@@ -248,7 +248,7 @@ describe('rails/klassen-kit: the kit itself (AC-9)', () => {
     }
   });
 
-  test('app-thema/AC-9: zero reports in the kit, or a suppression for rails/klassen-kit per file', async () => {
+  test('app-thema/AC-9: zero reports in the kit, or a suppression for rails/classes-kit per file', async () => {
     const results = await eslint.lintFiles(['src/core/web/ui/**/*.{ts,tsx}', 'src/web/ui/**/*.{ts,tsx}']);
     const suppressions = suppressionList();
     const uncovered = results.flatMap((r) => {
@@ -263,38 +263,38 @@ describe('rails/klassen-kit: the kit itself (AC-9)', () => {
   }, 120_000);
 });
 
-describe('rails/klassen stays unchanged (AC-10)', () => {
+describe('rails/classes stays unchanged (AC-10)', () => {
   const FEATURE_PATHS = ['src/web/features/x.tsx', 'src/web/routes/x.tsx'];
 
-  test.each(FEATURE_PATHS)('app-thema/AC-10: layout classes give no report from rails/klassen (%s)', async (path) => {
+  test.each(FEATURE_PATHS)('app-thema/AC-10: layout classes give no report from rails/classes (%s)', async (path) => {
     const good = 'export const x = <div className="flex gap-4 p-4 w-full" />;';
     const error = 'export const x = <div className="text-sm" />;';
 
     // Positive baseline: a wrong case does report, so the rule runs for this path.
-    expect(await messages(path, error, 'rails/klassen')).toHaveLength(1);
-    expect(await messages(path, good, 'rails/klassen')).toStrictEqual([]);
+    expect(await messages(path, error, 'rails/classes')).toHaveLength(1);
+    expect(await messages(path, good, 'rails/classes')).toStrictEqual([]);
   });
 
   test.each(FEATURE_PATHS)('app-thema/AC-10: text-sm, style and a non-string className report (%s)', async (path) => {
-    expect(await messages(path, 'export const x = <div className="text-sm" />;', 'rails/klassen')).toHaveLength(1);
-    expect(await messages(path, 'export const x = <div style={{}} />;', 'rails/klassen')).toHaveLength(1);
-    expect(await messages(path, 'export const x = <div className={cls} />;', 'rails/klassen')).toHaveLength(1);
+    expect(await messages(path, 'export const x = <div className="text-sm" />;', 'rails/classes')).toHaveLength(1);
+    expect(await messages(path, 'export const x = <div style={{}} />;', 'rails/classes')).toHaveLength(1);
+    expect(await messages(path, 'export const x = <div className={cls} />;', 'rails/classes')).toHaveLength(1);
   });
 
   test.each(FEATURE_PATHS)(
-    'app-thema/AC-10: rails/klassen-kit does not fire in features/ and routes/ (%s)',
+    'app-thema/AC-10: rails/classes-kit does not fire in features/ and routes/ (%s)',
     async (path) => {
       const code = 'export const x = <div className="w-[13rem] text-sm" style={{ width: 240 }} />;';
 
-      expect(await messages(path, code, 'rails/klassen')).not.toHaveLength(0);
+      expect(await messages(path, code, 'rails/classes')).not.toHaveLength(0);
       expect(await messages(path, code)).toStrictEqual([]);
     },
   );
 
-  test.each(KIT_PATHS)('app-thema/AC-10: rails/klassen does not fire in the kit (%s)', async (path) => {
+  test.each(KIT_PATHS)('app-thema/AC-10: rails/classes does not fire in the kit (%s)', async (path) => {
     const code = 'export const x = <div className="text-sm" style={{}} />;';
 
-    expect(await messages('src/web/features/x.tsx', code, 'rails/klassen')).not.toHaveLength(0);
-    expect(await messages(path, code, 'rails/klassen')).toStrictEqual([]);
+    expect(await messages('src/web/features/x.tsx', code, 'rails/classes')).not.toHaveLength(0);
+    expect(await messages(path, code, 'rails/classes')).toStrictEqual([]);
   });
 });

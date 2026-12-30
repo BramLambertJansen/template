@@ -20,14 +20,14 @@ The reviewer walks only the lists of the classes in the diff. Numbers are lesson
 
 ## Tests
 
-- A negative table runs via `expectNegativeTable` (`rails/negatieve-tabel`, #401); a loop (`for … of`, `forEach`), an expectation column (`toBe(want)`), `null`, `[]`, `!x` or `assert` falls outside it: test it yourself on a true base, and run it against the old code.
+- A negative table runs via `expectNegativeTable` (`rails/negative-table`, #401); a loop (`for … of`, `forEach`), an expectation column (`toBe(want)`), `null`, `[]`, `!x` or `assert` falls outside it: test it yourself on a true base, and run it against the old code.
 - Two code paths in one AC or brief line: a test per path (#1553); a testable edge case too (#1149).
 - Tests clean up their tmp directories (#396); no absolute ms, but a ratio or a wide margin.
 - A test on code reads the AST (`test/rails/cage-condition.test.ts`), no regex over the source (R-CODE-01, #835).
 
 ## Text checks
 
-- An absence test runs via `expectAbsent` (`rails/afwezigheid`, #402); check that `recognizes` names every form and language variant from the source, also Dutch.
+- An absence test runs via `expectAbsent` (`rails/absence`, #402); check that `recognizes` names every form and language variant from the source, also Dutch.
 - Every dropped norm keeps an R-id or a reason; `check-docs` refuses norm words under "How (not a norm)" (rule 12, #393).
 
 ## Scale and scripts

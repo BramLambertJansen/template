@@ -134,7 +134,7 @@ export function createApp(repo: string): void {
   write(repo, 'scripts/db-introspect.mjs', 'export {};\n');
   for (const file of GENERATED) write(repo, file, OLD[file]);
   setRunnerOutput(repo, 'gen', GENERATED_NEW);
-  setRunnerOutput(repo, 'gen-volgorde', GENERATED_NEW);
+  setRunnerOutput(repo, 'gen-order', GENERATED_NEW);
   git(repo, 'init', '-q', '-b', 'main');
   commitAll(repo);
 }

@@ -1,7 +1,7 @@
 // Who merges (spec agent-samenvoegen AC-1, AC-2, AC-12 and AC-13, ADR 0093 point 4): the path check per path (owner path,
 // framework R-REPO-03) and the check on the status line of a spec (decision B1). Shared by `pnpm pr:merge` and
-// `facts.mjs pad`; so only built-in modules, the path table and `./field.mjs`, so `facts.mjs pad` also works without a toolchain.
-// The loader of the path table is shared by `facts.mjs pad` and the preflight (AC-17).
+// `facts.mjs path`; so only built-in modules, the path table and `./field.mjs`, so `facts.mjs path` also works without a toolchain.
+// The loader of the path table is shared by `facts.mjs path` and the preflight (AC-17).
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import {
@@ -54,7 +54,7 @@ function migrations(table) {
 
 /**
  * Is a path an owner path, so the owner merges (ADR 0093 point 4, spec agent-samenvoegen AC-1 and AC-2)? In the
- * template (`onderhoud.repository` is this repository): every path whose decision is not `agent`. In an app: decision
+ * template (`maintenance.repository` is this repository): every path whose decision is not `agent`. In an app: decision
  * `besluit-pr`, write `voorReview` or higher, a migration, or a zone of `check-core`. `table` is the raw gates content,
  * already merged with the app file; throws on a path table that cannot be read (old shape, `paden` not an object).
  * English keys and values count as the Dutch ones (spec english-conversion-expand, part F).

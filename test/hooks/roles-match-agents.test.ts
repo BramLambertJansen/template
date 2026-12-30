@@ -40,7 +40,7 @@ const agentFiles = () =>
 /** `SUBAGENT_ROLES` as the gate exports it; fails on an assertion when it is missing or no set of names. */
 function subagentRoles(): string[] {
   const exported = new Map<string, unknown>(Object.entries(gate)).get('SUBAGENT_ROLES');
-  expect(exported, 'rolhek.mjs exports SUBAGENT_ROLES as a Set').toBeInstanceOf(Set);
+  expect(exported, 'role-gate.mjs exports SUBAGENT_ROLES as a Set').toBeInstanceOf(Set);
   const members: unknown[] = exported instanceof Set ? [...exported] : [];
   const names = members.filter((member): member is string => typeof member === 'string');
   expect(names, 'every member of SUBAGENT_ROLES is a name').toHaveLength(members.length);

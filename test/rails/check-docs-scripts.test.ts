@@ -43,7 +43,7 @@ describe.each([...SOURCES, 'docs/operations/ander.md'])('vereiste-checks/AC-4: %
   });
 
   test('vereiste-checks/AC-4 a script with a colon and a script with arguments are checked by name', async () => {
-    expect(await keys(file, '`pnpm check:bestaat-niet --deel 1`\n')).toStrictEqual([
+    expect(await keys(file, '`pnpm check:bestaat-niet --shard 1`\n')).toStrictEqual([
       `docs:${file}:script:check:bestaat-niet`,
     ]);
   });

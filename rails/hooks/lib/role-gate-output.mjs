@@ -6,7 +6,7 @@
  * @returns {{ exitCode: 0 | 2, stdout: string, stderr: string }}
  */
 export function output(decision) {
-  if (decision.deny.length > 0) return { exitCode: 2, stdout: '', stderr: `rolhek: ${decision.deny.join('\nrolhek: ')}\n` };
+  if (decision.deny.length > 0) return { exitCode: 2, stdout: '', stderr: `role gate: ${decision.deny.join('\nrole gate: ')}\n` };
   const output = {
     hookEventName: 'PreToolUse',
     ...(decision.ask.length > 0

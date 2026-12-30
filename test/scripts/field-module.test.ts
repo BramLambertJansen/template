@@ -15,16 +15,16 @@ const MODULE = path.join(REPO, 'scripts/kit/field.mjs');
 const SCRIPTS = [
   'check-docs',
   'check-toolchain',
-  'dependency-achterstand',
-  'leerpunt',
+  'dependency-backlog',
+  'lesson',
   'merge-door',
-  'meting-trend',
+  'metrics-trend',
   'pr-log',
   'pr-merge',
   'pr-reply',
-  'recept-rolhek',
-  'snapshot-van-ci',
-  'zonder-prompt',
+  'recipe-role-gate',
+  'snapshot-from-ci',
+  'without-prompt',
 ].map((name) => `scripts/kit/${name}.mjs`);
 
 type Field = (value: unknown, key: string) => unknown;
@@ -103,7 +103,7 @@ describe('open point D #1316: no script defines its own fieldOf (structure)', ()
     expectAbsent(source, /function\s+fieldOf\s*\(/, {
       recognizes: ['function fieldOf(waarde, sleutel) {', 'export function fieldOf('],
     });
-    expect(source, `${file} refers to ./field.mjs`).toMatch(/from\s+'\.\/veld\.mjs'/);
+    expect(source, `${file} refers to ./field.mjs`).toMatch(/from\s+'\.\/field\.mjs'/);
   });
 
   // new-app.mjs is the one exception: it runs alone in ~/setup before the clone and imports only `node:` modules
@@ -111,7 +111,7 @@ describe('open point D #1316: no script defines its own fieldOf (structure)', ()
   test('new-app.mjs keeps its own fieldOf and does not import the shared module', () => {
     const source = readFileSync(path.join(REPO, 'scripts/kit/new-app.mjs'), 'utf8');
     expect(source).toMatch(/function\s+fieldOf\s*\(/);
-    expectAbsent(source, /from\s+'\.\/veld\.mjs'/, { recognizes: ["import { fieldOf } from './field.mjs';"] });
+    expectAbsent(source, /from\s+'\.\/field\.mjs'/, { recognizes: ["import { fieldOf } from './field.mjs';"] });
   });
 
   test('no script under scripts/kit defines its own fieldOf, except new-app.mjs', () => {
@@ -132,7 +132,7 @@ describe('open point D #1316: no script defines its own fieldOf (structure)', ()
     };
     walk('rails/hooks');
     expect(files.length).toBeGreaterThan(0);
-    const importing = files.filter((file) => /veld\.mjs/.test(readFileSync(path.join(REPO, file), 'utf8')));
+    const importing = files.filter((file) => /field\.mjs/.test(readFileSync(path.join(REPO, file), 'utf8')));
     expect(importing).toStrictEqual([]);
   });
 });

@@ -13,7 +13,7 @@ import { createServer, type Server } from 'node:net';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { vermogen } from '../setup/capability.ts';
+import { capability } from '../setup/capability.ts';
 import { expectAbsent } from '../support/absence.ts';
 import {
   MESSAGE_NO_BWRAP,
@@ -75,7 +75,7 @@ describe('kooi/AC-2: the worktree', () => {
       },
     ],
   ])('refuses %s', (_name, worktree) => {
-    expect(() => checkWorktree(worktree())).toThrow(/✗ kooi: worktree/);
+    expect(() => checkWorktree(worktree())).toThrow(/✗ cage: worktree/);
   });
 
   test('a subdirectory of the temporary directory is allowed', () => {
@@ -87,7 +87,7 @@ describe('kooi/AC-2: the worktree', () => {
 describe('kooi/AC-3: failing closed', () => {
   test('without bubblewrap nothing runs and the message names the fix', () => {
     const worktree = map(tmpdir(), 'kooi-werk-');
-    const r = spawnSync(process.execPath, [KOOI, '--werkmap', worktree, '--', ': > gedraaid'], {
+    const r = spawnSync(process.execPath, [KOOI, '--worktree', worktree, '--', ': > gedraaid'], {
       encoding: 'utf8',
       // Pass TMPDIR (tests-naar-vermogen AC-4): without it the child process writes in /tmp, which is not writable
       // everywhere.
@@ -102,20 +102,20 @@ describe('kooi/AC-3: failing closed', () => {
     expect(judgeTrial({ stdout: '', stderr: '' }, true)).toBe(MESSAGE_TRIAL);
     expect(judgeTrial({ stdout: 'Permission denied', stderr: '' }, true)).toBe(MESSAGE_TRIAL);
     expect(judgeTrial({ stdout: 'x: Read-only file system', stderr: '' }, false)).toContain('does not start');
-    expect(judgeTrial({ stdout: 'x: Read-only file system', stderr: '' }, true)).toBe('goed');
+    expect(judgeTrial({ stdout: 'x: Read-only file system', stderr: '' }, true)).toBe('good');
   });
 
   test('the trial rejects a real cage that leaves a system directory writable (R-PRIN-04)', (ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+    ctx.skip(capability('cage').missing, capability('cage').message);
     // Broken: an empty, writable /usr/share in the cage. Writing succeeds there without touching the real directory.
     const broken = (worktree: string) => [...bwrapArgs(worktree), '--tmpfs', '/usr/share'];
     expect(trial(broken, '/usr/share/.kooi-proef')).toBe(MESSAGE_TRIAL);
-    expect(trial()).toBe('goed');
+    expect(trial()).toBe('good');
   });
 
   test('the trial of the CLI succeeds here', (ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
-    const r = spawnSync(process.execPath, [KOOI, '--proef'], { encoding: 'utf8' });
+    ctx.skip(capability('cage').missing, capability('cage').message);
+    const r = spawnSync(process.execPath, [KOOI, '--trial'], { encoding: 'utf8' });
     expect(r.stdout).toContain('✓ kooi');
     expect(r.status).toBe(0);
   });
@@ -123,7 +123,7 @@ describe('kooi/AC-3: failing closed', () => {
 
 describe('kooi/AC-1: the command runs in the worktree', () => {
   test('writing and reading in the worktree, with the toolchain and without tokens from the environment', (ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+    ctx.skip(capability('cage').missing, capability('cage').message);
     const worktree = map(tmpdir(), 'kooi-werk-');
     process.env['CAGE_SECRET'] = 'lekt';
     const r = inKooi(
@@ -146,7 +146,7 @@ describe('kooi/AC-1: the command runs in the worktree', () => {
 describe('pnpm-sandbox/AC-1: inKooi with streng', () => {
   const sockets: Server[] = [];
   beforeEach((ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+    ctx.skip(capability('cage').missing, capability('cage').message);
   });
   afterAll(() => {
     for (const s of sockets) s.close();
@@ -224,7 +224,7 @@ describe('pnpm-sandbox/AC-1: inKooi with streng', () => {
 describe.each([false, true])('kooi/AC-4: the cage shields (streng: %s)', (strict) => {
   const sockets: Server[] = [];
   beforeEach((ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+    ctx.skip(capability('cage').missing, capability('cage').message);
   });
   afterAll(() => {
     for (const s of sockets) s.close();
@@ -314,14 +314,14 @@ describe.each([false, true])('kooi/AC-4: the cage shields (streng: %s)', (strict
   });
 });
 
-// Cloud session: `scripts/cloud-setup.sh` (TERUGVAL) installs tools in `~/.local/share/mise-terugval/<tool>-<versie>`
+// Cloud session: `scripts/cloud-setup.sh` (TERUGVAL) installs tools in `~/.local/share/mise-fallback/<tool>-<versie>`
 // and registers them with `mise link` (docs/ENVIRONMENT.md, "Invisible to mise"). The installs under
 // `~/.local/share/mise` are then symlinks to that directory; without their own read-only bind they point to an empty
 // place in the strict cage. `os.homedir()` follows `HOME`, so the home directory can be injected here without changing
 // `bwrapArgs`.
-describe('kooi: mise-terugval', () => {
+describe('kooi: mise-fallback', () => {
   const MISE = path.join('.local', 'share', 'mise');
-  const FALLBACK = path.join('.local', 'share', 'mise-terugval');
+  const FALLBACK = path.join('.local', 'share', 'mise-fallback');
 
   function argsWithHome(home: string): string[] {
     const old = process.env['HOME'];
@@ -347,7 +347,7 @@ describe('kooi: mise-terugval', () => {
     return args.flatMap((a, i) => (a === '--ro-bind' && args[i + 1] === args[i + 2] ? [args[i + 1] ?? ''] : []));
   }
 
-  test('binds ~/.local/share/mise-terugval back read-only, after the tmpfs of the home directory', () => {
+  test('binds ~/.local/share/mise-fallback back read-only, after the tmpfs of the home directory', () => {
     const { home, mise, fallback } = homeDir(true);
     const args = argsWithHome(home);
     expect(roBinds(args)).toContain(mise);
@@ -359,8 +359,8 @@ describe('kooi: mise-terugval', () => {
     const { home, mise } = homeDir(false);
     const args = argsWithHome(home);
     expect(roBinds(args)).toContain(mise);
-    expectAbsent(args.join(' '), /mise-terugval/, {
-      recognizes: ['--ro-bind /h/.local/share/mise-terugval /h/.local/share/mise-terugval'],
+    expectAbsent(args.join(' '), /mise-fallback/, {
+      recognizes: ['--ro-bind /h/.local/share/mise-fallback /h/.local/share/mise-fallback'],
       allows: [`--ro-bind /h/${MISE} /h/${MISE}`],
     });
   });

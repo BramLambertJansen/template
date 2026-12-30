@@ -92,7 +92,7 @@ export function steps(log: string): Step[] {
 
 /**
  * Writes a driver that calls `runTrial(source, scripts, { keep, generate })`; the output and exit code of that
- * process are those of the check. Arguments: <bron> <json-scripts> [--bewaar]. The generator step records itself in
+ * process are those of the check. Arguments: <bron> <json-scripts> [--keep]. The generator step records itself in
  * `LOG`; with `MODE=write` it writes `generated.txt`, with `MODE=fail` it throws.
  */
 export function writeDriver(worktree: Worktree): string {
@@ -109,7 +109,7 @@ export function writeDriver(worktree: Worktree): string {
       "  if (process.env.MODE === 'write') writeFileSync(path.join(root, 'generated.txt'), 'x');",
       "  if (process.env.MODE === 'fail') throw new Error('node scripts/kit/new-resource.mjs time-entries faalde');",
       '}',
-      'const options = { keep: flags.includes("--bewaar"), generate };',
+      'const options = { keep: flags.includes("--keep"), generate };',
       'process.exitCode = await runTrial(source, JSON.parse(scripts), options);',
       '',
     ].join('\n'),

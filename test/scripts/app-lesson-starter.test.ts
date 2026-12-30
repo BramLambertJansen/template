@@ -61,7 +61,7 @@ describe('the assembled starter', () => {
     expect(ran).toStrictEqual({
       status: 1,
       output:
-        'issue:leerpunt: answer first, as the last word --opens-app=no or --opens-app=yes: does this open a running app or its data, this app or another one made from the kit? In doubt yes.\n',
+        'issue:lesson: answer first, as the last word --opens-app=no or --opens-app=yes: does this open a running app or its data, this app or another one made from the kit? In doubt yes.\n',
     });
   });
 });

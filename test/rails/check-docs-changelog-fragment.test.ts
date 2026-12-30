@@ -29,14 +29,14 @@ function write(root: string, files: Record<string, string>) {
   }
 }
 
-/** A temporary git repo; `template: true` sets `onderhoud.repository` in `.claude/gates.json` (the template itself). */
+/** A temporary git repo; `template: true` sets `maintenance.repository` in `.claude/gates.json` (the template itself). */
 function repo(setup: { template: boolean; fragments: Record<string, string> }): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-changelog-fragment-'));
   dirs.push(root);
   const gates = {
     ...fresh(),
     template: { repository: REPOSITORY },
-    ...(setup.template ? { onderhoud: { repository: REPOSITORY } } : {}),
+    ...(setup.template ? { maintenance: { repository: REPOSITORY } } : {}),
   };
   write(root, {
     'package.json': JSON.stringify({ scripts: {} }),

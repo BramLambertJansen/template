@@ -8,11 +8,11 @@ template: mini
 
 ## Goal
 
-One local command, `node scripts/kit/frictie.mjs`, prints in at most 15 lines the role-gate refusals of a branch per rule
+One local command, `node scripts/kit/friction.mjs`, prints in at most 15 lines the role-gate refusals of a branch per rule
 and role, the retries that went through after a refusal (labelled "candidate") and every refusal that occurred three
 times or more (the stop rule of `opleveren`), so the numbers can go into the `## Retro` heading of the PR
-(framework-refactor D28, §4 step 2, B10; ticket 04, built on spec `refusal-rule-id`). The name `frictie.mjs` is the one
-D28 and the tickets use.
+(framework-refactor D28, §4 step 2, B10; ticket 04, built on spec `refusal-rule-id`). Its first name, the one
+D28 and the tickets use, was `frictie.mjs`.
 
 ## Roles and who sees what
 
@@ -52,7 +52,7 @@ before or after its `Refusal` lines.
   sessions and regardless of passed calls in between: a signal for the stop rule of `opleveren`, not proof of "three
   times in a row".
 
-- **frictie/AC-1** — `frictionOf(dir, branch)` in `scripts/kit/frictie.mjs` returns the number of refusals, the refusals per
+- **frictie/AC-1** — `frictionOf(dir, branch)` in `scripts/kit/friction.mjs` returns the number of refusals, the refusals per
   rule and role sorted by count (high first), then rule, then role; the candidates (rule, role, key) in the order of `t`,
   ties broken by session file name and line number; and the stop rows (rule, role, key, count) sorted by count, then
   rule, role, key. It reads per line type: `Refusal` needs `r`, `a`, `k`, `b` as strings; `PreToolUse` needs `a`, `k`,

@@ -140,7 +140,7 @@ describe('cloud-toolchain-zelfherstel/AC-11 facts.mjs passes cloud from CLAUDE_C
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
     for (const name of readdirSync(path.join(REPO, 'scripts/kit')))
-      if (/^(feiten|toolchain|gates|catalogus|woordtabel)\.mjs$|^catalogus-.*\.ts$/.test(name))
+      if (/^(facts|toolchain|gates|catalog|word-table)\.mjs$|^catalog-.*\.ts$/.test(name))
         copyFileSync(path.join(REPO, 'scripts/kit', name), path.join(kit, name));
     writeFileSync(path.join(root, 'mise.toml'), '[tools]\nnode = "99.0.0"\n');
     writeFileSync(path.join(root, 'package.json'), JSON.stringify({ packageManager: 'pnpm@11.28.2' }));

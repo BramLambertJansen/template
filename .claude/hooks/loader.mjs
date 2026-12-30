@@ -398,6 +398,7 @@ function load(name, closed, refreshing) {
 
 /** The environment of the hook with only the English name of the anchor. @param {string} anchor */
 function hookEnv(anchor) {
+  /** @type {NodeJS.ProcessEnv} */
   const env = { ...process.env, RAILS_ANCHOR: anchor };
   // An older name from outside would count as a second, different anchor (names, rule 5 point 3).
   delete env['RAILS_ANKER'];

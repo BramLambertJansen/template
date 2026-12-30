@@ -7,7 +7,7 @@
 // `.claude/gates.json` of main, spec template-repo) or is already on main (a `git merge origin/main`
 // in the branch), and the zone in the merge equals the one in P2 (no own change in the merge itself).
 // A commit without a parent (orphan) always fails. Every message names the zone.
-// In the template itself the check is off: there `onderhoud.repository` is in the trusted `.claude/gates.json` (ADR 0045;
+// In the template itself the check is off: there `maintenance.repository` is in the trusted `.claude/gates.json` (ADR 0045;
 // an app from the starter has no such line). Unreadable history or template counts as an error.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
@@ -216,7 +216,7 @@ function fetchTemplate(url) {
 function main() {
   const gates = readFileSync(path.join(import.meta.dirname, '../../.claude/gates.json'), 'utf8');
   if (isTemplateRepo(gates, env('REPO'))) {
-    report('check-core: off in the template itself (onderhoud.repository, ADR 0040)');
+    report('check-core: off in the template itself (maintenance.repository, ADR 0040)');
     return;
   }
   const url = urlOrError(gates);

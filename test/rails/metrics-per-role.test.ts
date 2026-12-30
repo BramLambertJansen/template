@@ -136,9 +136,9 @@ test('agents-leveren/AC-3: a run without a subagent type counts as onbekend; an 
   });
 });
 
-test('agents-leveren/AC-4: --pr-tabel has the rows per role after Weigeringen (bovengrens)', () => {
+test('agents-leveren/AC-4: --pr-table has the rows per role after Weigeringen (bovengrens)', () => {
   const dir = map({ sessie: [...refusalsAc2, ...runsAc3] });
-  const lines = measurement(dir, '--pr-tabel', '--branch', BRANCH).split('\n');
+  const lines = measurement(dir, '--pr-table', '--branch', BRANCH).split('\n');
   const i = lines.findIndex((l) => l.startsWith('| Weigeringen (bovengrens) |'));
   expect(i).toBeGreaterThan(-1);
   expect(lines.slice(i + 1, i + 3)).toStrictEqual([
@@ -147,9 +147,9 @@ test('agents-leveren/AC-4: --pr-tabel has the rows per role after Weigeringen (b
   ]);
 });
 
-test('agents-leveren/AC-4: --pr-tabel --json has refusalsPerRole and subagentsPerRole under prTable, across sessions', () => {
+test('agents-leveren/AC-4: --pr-table --json has refusalsPerRole and subagentsPerRole under prTable, across sessions', () => {
   const dir = map({ one: refusalsAc2, two: runsAc3 });
-  const data: unknown = JSON.parse(measurement(dir, '--pr-tabel', '--json', '--branch', BRANCH));
+  const data: unknown = JSON.parse(measurement(dir, '--pr-table', '--json', '--branch', BRANCH));
   expect(field(data, 'prTable', 'refusalsPerRole')).toEqual({ reviewer: 2, hoofdsessie: 1, onbekend: 1 });
   expect(field(data, 'prTable', 'subagentsPerRole')).toEqual({
     reviewer: { runs: 3, toolcalls: 48, withoutCount: 1 },
@@ -159,10 +159,10 @@ test('agents-leveren/AC-4: --pr-tabel --json has refusalsPerRole and subagentsPe
 
 test('agents-leveren/AC-4: without refusals or runs the value of both rows is 0 and in JSON {}', () => {
   const dir = map({ sessie: withoutAny });
-  const out = measurement(dir, '--pr-tabel', '--branch', BRANCH);
+  const out = measurement(dir, '--pr-table', '--branch', BRANCH);
   expect(out).toContain('| Weigeringen per rol | 0 |\n');
   expect(out).toContain('| Subagents per rol | 0 |\n');
-  const data: unknown = JSON.parse(measurement(dir, '--pr-tabel', '--json', '--branch', BRANCH));
+  const data: unknown = JSON.parse(measurement(dir, '--pr-table', '--json', '--branch', BRANCH));
   expect(field(data, 'prTable', 'refusalsPerRole')).toEqual({});
   expect(field(data, 'prTable', 'subagentsPerRole')).toEqual({});
 });

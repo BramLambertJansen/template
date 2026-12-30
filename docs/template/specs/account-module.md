@@ -577,7 +577,7 @@ So 49 tests become `kit` (a, b and the kept part of d). Not in the table, becaus
 - **Arrival after signing in:** by path, never by a heading, menu or link of the app.
 
 ```ts
-// e2e/support/eigen-account.ts (kit)
+// e2e/support/own-account.ts (kit)
 // Waits until the browser is on this path. The screen there can be of the app, so nothing on it is read.
 export async function expectPath(page: Page, path: string): Promise<void>;
 // signIn: ends when the path is no longer accountPaths.login, instead of at the button "Profielmenu"
@@ -1060,7 +1060,7 @@ PR 3 to PR 7:
 | `e2e/me-export.spec.ts` | 7 | texts from `copy`; the file name equals `copy.account.export.filename` of the day before or after the click; the name `bestanden` in the export goes to the integration test of the app part |
 | `e2e/rate-limit.spec.ts` | 7 | `signIn`; texts from `copy` and `errorTexts`; the limit from `RATE_LIMITS.duur`, which an app may lower |
 | `e2e/support/accounts.ts` | 7 | gets `endRateLimitWindow`; it also makes an auth object and passes a policy |
-| `e2e/support/eigen-account.ts` | 7 | `expectPath`; `signIn` ends at the path; `openAccount` goes to the start screens spec. The kit specs that use `signIn` keep their assertions |
+| `e2e/support/own-account.ts` | 7 | `expectPath`; `signIn` ends at the path; `openAccount` goes to the start screens spec. The kit specs that use `signIn` keep their assertions |
 | `src/web/account.test.tsx` | 7 | split. AC-1 (order and texts of the profile menu) and the initials of AC-2 go to `src/web/profile-menu.test.tsx` (new); the rest takes its texts from `copy` |
 | `src/web/account-part2.test.tsx`, `src/web/account-backup-codes.test.tsx`, `src/web/email-change-mail-failure.test.tsx` | 7 | texts from `copy` and `errorTexts`; a pattern on a text becomes the whole text, also where it must be absent |
 | `src/web/accounts-status-line.test.tsx` | 7 | the two lines from `copy.accounts.shown` |

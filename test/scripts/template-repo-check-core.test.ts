@@ -30,7 +30,7 @@ describe('template-repo/AC-7: templateUrl(gatesJson)', () => {
 
   test('template-repo/AC-7: a fork gets its own URL, also next to an onderhoud line', () => {
     const gates = JSON.stringify({
-      onderhoud: { repository: 'acme/sjabloon' },
+      maintenance: { repository: 'acme/sjabloon' },
       template: { repository: 'acme/sjabloon' },
     });
 
@@ -38,7 +38,7 @@ describe('template-repo/AC-7: templateUrl(gatesJson)', () => {
   });
 
   test('template-repo/AC-7: onderhoud alone is no source for the URL', () => {
-    expect(templateUrl(JSON.stringify({ onderhoud: { repository: FORK } })).error).toMatch(/template/);
+    expect(templateUrl(JSON.stringify({ maintenance: { repository: FORK } })).error).toMatch(/template/);
   });
 
   test.each([
@@ -62,10 +62,10 @@ describe('template-repo/AC-7: isTemplateRepo stays on onderhoud', () => {
     exported(checkCore, 'isTemplateRepo')(JSON.stringify(gates), repository);
 
   test('template-repo/AC-7: onderhoud equal to REPO → off, also without a valid template key', () => {
-    expect(isTemplateRepo({ onderhoud: { repository: 'acme/blueprint' } }, 'acme/blueprint')).toBe(true);
-    expect(isTemplateRepo({ onderhoud: { repository: 'acme/blueprint' }, template: 'broken' }, 'acme/blueprint')).toBe(
-      true,
-    );
+    expect(isTemplateRepo({ maintenance: { repository: 'acme/blueprint' } }, 'acme/blueprint')).toBe(true);
+    expect(
+      isTemplateRepo({ maintenance: { repository: 'acme/blueprint' }, template: 'broken' }, 'acme/blueprint'),
+    ).toBe(true);
   });
 
   test('template-repo/AC-7: an app with template but without onderhoud is not the template (the check stays on)', () => {
@@ -164,7 +164,7 @@ describe('template-repo/AC-7: the check-core CLI', () => {
     { name: 'without template', gates: { paden: {} } },
     {
       name: 'with only an onderhoud line for another repo',
-      gates: { onderhoud: { repository: 'acme/blueprint' } },
+      gates: { maintenance: { repository: 'acme/blueprint' } },
     },
     { name: 'with template as text', gates: { template: FORK } },
     { name: 'with template without owner/repo', gates: { template: { repository: 'fork' } } },
@@ -179,7 +179,7 @@ describe('template-repo/AC-7: the check-core CLI', () => {
   });
 
   test('template-repo/AC-7: in the template (onderhoud equal to REPO) it stays off, also without a template key', () => {
-    const result = runCheckCore({ gates: { onderhoud: { repository: 'acme/blueprint' } } }, 'acme/blueprint');
+    const result = runCheckCore({ gates: { maintenance: { repository: 'acme/blueprint' } } }, 'acme/blueprint');
 
     expect(result.stdout).toMatch(/check-core: off in the template/);
     expect(result.stdout).not.toContain('✗');
@@ -188,7 +188,7 @@ describe('template-repo/AC-7: the check-core CLI', () => {
 
   test('template-repo/AC-7: in the template it stays off, also with an invalid template key', () => {
     const result = runCheckCore(
-      { gates: { onderhoud: { repository: 'acme/blueprint' }, template: 'broken' } },
+      { gates: { maintenance: { repository: 'acme/blueprint' }, template: 'broken' } },
       'acme/blueprint',
     );
 
@@ -200,7 +200,7 @@ describe('template-repo/AC-7: the check-core CLI', () => {
     const result = runCheckCore({ gates: { template: { repository: FORK } }, redirected: [FORK] }, FORK);
 
     expectAbsent(result.stdout, /off in the template/, {
-      recognizes: ['check-core: off in the template itself (onderhoud.repository, ADR 0040)', 'off in the template'],
+      recognizes: ['check-core: off in the template itself (maintenance.repository, ADR 0040)', 'off in the template'],
       allows: ['✓ check-core: src/core/ and docs/template/ changed only through template merges'],
     });
     expect(result.stdout).toContain('✓ check-core');

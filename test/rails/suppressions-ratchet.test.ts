@@ -300,8 +300,8 @@ describe('onderdrukkingen-ratchet: integration with git', () => {
 
 describe('onderdrukkingen-ratchet/AC-1: strict channel, never in the baseline', () => {
   test('onderdrukkingen-ratchet/AC-1 the check is in strikt and meldingen of pnpm ratchet, not in the baseline checks', () => {
-    expect(Object.keys(strict)).toContain('eslint-onderdrukkingen');
-    expect(Object.keys(messages)).toContain('eslint-onderdrukkingen');
+    expect(Object.keys(strict)).toContain('eslint-suppressions');
+    expect(Object.keys(messages)).toContain('eslint-suppressions');
     expect(Object.keys(checks)).toStrictEqual(['dependency-cruiser', 'check-docs']);
   });
 });

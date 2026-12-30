@@ -45,7 +45,7 @@ function exampleActions(): ReactNode {
       {/* exact: active only on precisely this URL, so never in the shell switch itself. */}
       <Button asChild variant="ghost">
         <Link to="/design-system" search={{ vak: 'schillen' }} activeOptions={{ exact: true }}>
-          {copy.schillen.gewoneNavigatie}
+          {copy.shells.normalNavigation}
         </Link>
       </Button>
       <ThemeToggle />

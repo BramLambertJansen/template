@@ -342,7 +342,7 @@ describe('english-conversion-expand/AC-20: the English allowed set is exactly th
 
 // --- recept-rolhek ---------------------------------------------------------------------------------------------------------
 
-describe('english-conversion-expand/AC-20: scripts/kit/recept-rolhek.mjs runs documented commands through the same decide', () => {
+describe('english-conversion-expand/AC-20: scripts/kit/recipe-role-gate.mjs runs documented commands through the same decide', () => {
   const files = ['.claude/gates.json', '.claude/settings.json', CASES.recept.file];
   const gates = readFileSync('.claude/gates.json', 'utf8');
   const settings = readFileSync('.claude/settings.json', 'utf8');

@@ -1,7 +1,7 @@
 ---
 name: opleveren
 description: Ship a reviewed branch (push, PR, CI loop until green) and clean up after the merge. Only the main session, only after the review.
-allowed-tools: Bash(node scripts/kit/facts.mjs *), Bash(pnpm pr:verify *), Bash(pnpm metrics --trend), Bash(pnpm metrics --pr-tabel --branch *), Bash(pnpm reading-path), Bash(pnpm reading-path *)
+allowed-tools: Bash(node scripts/kit/facts.mjs *), Bash(pnpm pr:verify *), Bash(pnpm metrics --trend), Bash(pnpm metrics --pr-table --branch *), Bash(pnpm reading-path), Bash(pnpm reading-path *)
 ---
 
 # Ship
@@ -23,7 +23,7 @@ Every response re-reads the whole context. These groups go in one response each;
 - The title and body files, complete except what only exists after CI. The PR itself in the next response:
   `pnpm pr:create .pr-text/title.txt .pr-text/body.md` (that ignored directory), with `--draft` last when the task asks for a draft.
 - While CI runs: Cleanup step 8 (lesson). Its signal lines and any `## Lesson (to file)` go into the body file, not yet into the PR.
-- After green, as the last work of the session: `pnpm metrics --pr-tabel --branch <branch>`, the retro and any measurement the
+- After green, as the last work of the session: `pnpm metrics --pr-table --branch <branch>`, the retro and any measurement the
   task asks for, each once. Then update the description once.
 
 ## CI loop until green
@@ -66,11 +66,11 @@ Every response re-reads the whole context. These groups go in one response each;
    stays the evidence, one own check-in covers a CI that stays silent, and unsubscribe when the work on the PR is done).
    If pnpm does not start or the worktree refuses despite equal head SHAs, follow `docs/operations/agent-walkthrough.md`,
    "When pr:verify does not start or the worktree refuses" (lesson #329); the same verification stays mandatory. In the cloud, when
-   the worktree demonstrably cannot reach the PR head, `pnpm pr:verify <nr> --zonder-werkmap` counts as evidence; state that in the PR (spec cloud-werkmap-herstel).
+   the worktree demonstrably cannot reach the PR head, `pnpm pr:verify <nr> --without-worktree` counts as evidence; state that in the PR (spec cloud-werkmap-herstel).
    Only the output of `pr:verify` that the main session ran itself counts as evidence, not that of a subagent (ADR 0084 point 5).
 3. On red: `pnpm pr:log <nr>` shows per red job the cause with its `file:line`, or the lines around each error when the causes are not complete (ADR 0102). If that does not work: the rows "Red jobs of a run" and "Log of a job" of the card
    `docs/operations/recipes.md`, locally and in the cloud. Then fix the cause (skill `debug`), commit, push and wait again. No fixed number of rounds.
-4. Every review gets the path of `node scripts/kit/review-package.mjs --route "<route>: <reason>" [--sinds <reviewer-sha>]` (R-WORK-11), on full also the brief, and the three opening lines when the PR has them. The route is that of the `Route:` line: up when the work turns out heavier, never down. After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--sinds`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Way of working"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Kleine bevindingen` in the PR description. If something is still unresolved after the fixdiff, a fresh developer, one effort level higher (R-WORK-14), gets only the open findings, the spec with its ACs or the brief, and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
+4. Every review gets the path of `node scripts/kit/review-package.mjs --route "<route>: <reason>" [--since <reviewer-sha>]` (R-WORK-11), on full also the brief, and the three opening lines when the PR has them. The route is that of the `Route:` line: up when the work turns out heavier, never down. After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--since`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Way of working"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Kleine bevindingen` in the PR description. If something is still unresolved after the fixdiff, a fresh developer, one effort level higher (R-WORK-14), gets only the open findings, the spec with its ACs or the brief, and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
 5. Stop and ask the owner on: (a) a fix that would weaken a rule, check, hook or test; (b) the same error three times in a row (then first carry out the lesson step from Cleanup step 8);
    (c) a cause outside the code (runner, GitHub outage); (d) a gate path that must change (framework R-REPO-03).
 6. The loop lives only within the session: no timer, token or credential work.
@@ -81,7 +81,7 @@ Every response re-reads the whole context. These groups go in one response each;
 8. Run `pnpm metrics --trend` and `pnpm reading-path`. Put every "let op" line (the trend: a real step up in review rounds
    or CI red; `pnpm reading-path`: growth against the base) in the PR description and name it in the shipping message
    to the owner; the owner decides (R-DOC-08, ADR 0070). Report "onbekend" as unknown. Also put the table of
-   `pnpm metrics --pr-tabel --branch <branch>` in the PR description (R-PRIN-07). Fill the `## Retro` heading of the PR
+   `pnpm metrics --pr-table --branch <branch>` in the PR description (R-PRIN-07). Fill the `## Retro` heading of the PR
    description with the output of `node scripts/kit/retro.mjs --branch <branch>` (tokens per role and model, role-gate
    refusals, retries and CI rounds; spec `retro`), not from memory; replace its signal placeholder by the `- signal:` lines from the body file and every other `[fill in]` by an answer ("nothing" is a good answer); run it at the end of the session, because the
    metrics and transcripts are local.
@@ -92,7 +92,7 @@ If the task says the PR never lands (a draft that is closed afterwards, such as 
 `docs/operations/token-baseline.md`), stop after the CI loop: keep the draft, skip this section and "Cleanup" except its step 8 (lesson), which you did while CI ran; fill `## Retro` after green as always, and report the PR
 number, head SHA, CI and review rounds and the output the task asks for.
 
-A PR that touches an owner path (`node scripts/kit/facts.mjs pad <pad>` shows `merge eigenaar`), changes the status line of a
+A PR that touches an owner path (`node scripts/kit/facts.mjs path <path>` shows `merge owner`), changes the status line of a
 spec, is on route ultra, or is full with added or changed behavior (also after a yes on the plan card, ADR 0128) is merged by the owner with the button on GitHub: open the PR under their account, notify them and wait. Other work
 (ADR 0069, ADR 0093) is merged by the main session, only like this:
 

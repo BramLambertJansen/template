@@ -6,7 +6,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { readVerdicts } from '../../rails/hooks/lib/review-verdict.mjs';
 
-// Spec reviewer-verdict AC-10: the real hook `node rails/hooks/werkstraat.mjs subagent-stop` on a temporary repository.
+// Spec reviewer-verdict AC-10: the real hook `node rails/hooks/workflow.mjs subagent-stop` on a temporary repository.
 const root = process.cwd();
 const PACKAGE = '# Review package\n\n## Signals\n\n- tests changed: 0\n';
 const HASH = createHash('sha256').update(PACKAGE).digest('hex');
@@ -56,7 +56,7 @@ function stop({ cwd, line, agent = 'reviewer', event = 'subagent-stop', env = {}
     session_id: 'sess-verdict',
     last_assistant_message: `## Findings\nNo blocking findings.\n${line}\n`,
   };
-  const result = spawnSync('node', [path.join(root, 'rails/hooks/werkstraat.mjs'), event], {
+  const result = spawnSync('node', [path.join(root, 'rails/hooks/workflow.mjs'), event], {
     cwd: root,
     input: JSON.stringify(payload),
     encoding: 'utf8',

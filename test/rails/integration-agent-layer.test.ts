@@ -73,9 +73,9 @@ describe('koppeling-agentlaag/AC-7: a shared skill that points to the facts of t
     expect(skill).not.toContain('!`');
   });
 
-  test('koppeling-agentlaag/AC-7: the skill points to "Facts" in the repo file, which names koppelingen', () => {
+  test('koppeling-agentlaag/AC-7: the skill points to "Facts" in the repo file, which names integrations', () => {
     expect(skill.replace(/\s+/g, ' ')).toContain('"Facts" in the repo file');
-    expect(section(read('.claude/repo.md'), 'Facts')).toContain('`koppelingen`');
+    expect(section(read('.claude/repo.md'), 'Facts')).toContain('`integrations`');
   });
 
   test('koppeling-agentlaag/AC-7: the skill is at most 120 lines', () => {
@@ -206,12 +206,12 @@ describe('koppeling-agentlaag/AC-12: chapter in the golden path', () => {
 
 describe('koppeling-agentlaag/AC-13: closing checks of architect and reviewer', () => {
   test.each(['.claude/agents/architect.md', '.claude/agents/reviewer.md'])(
-    'koppeling-agentlaag/AC-13: %s names new-integration and facts.mjs koppelingen',
+    'koppeling-agentlaag/AC-13: %s names new-integration and facts.mjs integrations',
     (path) => {
       const text = read(path);
 
       expect(text).toContain('new-integration'); // CHANGED (build-skills, "Also affects"): the new name
-      expect(text).toContain('facts.mjs koppelingen');
+      expect(text).toContain('facts.mjs integrations');
     },
   );
 });

@@ -68,10 +68,10 @@ describe('role gate releases pr:reply', () => {
     expect(verdict(verdictOf(dir, REPLY, { projectDir: root, remote: true }))).toStrictEqual(released);
   });
 
-  test('github-route/AC-2: with mode "eigenaar" in the anchor pr:reply is not released, pr:log still is', () => {
+  test('github-route/AC-2: with mode "owner" in the anchor pr:reply is not released, pr:log still is', () => {
     const repo = repository();
     const gates = readFileSync(path.join(repo.root, '.claude/gates.json'), 'utf8');
-    const changed = gates.replace('"merge": "niet-kritiek"', '"merge": "eigenaar"');
+    const changed = gates.replace('"merge": "non-critical"', '"merge": "owner"');
     expect(changed, 'the fixture holds the mode').not.toBe(gates);
     write(repo.root, '.claude/gates.json', changed);
     git(repo.root, ['update-ref', 'refs/remotes/origin/main', commit(repo.root, ['.claude/gates.json'])]);

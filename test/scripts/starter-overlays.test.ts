@@ -117,7 +117,7 @@ describe('starter overlays do not drift from the template', () => {
     const overlay = body(readFileSync(path.join(REPO, 'starter/eslint.config.js.overlay'), 'utf8'));
 
     expect(overlay).not.toContain('KIT-ONLY');
-    expect(overlay).not.toContain('ac-sjabloon');
+    expect(overlay).not.toContain('ac-template');
     expect(overlay).not.toContain('TEST_FUNCTION');
   });
 
@@ -140,7 +140,7 @@ describe('starter overlays do not drift from the template', () => {
     const eslint = readFileSync(path.join(REPO, 'eslint.config.js'), 'utf8');
     const cage = readFileSync(path.join(REPO, 'scripts/kit/cage.mjs'), 'utf8');
     const START = '// KIT-ONLY (repo split, S2)';
-    const END = '// END KIT-ONLY (ac-sjabloon)';
+    const END = '// END KIT-ONLY (ac-template)';
 
     test('the real template derives without error', () => {
       expect(() => deriveEslintOverlay(eslint)).not.toThrow();
@@ -152,7 +152,7 @@ describe('starter overlays do not drift from the template', () => {
       ['no end marker', eslint.replace(END, '// something else')],
       ['two start markers', `${START}\n${eslint}`],
       ['two end markers', `${eslint}\n${END}`],
-      ['no ac-sjabloon ruleNames entry', eslint.replace("'ac-sjabloon', // KIT-ONLY", "'other', // KIT-ONLY")],
+      ['no ac-template ruleNames entry', eslint.replace("'ac-template', // KIT-ONLY", "'other', // KIT-ONLY")],
       ['no TEST_FUNCTION constant', eslint.replace('const TEST_FUNCTION =', 'const OTHER =')],
       ['two TEST_FUNCTION constants', `const TEST_FUNCTION = 1;\n${eslint}`],
       ['the end marker before the start marker', eslint.replace(START, '@@').replace(END, START).replace('@@', END)],
@@ -171,7 +171,7 @@ describe('starter overlays do not drift from the template', () => {
       ['the flag comment', 'so it also refuses'],
     ])('kooi: without %s', (_name, anchor) => {
       expect(cage).toContain(anchor);
-      expect(() => deriveKooiOverlay(cage.replace(anchor, 'x'))).toThrow(/scripts\/kit\/kooi\.mjs/);
+      expect(() => deriveKooiOverlay(cage.replace(anchor, 'x'))).toThrow(/scripts\/kit\/cage\.mjs/);
     });
 
     const spec = readFileSync(path.join(REPO, 'scripts/kit/templates/spec.md.tmpl'), 'utf8');
@@ -192,7 +192,7 @@ describe('starter overlays do not drift from the template', () => {
         },
       ],
       [
-        'the --van-pr case',
+        'the --from-pr case',
         {
           source: dbGenerate,
           anchor: 'exec node scripts/kit/snapshot-from-ci.mjs "$@"',
@@ -205,7 +205,7 @@ describe('starter overlays do not drift from the template', () => {
       ],
       [
         'the hint of the failure message',
-        { source: checkSnapshot, anchor: 'pnpm db:generate --van-pr <nr>)." >&2', derive: deriveCheckSnapshotOverlay },
+        { source: checkSnapshot, anchor: 'pnpm db:generate --from-pr <nr>)." >&2', derive: deriveCheckSnapshotOverlay },
       ],
     ];
 
@@ -278,6 +278,6 @@ describe('the overlay of the measuring script', () => {
   ])('build-skills: the derivation fails loudly without %s', (_name, anchor) => {
     expect(source).toContain(anchor);
     expect(() => derivedOverlays(repoWith(source))).not.toThrow();
-    expect(() => derivedOverlays(repoWith(source.replace(anchor, 'x')))).toThrow(/scripts\/kit\/ontwerp-meten\.mjs/);
+    expect(() => derivedOverlays(repoWith(source.replace(anchor, 'x')))).toThrow(/scripts\/kit\/measure-design\.mjs/);
   });
 });

@@ -44,7 +44,7 @@ fi
 
 function run(dir: string) {
   // Only fixture code and a Docker stub: no real runner override or Docker call.
-  return spawnSync('bash', ['scripts/runner.sh', 'db', '--sta-wijzigingen-toe'], {
+  return spawnSync('bash', ['scripts/runner.sh', 'db', '--allow-changes'], {
     cwd: dir,
     encoding: 'utf8',
     env: { HOME: dir, TMPDIR: tmpdir(), PATH: `${dir}/stubs:/usr/bin:/bin`, STUB_DIR: `${dir}/stubs` },

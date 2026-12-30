@@ -81,7 +81,7 @@ describe('app-padtabel/AC-1 merging without and with an app row', () => {
       merge: 'eigenaar',
       autoRunner: false,
       schrijfrecht: { developer: [] },
-      onderhoud: { repository: 'x/y' },
+      maintenance: { repository: 'x/y' },
       goedkeurders: ['someone'],
       template: 'x',
     });
@@ -259,11 +259,11 @@ describe('app-padtabel/AC-6 the floor counts eight paths, with .claude/gates.app
     expect(FLOOR).toHaveLength(8);
   });
 
-  test('app-padtabel/AC-6: the real .claude/gates.json has its own row altijdVragen and besluit-pr for every floor path', () => {
-    const paden = pathsOf(real());
+  test('app-padtabel/AC-6: the real .claude/gates.json has its own row alwaysAsk and decision-pr for every floor path', () => {
+    const paths = object(real()['paths']);
 
     for (const glob of [...FLOOR, '.claude/gates.app.json'])
-      expect([glob, paden[glob]]).toEqual([glob, { schrijven: 'altijdVragen', besluit: 'besluit-pr' }]);
+      expect([glob, paths[glob]]).toEqual([glob, { write: 'alwaysAsk', decision: 'decision-pr' }]);
   });
 });
 
@@ -398,7 +398,7 @@ describe('app-padtabel/AC-11 CODEOWNERS from the merged object', () => {
   });
 });
 
-describe('app-padtabel appGlobs (origin in facts.mjs pad)', () => {
+describe('app-padtabel appGlobs (origin in facts.mjs path)', () => {
   // `appGlobs(app)` gets only the app file; in a green repo it does not overlap the template (check-docs), so they are
   // exactly the keys of `paden`.
   test('app-padtabel/AC-10: appGlobs gives the globs from the app file', async () => {

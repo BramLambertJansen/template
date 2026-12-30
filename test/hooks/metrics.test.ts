@@ -5,7 +5,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
-// The real entry script (rails/hooks/meting.mjs) via stdin; only observes (ADR 0046).
+// The real entry script (rails/hooks/metrics.mjs) via stdin; only observes (ADR 0046).
 const root = process.cwd();
 const SESSION = 'sess-1';
 
@@ -23,7 +23,7 @@ function repo(head: string | null): string {
 }
 
 function run(input: string, env: Record<string, string>) {
-  const result = spawnSync('node', [path.join(root, 'rails/hooks/meting.mjs')], {
+  const result = spawnSync('node', [path.join(root, 'rails/hooks/metrics.mjs')], {
     cwd: root,
     input,
     encoding: 'utf8',
@@ -310,7 +310,7 @@ test('fail-open: an unwritable directory gives exit 0 without stdout', () => {
   });
 
   expect(result).toStrictEqual({ status: 0, stdout: '' });
-  expect(existsSync(path.join(root, 'rails/hooks/meting.mjs'))).toBe(true);
+  expect(existsSync(path.join(root, 'rails/hooks/metrics.mjs'))).toBe(true);
 });
 
 function subRepo(): { root: string; sub: string } {

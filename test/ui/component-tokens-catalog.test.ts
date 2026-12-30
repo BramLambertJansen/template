@@ -5,9 +5,9 @@ import { expect, test } from 'vitest';
 import { COMPONENT_TOKENS } from '../../src/web/features/design-system/component-tokens.ts';
 import { declaredTokens } from './token-resolve.ts';
 
-// app-thema/AC-7: every component token from components.css (except --layer-*, which are under Lagen in the section Tokens) is
+// app-thema/AC-7: every component token from components.css (except --layer-*, which are under Layers in the section Tokens) is
 // in the section "Componenttokens" on /design-system with component and default, and `scripts/tokens.mjs --json` (the
-// product script; `facts.mjs tokens` shows the same) gives it `laag`, `component` and `standaard` (the check of AC-7).
+// product script; `facts.mjs tokens` shows the same) gives it `layer`, `component` and `standard` (the check of AC-7).
 const root = path.join(import.meta.dirname, '../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 
@@ -51,11 +51,11 @@ function factsTokenItems(): Record<string, unknown>[] {
     .filter((item: unknown): item is Record<string, unknown> => typeof item === 'object' && item !== null);
 }
 
-test('app-thema/AC-7: scripts/tokens.mjs --json gives every component token laag, component and standaard', () => {
+test('app-thema/AC-7: scripts/tokens.mjs --json gives every component token layer, component and standard', () => {
   const items = factsTokenItems();
   const actual = DECLARATIONS.map(({ token }) => {
     const item = items.find((candidate) => candidate['token'] === token);
-    return { token, layer: item?.['laag'], component: item?.['component'], standard: item?.['standaard'] };
+    return { token, layer: item?.['layer'], component: item?.['component'], standard: item?.['standard'] };
   });
   expect(actual).toStrictEqual(DECLARATIONS.map((declaration) => ({ ...declaration, layer: 'component' })));
 });

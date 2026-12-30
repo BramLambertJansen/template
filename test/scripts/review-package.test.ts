@@ -131,7 +131,7 @@ describe('reviewpakket', () => {
 
   test('agents-leveren/AC-15: without a spec in the diff the line "no spec in the diff"; with --spec that path', () => {
     const { repo } = makeRepo();
-    const without = run(repo, '--sinds', git(repo, 'rev-parse', 'HEAD~1'));
+    const without = run(repo, '--since', git(repo, 'rev-parse', 'HEAD~1'));
     expect(section(readFileSync(path.join(repo, without.stdout.trim()), 'utf8'), 'Spec').trim()).toBe(
       'no spec in the diff',
     );
@@ -161,10 +161,10 @@ describe('reviewpakket', () => {
     expect(section(text, 'Stat')).toContain('db/schema.snapshot.sql');
   });
 
-  test('agents-leveren/AC-16: --sinds gives a fix package with only the commits after it', () => {
+  test('agents-leveren/AC-16: --since gives a fix package with only the commits after it', () => {
     const { repo, c2 } = makeRepo();
     const c3 = commit(repo, 'fix: review a', { 'src/a.ts': 'export const a = 3;\n' });
-    const out = run(repo, '--sinds', c2);
+    const out = run(repo, '--since', c2);
 
     expect(out.code).toBe(0);
     expect(out.stdout).toBe(`.reviewpakket/feat-x-${short(c3)}-fix-${short(c2)}.md\n`);
@@ -185,10 +185,10 @@ describe('reviewpakket', () => {
   });
 
   test.each([
-    ['--basis', '-x'],
-    ['--basis', 'a;b'],
-    ['--basis', 'does-not-exist'],
-    ['--sinds', '$(touch x)'],
+    ['--base', '-x'],
+    ['--base', 'a;b'],
+    ['--base', 'does-not-exist'],
+    ['--since', '$(touch x)'],
   ])('agents-leveren/AC-17: %s %s is an invalid ref, exit 1 and no file', (option, value) => {
     const { repo } = makeRepo();
     const out = run(repo, option, value);
@@ -200,12 +200,12 @@ describe('reviewpakket', () => {
     expect(readdirSync(repo)).not.toContain('x');
   });
 
-  test('agents-leveren/AC-17: --sinds with a sha that is no ancestor of HEAD', () => {
+  test('agents-leveren/AC-17: --since with a sha that is no ancestor of HEAD', () => {
     const { repo } = makeRepo();
     git(repo, 'checkout', '-q', '-b', 'other', 'main');
     const foreign = commit(repo, 'chore: elsewhere', { 'elsewhere.txt': 'x\n' });
     git(repo, 'checkout', '-q', 'feat/x');
-    const out = run(repo, '--sinds', foreign);
+    const out = run(repo, '--since', foreign);
 
     expect(out.code).toBe(1);
     expect(out.stderr).toBe(`reviewpakket: ${foreign} is no ancestor of HEAD; give the last reviewed commit\n`);

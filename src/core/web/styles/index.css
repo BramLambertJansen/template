@@ -233,7 +233,7 @@
 }
 
 /* Sizes and transitions of the kit itself without a token (spec app-thema, part B: no arbitrary values in the kit, rail
-   klassen-kit). The same values as the arbitrary classes before them. The transitions follow the shape of Tailwind's
+   classes-kit). The same values as the arbitrary classes before them. The transitions follow the shape of Tailwind's
    transition-*: property plus the default duration and curve, which duration-* and ease-* override. */
 @utility w-dialog-modal {
   width: calc(100% - 2rem);

@@ -9,8 +9,8 @@ import { describe, expect, test } from 'vitest';
 // TypeScript, not with regex over the source (R-CODE-01), like test/rails/contract-template-cursor-keys.test.ts.
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const THIS_FILE = 'test/rails/cage-condition.test.ts';
-const MISSING = "vermogen('kooi').missing";
-const MESSAGE = "vermogen('kooi').message";
+const MISSING = "capability('cage').missing";
+const MESSAGE = "capability('cage').message";
 
 function source(text: string, name = 'fixture.test.ts'): ts.SourceFile {
   return ts.createSourceFile(name, text, ts.ScriptTarget.Latest, true);
@@ -53,8 +53,8 @@ function called(call: ts.CallExpression): string | undefined {
   return ts.isPropertyAccessExpression(callee) ? callee.name.text : undefined;
 }
 
-// Form a and c: `<ontvanger>.skip(vermogen('kooi').missing, vermogen('kooi').message)`; form b:
-// `.skipIf(vermogen('kooi').missing)`.
+// Form a and c: `<ontvanger>.skip(capability('cage').missing, capability('cage').message)`; form b:
+// `.skipIf(capability('cage').missing)`.
 function isCondition(node: ts.Node): boolean {
   if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return false;
   const args = node.arguments.map((argument) => argument.getText().replace(/\s+/g, ''));
@@ -202,7 +202,7 @@ describe('tests-naar-vermogen/AC-3: the condition is in the test file itself', (
     expect(without).toEqual([]);
   });
 
-  test('tests-naar-vermogen/AC-3: a skip that names the cage takes its values only from vermogen(kooi)', () => {
+  test('tests-naar-vermogen/AC-3: a skip that names the cage takes its values only from capability(kooi)', () => {
     const deviating = testFiles().flatMap((file) =>
       skipCalls(read(file))
         .filter((call) => call.arguments.some((argument) => /kooi/i.test(argument.getText())))

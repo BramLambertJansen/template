@@ -12,7 +12,7 @@ test('the platform overview comes before the installation steps and can be found
   expect(introduction).toMatch(platformHeading);
 
   const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
-  const isTemplate = typeof gates === 'object' && gates !== null && 'onderhoud' in gates;
+  const isTemplate = typeof gates === 'object' && gates !== null && 'maintenance' in gates;
   if (isTemplate) {
     const readme = readFileSync('README.md', 'utf8');
     expect(readme).toContain('](START-NEW-APP.md#supported-operating-systems)');

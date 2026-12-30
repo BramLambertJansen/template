@@ -417,7 +417,7 @@ describe('gh-endpoint-form/AC-14: one way to make a NormalEndpoint', () => {
     expect(casts(sample)).toBe(0);
   });
 
-  test('gh-endpoint-form/AC-14: rolhek.mjs holds one cast, inside normalEndpoint', () => {
+  test('gh-endpoint-form/AC-14: role-gate.mjs holds one cast, inside normalEndpoint', () => {
     const source = readFileSync('rails/hooks/lib/role-gate.mjs', 'utf8');
 
     expect({ all: casts(source), inside: casts(source, 'normalEndpoint') }).toStrictEqual({ all: 1, inside: 1 });

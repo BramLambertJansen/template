@@ -524,7 +524,7 @@ function forbiddenUses(text: string): string[] {
   return found;
 }
 
-describe('retro/AC-5 meting.mjs runs only as the entry point', () => {
+describe('retro/AC-5 metrics.mjs runs only as the entry point', () => {
   test('retro/AC-5 importing it prints nothing and calls no gh', () => {
     const log = path.join(tmp(), 'called');
     const gh = path.join(tmp(), 'gh');

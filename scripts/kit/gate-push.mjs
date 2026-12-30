@@ -44,7 +44,7 @@ const AFFECTS_EVERYTHING = [
   /^test\/support\//,
   /^\.claude\//,
   /^\.github\/workflows\//,
-  /^scripts\/kit\/(gate-fast|gate-push|format-check|basis)\.mjs$/,
+  /^scripts\/kit\/(gate-fast|gate-push|format-check|base)\.mjs$/,
   /^scripts\/kit\/gates\.mjs$/,
   /^scripts\/kit\/push-drift\.mjs$/,
   /^scripts\/kit\/push-old-files\.mjs$/,

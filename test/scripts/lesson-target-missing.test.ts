@@ -10,7 +10,7 @@ describe('leerlus-bewijs/AC-13 a missing or deleted target does not crash the jo
     expect(countsAsMissing(status, { mayBeMissing: true })).toBe(true);
   });
 
-  // Negative table (rails/negatieve-tabel, lesson #401): the base counts as missing, each row changes one condition.
+  // Negative table (rails/negative-table, lesson #401): the base counts as missing, each row changes one condition.
   test.each([404, 410])(
     'leerlus-bewijs/AC-13: from status %i another status or no mayBeMissing makes it an error again',
     (status) => {

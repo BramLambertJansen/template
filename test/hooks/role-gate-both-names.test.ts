@@ -265,13 +265,25 @@ function corpusOutcome(command: string, role: Role, row: Row): Outcome {
   return decision.ask.length > 0 ? 'ask' : 'door';
 }
 
-const CORPUS = PATH_CORPUS.filter(holdsOldName);
+// The corpus itself has the new names since the rename; here its rows get their old names back, so both forms are judged.
+const OLD_FORMS = [
+  ['pnpm metrics ', 'pnpm meting '],
+  ['docs/new-app.md', 'docs/nieuwe-app.md'],
+] as const;
+const oldAll = (text: string): string => OLD_FORMS.reduce((out, [next, old]) => out.replaceAll(next, old), text);
+const oldRow = (row: Row): Row => ({
+  ...row,
+  command: oldAll(row.command),
+  files: Object.fromEntries(Object.entries(row.files).map(([file, text]) => [oldAll(file), text])),
+});
+
+const CORPUS = PATH_CORPUS.map(oldRow).filter(holdsOldName);
 
 describe('english-conversion-names/AC-5: the rows of the path corpus with an old name', () => {
   test('english-conversion-names/AC-5: the corpus holds such a row', () => {
     expect(CORPUS.map((row) => row.command)).toStrictEqual([
       "pnpm meting --branch '$(touch x)'",
-      "sed -i 's/a/b/' docs/new-app.md",
+      "sed -i 's/a/b/' docs/nieuwe-app.md",
     ]);
   });
 

@@ -243,7 +243,7 @@ under `test/scripts/`; existing runner tests unchanged. Docs in the same PR: `do
 to `.claude/settings.json` on line 3, 13, 43 and 45), `docs/operations/agent-walkthrough.md` (supplement the existing passage "without … compound
 shell command" in "Development and runner checks", no new paragraph; update the references to `scripts/runner.sh`)
 and `docs/operations/runner-input.md` (paragraph about the base: the supplementary line). R-RUNNER-02 and ADR 0044
-stay true. `.claude/hooks/laden.mjs` and `rails/hooks/lib/runner-authority.mjs`: no change. The PR closes #658 (section
+stay true. `.claude/hooks/loader.mjs` and `rails/hooks/lib/runner-authority.mjs`: no change. The PR closes #658 (section
 `## Leerpunt` in the PR body). `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts` and
 permission tests: n/a — no database, route or permission.
 

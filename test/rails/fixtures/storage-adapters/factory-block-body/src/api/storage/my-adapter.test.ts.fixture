@@ -1,5 +1,5 @@
 import { fileStorageContract } from '#core/api/storage/testing.ts';
-import { createMijnStorage } from './mijn-adapter.ts';
+import { createMijnStorage } from './my-adapter.ts';
 
 const maakMap = () => 'tmp-map';
 const fetch = () => Promise.resolve(new Response(null));

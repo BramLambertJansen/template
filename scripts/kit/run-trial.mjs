@@ -122,7 +122,7 @@ export async function runTrial(source, scripts, options) {
     target = mkdtempSync(path.join(tmpdir(), PREFIX));
     signal.put(target);
     if (fill(source, target, v.name)) code = await trialIn(target, scripts, v);
-    // Half a copy is nothing to look into: it goes, also with --bewaar.
+    // Half a copy is nothing to look into: it goes, also with --keep.
     else keep = false;
   } finally {
     signal.unlink();
