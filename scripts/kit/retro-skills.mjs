@@ -1,9 +1,9 @@
 // The `Skills loaded:` line of the `## Retro` block (spec retro, AC-9; ticket 87): which skills of this repository the
 // branch sessions loaded. PR texts are public, so a skill from a plugin or a user's own folder is only counted. Reads the
-// parsed transcript lines that `collect` of meting-tokens.mjs hands over. Tested in test/scripts/retro-skills.test.ts.
+// parsed transcript lines that `collect` of metrics-tokens.mjs hands over. Tested in test/scripts/retro-skills.test.ts.
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { fieldOf } from './veld.mjs';
+import { fieldOf } from './field.mjs';
 
 const FILL_IN = '[fill in]';
 // A typed command, in both stored forms: with or without `<command-message>` before the name.

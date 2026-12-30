@@ -4,19 +4,19 @@
 // config edits, a refused command followed by a similar one, tests after code, a readable lockfile diff). Counts, not findings: the
 // reviewer answers each non-zero line (`Omzeiling: geen` / `Circumvention: none` or `signal <file>:<line>`), which the
 // reviewer's SubagentStop gate and `pnpm pr:merge` check (spec signal-answers). `signals` returns data, `signalsText` the
-// lines of the block; reviewpakket.mjs writes them under `## Signals`. Reads git (execFileSync, no shell) and the local metrics directory; writes nothing.
+// lines of the block; review-package.mjs writes them under `## Signals`. Reads git (execFileSync, no shell) and the local metrics directory; writes nothing.
 // Tested in test/scripts/signals.test.ts.
 import { execFileSync } from 'node:child_process';
 import ts from 'typescript';
-import { TEST_FILE } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { TEST_FILE } from '../../rails/hooks/lib/ac-coverage.mjs';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
-import { storageDir } from '../../rails/hooks/lib/meting.mjs';
+import { storageDir } from '../../rails/hooks/lib/metrics.mjs';
 import { NO_MEASUREMENT, RETRIED_LABEL } from '../../rails/hooks/lib/signal-answers.mjs';
-import { frictionOf } from './frictie.mjs';
+import { frictionOf } from './friction.mjs';
 import { guardFilesLine } from './guard-shrink.mjs';
 import { lostTitlesLine } from './lost-titles.mjs';
 import { isMeasured } from './metrics-files.mjs';
-import { readRenames, readSuppressions } from './onderdrukkingen.mjs';
+import { readRenames, readSuppressions } from './suppressions.mjs';
 
 /** @typedef {{ label: string, value: string, items: string[], rows: string[] }} SignalLine */
 /** @typedef {{ from: string, head: string, lines: SignalLine[] }} SignalsResult */

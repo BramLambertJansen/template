@@ -1,6 +1,6 @@
 // ADR 0056: one bounded UI exception. The paths and owner review set the scope.
 import { canonicalPath } from './task-authority.mjs';
-import { telTests } from './testteller.mjs';
+import { telTests } from './test-counter.mjs';
 
 /** @param {string} file */
 export function isCoreUiSource(file) {
@@ -15,7 +15,7 @@ export function isUiTest(file) {
   );
 }
 
-// Counting test cases and skips (lesson #424): script files via the lexer in `testteller.mjs`, so that comments,
+// Counting test cases and skips (lesson #424): script files via the lexer in `test-counter.mjs`, so that comments,
 // strings and brackets in a test.each table never count. The substantive quality of tests stays with owner review.
 const SCRIPT = /\.(?:[cm]?[jt]s|[jt]sx)$/;
 /** Pgtap and other non-script files: the existing heuristic, unchanged. */

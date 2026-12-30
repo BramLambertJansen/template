@@ -24,17 +24,17 @@ Need: two checks normalise, each in its own way; the rest match the text as type
 `ghForbidden` holds for every role, `apiReads` for a subagent, the fixed list for the reviewer (rolhek-lezen/AC-21), the free reads for the
 main session (github-route/AC-22). No role gains a right.
 
-**Inventory** (`rails/hooks/lib/rolhek.mjs`, measured with `decide`):
+**Inventory** (`rails/hooks/lib/role-gate.mjs`, measured with `decide`):
 
 | Place | Reads today | Kind of spelling it does not see |
 |---|---|---|
 | `apiCall` | removes host, leading slashes, `api/v3/`; hands the rest on | hands on raw text |
 | `apiMerges` (`MERGE_API`), `apiWritesSelfReview` (`SELF_REVIEW_API`) | raw | percent escapes, single, double and of `/`; the first also a closing dot segment |
 | `apiWritesReviewComment` | raw, then `%2e` and dot segments | every other percent escape |
-| `apiVerzetMain` (`MAIN_REF`) | all escapes, double slashes | dot segments |
+| `apiMovesMain` (`MAIN_REF`) | all escapes, double slashes | dot segments |
 | `isGraphql`, used by five checks | raw | escapes, dot segments, a double closing slash |
 | `apiUnreadable`, `apiReads` | raw: `$`, `\`, backtick | dot segments |
-| `apiEndpointToegestaan` (reviewer), `isOwnEndpoint` (free reads) | raw, a closed list | none: another spelling is not on the list |
+| `apiEndpointPermitted` (reviewer), `isOwnEndpoint` (free reads) | raw, a closed list | none: another spelling is not on the list |
 | `rawForbidden`, `subagentTokens` (curl and wget), `permissions.deny` in `.claude/settings.json` | the whole command text | nets on words, not endpoint checks. Unchanged |
 
 The shell reader removes quotes and `\` before `apiCall`; `$'…'` counts as unreadable. No gap.
@@ -66,7 +66,7 @@ n/a — no external service; the gate only reads text.
 
 ## Copy the shape of
 
-n/a — no app code, so no path from `docs/gouden-pad.md` applies.
+n/a — no app code, so no path from `docs/golden-path.md` applies.
 
 ## Reuse and UX
 
@@ -76,7 +76,7 @@ No UI, no dependency.
 
 1. Split at the first literal `?` or `#`. Only the part before it changes; the rest is put back as typed.
 2. Remove `http(s)://<host>`, in any letter case.
-3. Decode every `%XX` until nothing changes (`decodeerEscapes`), except `%3F` and `%23` in either letter case: decoded, those would look like
+3. Decode every `%XX` until nothing changes (`decodeEscapes`), except `%3F` and `%23` in either letter case: decoded, those would look like
    the start of a query, while for GitHub they are characters in a name.
 4. `path.posix.normalize('/' + …)`: dot segments and repeated slashes; then drop the closing `/`, the leading `/` and `api/` or `api/v3/`.
 
@@ -88,7 +88,7 @@ It keeps letter case and placeholders.
   same text) is replaced by it.
 - The type `NormalEndpoint` (`string & { readonly normal: true }`, JSDoc) stops raw text in `isGraphql` and `ApiCall.endpoint` at `pnpm typecheck` (one
   cast, AC-14). A check with its own pattern on other words is not stopped; AC-1 to AC-10 guard that.
-- `apiWritesReviewComment` and `apiVerzetMain` lose their own normalisation. `MAIN_REF` still looks only before the query.
+- `apiWritesReviewComment` and `apiMovesMain` lose their own normalisation. `MAIN_REF` still looks only before the query.
 - The two closed lists judge the word as typed and also require `normalEndpoint(word) === word`; this replaces the check on `''`, `.` and
   `..` in `isOwnEndpoint`. The normal form would widen what passes.
 
@@ -215,13 +215,13 @@ plain spelling is refused; escapes and segments go into the fixed words.
   refusal: DELETE on `…/heads/main%23x`, `main%3Fx` and `main%3fx`; PUT on `contents/a.%24id.tsx`, `contents/a%5Cb`, `contents/a%5cb` and `contents/a%60b`. A read of
   `contents/a.%24id.tsx` by the developer gets none either. Test: `test/hooks/gh-endpoint-form.test.ts`
 - **gh-endpoint-form/AC-12** — The closed lists do not widen: for `pulls/5` in each spelling of AC-1 to AC-6 the reviewer is refused and the main
-  session gets no `allow`, while the plain spelling passes and gets `allow` (context of `test/hooks/rolhek-github-route-reads.test.ts`). Test: `test/hooks/gh-endpoint-form.test.ts`
-- **gh-endpoint-form/AC-13** — No recipe is lost: every `gh api` command in `docs/operations/recepten.md`, placeholders filled in, gets no refusal for the main session. At least 20
+  session gets no `allow`, while the plain spelling passes and gets `allow` (context of `test/hooks/role-gate-github-route-reads.test.ts`). Test: `test/hooks/gh-endpoint-form.test.ts`
+- **gh-endpoint-form/AC-13** — No recipe is lost: every `gh api` command in `docs/operations/recipes.md`, placeholders filled in, gets no refusal for the main session. At least 20
   are found, among them: runs, red jobs, job log, PR state, events, checks, comments, both searches, view a lesson, delete the remote branch (`feat/x`,
   `feat%2Fx`), rerun a job. Test: `test/hooks/gh-endpoint-form.test.ts`
 - **gh-endpoint-form/AC-14** — `rolhek.mjs` holds exactly one cast `/** @type {NormalEndpoint} */`, inside `normalEndpoint`. Test: `test/hooks/gh-endpoint-form.test.ts`
 - **gh-endpoint-form/AC-15** — A branch name with a fixed word as its own segment gets the reason of the own check with `%2F` as with `/`
-  (`branches/feat%2Fmerge`, `branches/feat/merge`; accepted, OV-1). Test: `test/hooks/rolhek-gh-allowlist.test.ts`
+  (`branches/feat%2Fmerge`, `branches/feat/merge`; accepted, OV-1). Test: `test/hooks/role-gate-gh-allowlist.test.ts`
 - **gh-endpoint-form/AC-16** — A writing call is refused as unreadable for every role with a `$`, `\` or backtick in the path, in the query, or in a segment that
   `..` or `%2e%2e` removes again (`a$b/../issues/1`); a subagent's read of it is refused. Test: `test/hooks/gh-endpoint-form.test.ts`
 - **gh-endpoint-form/AC-17** — A writing call with a `..` segment or a closing `.`, plain or escaped, is refused as unreadable for every role, also when the
@@ -240,7 +240,7 @@ developer and the reviewer, by that exact reason; passes are "no refusal for the
 - **gh-endpoint-form/AC-21** — These pass as today: on one issue or PR `-F body=@b.md`, `-f title='labels[]=x'`, `-f=title=x`, `-f state=closed`, `-f 'assignees[]=x'`, `-f 'assignees[]'`, and `-X GET` with `-f 'labels[]=x'`; `POST …/issues` with
   `labels[]` or `--input` (ADR 0059); `--input` on `POST …/pulls`, `…/issues/1/comments` and `…/contents/issues/a.md`; DELETE on `…/heads/issues/5`. Test: `test/hooks/gh-write-target.test.ts`
 - **gh-endpoint-form/AC-22** — Accepted false positives (R-ROLE-11): on one issue or PR `--input` with a file that sets no label, and a label on an issue that is no PR, get the label
-  reason. Test: `test/hooks/rolhek-gh-allowlist.test.ts`
+  reason. Test: `test/hooks/role-gate-gh-allowlist.test.ts`
 - **gh-endpoint-form/AC-23** — A writing call whose typed endpoint holds `{branch}` or `:branch` is refused as unreadable: DELETE and PATCH on `…/git/refs/heads/{branch}`, DELETE on `…/heads/:branch`,
   `…/branches/{branch}/rename` with a field and no method, `:branch` in the query, and `-t -R` before `-X DELETE`. Test: `test/hooks/gh-write-target.test.ts`
 - **gh-endpoint-form/AC-24** — Unchanged: a read of `commits/{branch}` passes for the main session and the developer, also for the main session as `-X GET` with `-f per_page=5`; for the reviewer it stays
@@ -274,7 +274,7 @@ session". AC-33, AC-34 and AC-36 are about the starter guard, read as AC-28 to A
   read PATCH in place of DELETE; the placeholder forms are for `repos/` only). A read of `repositories/9` passes. Test: `test/starter/guard.test.ts`
 - **gh-endpoint-form/AC-34** — In the starter guard every refused form of AC-32 and `gh repo --yes delete o/r` (today's reading) are refused with `gh repo delete changes the repository itself`, and `gh release -Ro/r --yes v1 delete` with the reason of `gh release delete`. These
   pass: `gh repo view o/delete`, `gh repo clone o/r delete` and `gh repo autolink delete 1`. Test: `test/starter/guard.test.ts`
-- **gh-endpoint-form/AC-35** — `gh repo delete --help` is refused in the role gate: an accepted false positive (R-ROLE-11). Test: `test/hooks/rolhek-gh-allowlist.test.ts`
+- **gh-endpoint-form/AC-35** — `gh repo delete --help` is refused in the role gate: an accepted false positive (R-ROLE-11). Test: `test/hooks/role-gate-gh-allowlist.test.ts`
 - **gh-endpoint-form/AC-36** — In the starter guard an option in front of `api` is refused, whatever it is: `gh -XDELETE api repos/o/r`, `gh --method=DELETE api repositories/9`, `gh -q api api -X DELETE repos/o/r`,
   `gh -q pr api -X DELETE repos/o/r` and `gh -i api repositories/9`. The same option behind `api` gets the answer of the other criteria. Test: `test/starter/guard.test.ts`
 
@@ -286,20 +286,20 @@ session". AC-33, AC-34 and AC-36 are about the starter guard, read as AC-28 to A
 
 ## Also affects
 
-- **Existing test that changes** (R-TEST-02): `test/hooks/rolhek-review-comment-path.test.ts`. Only the row `pulls/comments/..` moves: its reason is
-  now the unreadable one (AC-17). On a prototype no other test of the role gate changed. `rolhek-gh-allowlist.test.ts` only gains rows.
+- **Existing test that changes** (R-TEST-02): `test/hooks/role-gate-review-comment-path.test.ts`. Only the row `pulls/comments/..` moves: its reason is
+  now the unreadable one (AC-17). On a prototype no other test of the role gate changed. `role-gate-gh-allowlist.test.ts` only gains rows.
 - **Living specs**, by the main session in this PR: cloud-netwerkvorm point 5 and point 8 N-1 (dot segments are read);
   botgesprekken-sluiten/AC-10: "endpoint from `apiCall`" is the normal form of this spec, and "Keep the original match as well" (#822) lapses.
 - Docs: the box "Endpoints" of ticket 37, a changelog fragment.
 - Attack corpus: no new rule, so no new row.
-- **Extension**: no existing test changes (prototype, the 172 test files that name the role gate or the starter); `rolhek-gh-allowlist.test.ts` and
+- **Extension**: no existing test changes (prototype, the 172 test files that name the role gate or the starter); `role-gate-gh-allowlist.test.ts` and
   `test/starter/guard.test.ts` only gain rows.
   Attack corpus: no new member; the check stands in `ghForbidden`, whose shell forms the corpus already runs.
   Living text, by the main session in that PR: cloud-netwerkvorm point 8 N-1, "Also accepted (review): the gh placeholder `{branch}`." becomes "A writing call with the gh placeholder
   `{branch}` or `:branch` is refused as unreadable (gh-endpoint-form/AC-23)."; the comments above `apiUnreadable` and `shortCluster`; a changelog fragment that also names
   `starter/hooks/guard.mjs`. The starter has no changelog or README of its own.
-  No flow in `recepten.md`, `.claude/skills` or `AGENTS.md` is refused, and the kit scripts are not affected. Steps 9 to 11 of
-  `docs/operations/github-rest-meting.md` close an issue or PR with `--input`; that is a finished measurement and stays as the record. Again, it would need `-f state=closed`.
+  No flow in `recipes.md`, `.claude/skills` or `AGENTS.md` is refused, and the kit scripts are not affected. Steps 9 to 11 of
+  `docs/operations/github-rest-metrics.md` close an issue or PR with `--input`; that is a finished measurement and stays as the record. Again, it would need `-f state=closed`.
 - **Extension "Deleting a repository"**: no existing test changes; the three test files only gain rows. Attack corpus: no new member, for the same reason as above. By the main session in that PR: a changelog fragment that also names
   `starter/hooks/guard.mjs`, and in R-ROLE-08 of `docs/framework.md`, behind "changing, deleting or hiding a review comment through `gh api` (0098),", the words "deleting a repository,". No recipe, skill or script is refused.
 
@@ -310,7 +310,7 @@ session". AC-33, AC-34 and AC-36 are about the starter guard, read as AC-28 to A
 
 ## Test plan
 
-- Black box through `decide` with the stub context of `rolhek-verdict-hook.test.ts`. Every row checks the plain spelling beside it, or names the exact reason. Red before the build: AC-1 to AC-5, AC-10, AC-14, AC-15, AC-17 and AC-18; the others guard what works today.
+- Black box through `decide` with the stub context of `role-gate-verdict-hook.test.ts`. Every row checks the plain spelling beside it, or names the exact reason. Red before the build: AC-1 to AC-5, AC-10, AC-14, AC-15, AC-17 and AC-18; the others guard what works today.
 - Extension: red before the build are AC-19, AC-20, AC-22, AC-23 and AC-25 to AC-30; AC-21 and AC-24 guard what passes today, and so do the passing rows of AC-25 to AC-30, except the reads with `-X=GET` and
   `-X PATCH -X GET` in AC-29, which are red.
   `"$K"` and `"a[$K]"` are refused today for another reason as well, so those rows compare the exact reason; `"i[$K][]"` has its reason today already and guards it. In AC-28 to AC-30 the rows that the starter refuses today, such as

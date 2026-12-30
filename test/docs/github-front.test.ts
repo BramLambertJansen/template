@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { readTemplate } from '../../scripts/kit/leerpunt.mjs';
+import { readTemplate } from '../../scripts/kit/lesson.mjs';
 import { SEED_ACCOUNTS } from '../../src/api/dev/seed-accounts.ts';
 import { SEED_ADMIN_TOTP_KEY, SEED_DEMO_WACHTWOORD } from '../../src/core/api/dev/seed-accounts.ts';
 import { expectAbsent } from '../support/absence.ts';
@@ -12,15 +12,15 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 const read = (file: string): string =>
   existsSync(path.join(ROOT, file)) ? readFileSync(path.join(ROOT, file), 'utf8') : '';
 
-// Only the template has `onderhoud` in its gates; an app may change or delete these files.
+// Only the template has `maintenance` in its gates; an app may change or delete these files.
 const gates: unknown = JSON.parse(read('.claude/gates.json'));
-const IS_TEMPLATE = typeof gates === 'object' && gates !== null && 'onderhoud' in gates;
+const IS_TEMPLATE = typeof gates === 'object' && gates !== null && 'maintenance' in gates;
 
 const CONTRIBUTING = 'CONTRIBUTING.md';
 const CONFIG = '.github/ISSUE_TEMPLATE/config.yml';
 const BUG = '.github/ISSUE_TEMPLATE/bug.yml';
 const IDEA = '.github/ISSUE_TEMPLATE/idea.yml';
-const REFERENCE = 'docs/app-naslag.md';
+const REFERENCE = 'docs/app-reference.md';
 const AI_OPTIONS = ['No AI used', 'AI helped, I checked it myself'];
 
 /** The text of a `## ` section without its heading, up to the next `## ` heading; empty without the heading. */
@@ -161,11 +161,11 @@ test('github-front/AC-11: README.md holds no authenticator URI, demo password or
   if (!IS_TEMPLATE) return;
   const text = read('README.md');
   expect(text).not.toBe('');
-  expectAbsent(text, /otpauth:|lokaal-demo-wachtwoord|poorten --env/, {
+  expectAbsent(text, /otpauth:|lokaal-demo-wachtwoord|ports --env/, {
     recognizes: [
       'otpauth://totp/localhost:someone',
       `The password is \`${SEED_DEMO_WACHTWOORD}\`.`,
-      'node scripts/kit/nieuwe-app.mjs poorten --env',
+      'node scripts/kit/new-app.mjs ports --env',
     ],
   });
 });
@@ -193,8 +193,8 @@ test('github-front/AC-13: the anchors that the README links in the reference and
   if (!IS_TEMPLATE) return;
   expect(links(read('README.md'))).toEqual(
     expect.arrayContaining([
-      'docs/app-naslag.md#reference-daily-work',
-      'docs/app-naslag.md#local-accounts',
+      'docs/app-reference.md#reference-daily-work',
+      'docs/app-reference.md#local-accounts',
       'docs/ENVIRONMENT.md#opzetten',
     ]),
   );

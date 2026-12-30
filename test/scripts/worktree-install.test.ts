@@ -40,8 +40,8 @@ import { GIT_ENV } from '../support/git-env.ts';
 const REPO = path.join(import.meta.dirname, '../..');
 const MODULE_PATH = '../../scripts/kit/worktree-install.mjs';
 const mod: unknown = await import(MODULE_PATH);
-// pnpm-sandbox: the pure core (pnpm arguments and XDG directories) lives in scripts/kit/pnpm-installeer.mjs.
-const installMod: unknown = await import('../../scripts/kit/pnpm-installeer.mjs');
+// pnpm-sandbox: the pure core (pnpm arguments and XDG directories) lives in scripts/kit/pnpm-install.mjs.
+const installMod: unknown = await import('../../scripts/kit/pnpm-install.mjs');
 
 type Decision = { action: 'installeren' } | { action: 'weigeren'; message: string };
 type Command = { command: string; args: string[]; env: Record<string, string> };

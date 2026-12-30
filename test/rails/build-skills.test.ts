@@ -66,9 +66,9 @@ function stepThree(goldenPath: string): string {
 /** AC-5: what step 3 of the template lacks. */
 function templateStepProblems(step: string): string[] {
   const targets = [...step.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => path.posix.join('docs', match[1] ?? ''));
-  return targets.includes('docs/operations/agent-doorloop.md#migratie-in-de-cloud')
+  return targets.includes('docs/operations/agent-walkthrough.md#migratie-in-de-cloud')
     ? []
-    : ['no link to the cloud part of agent-doorloop.md'];
+    : ['no link to the cloud part of agent-walkthrough.md'];
 }
 
 const STARTER_STOP =
@@ -91,7 +91,7 @@ describe('build-skills', () => {
     expect(hit('see skill migratie')).toStrictEqual(['1: migratie']);
     expect(hit('| migration, policy or grants | `migratie` |')).toStrictEqual(['1: migratie']);
     expect(hit('a\nthe skill\n`migratie`')).toStrictEqual(['3: migratie']);
-    expect(hit('scripts/kit/migratie-volgorde.mjs and `scripts/kit/migratie-volgorde.mjs`')).toStrictEqual([]);
+    expect(hit('scripts/kit/migration-order.mjs and `scripts/kit/migration-order.mjs`')).toStrictEqual([]);
     expect(hit('spec `migratie`, the migratie ran, nieuw-routes, oud-nieuw-route')).toStrictEqual([]);
     expect(isHistory('docs/template/adr/0001-x.md')).toBe(true);
     expect(isHistory('docs/template/specs/english-conversion-docs.md')).toBe(true);
@@ -103,7 +103,7 @@ describe('build-skills', () => {
     const files = scanInput(SELF);
 
     expect(files).toContain('.claude/agents/developer.md');
-    expect(files).toContain('scripts/kit/migratie-volgorde.mjs');
+    expect(files).toContain('scripts/kit/migration-order.mjs');
     expect(scanOldNames(files, OLD_NAMES)).toStrictEqual([]);
   });
 
@@ -190,10 +190,10 @@ describe('build-skills', () => {
   });
 
   test('build-skills/AC-5: step 3 of both golden paths says what to do without a database', () => {
-    const link = '3. See [cloud](operations/agent-doorloop.md#migratie-in-de-cloud).';
+    const link = '3. See [cloud](operations/agent-walkthrough.md#migratie-in-de-cloud).';
     expect(templateStepProblems(link)).toStrictEqual([]);
-    expect(templateStepProblems('3. See `operations/agent-doorloop.md`.')).toStrictEqual([
-      'no link to the cloud part of agent-doorloop.md',
+    expect(templateStepProblems('3. See `operations/agent-walkthrough.md`.')).toStrictEqual([
+      'no link to the cloud part of agent-walkthrough.md',
     ]);
     expect(starterStepProblems(`3. Generate. ${STARTER_STOP}`)).toStrictEqual([]);
     expect(starterStepProblems('3. Run `pnpm pr:snapshot 1`.')).toStrictEqual([
@@ -202,12 +202,12 @@ describe('build-skills', () => {
     ]);
     expect(stepThree('## Other\n\n3. no\n\n## Steps\n\n2. two\n3. three\n   more\n4. four')).toBe('3. three more');
 
-    const template = stepThree(read('docs/gouden-pad.md'));
-    const starter = stepThree(read('starter/docs/gouden-pad.md'));
+    const template = stepThree(read('docs/golden-path.md'));
+    const starter = stepThree(read('starter/docs/golden-path.md'));
 
     expect(template).toContain('**Generate the schema**');
     expect(starter).toContain('**Generate the schema**');
-    expect(read('docs/operations/agent-doorloop.md')).toMatch(/^### Migratie in de cloud$/m);
+    expect(read('docs/operations/agent-walkthrough.md')).toMatch(/^### Migratie in de cloud$/m);
     expect([...templateStepProblems(template), ...starterStepProblems(starter)]).toStrictEqual([]);
   });
 

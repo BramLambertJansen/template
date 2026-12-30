@@ -11,7 +11,7 @@ import { expectAbsent } from '../support/absence.ts';
 // Every session loads AGENTS.md (#1182: 9215 of 9216 bytes, three days after it was trimmed): in the template it may
 // not grow against the merge-base (R-DOC-06), and what only one folder needs stands in the path rules.
 const PREFIX = 'docs:AGENTS.md:growth:';
-const TEMPLATE = '{ "onderhoud": { "repository": "owner/template" } }\n';
+const TEMPLATE = '{ "maintenance": { "repository": "owner/template" } }\n';
 const APP = '{}\n';
 
 const roots: string[] = [];

@@ -1,7 +1,7 @@
 ---
 name: spec
 description: Write the brief (full) or the spec (ultra) before building a new feature, page, interaction, migration, route or permission. Reuse fitting specs; limited fixes need no document (framework §8).
-allowed-tools: Bash(node scripts/kit/feiten.mjs *)
+allowed-tools: Bash(node scripts/kit/facts.mjs *)
 ---
 
 # Writing a brief or a spec
@@ -13,7 +13,7 @@ Before this comes the skill `intake`; a subagent skips it. The main session come
 
 Facts now:
 
-!`node scripts/kit/feiten.mjs specs routes permissies foutcodes`
+!`node scripts/kit/facts.mjs specs routes permissions error-codes`
 
 ## Brief (full)
 
@@ -35,7 +35,7 @@ Choices: <question: option taken, why>, or none
 
 Rules, for the writer and the reviewer:
 - "Done when" walks through: the normal case, every error with its code, invalid path parameters and combined errors ("Padparameters en foutvolgorde" in
-  `docs/gouden-pad.md`), nothing found, a role that may not, a row of someone else, limits, and on a screen loading, empty, error, busy, keyboard and new
+  `docs/golden-path.md`), nothing found, a role that may not, a row of someone else, limits, and on a screen loading, empty, error, busy, keyboard and new
   text verbatim. What applies gets a line that can fail; two code paths are two lines (lesson #1553). Each line is one `- ` item with its own test, and the test title is the criterion, literally (a prefix `<name>: ` may stand before it): on full the tests are the only record, and `pnpm check:brief` compares them.
 - "Done when" also asks, for each action: what happens to what the user entered, where the focus goes, and what Back, reload, a second click, a late answer or data that
   changed meanwhile does. User text that reaches a query pattern, file, link or other program gets a line of its own; when it can inject, the work is ultra.
@@ -57,7 +57,7 @@ Rules, for the writer and the reviewer:
 ## Spec (ultra)
 
 Reuse a fitting existing feature spec; the facts above show only open specs, look up a
-built one on request with `node scripts/kit/feiten.mjs specs --alle` or in `docs/specs/` (template: `docs/template/specs/`). An ADR is only needed at the
+built one on request with `node scripts/kit/facts.mjs specs --all` or in `docs/specs/` (template: `docs/template/specs/`). An ADR is only needed at the
 existing decision thresholds.
 
 The architect writes it (ADR 0128). The main session
@@ -65,11 +65,11 @@ first asks the owner the open decisions and hands the answers over.
 Spec and build go in one PR (ADR 0062): after the spec review (step 7) the tester writes the tests on ultra, otherwise the
 developer first, and the developer continues building on the same branch; the owner's approval on the PR is the decision. In
 an app a path of R-WORK-05 is built only once the spec with status `approved` is on main (decision PR, R-WORK-05). The route changes
-nothing about spec review or owner decision. Changing binding specs in substance follows the existing decision route. Of the rulebook you read only the affected chapters (`node scripts/kit/feiten.mjs hoofdstuk <n>`).
+nothing about spec review or owner decision. Changing binding specs in substance follows the existing decision route. Of the rulebook you read only the affected chapters (`node scripts/kit/facts.mjs chapter <n>`).
 
 Steps:
 1. A resource with an owner per row: `pnpm new:resource <naam>` creates the skeleton `docs/specs/<naam>.md` (only the
-   main session; as architect you copy it yourself, see `docs/gouden-pad.md`). Short app work without a migration on existing rows, roles/RLS model or `security definer`:
+   main session; as architect you copy it yourself, see `docs/golden-path.md`). Short app work without a migration on existing rows, roles/RLS model or `security definer`:
    copy the mini spec `docs/specs/_mini.md`. Otherwise: copy `docs/specs/_template.md`. The target is
    `docs/specs/<naam>.md` (template: `docs/template/specs/<naam>.md`), with `status: approved` (`proposed` only for a deliberately parked proposal).
 2. Every heading of the template stays and has content; a heading that does not apply gets "n/a — reason",
@@ -80,11 +80,11 @@ Steps:
    That test file naming the ID makes the AC built; another test file does not count. A spec that the PR builds is `approved`. `pnpm ratchet` rejects a new or changed AC without a valid `Test:` and
    a built AC with `(new)`, a missing file, a missing ID or lost coverage (ac-toets/AC-7, ADR 0104).
    Put CI-only or PR-step evidence in the Test plan (mini spec: PR description). State no build status in prose ("all parts are built"): it follows from the AC coverage (lesson #1570).
-3. "Copy the shape of": per line an existing path from `docs/gouden-pad.md` (account management) and what you take over.
-   "Reuse and UX": name the existing components (`node scripts/kit/feiten.mjs componenten`); a new component only with a reason.
+3. "Copy the shape of": per line an existing path from `docs/golden-path.md` (account management) and what you take over.
+   "Reuse and UX": name the existing components (`node scripts/kit/facts.mjs components`); a new component only with a reason.
 4. "Routes and error codes": reuse existing codes from the facts; a new code gets a text. For every
    path parameter record the shape, contract schema and validation before an external call. Check the error order and pre-steps
-   against "Padparameters en foutvolgorde" in `docs/gouden-pad.md`, including combined error cases.
+   against "Padparameters en foutvolgorde" in `docs/golden-path.md`, including combined error cases.
 5. Open decisions go in "Open questions": `⚠ open` without a recommendation (blocks `approved`), otherwise with `Recommendation:`. Fill in no assumption; ask the owner.
 6. Closing check:
    - verify "Copy the shape of" paths (`pnpm ratchet`) and consistent route, permission, table and error code names;
@@ -104,7 +104,7 @@ Steps:
    - "Also affects" names the checks the spec touches: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/app/resources.ts`, a permission test per forbidden role;
    - after spec review, the developer stubs new modules with final signatures before tests so assertions can fail (`.claude/agents/tester.md` point 4, lesson #677);
    - if the spec widens a refusal of the role gate: check it against R-ROLE-10 (do not strip further, except read forms) and the accepted false positives in R-ROLE-11, and name a clash in the question to the owner; every fallback in such a widening names a mechanism that really changes the behaviour, not a flag that is already on (lesson #956);
-   - for an integration (skill `new-integration`): every trait built according to `node scripts/kit/feiten.mjs koppelingen`, every call with the six fields from "Integration", only the app ADR names the partner;
+   - for an integration (skill `new-integration`): every trait built according to `node scripts/kit/facts.mjs integrations`, every call with the six fields from "Integration", only the app ADR names the partner;
    - no `⚠ open` with `approved`: resolve the question with the owner first, or give it a `Recommendation:`.
 7. Have the reviewer check every spec in spec review mode (`.claude/agents/reviewer.md`), before building; the reviewer also checks whether the work is ultra or on a path of R-WORK-05.
-8. Commit the spec before the first code or test (agreement, ADR 0089 point 8; no longer a check). A path of R-WORK-05 in an app: its own decision PR with only the spec, building in a following PR (R-WORK-05); in the template one PR. See `docs/operations/agent-doorloop.md`.
+8. Commit the spec before the first code or test (agreement, ADR 0089 point 8; no longer a check). A path of R-WORK-05 in an app: its own decision PR with only the spec, building in a following PR (R-WORK-05); in the template one PR. See `docs/operations/agent-walkthrough.md`.

@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
-import { fieldOf } from './veld.mjs';
+import { fieldOf } from './field.mjs';
 
 const DAY = 86_400_000;
 /** A release is old enough from 7 days; backlog counts only 14 days after that. */
@@ -120,7 +120,7 @@ export function inside(version, range) {
 
 // --- days -------------------------------------------------------------------------------------------------------------------
 
-/** @param {string} day `JJJJ-MM-DD` @returns {number} day number since 1970-01-01, UTC */
+/** @param {string} day `YYYY-MM-DD` @returns {number} day number since 1970-01-01, UTC */
 function dayNumber(day) {
   return Date.parse(`${day}T00:00:00Z`) / DAY;
 }
@@ -378,14 +378,8 @@ export function judge({ pins, sources, now }) {
 /** What `--json` prints; the field names are fixed in the spec toolchain-bewaking. @param {Verdict} verdict */
 function jsonForm({ backlog, nextMajor }) {
   return JSON.stringify({
-    achterstand: backlog.map(({ tool, pinned, permitted, since, days }) => ({
-      tool,
-      gepind: pinned,
-      toegestaan: permitted,
-      sinds: since,
-      dagen: days,
-    })),
-    volgendeMajor: nextMajor.map(({ tool, major, reason }) => ({ tool, major, reden: reason })),
+    backlog: backlog.map(({ tool, pinned, permitted, since, days }) => ({ tool, pinned, permitted, since, days })),
+    nextMajor: nextMajor.map(({ tool, major, reason }) => ({ tool, major, reason })),
   });
 }
 
@@ -527,7 +521,7 @@ function githubEnv(env) {
 
 /**
  * The whole check: read the pins, fetch the sources, assess and with `--issue` keep the issue up to date. Every error is
- * exit code 2, with `--json` as `{ "fout": … }`.
+ * exit code 2, with `--json` as `{ "error": … }`.
  * @param {{ args: string[], env: Record<string, string | undefined>, fetch: typeof globalThis.fetch, now: number, read: Reader }} env
  * @returns {Promise<Result>}
  */
@@ -548,7 +542,7 @@ export async function run({ args, env, fetch, now, read }) {
     return { code: 0, text: json ? text : `${text}\n${line}` };
   } catch (error) {
     // Every error is exit code 2, also an unexpected one: never green and never confused with backlog (AC-8).
-    return { code: 2, text: json ? JSON.stringify({ fout: notice(error) }) : notice(error) };
+    return { code: 2, text: json ? JSON.stringify({ error: notice(error) }) : notice(error) };
   }
 }
 

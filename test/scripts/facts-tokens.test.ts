@@ -1,0 +1,312 @@
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterAll, describe, expect, test } from 'vitest';
+
+// Spec semantische-tokens, part 3c: `node scripts/kit/facts.mjs tokens` (AC-18, AC-19). The shape of the text and the
+// JSON is not fixed; this test demands only what the spec names: per group a line per token with class, default
+// (light/dark) and `bestand:regel`, and the same tokens in `--json`. A fixture root is a directory with the CSS files
+// as cwd, just as in feiten-adr-history.test.ts; the section reads only CSS (no tailwindcss, typescript or
+// catalog.mjs).
+// That the import hook works is proven by test/scripts/facts-lazy.test.ts (componenten does load the catalogue).
+const ROOT = path.join(import.meta.dirname, '../..');
+const SCRIPT = path.join(ROOT, 'scripts/kit/facts.mjs');
+const SEMANTIC = 'src/core/web/styles/semantic.css';
+const COMPONENTS = 'src/core/web/styles/components.css';
+const INDEX = 'src/core/web/styles/index.css';
+const THEME = 'src/web/styles/theme.css';
+const GROUPS = ['color', 'typography', 'density', 'layers', 'motion'] as const;
+type Group = (typeof GROUPS)[number] | 'unknown' | 'components';
+
+const escape = (value: string) => value.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&');
+// The token itself, not a reference to it (`var(--x)`) or a longer name (`--primary-foreground`).
+const ownName = (token: string) => new RegExp(`(?<![\\w(-])${escape(token)}(?![\\w-])`);
+const hasClass = (line: string, cls: string) => new RegExp(`(?<![\\w-])${escape(cls)}(?![\\w-])`).test(line);
+
+const dir = mkdtempSync(path.join(tmpdir(), 'feiten-tokens-'));
+const hook = path.join(dir, 'block-imports.mjs');
+writeFileSync(
+  hook,
+  `import { registerHooks } from 'node:module';
+registerHooks({ resolve(specifier, context, nextResolve) {
+  if (specifier.endsWith('/catalog.mjs')) throw new Error('CATALOGUE_IMPORT');
+  if (specifier === 'typescript' || specifier.startsWith('typescript/')) throw new Error('TYPESCRIPT_IMPORT');
+  if (specifier === 'tailwindcss' || specifier.startsWith('tailwindcss/')) throw new Error('TAILWIND_IMPORT');
+  return nextResolve(specifier, context);
+} });
+`,
+);
+afterAll(() => {
+  rmSync(dir, { recursive: true, force: true });
+});
+
+function facts(cwd: string, ...args: string[]) {
+  return spawnSync(process.execPath, ['--import', hook, SCRIPT, ...args], { cwd, encoding: 'utf8' });
+}
+
+const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8');
+
+// Declarations of one selector, as in test/ui/semantic-tokens.test.ts; values over several lines joined.
+function declarations(source: string, selector: string): Map<string, string> {
+  const blocks = [...source.matchAll(new RegExp(`${escape(selector)}\\s*\\{([^}]*)\\}`, 'g'))]
+    .map((match) => match[1] ?? '')
+    .join('\n')
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  return new Map(
+    [...blocks.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((match) => [
+      match[1] ?? '',
+      (match[2] ?? '').replace(/\s+/g, ' ').trim(),
+    ]),
+  );
+}
+
+function lineOf(file: string, token: string): number {
+  const index = read(file)
+    .split('\n')
+    .findIndex((line) => new RegExp(`^\\s*${escape(token)}\\s*:`).test(line));
+  expect(index, `${token} in ${file}`).toBeGreaterThanOrEqual(0);
+  return index + 1;
+}
+
+interface Expected {
+  readonly token: string;
+  readonly group: Group;
+  readonly classes: readonly string[];
+  readonly file: string;
+  readonly light: string;
+  readonly dark?: string;
+}
+
+const semanticLight = declarations(read(SEMANTIC), ':root');
+const semanticDark = declarations(read(SEMANTIC), "[data-theme='dark']");
+const layers = declarations(read(COMPONENTS), ':root');
+
+// A long default (the font stack) need not be in the line in full: the first part suffices.
+const shortValue = (value: string) => (value.includes(',') ? (value.split(',')[0] ?? value).trim() : value);
+
+function semantic(token: string, group: Group, classes: readonly string[]): Expected {
+  const light = semanticLight.get(token);
+  expect(light, `${token} in ${SEMANTIC}`).toBeDefined();
+  const dark = semanticDark.get(token);
+  return {
+    token,
+    group,
+    classes,
+    file: SEMANTIC,
+    light: shortValue(light ?? ''),
+    ...(dark === undefined || dark === light ? {} : { dark }),
+  };
+}
+
+// Colour: every semantic token with a `--color-x: var(--x)` in @theme (index.css).
+const colorTokens = [...read(INDEX).matchAll(/--color-([\w-]+):\s*var\(--([\w-]+)\)/g)].map((match) => match[2] ?? '');
+const SIZES = ['sm', 'base', 'lg', 'xl', '2xl'] as const;
+const WEIGHTS = ['normal', 'medium', 'semibold'] as const;
+
+function expectedTokens(): readonly Expected[] {
+  return [
+    ...colorTokens.map((name) => semantic(`--${name}`, 'color', [])),
+    semantic('--font-family-sans', 'typography', ['font-sans']),
+    semantic('--font-family-mono', 'typography', ['font-mono']),
+    ...SIZES.flatMap((size) => [
+      semantic(`--type-${size}`, 'typography', [`text-${size}`]),
+      semantic(`--type-${size}-leading`, 'typography', [`text-${size}`]),
+    ]),
+    ...WEIGHTS.map((weight) => semantic(`--weight-${weight}`, 'typography', [`font-${weight}`])),
+    semantic('--density-control', 'density', ['min-h-control']),
+    semantic('--density-space', 'density', []),
+    semantic('--motion-fast', 'motion', ['duration-fast']),
+    semantic('--motion-normal', 'motion', ['duration-normal']),
+    semantic('--motion-ease-standard', 'motion', ['ease-standard']),
+    semantic('--motion-ease-out', 'motion', ['ease-out']),
+    ...['sticky', 'dropdown', 'overlay', 'modal', 'toast'].map((layer) => ({
+      token: `--layer-${layer}`,
+      group: 'layers' as const,
+      classes: [`z-${layer}`],
+      file: COMPONENTS,
+      light: layers.get(`--layer-${layer}`) ?? '(missing in components.css)',
+    })),
+  ];
+}
+
+// Text form: the lines after `## tokens`; a group heading is a line that (without #, - and :) is only the group name.
+function tokenLines(stdout: string): { group: string | undefined; line: string }[] {
+  const lines = stdout.split('\n');
+  const start = lines.findIndex((line) => /^## tokens\b/.test(line));
+  expect(start, 'heading "## tokens"').toBeGreaterThanOrEqual(0);
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((line) => line.startsWith('## '));
+  let group: string | undefined;
+  return (end === -1 ? rest : rest.slice(0, end)).flatMap((line) => {
+    const header = line.replace(/[#:\-\s]/g, '').toLowerCase();
+    if ([...GROUPS, 'unknown', 'components'].includes(header)) {
+      group = header;
+      return [];
+    }
+    return [{ group, line }];
+  });
+}
+
+function textEntry(stdout: string, token: string) {
+  const matches = tokenLines(stdout).filter(({ line }) => ownName(token).test(line));
+  expect(matches.length, `exactly one line for ${token}`).toBe(1);
+  return matches[0] ?? { group: undefined, line: '' };
+}
+
+// JSON: the smallest object (under tokens.<groep>) with the token name as value or key.
+function jsonEntries(value: unknown, token: string): string[] {
+  if (Array.isArray(value)) return value.flatMap((item: unknown) => jsonEntries(item, token));
+  if (typeof value !== 'object' || value === null) return [];
+  const entries = Object.entries(value);
+  const own = entries.some(([key, content]) => key === token || content === token);
+  const nested = entries.flatMap(([, content]) => (typeof content === 'object' ? jsonEntries(content, token) : []));
+  return own ? [JSON.stringify(value), ...nested] : nested;
+}
+
+function jsonEntry(tokens: unknown, token: string) {
+  const out =
+    typeof tokens === 'object' && tokens !== null && !Array.isArray(tokens)
+      ? Object.entries(tokens).flatMap(([group, content]) =>
+          jsonEntries(content, token).map((entry) => ({ group, entry })),
+        )
+      : [];
+  expect(out.length, `exactly one JSON item for ${token}`).toBe(1);
+  return out[0] ?? { group: undefined, entry: '' };
+}
+
+function tokensJson(cwd: string): unknown {
+  const result = facts(cwd, 'tokens', '--json');
+  expect(result.status, result.stderr).toBe(0);
+  const parsed: unknown = JSON.parse(result.stdout);
+  expect(parsed).toHaveProperty('tokens');
+  return typeof parsed === 'object' && parsed !== null && 'tokens' in parsed ? parsed.tokens : undefined;
+}
+
+function expectEntry(text: string, expected: Expected) {
+  const label = expected.token;
+  const source = `${expected.file}:${String(lineOf(expected.file, expected.token))}`;
+  expect(text, `${label}: default (light)`).toContain(expected.light);
+  if (expected.dark !== undefined) expect(text, `${label}: default (dark)`).toContain(expected.dark);
+  expect(text, `${label}: source`).toContain(source);
+  for (const cls of expected.classes) expect(hasClass(text, cls), `${label}: class ${cls} in ${text}`).toBe(true);
+}
+
+describe('semantische-tokens/AC-18', () => {
+  test('semantische-tokens/AC-18: every token per group with class, default (light/dark) and file:line', () => {
+    const result = facts(ROOT, 'tokens');
+    expect(result.status, result.stderr).toBe(0);
+    const groups = new Set(tokenLines(result.stdout).map(({ group }) => group));
+    for (const group of GROUPS) expect(groups.has(group), `group ${group}`).toBe(true);
+    for (const expected of expectedTokens()) {
+      const entry = textEntry(result.stdout, expected.token);
+      expect(entry.group, `${expected.token}: group`).toBe(expected.group);
+      expectEntry(entry.line, expected);
+    }
+  });
+
+  test('semantische-tokens/AC-18: examples from the spec, --success with bg-success/text-success, --layer-dropdown with z-dropdown', () => {
+    const result = facts(ROOT, 'tokens');
+    expect(result.status, result.stderr).toBe(0);
+    const success = textEntry(result.stdout, '--success').line;
+    expect([hasClass(success, 'bg-success'), hasClass(success, 'text-success')]).toStrictEqual([true, true]);
+    expect(success).toContain('var(--p-green-700)');
+    expect(success).toContain('var(--p-green-300)');
+    const dropdown = textEntry(result.stdout, '--layer-dropdown').line;
+    expect(hasClass(dropdown, 'z-dropdown')).toBe(true);
+    expect(dropdown).toContain(`${COMPONENTS}:${String(lineOf(COMPONENTS, '--layer-dropdown'))}`);
+  });
+
+  test('semantische-tokens/AC-18: --json contains the same tokens, in the same group and with the same data', () => {
+    const tokens = tokensJson(ROOT);
+    for (const group of GROUPS) expect(tokens, `group ${group}`).toHaveProperty(group);
+    for (const expected of expectedTokens()) {
+      const entry = jsonEntry(tokens, expected.token);
+      expect(entry.group, `${expected.token}: group`).toBe(expected.group);
+      expectEntry(entry.entry, expected);
+    }
+  });
+
+  test('app-thema/AC-7: the text form shows layer and component per component token', () => {
+    const result = facts(ROOT, 'tokens');
+    expect(result.status, result.stderr).toBe(0);
+    const entry = textEntry(result.stdout, '--button-radius');
+    expect(entry.group).toBe('components');
+    expect(entry.line).toContain('layer component');
+    expect(entry.line).toContain('component button');
+    expect(textEntry(result.stdout, '--control-h').line).toContain('component control');
+  });
+
+  test('semantische-tokens/AC-18: an unknown section names tokens in "Choose from"', () => {
+    const result = facts(ROOT, 'nonexistent');
+    expect(result.status).toBe(2);
+    const choices = /Choose from: (.+)$/m.exec(result.stderr)?.[1] ?? '';
+    expect(choices.split(/,\s*/)).toContain('tokens');
+  });
+});
+
+describe('semantische-tokens/AC-19', () => {
+  const fixture = mkdtempSync(path.join(dir, 'root-'));
+  for (const file of [SEMANTIC, COMPONENTS, INDEX, 'src/core/web/styles/primitives.css']) {
+    mkdirSync(path.dirname(path.join(fixture, file)), { recursive: true });
+    cpSync(path.join(ROOT, file), path.join(fixture, file));
+  }
+  const APP_PRIMARY = 'oklch(0.42 0.123 200)';
+  const APP_DENSITY = '3.25rem';
+  const APP_RADIUS = '0.75rem';
+  const APP_BUTTON_RADIUS = '0px';
+  mkdirSync(path.dirname(path.join(fixture, THEME)), { recursive: true });
+  writeFileSync(
+    path.join(fixture, THEME),
+    `/* fixture */\n:root {\n  --primary: ${APP_PRIMARY};\n  --density-control: ${APP_DENSITY};\n  --radius: ${APP_RADIUS};\n  --primairy: oklch(0.5 0.1 10);\n}\n:root,\n[data-app-theme] {\n  --button-radius: ${APP_BUTTON_RADIUS};\n}\n`,
+  );
+
+  test('semantische-tokens/AC-19: the app value from theme.css is next to --primary and --density-control', () => {
+    const result = facts(fixture, 'tokens');
+    expect(result.status, result.stderr).toBe(0);
+    expect(textEntry(result.stdout, '--primary').line).toContain(APP_PRIMARY);
+    expect(textEntry(result.stdout, '--density-control').line).toContain(APP_DENSITY);
+    expect(textEntry(result.stdout, '--primary-foreground').line).not.toContain(APP_PRIMARY);
+    const tokens = tokensJson(fixture);
+    expect(jsonEntry(tokens, '--primary').entry).toContain(APP_PRIMARY);
+    expect(jsonEntry(tokens, '--density-control').entry).toContain(APP_DENSITY);
+  });
+
+  test('semantische-tokens/AC-19: a known token without a group (--radius) is under other with the app value', () => {
+    const result = facts(fixture, 'tokens');
+    expect(result.status, result.stderr).toBe(0);
+    const line = textEntry(result.stdout, '--radius').line;
+    expect(line).toContain(APP_RADIUS);
+    expect(line).toContain(`${THEME}:5`);
+    const entry = jsonEntry(tokensJson(fixture), '--radius');
+    expect(entry.group).toBe('other');
+    expect(entry.entry).toContain(APP_RADIUS);
+  });
+
+  test('semantische-tokens/AC-19: --primairy (not in semantic.css) is under onbekend', () => {
+    const result = facts(fixture, 'tokens');
+    expect(result.status, result.stderr).toBe(0);
+    expect(textEntry(result.stdout, '--primairy').group).toBe('unknown');
+    expect(jsonEntry(tokensJson(fixture), '--primairy').group).toBe('unknown');
+  });
+
+  // Spec app-thema (part A): an app override of a component token on `:root, [data-app-theme]` is not a typo.
+  test('app-thema/AC-7: a component token from theme.css is under componenten with the app value, not under onbekend', () => {
+    const result = facts(fixture, 'tokens');
+    expect(result.status, result.stderr).toBe(0);
+    const line = textEntry(result.stdout, '--button-radius');
+    expect(line.group).toBe('components');
+    expect(line.line).toContain(`app ${APP_BUTTON_RADIUS}`);
+    const entry = jsonEntry(tokensJson(fixture), '--button-radius');
+    expect(entry.group).toBe('components');
+    expect(entry.entry).toContain(APP_BUTTON_RADIUS);
+  });
+
+  test('semantische-tokens/AC-19: tokens imports no tailwindcss, typescript or catalog.mjs', () => {
+    const result = facts(ROOT, 'tokens', '--json');
+    expect(result.stderr).not.toContain('CATALOGUE_IMPORT');
+    expect(result.stderr).not.toContain('TYPESCRIPT_IMPORT');
+    expect(result.stderr).not.toContain('TAILWIND_IMPORT');
+    expect(result.status, result.stderr).toBe(0);
+  });
+});

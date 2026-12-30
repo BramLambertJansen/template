@@ -160,7 +160,7 @@ Expected outcome: all tests with `live: ` green; the command (without values) an
 
 ### Check
 
-`scripts/kit/check-koppelingsvorm.mjs` (shape of `check-policies.mjs`: pure functions, called by a test; no new
+`scripts/kit/check-integration-form.mjs` (shape of `check-policies.mjs`: pure functions, called by a test; no new
 `package.json` script and no change in `scripts/kit/gates.mjs`, because `test:unit` already covers `test/rails`):
 
 ```js
@@ -187,7 +187,7 @@ deviation, with folder and line:
 The names come from the registry itself: the test imports `integrations` from `src/api/integrations/index.ts` (free of side effects,
 spec koppelingsregister) and passes `integrations.names`; the script therefore need not load any `.ts`.
 
-The test `test/rails/koppelingsvorm.test.ts` runs the check on the repo (expects `[]`) and on fixture folders it creates in a
+The test `test/rails/integration-form.test.ts` runs the check on the repo (expects `[]`) and on fixture folders it creates in a
 temporary folder under `TMPDIR` (`test/setup/tmp-root.ts` cleans up), so that no `.ts` fixtures end up in typecheck, lint or
 depcruise. In an app it stays: `test/**` is a gate path, a deleted test falls outside the feature lane and
 R-TEST-02 asks for owner approval; a template update brings it along.
@@ -227,17 +227,17 @@ n/a — no screen; the texts of the `UPSTREAM_*` codes exist (spec uitgaande-cli
 - **koppelingsvorm/AC-1** — Given a registered folder with all five parts, a file in `fixtures/` and
   `describeContract(` plus the folder name as literal text in `contract.test.ts`, the check returns `[]`. If one of
   `port.ts`, `adapter.ts`, `schemas.ts`, `contract.test.ts` or `fixtures/` is missing (each separately), exactly one error naming the folder and that
-  part. Test: `test/rails/koppelingsvorm.test.ts`
+  part. Test: `test/rails/integration-form.test.ts`
 - **koppelingsvorm/AC-2** — Given a folder that is not in `names`, a name in `names` without a folder, a loose file next to
   `index.ts`, an extra file in a folder, an empty `fixtures/`, a `contract.test.ts` without `describeContract(`, or a
   `contract.test.ts` without the folder name as literal text, each gives an error; on the repo itself the check returns `[]`.
-  Test: `test/rails/koppelingsvorm.test.ts`
+  Test: `test/rails/integration-form.test.ts`
 - **koppelingsvorm/AC-3** — Given a folder `Proef_Partner` (outside the pattern), a folder `port.ts` instead of a file,
   a file `fixtures`, or a symlink as a part or in `fixtures/`, each gives an error.
-  Test: `test/rails/koppelingsvorm.test.ts`
+  Test: `test/rails/integration-form.test.ts`
 - **koppelingsvorm/AC-4** — Given `fixtures/` with only `.gitkeep`, the error "fixtures without a file"; with only a
   file in a subfolder no error; a `.DS_Store` next to the five parts gives no error. If `src/api/integrations` is missing,
-  `[]` without an exception. Test: `test/rails/koppelingsvorm.test.ts`
+  `[]` without an exception. Test: `test/rails/integration-form.test.ts`
 - **koppelingsvorm/AC-5** — Given the trial partner with a correct adapter, in fake mode all nine generic
   cases and the own cases pass; the case names contain the nine generic ones; "succeeded" counts `partner.requests.length` 1 and
   "switched off" 0; two cases never have the same `requestId`. Test: `src/core/api/integrations/testing.test.ts`
@@ -285,10 +285,10 @@ n/a — no screen; the texts of the `UPSTREAM_*` codes exist (spec uitgaande-cli
   `package.json`, `.github/**`, `.claude/hooks/**`, `src/core/api/db/**`, `src/core/api/auth/**` or `scripts/kit/gates.mjs`; no
   migration, no changed pgTAP test, no deleted test. Spec and build in one PR (ADR 0062). Paths with `voorReview`
   (`scripts/**`, `.dependency-cruiser.*`, `docs/framework.md`) are written by the main session.
-- Code, new: `src/core/api/integrations/testing.ts`, `scripts/kit/check-koppelingsvorm.mjs`. Changed:
+- Code, new: `src/core/api/integrations/testing.ts`, `scripts/kit/check-integration-form.mjs`. Changed:
   `src/core/api/integrations/types.ts` and `index.ts` (`AdapterCall`, `Adapter`), `.dependency-cruiser.mjs`. Not changed:
   `reading.ts`, `client.ts`, `register.ts`.
-- Tests, new: `src/core/api/integrations/testing.test.ts` (AC-5 to AC-11), `test/rails/koppelingsvorm.test.ts` (AC-1 to
+- Tests, new: `src/core/api/integrations/testing.test.ts` (AC-5 to AC-11), `test/rails/integration-form.test.ts` (AC-1 to
   AC-4), fixtures in `test/rails/fixtures/depcruise/`. Changed, new rows only: `test/rails/depcruise.test.ts` (AC-12);
   the existing rows stay (R-TEST-02).
 - Checks: `pnpm test:unit`, `pnpm lint`, `pnpm typecheck`, `pnpm ratchet` (with dependency-cruiser) and
@@ -301,8 +301,8 @@ n/a — no screen; the texts of the `UPSTREAM_*` codes exist (spec uitgaande-cli
   - §4, new: "**R-CODE-13** Een koppeling woont in `src/api/integrations/<naam>/` met precies `port.ts` (domeintypen, geen
     HTTP), `adapter.ts` (enige aanroeper van de client, vangt geen `UPSTREAM_*`), `schemas.ts` (strip, geen `.strict()`),
     `contract.test.ts` (`describeContract`) en `fixtures/` (geen geheimen of echte persoonsgegevens); `<naam>` staat in het
-    register; een route kent alleen de poort; check `test/rails/koppelingsvorm.test.ts` (0077)".
-- `docs/gouden-pad.md`, under "Transaction boundary in the spec": one paragraph saying that an integration follows the fixed shape of this spec, the
+    register; een route kent alleen de poort; check `test/rails/integration-form.test.ts` (0077)".
+- `docs/golden-path.md`, under "Transaction boundary in the spec": one paragraph saying that an integration follows the fixed shape of this spec, the
   adapter gets its client from the composition root and the route gets the port via `ctx.services` with `{ reading, requestId }` from the
   partner call. The full chapter follows with the skill (M8).
 - `docs/roadmap.md` ST-15: "Gebouwd:" gets "vaste vorm met contracttest en check (spec koppelingsvorm)"; do not tick it off.
@@ -323,7 +323,7 @@ A fake adapter in memory (OV-6); a check that scans fixtures for personal data (
 - **Unit** (`src/core/api/integrations/testing.test.ts`): trial partner with a correct and four faulty adapters via `contractCases`
   (AC-5 to AC-7, AC-9, AC-10); `contractTarget` as a table (AC-8); test reading against `call` with a copy and a forged object (AC-11).
   One `describeContract` call for the correct trial partner proves that the suite registers itself.
-- **Rails** (`test/rails/koppelingsvorm.test.ts`): fixture folders in a temporary folder (AC-1 to AC-4) and the repo itself.
+- **Rails** (`test/rails/integration-form.test.ts`): fixture folders in a temporary folder (AC-1 to AC-4) and the repo itself.
   `test/rails/depcruise.test.ts`: new rows (AC-12).
 - No integration test: the switch in `withUser` is proven by the existing tests in `test/integrations/`; the suite touches no
   database. No manual run in this PR: the template has no partner.

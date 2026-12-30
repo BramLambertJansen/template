@@ -10,7 +10,7 @@ import { expectAbsent } from '../support/absence.ts';
 // suitecontract/AC-3 (docs/template/specs/suite-volgt-contract.md, Ontwerp 2): the contract that pnpm new:resource makes
 // gives defineListSearch a `pageSize: <NAAM>_PAGE_SIZE`, so that the list route accepts `limit` up to and including
 // that limit and the suite can send it. The generated contract module is really loaded (like
-// test/rails/new-resource-lijst.test.ts), now with src/shared/limits.ts added: the contract imports the constant from
+// test/rails/new-resource-list.test.ts), now with src/shared/limits.ts added: the contract imports the constant from
 // it.
 
 const NEEDED = [

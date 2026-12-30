@@ -179,8 +179,8 @@ describe('the print list (security-suite PR 4, option a)', () => {
     expect(expected.gates).toStrictEqual(['src/shared/permissions.test.ts', 'src/web/routes.test.tsx']);
   });
 
-  test('docs/gouden-pad.md names test/security/app/resources.ts', () => {
-    expect(readFileSync('docs/gouden-pad.md', 'utf8')).toContain(RESOURCES);
+  test('docs/golden-path.md names test/security/app/resources.ts', () => {
+    expect(readFileSync('docs/golden-path.md', 'utf8')).toContain(RESOURCES);
   });
 });
 
@@ -351,7 +351,7 @@ describe('the output of pnpm new:resource --dry-run', () => {
 
   beforeAll(() => {
     root = copy('kit-probe-invoices');
-    output = execFileSync(process.execPath, [script, 'kit-probe-invoices', '--rollen', 'user', '--dry-run'], {
+    output = execFileSync(process.execPath, [script, 'kit-probe-invoices', '--roles', 'user', '--dry-run'], {
       cwd: root,
       encoding: 'utf8',
     });

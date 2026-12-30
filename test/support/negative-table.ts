@@ -5,7 +5,7 @@ import { assert } from 'vitest';
 // base was itself already false: removing a guarded condition left everything green. So first: the base is true.
 // Then per row: the change changes something, makes the outcome false and leaves the base itself untouched. So every row proves
 // that exactly its condition in the code decides the outcome. The base is deep-frozen (plain objects and arrays),
-// so a row that changes it fails at once, even if `check` does not see that change. The rail `rails/negatieve-tabel`
+// so a row that changes it fails at once, even if `check` does not see that change. The rail `rails/negative-table`
 // (eslint.config.js) allows a table that requires `false` per row only via this route.
 
 export interface NegativeCase<B> {

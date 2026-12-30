@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { ruleIdsOf } from '../../rails/hooks/lib/refusal-rules.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import {
   differences,
   differenceTable,
@@ -11,7 +11,7 @@ import {
   ordinaryTable,
 } from '../support/hard-core-tables.ts';
 import { HARD_CORE, ORDINARY, type Verdict } from './hard-core-rows.ts';
-import { realNetworkForms } from './netwerkvormen-kit.ts';
+import { realNetworkForms } from './network-forms-kit.ts';
 
 // Spec guard-text-commands (docs/template/specs/guard-text-commands.md): the role gate judges a command that a shell
 // gets as text as it judges that command itself. Every command here is data for `decide`; nothing is executed.

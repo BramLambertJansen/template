@@ -14,7 +14,7 @@ import {
 // Spec build-skills, PR 3: `new-integration` is one shared skill, under its English name.
 const SELF = 'test/rails/build-integration-skill.test.ts';
 const SKILL = '.claude/skills/new-integration/SKILL.md';
-const SHAPE_TEST = 'test/rails/koppelingsvorm.test.ts';
+const SHAPE_TEST = 'test/rails/integration-form.test.ts';
 const OLD_NAMES = { words: ['nieuwe-koppeling'], asSkill: [] };
 
 /** "New text" of PR 3, literal; line breaks are free. */

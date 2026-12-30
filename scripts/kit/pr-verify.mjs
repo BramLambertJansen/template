@@ -57,7 +57,7 @@ function flagsDutch(flags) {
 }
 
 /**
- * The number first, then `--watch` and `--zonder-werkmap` each at most once, in any order. `--zonder-werkmap`
+ * The number first, then `--watch` and `--without-worktree` each at most once, in any order. `--without-worktree`
  * only in a cloud session (spec cloud-werkmap-herstel AC-6).
  * @param {string[]} args
  * @param {boolean} cloud cloud session
@@ -72,10 +72,10 @@ export function argumentsFor(args, cloud) {
     flags.some((flag) => !FLAGS.includes(flag)) ||
     new Set(flags).size !== flags.length
   )
-    throw new Error('Usage: pnpm pr:verify <nummer> [--watch] [--zonder-werkmap]');
+    throw new Error('Usage: pnpm pr:verify <nummer> [--watch] [--without-worktree]');
   const withoutWorktree = flags.includes('--zonder-werkmap');
   if (withoutWorktree && !cloud)
-    throw new Error('--zonder-werkmap works only in a cloud session (CLAUDE_CODE_REMOTE=true)');
+    throw new Error('--without-worktree works only in a cloud session (CLAUDE_CODE_REMOTE=true)');
   return { number: Number(number), watch: flags.includes('--watch'), withoutWorktree };
 }
 
@@ -216,7 +216,7 @@ export async function followChecks({ repository, number, required, heading, watc
 }
 
 /**
- * `--zonder-werkmap` (spec cloud-werkmap-herstel): the head SHA comes from the PR once and is fixed after that; the
+ * `--without-worktree` (spec cloud-werkmap-herstel): the head SHA comes from the PR once and is fixed after that; the
  * worktree and the local HEAD are not checked.
  * @param {{ authority: import('../../rails/hooks/lib/task-authority.mjs').Authority, number: number, watch: boolean }} target
  */

@@ -50,7 +50,7 @@ import { fileURLToPath } from 'node:url';
  * @typedef {{ root: string, files: () => string[], differs: () => string[] | null }} HookFiles
  */
 /**
- * For #34: whether the files behind `pnpm issue:leerpunt` are those of `origin/main`, the kit repositories that the birth
+ * For #34: whether the files behind `pnpm issue:lesson` are those of `origin/main`, the kit repositories that the birth
  * cards name, the remotes of a folder (none: they cannot be read) and `GH_REPO` of the session.
  * @typedef {{ unchanged: boolean, kits: string[], remotes: (dir: string) => string[], ghRepo?: string | undefined }} LessonEnv
  */
@@ -3586,19 +3586,21 @@ function checkOpaque(parsed, out) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// 6c. A lesson for the kit (#34, spec app-lessons): `pnpm issue:leerpunt` in exactly its three forms, from the main
+// 6c. A lesson for the kit (#34, spec app-lessons): `pnpm issue:lesson` in exactly its three forms, from the main
 // session, and no other write to an issue or a comment in the kit of the birth card.
 
 const LESSON_TEXT =
-  'a lesson goes only from the main session, alone in one call, as exactly `pnpm issue:leerpunt create .pr-text/<title> .pr-text/<body> --opens-app=no`, `… comment <nr> .pr-text/<body> --opens-app=no` or `… update <nr> .pr-text/<title> .pr-text/<body> --opens-app=no`. The last word answers: does this open a running app or its data? Then it is yes, and only the owner hears it (#34)';
+  'a lesson goes only from the main session, alone in one call, as exactly `pnpm issue:lesson create .pr-text/<title> .pr-text/<body> --opens-app=no`, `… comment <nr> .pr-text/<body> --opens-app=no` or `… update <nr> .pr-text/<title> .pr-text/<body> --opens-app=no`. The last word answers: does this open a running app or its data? Then it is yes, and only the owner hears it (#34)';
 const LESSON_FILE = String.raw`\.pr-text/[A-Za-z0-9][A-Za-z0-9._-]*`;
 const LESSON_NUMBER = String.raw`[1-9]\d{0,9}`;
 const LESSON_COMMAND = new RegExp(
-  `^pnpm issue:leerpunt (?:create ${LESSON_FILE} ${LESSON_FILE}|comment ${LESSON_NUMBER} ${LESSON_FILE}|` +
+  `^pnpm issue:(lesson|leerpunt) (?:create ${LESSON_FILE} ${LESSON_FILE}|comment ${LESSON_NUMBER} ${LESSON_FILE}|` +
     `update ${LESSON_NUMBER} ${LESSON_FILE} ${LESSON_FILE}) --opens-app=(?:no|yes)$`,
 );
 const LESSON_SCRIPT = 'app-lesson.mjs';
-const LESSON_NAME = 'issue:leerpunt';
+const LESSON_NAME = 'issue:lesson';
+// The old name stays the lesson command until phase 9: a session that runs during an update has the old settings.
+const LESSON_NAMES = [LESSON_NAME, 'issue:leerpunt'];
 const PACKAGE_RUNNERS = new Set([...LAUNCHERS, 'corepack']);
 // The options by which `node` loads a file next to its program: with the value attached, or in the next word.
 const NODE_LOADS_WITH = /^--(?:import|require|loader|experimental-loader)=(.*)$/s;
@@ -3611,14 +3613,15 @@ const PNPM_VALUES =
   /^(-C|-F|--dir|--filter|--filter-prod|--reporter|--loglevel|--workspace-concurrency|--resume-from)$/;
 const PNPM_BEFORE = new Set(['run', 'run-script', 'recursive', 'multi', 'm']);
 /** The name of the lesson script, without regard to case. @param {string} word */
-const isLessonName = (word) => word.toLowerCase() === LESSON_NAME;
+const isLessonName = (word) => LESSON_NAMES.includes(word.toLowerCase());
 
-/** The exact command: refused in a role, and asked when what it starts is not of the kit. @param {string} role @param {Env} env @param {Out} out */
-function lessonCommandRule(role, env, out) {
+/** The exact command: refused in a role, and asked when what it starts is not of the kit. @param {{ role: string, name: string | undefined }} by @param {Env} env @param {Out} out */
+function lessonCommandRule({ role, name }, env, out) {
   if (role !== '') return void out.deny.push(LESSON_TEXT);
-  if (env.lesson?.().unchanged !== true)
+  // The kit has no script under the old name, so what it would start is never of the kit.
+  if (`issue:${name ?? ''}` !== LESSON_NAME || env.lesson?.().unchanged !== true)
     out.ask.push(
-      'pnpm issue:leerpunt runs outside the sandbox, and a file it starts is not that of origin/main: confirm (#34)',
+      'pnpm issue:lesson runs outside the sandbox, and a file it starts is not that of origin/main: confirm (#34)',
     );
 }
 
@@ -3668,7 +3671,7 @@ function selectsLesson(cmd) {
   const script = pnpmScript(cmd.args);
   const pattern = patternIn(script);
   if (script === undefined || pattern === undefined) return false;
-  return Boolean(script.dollar) || Boolean(script.glob) || canFit(pattern, LESSON_NAME);
+  return Boolean(script.dollar) || Boolean(script.glob) || LESSON_NAMES.some((name) => canFit(pattern, name));
 }
 
 /** Whether a command runs the lesson script in any way. @param {Cmd} cmd */
@@ -3994,14 +3997,14 @@ function kitScriptOnly(root) {
   try {
     const manifest = asRecord(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')));
     const scripts = asRecord(manifest?.['scripts']) ?? {};
-    const named = Object.keys(scripts).filter((name) => name.includes(LESSON_NAME));
+    const named = Object.keys(scripts).filter((name) => LESSON_NAMES.some((lesson) => name.includes(lesson)));
     return named.join() === LESSON_NAME && scripts[LESSON_NAME] === 'node scripts/kit/app-lesson.mjs';
   } catch {
     return false;
   }
 }
 
-/** Whether `pnpm issue:leerpunt` from here starts only what origin/main has. @param {{ root: string, cwd: string }} at @param {(args: string[]) => Buffer | null} git */
+/** Whether `pnpm issue:lesson` from here starts only what origin/main has. @param {{ root: string, cwd: string }} at @param {(args: string[]) => Buffer | null} git */
 function lessonUnchanged({ root, cwd }, git) {
   // From a folder below, `pnpm` and `mise` read other files than these.
   if (realResolve(cwd) !== realResolve(root)) return false;
@@ -4092,8 +4095,8 @@ function realLesson(at) {
 const HOOK_PLACES = [
   ...['lefthook.*', '.lefthook.*', 'lefthook-local.*', '.lefthook-local.*'],
   ...['.config/lefthook.*', '.config/lefthook-local.*', ...START_FILES],
-  ...['commit-msg.mjs', 'main-achterstand.mjs', 'betterleaks.toml'].map((name) => `scripts/kit/${name}`),
-  ...['rails/eslint/klassen-kit.mjs', 'rails/eslint/file-system-race.mjs', ...BIN_PROGRAMS],
+  ...['commit-msg.mjs', 'behind-main.mjs', 'betterleaks.toml'].map((name) => `scripts/kit/${name}`),
+  ...['rails/eslint/classes-kit.mjs', 'rails/eslint/file-system-race.mjs', ...BIN_PROGRAMS],
 ];
 // One pattern for all places and what lies under them: every path of the repository is tried.
 const HOOK_PLACE = new RegExp(`^(?:${HOOK_PLACES.map((place) => globSource(place)).join('|')})(?:/|$)`, 'i');
@@ -5112,7 +5115,8 @@ function decideBash({ input, role }, base, out) {
   if (typeof command !== 'string') return void out.deny.push('Bash without a command text: refused');
   // Before every rule on commands, also the exact lesson command.
   if (readExactly === null) return void out.deny.push(NO_READER);
-  if (LESSON_COMMAND.test(command)) return lessonCommandRule(role, base, out);
+  const lesson = LESSON_COMMAND.exec(command);
+  if (lesson !== null) return lessonCommandRule({ role, name: lesson[1] }, base, out);
   const env = { ...base, bareLine: command.replace(/^[ \t\n]+|[ \t\n]+$/g, '') };
   const parsed = parseBash(command);
   ghRawNet(command, out);

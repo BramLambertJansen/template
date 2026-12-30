@@ -4,11 +4,11 @@
 // hold an old one that the agent cannot replace.
 // Known limit: in a shallow clone the older commit can be missing, then an old file looks new.
 import { spawnSync } from 'node:child_process';
-import { PROTECTED_FILES, PROTECTED_DIRS } from './bijhalen.mjs';
+import { PROTECTED_FILES, PROTECTED_DIRS } from './sync.mjs';
 
 const HEADING = '✗ gate:push: push refused: skill, agent or hook files differ from the commit. Nothing was pushed.';
 const SLOT =
-  'See "Branch switches in a sandbox" in docs/operations/agent-doorloop.md; without the owner: stop and report.';
+  'See "Branch switches in a sandbox" in docs/operations/agent-walkthrough.md; without the owner: stop and report.';
 
 /** The output of git, or null when it fails. @param {string} root @param {string[]} args */
 function git(root, args) {

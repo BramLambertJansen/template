@@ -9,8 +9,8 @@ import {
   readExactly,
   splitCommand,
 } from '../../rails/hooks/lib/shell.mjs';
-import { inKooi } from '../../scripts/kit/kooi.mjs';
-import { vermogen } from '../setup/vermogen.ts';
+import { inKooi } from '../../scripts/kit/cage.mjs';
+import { capability } from '../setup/capability.ts';
 
 // Spec guard-text-commands/AC-3 and AC-4: the reader of the texts that a command hands to a shell. Every line in AC-3
 // is data; only the lines of AC-4 run, in the cage.
@@ -354,7 +354,7 @@ function bashRuns({ line, before = '', after = '' }: Line): boolean {
 
 describe('guard-text-commands/AC-4: the texts in the real bash (cage)', () => {
   test('guard-text-commands/AC-4: without the marker in the line, nothing is seen to run', (ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+    ctx.skip(capability('cage').missing, capability('cage').message);
     expect(bashRuns({ line: "bash -c 'true'" })).toBe(false);
   });
 
@@ -364,12 +364,12 @@ describe('guard-text-commands/AC-4: the texts in the real bash (cage)', () => {
   });
 
   test.for(RUNS)('guard-text-commands/AC-4: the real bash runs m1 in $line', (one, ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+    ctx.skip(capability('cage').missing, capability('cage').message);
     expect(bashRuns(one)).toBe(true);
   });
 
   test.for(NOT_RUN)('guard-text-commands/AC-4: neither the reader nor bash sees m1 run in $line', (one, ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+    ctx.skip(capability('cage').missing, capability('cage').message);
     expect([readerFinds(one.line), bashRuns(one)]).toStrictEqual([false, false]);
   });
 });

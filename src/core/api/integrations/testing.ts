@@ -13,7 +13,7 @@ import { readSwitch } from './index.ts';
 import { registerIntegrations } from './register.ts';
 import type { Adapter, IntegrationClient, IntegrationClientConfig, Integrations, SwitchReading } from './types.ts';
 
-// Only for test files (dependency-cruiser: testing-alleen-in-tests): the contract test factory of an integration (spec
+// Only for test files (dependency-cruiser: testing-only-in-tests): the contract test factory of an integration (spec
 // koppelingsvorm, ADR 0077 point 6). One suite runs the adapter against the fake partner (fake) or, by hand and never
 // in CI, against the test environment of the partner (live). A message never names a partner body.
 

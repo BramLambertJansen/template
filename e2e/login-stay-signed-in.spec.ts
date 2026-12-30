@@ -5,7 +5,7 @@ import { IDLE_SIGN_OUT_SECONDS as IDLE } from '../src/shared/limits.ts';
 import { copy } from '../src/web/copy/ui.ts';
 import { profileMenu } from './support/language.ts';
 import { clientIpHeaders, createAccount, freshTotpFor, PASSWORD, type TestAccount } from './support/accounts.ts';
-import { axeAtBothWidths, expectPath } from './support/eigen-account.ts';
+import { axeAtBothWidths, expectPath } from './support/own-account.ts';
 
 // Spec stay-signed-in: the box on the sign-in screen against the real stack. The browser has a fake clock; the server
 // clock does not move.

@@ -1,10 +1,10 @@
 import { readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { run, git, newDir, ROOT, write } from './app-padtabel-fixture';
+import { run, git, newDir, ROOT, write } from './app-path-table-fixture.ts';
 
 // Spec minimum-route/AC-3: `pnpm pr:preflight [lite|full|ultra [<body-file>]]` in a real temporary repository (cwd),
-// as in pr-preflight.test.ts. Without `onderhoud` the fixture is an app.
+// as in pr-preflight.test.ts. Without `maintenance` the fixture is an app.
 const SCRIPT = path.join(ROOT, 'scripts/kit/pr-preflight.mjs');
 const FLOOR = readFileSync(path.join(ROOT, '.kit/floor.json'), 'utf8');
 const USAGE = 'pr-preflight: usage: pnpm pr:preflight [lite|full|ultra [<body-file>]]\n';
@@ -21,10 +21,10 @@ afterEach(() => {
 function gatesText(app: boolean, merge: string): string {
   const raw: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
   if (typeof raw !== 'object' || raw === null) throw new Error('gates.json is not an object');
-  const rest = Object.fromEntries(Object.entries(raw).filter(([key]) => !['onderhoud', 'merge'].includes(key)));
+  const rest = Object.fromEntries(Object.entries(raw).filter(([key]) => !['maintenance', 'merge'].includes(key)));
   return JSON.stringify({
     ...rest,
-    ...(app ? {} : { onderhoud: { repository: 'BramLambertJansen/template' } }),
+    ...(app ? {} : { maintenance: { repository: 'BramLambertJansen/template' } }),
     merge,
   });
 }

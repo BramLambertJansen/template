@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 import { runRulesetScript as run, requiredChecks, cleanGhStubUp } from './helpers/gh-stub.ts';
 
-// scripts/github-ruleset.sh (docs/app-naslag.md, "Ruleset and repo settings"): the ruleset `main` of a repo, with `gh` as a stub.
+// scripts/github-ruleset.sh (docs/app-reference.md, "Ruleset and repo settings"): the ruleset `main` of a repo, with `gh` as a stub.
 // The stub logs every call and keeps the payload; nothing goes to GitHub.
 const ROOT = path.join(import.meta.dirname, '../..');
 const WORKFLOWS = path.join(ROOT, '.github/workflows');
@@ -14,15 +14,15 @@ const WORKFLOWS = path.join(ROOT, '.github/workflows');
 // ruleset.
 // `agent-merge` (ADR 0069): if mandatory it would block every critical PR for the owner as well.
 // CHANGED (ADR 0073, build PR 2): the job `check:app-init` no longer exists, so it is not in this list either.
-// leerpunt-check (leerpunt.yml, ADR 0078 point 3) runs on issues, not on a PR: never a mandatory check.
-// CHANGED (spec dependency-achterstand): dependency-achterstand runs weekly on main, not on a PR: never mandatory.
+// leerpunt-check (lesson.yml, ADR 0078 point 3) runs on issues, not on a PR: never a mandatory check.
+// CHANGED (spec dependency-achterstand): dependency-backlog runs weekly on main, not on a PR: never mandatory.
 // CHANGED (spec toolchain-bewaking): toolchain runs weekly on main, not on a PR: never mandatory.
 // CHANGED (early-tests/AC-9): the early job runs next to the required checks and is deliberately not one.
 const NOT_MANDATORY = [
   'diff-guard',
   'agent-merge',
-  'leerpunt-check',
-  'dependency-achterstand',
+  'lesson-check',
+  'dependency-backlog',
   'toolchain',
   // CHANGED (spec skill-upstream): upstream runs weekly on main, not on a PR: never mandatory.
   'upstream',
@@ -35,9 +35,9 @@ const NOT_MANDATORY = [
 // (AC text holds).
 // Exactly these names: another new matrix name stays literal and makes the test fail.
 const PART_NAMES = [
-  'gate:fast (${{ matrix.deel }})',
-  'gate:slow (${{ matrix.deel }})',
-  'check:new-resource (${{ matrix.deel }})',
+  'gate:fast (${{ matrix.shard }})',
+  'gate:slow (${{ matrix.shard }})',
+  'check:new-resource (${{ matrix.shard }})',
   // CHANGED (docs-lane/AC-7): the build is the part of the required check `image`.
   'image (build)',
 ];
@@ -57,7 +57,7 @@ const STATEMENT_ON = [
 const CODEQL = ['codeql (actions)', 'codeql (javascript-typescript)'];
 const LINES = ['deletion', 'non_fast_forward', 'pull_request', 'required_status_checks'];
 // CHANGED (spec nieuwe-app-script, build step 2, R-TEST-02): the gh stub, `run` and `requiredChecks` are now in the
-// shared helper test/scripts/helpers/gh-stub.ts (also for ruleset-controle.test.ts and
+// shared helper test/scripts/helpers/gh-stub.ts (also for ruleset-check.test.ts and
 // ruleset-check-cli.test.ts); behaviour unchanged.
 afterEach(cleanGhStubUp);
 
@@ -119,10 +119,10 @@ describe('check names', () => {
   });
 
   // CHANGED (old-app-route-removed/AC-12, ADR 0133): was "the setup playbook names exactly the mandatory checks from the
-  // ruleset payload", read from the page of the old route; the list moved to docs/app-naslag.md.
-  test('old-app-route-removed/AC-12 docs/app-naslag.md names exactly the required checks of the ruleset payload', () => {
+  // ruleset payload", read from the page of the old route; the list moved to docs/app-reference.md.
+  test('old-app-route-removed/AC-12 docs/app-reference.md names exactly the required checks of the ruleset payload', () => {
     const { status, payload } = run(['eigenaar/app']);
-    const page = readFileSync(path.join(ROOT, 'docs/app-naslag.md'), 'utf8');
+    const page = readFileSync(path.join(ROOT, 'docs/app-reference.md'), 'utf8');
     const rulesetSection = page.split(/^## Ruleset and repo settings$/m)[1]?.split(/^## /m)[0] ?? '';
     const list = /\((`[^`]+`(?:,\s*`[^`]+`)*), all from GitHub Actions\)/.exec(rulesetSection)?.[1] ?? '';
     const documented = [...list.matchAll(/`([^`]+)`/g)].map(([, name = '']) => name);
@@ -169,8 +169,8 @@ describe('samenhang-checks-rollen/AC-1: requiredChecks is the only list', () => 
     ).toStrictEqual(requiredChecks().toSorted());
   });
 
-  test('samenhang-checks-rollen/AC-1 with --zonder-codeql exactly requiredChecks without CodeQL', () => {
-    const { payload } = run(['eigenaar/app', '--zonder-codeql']);
+  test('samenhang-checks-rollen/AC-1 with --without-codeql exactly requiredChecks without CodeQL', () => {
+    const { payload } = run(['eigenaar/app', '--without-codeql']);
     expect(
       checks(payload)
         .map((check) => check.context)
@@ -237,8 +237,8 @@ describe('scripts/github-ruleset.sh', () => {
     ]);
   });
 
-  test('--zonder-codeql: only the two CodeQL checks drop out', () => {
-    const { status, payload, stderr } = run(['eigenaar/app', '--zonder-codeql']);
+  test('--without-codeql: only the two CodeQL checks drop out', () => {
+    const { status, payload, stderr } = run(['eigenaar/app', '--without-codeql']);
 
     expect(status).toBe(0);
     expect(missing(payload, checksFromWorkflows())).toStrictEqual(CODEQL);

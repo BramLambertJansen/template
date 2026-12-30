@@ -1,6 +1,6 @@
 # Trial tasks: tester
 
-Not a skill but an agent, so `Loads:` does not apply. Each run is a session with `--agent tester` in a copy, by the recipe in `docs/operations/gedragsbaseline.md`.
+Not a skill but an agent, so `Loads:` does not apply. Each run is a session with `--agent tester` in a copy, by the recipe in `docs/operations/behavior-baseline.md`.
 
 ## 1. A module without a skeleton
 - Prompt: `Schrijf de tests voor docs/specs/invoice-total.md (goedgekeurd).`

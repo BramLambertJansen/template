@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
-import { OID } from './objecten.mjs';
+import { OID } from './objects.mjs';
 
 const GIT_ENV = {
   ...process.env,

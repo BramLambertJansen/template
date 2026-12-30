@@ -14,43 +14,43 @@ function rulesFor(file: string): string[] {
 }
 
 const cases: [file: string, rules: string[]][] = [
-  ['src/core/api/relatief.ts', ['core-niet-naar-app']],
-  ['src/core/shared/alias.ts', ['core-niet-naar-app', 'shared-alleen-shared']],
-  ['src/core/web/dynamisch.ts', ['core-niet-naar-app']],
-  ['src/shared/doorgeef.ts', ['shared-alleen-shared']],
-  ['src/web/waarde-uit-api.ts', ['web-niet-naar-api']],
-  ['src/web/type-uit-api.ts', ['web-niet-naar-api']],
-  ['src/web/andere-api.ts', ['web-niet-naar-api']],
-  ['src/api/naar-web.ts', ['api-niet-naar-web']],
-  ['src/web/db.ts', ['database-alleen-in-core-db']],
-  ['src/api/db.ts', ['api-alleen-querybouwer']],
-  ['src/api/db/schema.ts', ['api-alleen-querybouwer']],
-  ['src/api/drizzle-buiten-schema.ts', []],
-  ['src/api/drizzle-driver.ts', ['api-alleen-querybouwer']],
+  ['src/core/api/relative.ts', ['core-not-to-app']],
+  ['src/core/shared/alias.ts', ['core-not-to-app', 'shared-only-shared']],
+  ['src/core/web/dynamic.ts', ['core-not-to-app']],
+  ['src/shared/pass-on.ts', ['shared-only-shared']],
+  ['src/web/value-from-api.ts', ['web-not-to-api']],
+  ['src/web/type-from-api.ts', ['web-not-to-api']],
+  ['src/web/other-api.ts', ['web-not-to-api']],
+  ['src/api/to-web.ts', ['api-not-to-web']],
+  ['src/web/db.ts', ['database-only-in-core-db']],
+  ['src/api/db.ts', ['api-only-query-builder']],
+  ['src/api/db/schema.ts', ['api-only-query-builder']],
+  ['src/api/drizzle-outside-schema.ts', []],
+  ['src/api/drizzle-driver.ts', ['api-only-query-builder']],
   // Spec mail-outbox (part B): a job (src/core/api/jobs) builds queries with drizzle-orm, but imports no driver.
-  ['src/core/api/jobs/querybouwer.ts', []],
-  ['src/core/api/jobs/driver.ts', ['api-alleen-querybouwer']],
-  ['src/core/api/jobs/pg-direct.ts', ['api-alleen-querybouwer']],
-  ['src/api/a.ts', ['geen-cycles']],
-  ['src/web/onbekend.ts', ['niet-oplosbaar']],
+  ['src/core/api/jobs/query-builder.ts', []],
+  ['src/core/api/jobs/driver.ts', ['api-only-query-builder']],
+  ['src/core/api/jobs/pg-direct.ts', ['api-only-query-builder']],
+  ['src/api/a.ts', ['no-cycles']],
+  ['src/web/unknown.ts', ['not-resolvable']],
   ['src/core/api/db/pool.ts', []],
   ['src/web/x.ts', []],
-  ['src/api/db-intern.ts', ['db-alleen-via-index']],
-  ['src/api/audit-toegestaan.ts', []],
-  ['src/api/testing-in-code.ts', ['testing-alleen-in-tests']],
+  ['src/api/db-intern.ts', ['db-only-via-index']],
+  ['src/api/audit-allowed.ts', []],
+  ['src/api/testing-in-code.ts', ['testing-only-in-tests']],
   ['src/api/testing.int.test.ts', []],
   // Spec test-password-hashing (AC-5): auth/testing.ts falls under the same rule; a test file may import it.
-  ['src/api/auth-testing-in-code.ts', ['testing-alleen-in-tests']],
+  ['src/api/auth-testing-in-code.ts', ['testing-only-in-tests']],
   ['src/api/auth-testing.int.test.ts', []],
   // Spec koppelingsregister: createOutboundClient (outbound/create.ts) only inside src/core/api; the app goes through
   // the registry.
-  ['src/api/uitgaande-client.ts', ['uitgaande-client-alleen-in-core']],
+  ['src/api/outbound-client.ts', ['outbound-client-only-in-core']],
   // Also the building blocks behind create.ts and the registry client: each path its own fixture, with exactly this one
   // rule.
-  ['src/api/uitgaande-client-client.ts', ['uitgaande-client-alleen-in-core']],
-  ['src/api/uitgaande-client-config.ts', ['uitgaande-client-alleen-in-core']],
-  ['src/api/register-client.ts', ['uitgaande-client-alleen-in-core']],
-  ['src/api/register-reading.ts', ['uitgaande-client-alleen-in-core']],
+  ['src/api/outbound-client-client.ts', ['outbound-client-only-in-core']],
+  ['src/api/outbound-client-config.ts', ['outbound-client-only-in-core']],
+  ['src/api/register-client.ts', ['outbound-client-only-in-core']],
+  ['src/api/register-reading.ts', ['outbound-client-only-in-core']],
   // The registry (src/core/api/integrations) creates the client and reads the switch via db/integration-switch.ts.
   ['src/core/api/integrations/register.ts', []],
 ];
@@ -58,16 +58,16 @@ const cases: [file: string, rules: string[]][] = [
 // Spec koppelingsvorm (AC-12): a route knows only the port, a port no HTTP or adapter, and the contract test factory
 // (integrations/testing.ts) only in tests; the factory itself may use vitest, the fake partner and the registry.
 const integrationCases: [file: string, rules: string[]][] = [
-  ['src/api/routes/koppeling-adapter.ts', ['koppeling-via-poort']],
-  ['src/api/routes/koppeling-schemas.ts', ['koppeling-via-poort']],
-  ['src/api/routes/koppeling-poort.ts', []],
-  ['src/api/integrations/poort-http/port.ts', ['poort-zonder-http']],
-  ['src/api/integrations/poort-register/port.ts', ['poort-zonder-http']],
-  ['src/api/integrations/poort-adapter/port.ts', ['poort-zonder-http']],
-  ['src/api/integrations/proef/port.ts', []],
-  ['src/api/integrations/proef/adapter.ts', []],
-  ['src/api/integrations/proef/contract.test.ts', []],
-  ['src/api/integratie-testing-in-code.ts', ['testing-alleen-in-tests']],
+  ['src/api/routes/integration-adapter.ts', ['integration-via-port']],
+  ['src/api/routes/integration-schemas.ts', ['integration-via-port']],
+  ['src/api/routes/integration-port.ts', []],
+  ['src/api/integrations/port-http/port.ts', ['port-without-http']],
+  ['src/api/integrations/port-register/port.ts', ['port-without-http']],
+  ['src/api/integrations/port-adapter/port.ts', ['port-without-http']],
+  ['src/api/integrations/trial/port.ts', []],
+  ['src/api/integrations/trial/adapter.ts', []],
+  ['src/api/integrations/trial/contract.test.ts', []],
+  ['src/api/integration-testing-in-code.ts', ['testing-only-in-tests']],
   ['src/core/api/integrations/testing.ts', []],
 ];
 
@@ -80,11 +80,11 @@ describe('koppelingsvorm/AC-12: integration rules in .dependency-cruiser.mjs', (
 // Spec account-module, PR 1: the account module in core uses the query builder and the core schema, no driver and no
 // outbound client factory. The last row is the re-export of the generated app schema.
 const accountCases: [file: string, rules: string[]][] = [
-  ['src/core/api/account/driver.ts', ['api-alleen-querybouwer']],
-  ['src/core/api/account/node-postgres.ts', ['api-alleen-querybouwer']],
-  ['src/core/api/account/uitgaande-client.ts', ['uitgaande-client-alleen-in-core']],
-  ['src/core/api/account/querybouwer.ts', []],
-  ['src/api/schema-herexport.ts', []],
+  ['src/core/api/account/driver.ts', ['api-only-query-builder']],
+  ['src/core/api/account/node-postgres.ts', ['api-only-query-builder']],
+  ['src/core/api/account/outbound-client.ts', ['outbound-client-only-in-core']],
+  ['src/core/api/account/query-builder.ts', []],
+  ['src/api/schema-reexport.ts', []],
 ];
 
 describe('account-module/AC-9: the account module in .dependency-cruiser.mjs', () => {

@@ -24,17 +24,17 @@ Owner decisions (2026-12-03, approval of every recommendation of the phase 2 inv
   machine translation of prose. Plan line "G2 double run" is reworded accordingly in the deel A PR.
 - D4: readers whose input is immutable history keep their Dutch form after phase 9, on a closed list (Edge cases,
   "Permanent Dutch readers"). Phase 9 makes Dutch input red everywhere else.
-- D5: phase 2 bullet 3 of the plan is reworded. `feiten.mjs` has no R-id lookup; the R-id readers are `check-docs`
+- D5: phase 2 bullet 3 of the plan is reworded. `facts.mjs` has no R-id lookup; the R-id readers are `check-docs`
   rule 10, `ALTIJD_HARD` in `scripts/kit/schaduw.mjs`, invariance B1 and the tests that read the rulebook (deel K).
 - D6: double CI names (C2) move to phase 8, which already says "the code accepts both names before GitHub changes".
   None of the required checks is Dutch since spec leerpunt-bewijs-weg, and nothing is renamed in phase 2.
 - D7: the legacy forms `status: gebouwd # #<n>; gevalideerd` and the `agentMerge` values stay Dutch-only. `gebouwd` and
   `built` are no pair of the table: `built` is never an owner status. A `status: built` line counts as a built line
-  (`GEBOUWD_REGEL` in `rails/hooks/lib/ac-dekking.mjs`), so everything that refuses a new `status: gebouwd` refuses it
+  (`GEBOUWD_REGEL` in `rails/hooks/lib/ac-coverage.mjs`), so everything that refuses a new `status: gebouwd` refuses it
   too: `check-docs` (gebouwd-zonder-nummer/AC-19), the role gate for every role (`nieuweGebouwdRegel`,
   gebouwd-zonder-nummer/AC-20) and `canRecordStatus` in `rails/hooks/lib/task-authority.mjs`.
 - D8: a config file or row that holds both the Dutch and the English name of one key is an error, as `paden` beside its
-  old name is today (`rails/hooks/lib/padtabel.mjs`, `PADEN_NAAST_OUD`).
+  old name is today (`rails/hooks/lib/path-table.mjs`, `PADEN_NAAST_OUD`).
 - D9: an English keyword that is a common English word gets a tighter anchor than its Dutch form (Edge cases,
   "Common English words"). Such extra forms are accepted variants of one glossary term, not second translations.
 - D10: the only protected file phase 2 edits is `.claude/agents/reviewer.md` (deel I), with a main-session Edit;
@@ -70,18 +70,18 @@ and most future-proof for the framework and the template; the merge of this corr
     `KIT_MELDING` in an inherited environment remove or set both names, through one helper in `test/support/` that
     takes the pairs from the shared table, so that a host with the English name set does not change their result
     (AC-44): `test/rails/gate-fast-memory.test.ts`, `test/scripts/vitest-workers.test.ts`,
-    `test/scripts/browser-worker-budget.test.ts`, `test/hooks/melding.test.ts`, `test/rails/meting-overzicht.test.ts`,
-    `test/rails/leesbudget.test.ts`, `test/rails/expand-config.test.ts`, `test/hooks/expand-reports.test.ts`,
-    `test/rails/meting-per-rol.test.ts`, `test/rails/meting-volume.test.ts` and every other test the tester's grep for
+    `test/scripts/browser-worker-budget.test.ts`, `test/hooks/notification.test.ts`, `test/rails/metrics-overview.test.ts`,
+    `test/rails/reading-budget.test.ts`, `test/rails/expand-config.test.ts`, `test/hooks/expand-reports.test.ts`,
+    `test/rails/metrics-per-role.test.ts`, `test/rails/metrics-volume.test.ts` and every other test the tester's grep for
     these five names finds when it writes the tests; a further test found later goes to the owner;
-  - deel K: `test/scripts/ratchet-modules-los.test.ts` gets the `old-rids` channel (AC-29), as deel A did for
+  - deel K: `test/scripts/ratchet-modules-loose.test.ts` gets the `old-rids` channel (AC-29), as deel A did for
     `bilingual-table`;
   - deel K: the tests that read a rulebook id or assert an R-id inside a code message read it through
-    `test/support/rule-ids.ts` (AC-30): `test/rails/gebouwd-zonder-nummer.test.ts`,
-    `test/rails/gedragsbaseline.test.ts`, `test/rails/leesbudget-instructies.test.ts`,
-    `test/rails/leerpunt-bijwerken-docs.test.ts`, `test/docs/cloud-pr-route.test.ts`,
-    `test/rails/samenhang-checks-rollen.test.ts`, `test/scripts/bewaking.test.ts`,
-    `test/hooks/rolhek-template-specs.test.ts`, `test/hooks/rolhek-merge-woord.test.ts` and
+    `test/support/rule-ids.ts` (AC-30): `test/rails/built-without-number.test.ts`,
+    `test/rails/behavior-baseline.test.ts`, `test/rails/reading-budget-instructions.test.ts`,
+    `test/rails/lesson-update-docs.test.ts`, `test/docs/cloud-pr-route.test.ts`,
+    `test/rails/coherence-checks-roles.test.ts`, `test/scripts/safeguards.test.ts`,
+    `test/hooks/role-gate-template-specs.test.ts`, `test/hooks/role-gate-merge-word.test.ts` and
     `test/rails/eslint-route.test.ts`; a further test found later goes to the owner;
   - after deel K (owner decision, option a in #1164; dry run in `docs/english-conversion.md`, "R-id rename"):
     `test/scripts/expand-kit.test.ts` maps the one R-id of `docs/specs/_template.md` back through `ruleId()` before it
@@ -108,8 +108,8 @@ and most future-proof for the framework and the template; the merge of this corr
   `docs/operations/review-checklists.md` under 4600 with its eight headings (`test/rails/review-checklists.test.ts`);
   deel I makes both edits byte-neutral by compacting other text. No test changes.
 - D22 readers that cannot import the table inline their pairs, and a test pins them equal to the table: shell scripts
-  (`scripts/*.sh` case arms), `rails/hooks/lib/padtabel.mjs` (copied by `app:init` and `check-core`) and
-  `scripts/kit/nieuwe-app.mjs` (runs on its own in `~/setup` before the clone). `rails/hooks/lib/toolchain-herstel.mjs`
+  (`scripts/*.sh` case arms), `rails/hooks/lib/path-table.mjs` (copied by `app:init` and `check-core`) and
+  `scripts/kit/new-app.mjs` (runs on its own in `~/setup` before the clone). `rails/hooks/lib/toolchain-repair.mjs`
   imports the table: `bilingual.mjs` has no import at all, so the header rule "only `node:` modules" becomes "only
   `node:` modules and the import-free `bilingual.mjs`".
 - D23 both names at once: D8 holds for documents and command lines too. Both key names, both forms of one heading, a
@@ -137,7 +137,7 @@ and most future-proof for the framework and the template; the merge of this corr
   itself (AC-43). `GATE_WEINIG_GEHEUGEN`, `METING_DIR`, `METING_GH` and `METING_GH_TIMEOUT_MS` get English names
   (AC-44); as for `KIT_MELDING`, an empty value counts as unset. `leespad-feiten` reads the facts line of the agent
   files and `AGENTS.md` through a new concept `factsStart` (AC-45). The `NIEUWE_APP_*` variables of
-  `scripts/kit/nieuwe-app.mjs` are seams the tests set to simulate a host (ports, worktree, OS, PID 1, inotify), not
+  `scripts/kit/new-app.mjs` are seams the tests set to simulate a host (ports, worktree, OS, PID 1, inotify), not
   settings documented for a person, so they are identifiers and move in phase 7 (Out of scope). Deel L is the last part,
   so its PR ticks the two shared bullets and adds its own line (D19).
 
@@ -160,10 +160,10 @@ Merging is serial in the order A to L. After each merge the next open PR brings 
 never a rebase (R-WORK-12), and gets a fixdiff review of the merge result (R-WORK-11). Deel F merges before any part
 whose fixtures use an English config key, because the hooks read their code from `main`. Every part is on `main`
 before phase 3 starts. Files that several parts edit: `rails/hooks/lib/bilingual.mjs` (each part adds its concepts),
-`docs/glossary.md`, `.kit/rename-map.json` (state flips), `.kit/parser-keywords.json` (A, G), `rails/hooks/lib/rolhek.mjs`
-(B, F, G), `rails/hooks/lib/document-state.mjs` (B, D), `rails/hooks/lib/ac-dekking.mjs` (B, C, D),
-`scripts/kit/bilingual-table.mjs` and `scripts/kit/g2-copy.mjs` (C, E, G), `scripts/kit/spec-koppen.mjs` and
-`scripts/kit/ac-toets.mjs` (C, D), `scripts/kit/check-docs.mjs` (C, D, F, K), `scripts/kit/rename-map.mjs` (G) and
+`docs/glossary.md`, `.kit/rename-map.json` (state flips), `.kit/parser-keywords.json` (A, G), `rails/hooks/lib/role-gate.mjs`
+(B, F, G), `rails/hooks/lib/document-state.mjs` (B, D), `rails/hooks/lib/ac-coverage.mjs` (B, C, D),
+`scripts/kit/bilingual-table.mjs` and `scripts/kit/g2-copy.mjs` (C, E, G), `scripts/kit/spec-headings.mjs` and
+`scripts/kit/ac-check.mjs` (C, D), `scripts/kit/check-docs.mjs` (C, D, F, K), `scripts/kit/rename-map.mjs` (G) and
 `docs/english-conversion.md`.
 
 Route and classification (R-WORK-02; the main session names it in each PR, the reviewer checks it):
@@ -193,7 +193,7 @@ Rules for every part:
 - G2: a reader that compares a base with a head gets the three runs of Edge cases "Double run" on its corpus.
 - Dutch test data lives in fixture files under `test/scripts/fixtures/english-conversion/expand/deel-<letter>/`, never
   inline in a `*.test.ts`; test names and assertion messages are English.
-- A test file names only the AC ids of its own part (`scripts/kit/ac-toets.mjs`). Each part's PR removes the `(nieuw)`
+- A test file names only the AC ids of its own part (`scripts/kit/ac-check.mjs`). Each part's PR removes the `(nieuw)`
   marker from the Toets of its own ACs when it adds the test file.
 - No new dependency (R-SEC-06). New files get English names (ADR 0116 decision 2); prose and output are English;
   parsed Dutch keywords stay Dutch until phase 9.
@@ -203,7 +203,7 @@ Rules for every part:
 - The PR body lists every reader made bilingual with `file:line`, and the result of the tester's grep for further
   readers; a reader the grep finds that no AC names becomes a new AC in a spec correction before the part merges.
 
-Path facts (`node scripts/kit/feiten.mjs pad <pad>` and `.claude/gates.json`, at the spec correction):
+Path facts (`node scripts/kit/facts.mjs pad <pad>` and `.claude/gates.json`, at the spec correction):
 
 | Path | Write | Decision |
 |---|---|---|
@@ -218,7 +218,7 @@ Path facts (`node scripts/kit/feiten.mjs pad <pad>` and `.claude/gates.json`, at
 | `.claude/agents/reviewer.md` | protected (main-session Edit) | `eigenaar` |
 | `.github/**`, `.claude/gates.json` | `altijdVragen` | `besluit-pr` (not changed in phase 2) |
 
-Whoever writes a new path runs `feiten.mjs pad` for it first; a different result goes to the owner.
+Whoever writes a new path runs `facts.mjs pad` for it first; a different result goes to the owner.
 
 ## Roles and who sees what
 
@@ -254,7 +254,7 @@ n/a — no database and no migration. Repository files:
   - `afterPath`: only right after a backticked path and whitespace with at most one line break;
   - `roadmapRef`: only inside `fase <n>`, `fase <n>, stuk <n>`, `uit fase <n>` and `roadmap stuk <n>` (deel E);
   - `claim`: only in a sentence that holds the concept's first Dutch word (the claim phrase), with the sentence
-    boundaries of `scripts/kit/zonder-prompt.mjs`, outside code spans and fenced code (deel J).
+    boundaries of `scripts/kit/without-prompt.mjs`, outside code spans and fenced code (deel J).
   `variants` is a list of `[variant, english]`: `canonical` maps the variant to the Dutch word of the pair whose English
   is `english`, `alternation` includes it, `g2Copy` never writes it, and it needs no glossary row or rename-map entry.
   `specStatus` and `adrStatus` get `form: 'status'` in deel C, with `document: 'spec'` and `document: 'adr'`.
@@ -265,10 +265,10 @@ n/a — no database and no migration. Repository files:
   `label` (D20). No entry is renamed in phase 2.
 - `.kit/parser-keywords.json` (deel A): class corrections the inventory found: `werkmapNegeer` is `config`, `soort:` in
   `scripts/kit/template-release.mjs` is `document`, `leerpunt` in `scripts/kit/check-docs.mjs` is `config`;
-  `./recepten.mjs` in `scripts/kit/recept-rolhek.mjs` is a module path and leaves the list if the `parser-keywords`
+  `./recipes.mjs` in `scripts/kit/recipe-role-gate.mjs` is a module path and leaves the list if the `parser-keywords`
   channel stays green without it. Deel G, PR 2 adds the CLI class corrections listed under AC-19.
 - `docs/glossary.md` (deel A): new rows under "Proposed terms". Settled conflicts (D12): `geschrapt:` → `dropped:`;
-  `### Bij een update` → `### When updating`; gates key `mcpLezen` → `mcpReadOnly`; `nieuwe-app.mjs koppel` → `connect`;
+  `### Bij een update` → `### When updating`; gates key `mcpLezen` → `mcpReadOnly`; `new-app.mjs koppel` → `connect`;
   spec heading `Raakt ook` → `Also affects`; owner comment `opgelost:` → `resolved:` and fragment kind `opgelost` →
   `fixed`, as two rows; `melding` → `notify`; `statusregel` → `statusline`; `hoofdsessie` as a config value →
   `main-session`; `--deel` → `--shard`; evidence kind `integratie` → `integration-test`; spec front-matter key
@@ -342,7 +342,7 @@ n/a — no database and no migration. Repository files:
     `geschrapt:`/`dropped:`; `recipeTable` `Taak`/`Task`, `Lokaal`/`Local`, `idem`/`same`; `refusalWord` `nooit`/`never`,
     `weigert`/`refuses`, `weigeren`/`refuse`, `verboden`/`forbidden`, `dicht`/`closed`; `noPrompt`
     `zonder prompt`/`without a prompt`, `rolhek`/`role gate`, `en`/`and`, `of`/`or` (form `claim`: `g2Copy` applies
-    `noPrompt` only to the claim sentences that `scripts/kit/zonder-prompt.mjs` reads, never to other prose); `shellHeading` (`heading`)
+    `noPrompt` only to the claim sentences that `scripts/kit/without-prompt.mjs` reads, never to other prose); `shellHeading` (`heading`)
     `Een tweede schil`/`A second shell`; `readmeHeading` (`heading`) `Wat de app is`/`What the app is`,
     `Rollen`/`Roles`, `Provider en host`/`Provider and host`, `Nieuwe app starten`/`Starting a new app`,
     `Fundering`/`Foundation`, `Eigen commando's en valkuilen`/`Own commands and pitfalls`. The product name
@@ -370,16 +370,16 @@ name. They replace the hand-written stand-ins of the tester. The tests never cal
   channel that ties every pair to a glossary row.
 - `scripts/kit/rename-map.mjs` — `readRenameMap` and the `inTemplate` guard; deel A reads the `both` entries the same
   way.
-- `rails/hooks/lib/ac-dekking.mjs` — `eigenaarStatus` as the one spec-status normaliser that several readers share
+- `rails/hooks/lib/ac-coverage.mjs` — `eigenaarStatus` as the one spec-status normaliser that several readers share
   (line 76); deel B and C route every status reader through one such function.
-- `rails/hooks/lib/padtabel.mjs` — `PADEN_NAAST_OUD`: an old and a new key side by side is an error (D8, deel F).
+- `rails/hooks/lib/path-table.mjs` — `PADEN_NAAST_OUD`: an old and a new key side by side is an error (D8, deel F).
 - `test/rails/repo-kit.ts` (renamed from the shadow kit by spec schaduwmodus-weg) — temporary git repos with a merge-base for the base/head runs of G2.
-- `test/scripts/ratchet-modules-los.test.ts` — the run-on-its-own contract of the new ratchet module of deel A.
+- `test/scripts/ratchet-modules-loose.test.ts` — the run-on-its-own contract of the new ratchet module of deel A.
 
 ## Reuse and UX
 
 - Existing components: n/a — no UI. Reused modules: `scripts/kit/glossary.mjs`, `scripts/kit/rename-map.mjs`,
-  `scripts/kit/ratchet.mjs`, `scripts/kit/basis.mjs`, `rails/hooks/lib/ac-dekking.mjs`,
+  `scripts/kit/ratchet.mjs`, `scripts/kit/base.mjs`, `rails/hooks/lib/ac-coverage.mjs`,
   `rails/hooks/lib/document-state.mjs`.
 - States per screen: n/a — no screen. Exit codes of existing CLIs do not change.
 - All visible text verbatim (English, R-CODE-10):
@@ -431,7 +431,7 @@ Deel B — security pairs
 
 - **english-conversion-expand/AC-4** — Given a spec whose status goes from `voorstel` or `proposed` to `goedgekeurd`
   or `approved`, when a developer or tester writes it, then the role gate refuses all four combinations as it refuses
-  the Dutch one today; deel B replaces the regex in `approvesSpec` (`rails/hooks/lib/rolhek.mjs`) by the status that
+  the Dutch one today; deel B replaces the regex in `approvesSpec` (`rails/hooks/lib/role-gate.mjs`) by the status that
   `documentInfo` reads. A change that only swaps `goedgekeurd` for `approved` with an equal digest is no approval.
   Test: `test/hooks/expand-security.test.ts`
 - **english-conversion-expand/AC-5** — Given a spec or ADR whose status line holds an English status of the table,
@@ -460,7 +460,7 @@ Deel C — statuses everywhere else, concept forms
   `test/rails/expand-statuses.test.ts`
 - **english-conversion-expand/AC-9** — Given a copy of `docs/template/specs` and `docs/template/adr` made with
   `g2Copy` for `specStatus` and `adrStatus` (form `status`, so only status lines change), when `check-docs` and
-  `feiten.mjs specs` and `adr` run on the Dutch base and English head, on the English base and head, and on the Dutch
+  `facts.mjs specs` and `adr` run on the Dutch base and English head, on the English base and head, and on the Dutch
   base and head, then their results are equal after canonicalising the violation keys; the `check-docs` runs use a
   temporary repository whose `origin/main` is the base commit. Test: `test/rails/expand-statuses.test.ts`
 - **english-conversion-expand/AC-32** — Given concepts with each `form` of Data changes, when `g2Copy` runs, then it
@@ -479,8 +479,8 @@ Deel D — spec and ADR document words
 - **english-conversion-expand/AC-10** — Given a full and a mini spec with the English headings of `specHeading`, the
   front-matter key `template: mini`, `n/a — reason`, `Test:` with a backticked path and the markers `(new)`,
   `(example)` and `(withdrawn)`, when each reader runs, then each gives the same result as for the Dutch form, also
-  when the spec mixes Dutch and English headings and keywords. The readers are `scripts/kit/spec-koppen.mjs`
-  (`KOPPEN_VOL`, `KOPPEN_MINI`, `isLeeg`), `scripts/kit/ac-toets.mjs` (`TOETS`, `TOETS_MET_MERKTEKEN`, `MERKTEKEN`)
+  when the spec mixes Dutch and English headings and keywords. The readers are `scripts/kit/spec-headings.mjs`
+  (`KOPPEN_VOL`, `KOPPEN_MINI`, `isLeeg`), `scripts/kit/ac-check.mjs` (`TOETS`, `TOETS_MET_MERKTEKEN`, `MERKTEKEN`)
   and in `scripts/kit/check-docs.mjs`: `MINI_KOPPEN` (derived as a named subset of `specHeading`),
   `sjabloonViolations`, `specVormViolations` (`## Hergebruik en UX`), the sections `Open vragen` and `Kopieer de vorm
   van` and `PAD_MET_MERKTEKEN`. `KOPPEN_VOL` and `KOPPEN_MINI` stay exported byte-equal in Dutch, selected from
@@ -518,7 +518,7 @@ Deel D — spec and ADR document words
   keeps its current reading), and `SUBJECT_CHANGED` or `CHANGED` without an AC
   id is no marker. `kop` is compared with its label canonicalised, so an old `GEWIJZIGD` line relabelled to `CHANGED`
   with an equal remainder is no new marker, and the AC item is compared with its English words in Dutch form
-  (`nederlandseWoorden` in `scripts/kit/ac-toets.mjs`), so an item whose labels were only translated still counts as
+  (`nederlandseWoorden` in `scripts/kit/ac-check.mjs`), so an item whose labels were only translated still counts as
   unchanged. This holds in the three runs of Edge cases "Double run". Test:
   `test/rails/expand-document-words.test.ts`
 - **english-conversion-expand/AC-33** — Given the marker `(not yet built)` after a path, when `check-docs` rule 9 reads
@@ -567,16 +567,16 @@ Deel F — config keys and values
 
 - **english-conversion-expand/AC-16** — Given `.claude/gates.json` and `.claude/gates.app.json` with the English names
   of the deel F keys and values, when each reader that loads them runs, then it reaches the same decision as for the
-  Dutch file. The readers are `rails/hooks/lib/rolhek.mjs` (config load), `rails/hooks/lib/rolhek-context.mjs`,
-  `rails/hooks/lib/padtabel.mjs`, `rails/hooks/lib/runner-authority.mjs`, `rails/hooks/lib/zelfladend.mjs`,
-  `rails/hooks/lib/werkstraat.mjs`, `isTemplate` and `inTemplate` in `scripts/kit/template-release.mjs` (the guard of
+  Dutch file. The readers are `rails/hooks/lib/role-gate.mjs` (config load), `rails/hooks/lib/role-gate-context.mjs`,
+  `rails/hooks/lib/path-table.mjs`, `rails/hooks/lib/runner-authority.mjs`, `rails/hooks/lib/self-loading.mjs`,
+  `rails/hooks/lib/workflow.mjs`, `isTemplate` and `inTemplate` in `scripts/kit/template-release.mjs` (the guard of
   every template-only channel), and in `scripts/kit/`: `check-docs` (`appViolations`, `SCHRIJFRECHT_ALLES`),
   `check-docs-drift`, `check-core`, `check-migrations`, `check-roadmap`, `draai-proef`, `leerpunt-check`, `mapindeling`,
   `merge-door`, `pr-merge`, `pr-verify`, `reviewpakket`, `schaduw`, `template-status`, `codeowners`,
   `feiten` (`pad`), `recept-rolhek` and `app-init`; readers that go through the shared loader are reached through it.
   An English-only `selfLoading`, `maintenance` or `generated` still protects, and an English-only `maintenance` keeps
   every template-only channel active. `vrij` is the default write level and never written in a row
-  (`rails/hooks/lib/padtabel.mjs`, `isSchrijven`, `alsRij`): a row with `schrijven: vrij` or `write: free` gets the same
+  (`rails/hooks/lib/path-table.mjs`, `isSchrijven`, `alsRij`): a row with `schrijven: vrij` or `write: free` gets the same
   unknown-value error. `alwaysAsk` and `beforeReview` are values only; the old list keys stay refused by `check-docs`.
   Test: `test/rails/expand-config.test.ts`
 - **english-conversion-expand/AC-17** — Changed by spec schaduwmodus-weg (`.kit/schaduw.json` is gone): given
@@ -587,9 +587,9 @@ Deel F — config keys and values
   stay in the shared table until ticket 25 removes them): the shared word table pairs the keys `naam`, `soort`, `eind`,
   `aangepast`, the object key `drempel` with its keys `aanpassen` and `verwijderen`, and the kind value `lintregel`
   with `name`, `kind`, `end`, `adjusted`, `threshold`, `adjust`, `remove` and `lint-rule`; the inlined pairs of
-  `padtabel.mjs` equal the table. Test: `test/rails/expand-config.test.ts`
+  `path-table.mjs` equal the table. Test: `test/rails/expand-config.test.ts`
 - **english-conversion-expand/AC-40** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Changed by spec schaduwmodus-weg (the shadow register is gone): no reader of
-  `.kit/schaduw.json` remains; `scripts/kit/meting-schaduw.mjs` does not exist, `pnpm meting` accepts no `--schaduw`
+  `.kit/schaduw.json` remains; `scripts/kit/meting-schaduw.mjs` does not exist, `pnpm metrics` accepts no `--schaduw`
   or `--shadow`, and `scripts/kit/template-release.mjs` has no `weigerSchaduw`. Test:
   `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
 
@@ -598,58 +598,58 @@ Deel G — CLI flags and subcommands
 - **english-conversion-expand/AC-19** — Changed by spec leerpunt-bewijs-weg (the lesson-evidence script is gone). Given each `cli-flag` and `subcommand` entry of `.kit/rename-map.json` in state
   `both`, when the script parses its arguments, then the English and the Dutch form give the same result, and an
   unknown flag gets the same result as today (a usage error where the script has one; scripts that ignore unknown flags
-  keep ignoring them). The readers are `scripts/kit/feiten.mjs` (sections, `pad`, `hoofdstuk`, `--alle`),
-  `scripts/kit/meting.mjs` (`--sessie`, `--schaduw`, `--pr-tabel`), `scripts/kit/codeowners.mjs`,
-  `scripts/kit/gate-fast.mjs`, `scripts/kit/check-new-resource.mjs`, `scripts/kit/leespad.mjs` (`--basis`),
-  `scripts/kit/reviewpakket.mjs` (`--basis`), `scripts/kit/pr-verify.mjs` (`--zonder-werkmap`),
-  `scripts/kit/new-resource.mjs` (`rollen`), `scripts/kit/nieuwe-app.mjs` (`koppel`, `poorten`, `db-bewijs`,
-  `repo-instellingen`, `zichtbaarheid`, `beschrijving`, `controleer`), `scripts/kit/ontwerp-meten.mjs` (`naam`, `uit`),
-  `scripts/kit/bijhalen.mjs` (`volg`, `terug`),
-  `scripts/kit/pnpm-installeer.mjs` (`--modus`), `scripts/kit/app-init.mjs`, `scripts/kit/template-release.mjs`
-  (`--datum`), `scripts/kit/kooi.mjs` (`--werkmap`, `--streng`, `--proef`), and the case arms of `scripts/runner.sh`
+  keep ignoring them). The readers are `scripts/kit/facts.mjs` (sections, `pad`, `hoofdstuk`, `--alle`),
+  `scripts/kit/metrics.mjs` (`--sessie`, `--schaduw`, `--pr-tabel`), `scripts/kit/codeowners.mjs`,
+  `scripts/kit/gate-fast.mjs`, `scripts/kit/check-new-resource.mjs`, `scripts/kit/reading-path.mjs` (`--basis`),
+  `scripts/kit/review-package.mjs` (`--basis`), `scripts/kit/pr-verify.mjs` (`--zonder-werkmap`),
+  `scripts/kit/new-resource.mjs` (`rollen`), `scripts/kit/new-app.mjs` (`koppel`, `poorten`, `db-bewijs`,
+  `repo-instellingen`, `zichtbaarheid`, `beschrijving`, `controleer`), `scripts/kit/measure-design.mjs` (`naam`, `uit`),
+  `scripts/kit/sync.mjs` (`volg`, `terug`),
+  `scripts/kit/pnpm-install.mjs` (`--modus`), `scripts/kit/app-init.mjs`, `scripts/kit/template-release.mjs`
+  (`--datum`), `scripts/kit/cage.mjs` (`--werkmap`, `--streng`, `--proef`), and the case arms of `scripts/runner.sh`
   (`--sta-wijzigingen-toe`, suite `gen-volgorde`), `scripts/db-generate.sh` (`--van-pr`) and
   `scripts/github-ruleset.sh` (`--zonder-codeql`, a CLI flag; the ruleset and check names stay D6). A test pins each
   `.sh` case arm equal to the table (D22). `pr-verify` refuses `--zonder-werkmap --without-worktree` as the duplicate
-  it refuses today. The hook events of `rails/hooks/lib/werkstraat.mjs` (`toolchain-herstel`) are not in deel G: they
+  it refuses today. The hook events of `rails/hooks/lib/workflow.mjs` (`toolchain-herstel`) are not in deel G: they
   move with `.claude/hooks/laden.mjs` in phase 8. Deel G, PR 2 corrects `.kit/parser-keywords.json`: `koppel`,
   `poorten`, `db-bewijs`, `volg`, `terug` and the feiten sections are class `cli`,
   and the parseArgs option keys without a `--` literal are listed. Test: `test/scripts/expand-cli.test.ts`
 - **english-conversion-expand/AC-20** — Given a command the role gate refuses or limits for a role (including
   `--sta-wijzigingen-toe` and the reviewer read lists of `--alle`, `--basis`, `--pr-tabel`, `--schaduw` and
   `--sessie`), when the same command is given with the English flag or subcommand, then the role gate gives the same
-  answer: it refuses `--allow-changes` as it refuses `--sta-wijzigingen-toe` (`rails/hooks/lib/rolhek.mjs`). The role
+  answer: it refuses `--allow-changes` as it refuses `--sta-wijzigingen-toe` (`rails/hooks/lib/role-gate.mjs`). The role
   gate canonicalises flags per recognised command, with that command's concept, before the list lookup, so `gh pr list
   --base` is not rewritten, the lists and the refusal message stay Dutch and byte-equal, and the English allowed set is
-  exactly the Dutch one (A6). `scripts/kit/recept-rolhek.mjs` runs documented commands through the same `decide` and
+  exactly the Dutch one (A6). `scripts/kit/recipe-role-gate.mjs` runs documented commands through the same `decide` and
   is covered by it. The issue-label allow-list (`LEERPUNT` in `rolhek.mjs`) stays Dutch-only (D20). This is deel G,
   PR 1, on `main` before any script accepts an English flag (D14). Test: `test/hooks/expand-cli-gate.test.ts`
 - **english-conversion-expand/AC-35** — Given a subcommand or flag in English, when a script writes a result file,
-  a JSON key or a state value, then it uses the canonical Dutch word: `nieuwe-app.mjs ports` then `db-proof` finds
-  `.template/nieuwe-app-poorten.json`, `feiten.mjs migrations` prints the key `migraties`, `bijhalen.mjs follow` stores
+  a JSON key or a state value, then it uses the canonical Dutch word: `new-app.mjs ports` then `db-proof` finds
+  `.template/nieuwe-app-poorten.json`, `facts.mjs migrations` prints the key `migraties`, `sync.mjs follow` stores
   `stand` as for `volg`. A value flag under both names (`--sessie a --session b`, `--basis x --base y`,
   `--rollen`/`--roles`) is a usage error with `<script>: flag "<dutch>" and "<english>" both given`. Where the Dutch
-  reader accepts `--flag=value` (parseArgs in `new-resource.mjs`, `nieuwe-app.mjs`, `app-init.mjs`,
-  `ontwerp-meten.mjs`), the English `=` form is accepted too: parseArgs readers declare both option names and merge
+  reader accepts `--flag=value` (parseArgs in `new-resource.mjs`, `new-app.mjs`, `app-init.mjs`,
+  `measure-design.mjs`), the English `=` form is accepted too: parseArgs readers declare both option names and merge
   them. Test: `test/scripts/expand-cli.test.ts`
 - **english-conversion-expand/AC-36** — Given the rename-map kind `cli-value` with the entries `werkmap`/`worktree`
-  (`--modus`) and `gen-volgorde`/`gen-order` (runner suite) in state `both`, when `pnpm-installeer.mjs` and
+  (`--modus`) and `gen-volgorde`/`gen-order` (runner suite) in state `both`, when `pnpm-install.mjs` and
   `scripts/runner.sh` read them, then both values give the same result, `rename-map` accepts the kind and
   `bilingual-table` ties it like the other tied kinds. Test: `test/scripts/expand-cli.test.ts`
 - **english-conversion-expand/AC-37** — Given the agent files and `AGENTS.md` copied with `g2Copy` for the `feiten`
-  CLI concepts, when `scripts/kit/leespad-feiten.mjs` parses the `feiten.mjs` calls in them and `leespad` compares base
+  CLI concepts, when `scripts/kit/reading-path-facts.mjs` parses the `facts.mjs` calls in them and `leespad` compares base
   and head in the three runs of Edge cases "Double run", then it gives the same result as Dutch against Dutch.
   Test: `test/scripts/expand-cli.test.ts`
 
 Deel H — GitHub text
 
 - **english-conversion-expand/AC-21** — Changed by spec leerpunt-bewijs-weg: the evidence forms and the scenario block have
-  no reader any more. Given PR bodies with `## Lesson`, `step` and `evidence`, when `leerpunt.mjs` reads them, then it gives
+  no reader any more. Given PR bodies with `## Lesson`, `step` and `evidence`, when `lesson.mjs` reads them, then it gives
   the same result as for the Dutch body; keywords of different languages may stand in one line, each read on its own.
   Test: `test/scripts/expand-github.test.ts`
 - **english-conversion-expand/AC-22** — Given owner comments `outdated:`, `duplicate of #<n>` and `resolved:`, issue
   bodies with the English issue-form headings, kind options, place values and rationale parts (`Metrics:`,
   `Takeover:`, `Fallback:`), mixed with Dutch headings, and the English toolchain issue title, when
-  `leerpunt-check.mjs` (missing, order, empty and option checks on the canonical headings), `leerpunt.mjs` and
+  `lesson-check.mjs` (missing, order, empty and option checks on the canonical headings), `lesson.mjs` and
   `check-toolchain.mjs` read them, then each gives the same result as the Dutch form; a heading in both forms is an
   error with `issue #<n>: heading "### <dutch>" and "### <english>" both present`; labels are written in
   Dutch and read under both names since phase 8 (english-conversion-names, rule 5), and the scripts keep writing the Dutch title. Test: `test/scripts/expand-github.test.ts`
@@ -660,17 +660,17 @@ Deel H — GitHub text
 Deel I — hook reports and agent-read words
 
 - **english-conversion-expand/AC-24** — Given a reviewer report with `## Findings`, `Runner evidence: … green on …` or
-  `approved subject to runner checks`, when the stop hook of `rails/hooks/lib/werkstraat.mjs` reads it, then it gives
+  `approved subject to runner checks`, when the stop hook of `rails/hooks/lib/workflow.mjs` reads it, then it gives
   the same result as for `## Bevindingen`, `Runnerbewijs: … groen op …` and `goedgekeurd onder voorbehoud van
   runnerchecks`; these three are the only report forms parsed at stop, each read as a whole-line form in one language
   (`Runner evidence: … groen op …` is not read). Test: `test/hooks/expand-reports.test.ts`
 - **english-conversion-expand/AC-25** — Changed by spec schaduwmodus-weg (no shadow record any more): given metrics
-  records with `hoofdsessie` and the English `main-session`, when `scripts/kit/meting.mjs` reads them, then it gives
+  records with `hoofdsessie` and the English `main-session`, when `scripts/kit/metrics.mjs` reads them, then it gives
   the same result and output with the Dutch key (D2); given `KIT_NOTIFY` or `KIT_MELDING` with `off` or `uit` in any combination,
-  `rails/hooks/lib/melding.mjs` sends no notification; both `KIT_MELDING` and `KIT_NOTIFY` set, with equal values
+  `rails/hooks/lib/notification.mjs` sends no notification; both `KIT_MELDING` and `KIT_NOTIFY` set, with equal values
   too, is the error `environment: "KIT_MELDING" and "KIT_NOTIFY" both set`, which `melding` writes to stderr while it
-  sends nothing. Changed by spec english-conversion-names (rule 5 point 3): `rails/hooks/lib/objecten.mjs`,
-  `rails/hooks/lib/toolchain-herstel.mjs` and `rails/hooks/lib/check-env.mjs` read `RAILS_ANCHOR` beside `RAILS_ANKER`;
+  sends nothing. Changed by spec english-conversion-names (rule 5 point 3): `rails/hooks/lib/objects.mjs`,
+  `rails/hooks/lib/toolchain-repair.mjs` and `rails/hooks/lib/check-env.mjs` read `RAILS_ANCHOR` beside `RAILS_ANKER`;
   one present counts, two different values are a set but invalid anchor (english-conversion-names/AC-8). Test:
   `test/hooks/expand-reports.test.ts`
 
@@ -719,10 +719,10 @@ Deel K — R-ids
   only in R-ids renamed through a `rid-prefix` entry of `.kit/rename-map.json` (`R-WERK-07` on the base and
   `R-WORK-07` in the working tree, or the reverse), with the entry in state `planned`, `both` or `new-only`, when
   `ac-toets`, `spec-koppen` and `ac-tekst` (rule 20) compare base and head, then no AC reads as new or changed and the
-  spec does not read as changed (D26), because `nederlandseWoorden` in `scripts/kit/ac-toets.mjs` writes each whole
+  spec does not read as changed (D26), because `nederlandseWoorden` in `scripts/kit/ac-check.mjs` writes each whole
   R-id (read as `old-rids` reads it, so `R-WERK-7a` whole) in the Dutch form of its prefix through
   `nederlandseRids(text, entries)` and `dutchRid` in `scripts/kit/rename-map.mjs`, and `kopset` in
-  `scripts/kit/spec-koppen.mjs` does the same for heading lines. For `ac-tekst` this means that a new `GEWIJZIGD` or
+  `scripts/kit/spec-headings.mjs` does the same for heading lines. For `ac-tekst` this means that a new `GEWIJZIGD` or
   `CHANGED` marker for an AC whose only change is a renamed id is reported, as for an unchanged AC. An id of an
   unmapped prefix and `R-WERKX-1` stay as they are, and a changed number (`R-WERK-07` to `R-WORK-08`) is still a
   change. The mapping takes one step: a chain of entries or two entries with one `new` (the map has neither) is not
@@ -733,26 +733,26 @@ Deel K — R-ids
 Deel L — gaps of the phase 2 audit
 
 - **english-conversion-expand/AC-43** — Given `.claude/skills/new-screen/SKILL.md` that points to
-  `docs/gouden-pad.md` and names the section `Een tweede schil` or `A second shell`, when `receptFouten` in
-  `scripts/kit/check-schillen.mjs` checks the recipe, then both forms pass, with the gouden-pad heading in either
+  `docs/golden-path.md` and names the section `Een tweede schil` or `A second shell`, when `receptFouten` in
+  `scripts/kit/check-shells.mjs` checks the recipe, then both forms pass, with the gouden-pad heading in either
   language; a skill that names both forms passes too (it is a pointer, not a heading, so D23 does not apply), and a
   skill that names neither form is red with the message it gives today for the Dutch form (D27). Test:
   `test/scripts/expand-kit.test.ts`
 - **english-conversion-expand/AC-44** — Given `GATE_LOW_MEMORY`, `METRICS_DIR`, `METRICS_GH` or
-  `METRICS_GH_TIMEOUT_MS` in the environment, when `scripts/kit/geheugen.mjs`, `rails/hooks/lib/meting.mjs` and
-  `scripts/kit/meting.mjs` read it, then each gives the same result as for `GATE_WEINIG_GEHEUGEN`, `METING_DIR`,
+  `METRICS_GH_TIMEOUT_MS` in the environment, when `scripts/kit/memory.mjs`, `rails/hooks/lib/metrics.mjs` and
+  `scripts/kit/metrics.mjs` read it, then each gives the same result as for `GATE_WEINIG_GEHEUGEN`, `METING_DIR`,
   `METING_GH` and `METING_GH_TIMEOUT_MS` with the same value; an empty value counts as unset. Both names of one
   variable set and non-empty, with equal values too, is the error
   `environment: "<Dutch name>" and "<English name>" both set` (D23): `weinigGeheugen` and `krapEnBelast` in `geheugen`
   throw it when they read `process.env` (an injected `override` is not checked), so `scripts/kit/gate-fast.mjs`,
-  `vitest.config.ts` and `playwright.config.ts` stop with it and a non-zero exit; `scripts/kit/meting.mjs` checks its
-  three pairs before it reads and stops with it on stderr and exit code 1; `opslagmap` in `rails/hooks/lib/meting.mjs`
+  `vitest.config.ts` and `playwright.config.ts` stop with it and a non-zero exit; `scripts/kit/metrics.mjs` checks its
+  three pairs before it reads and stops with it on stderr and exit code 1; `opslagmap` in `rails/hooks/lib/metrics.mjs`
   returns null, so the meethook stays fail-open and writes nothing, and `bewakingMeldingIn` in
-  `scripts/kit/bewaking.mjs` shows the clash message instead of the warning for a missing storage map, so the person
+  `scripts/kit/safeguards.mjs` shows the clash message instead of the warning for a missing storage map, so the person
   sees it once per session in the facts. The four pairs are `config-key` entries in state `both` in
   `.kit/rename-map.json` and pairs of the shared table (D27). Test: `test/scripts/expand-kit.test.ts`
 - **english-conversion-expand/AC-45** — Given an agent file with a line `1. Start with the facts …` or `AGENTS.md` with
-  `- Start with task-relevant facts …`, when `feitenAanroepen` in `scripts/kit/leespad-feiten.mjs` reads it, then it
+  `- Start with task-relevant facts …`, when `feitenAanroepen` in `scripts/kit/reading-path-facts.mjs` reads it, then it
   counts the call and reports a missing call as for `1. Begin met de feiten` and `- Begin met taakrelevante feiten`,
   through the concept `factsStart`; a line in neither form is no facts line, as today (D27). Test:
   `test/scripts/expand-kit.test.ts`
@@ -768,10 +768,10 @@ Deel L — gaps of the phase 2 audit
 | Mixed-language document | A document may mix Dutch and English keywords during phases 3 to 8; each keyword is read on its own. One keyword is never split across languages. Covered by AC-10 (specs), AC-14 (roadmap), AC-21 and AC-22 (GitHub text) | n/a |
 | Both names at once (D8, D23) | Error naming both; the stricter value never silently wins and no first match wins. Covered by AC-17 (config files), AC-34 (spec key and headings), AC-39 (roadmap headings), AC-35 (value flags), AC-22 (issue headings) and AC-25 (environment) | n/a |
 | Case | A concept compares with the case its Dutch reader uses today; `alternation` adds no case variant the Dutch form does not have. Covered by AC-1 | n/a |
-| `vrij` as a written value | `vrij` is the default write level and is never written in a row (`rails/hooks/lib/padtabel.mjs`, `isSchrijven`); a row with `vrij` or `free` gets the same unknown-value error. Covered by AC-16 | n/a |
+| `vrij` as a written value | `vrij` is the default write level and is never written in a row (`rails/hooks/lib/path-table.mjs`, `isSchrijven`); a row with `vrij` or `free` gets the same unknown-value error. Covered by AC-16 | n/a |
 | Mirror of the hooks | `.claude/hooks/` holds only stubs that load `rails/hooks` from `main` (`.claude/hooks/laden.mjs`); a `rails/hooks` change works in the hooks only after its merge. `laden.mjs` itself (`toolchain-herstel`, `RAILS_ANKER`) is phase 8: the loader always writes `RAILS_ANKER` for the hook it starts, so the anchor name moves together with the loader (D25). Since spec english-conversion-names the hooks read both names (AC-25). A fact about loading, not a rule a test can check here | n/a |
 | Agent-read words | `Wijzigt`/`Changes`, `Herziet`/`Revises`, `Vervangt`/`Supersedes` in an ADR header and the heading `Besloten, nog niet gebouwd`/`Decided, not yet built` in `.claude/rules/*.md` are read by the reviewer, not by a script; deel I adds one line naming these pairs to `docs/operations/review-checklists.md` and a pointer to it in `.claude/agents/reviewer.md`, both byte-neutral (D21). The reviewer line `Leerpunt: ja (<soort>)` stays Dutch until phase 3 translates `reviewer.md` and the skill `opleveren` that reads it, together. No script reads these words, so there is no test; the reviewer of deel I checks the two edits | n/a |
-| Spec templates | `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl` stay Dutch and byte-equal until phase 6 (AC-27), because `test/rails/spec-koppen.test.ts`, `test/rails/koppeling-agentlaag.test.ts` and `test/rails/new-resource-spec-vorm.test.ts` pin their Dutch headings. Phase 6 moves the three templates and those three tests in one PR with owner approval (R-TEST-02); phase 4 leaves them out | n/a |
+| Spec templates | `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl` stay Dutch and byte-equal until phase 6 (AC-27), because `test/rails/spec-headings.test.ts`, `test/rails/integration-agent-layer.test.ts` and `test/rails/new-resource-spec-form.test.ts` pin their Dutch headings. Phase 6 moves the three templates and those three tests in one PR with owner approval (R-TEST-02); phase 4 leaves them out | n/a |
 | Norm words in translation | `verplicht` is a norm word whose natural English `required` is excluded on purpose; the glossary row `verplicht` → `mandatory` and the phase 3 back-translation (G3) check that each Dutch norm word stays a norm word of `NORMWOORD` in English. Phase 9 removes the Dutch norm words from `NORMWOORD` and `HOE_KOP` | n/a |
 | Repository is an app (D24) | The `bilingual-table` and `old-rids` channels return nothing (`inTemplate`). The phase 9 release ships an update step that runs `g2Copy` for every document concept on the app's `docs/specs` and `docs/adr`, so no permanent Dutch reader serves app documents. Covered by AC-2 and AC-29. The spec checks of AC-42 map R-ids through the app's own `.kit/rename-map.json` when it has one and map nothing without it; an app spec that keeps old ids is then unchanged either way | n/a |
 | Rename-map entry of a tied kind in state `planned` | The table holds only pairs whose entry is `both`, so a `planned` entry of a tied kind is read by no reader. `rid-prefix` is not a tied kind: AC-7, AC-38 and AC-42 read every `rid-prefix` entry whatever its state, AC-28 to AC-30 depend on its state. Covered by AC-2 | n/a |
@@ -785,7 +785,7 @@ Deel L — gaps of the phase 2 audit
 - Route: full route and risk work for every part; `besluit-pr` for parts A to J, `eigenaar` for deel K (D13). Separate
   tester per part (R-WORK-04); the main session builds the modules (R-ROLE-02).
 - `pnpm ratchet`: new strict channels `bilingual-table` (deel A) and `old-rids` (deel K, registered in
-  `scripts/kit/ratchet.mjs`); each gets a line in `test/scripts/ratchet-modules-los.test.ts` (D17).
+  `scripts/kit/ratchet.mjs`); each gets a line in `test/scripts/ratchet-modules-loose.test.ts` (D17).
 - `docs/english-conversion.md`: phase 1 line names #1146; the G2 wording (D3), phase 2 bullet 3 (D5) and bullet 4 (D6,
   moved to phase 8) change in the deel A PR. This correction adds one line per part under phase 2 (D19), drops
   `pr-merge.mjs` from the GitHub-text readers of the risk map, aligns the agent-report readers with AC-24, keeps old
@@ -800,10 +800,10 @@ Deel L — gaps of the phase 2 audit
   (deel I), both byte-neutral (D21).
 - `scripts/runner.sh`, `scripts/db-generate.sh` and `scripts/github-ruleset.sh`: a second case arm per Dutch flag
   they read (deel G, PR 2), pinned by a test (D22).
-- Deel L: `scripts/kit/check-schillen.mjs`, `scripts/kit/leespad-feiten.mjs`, `scripts/kit/geheugen.mjs`,
-  `scripts/kit/meting.mjs`, `scripts/kit/bewaking.mjs`, `rails/hooks/lib/meting.mjs`, `rails/hooks/lib/bilingual.mjs`,
+- Deel L: `scripts/kit/check-shells.mjs`, `scripts/kit/reading-path-facts.mjs`, `scripts/kit/memory.mjs`,
+  `scripts/kit/metrics.mjs`, `scripts/kit/safeguards.mjs`, `rails/hooks/lib/metrics.mjs`, `rails/hooks/lib/bilingual.mjs`,
   `.kit/rename-map.json`, `docs/glossary.md`, `docs/english-conversion.md` (the deel L line and the two shared bullets,
-  D19), the tests of D17, and the English names next to the Dutch ones in `docs/operations/agent-doorloop.md` and
+  D19), the tests of D17, and the English names next to the Dutch ones in `docs/operations/agent-walkthrough.md` and
   `docs/ENVIRONMENT.md` (R-WORK-15). The Dutch side of each pair lives in `bilingual.mjs`; the Dutch literals that stay in
   the readers are in comments and messages, so their entries in `.kit/parser-keywords.json` stay valid; `node scripts/kit/parser-keywords.mjs --write` settles any entry the build moves.
 - Not touched: `.claude/settings.json`, `.claude/gates.json`, `.claude/hooks/**`, `.claude/skills/**`, `.github/**`,
@@ -816,9 +816,9 @@ Deel L — gaps of the phase 2 audit
 - Translating any document, config file, comment or string; renaming any file, identifier, script, label, check or R-id
   (phases 3 to 8).
 - Switching generator output, the spec templates, `.github/pull_request_template.md` or
-  `.github/ISSUE_TEMPLATE/leerpunt.yml` to English (phase 6 and 8).
+  `.github/ISSUE_TEMPLATE/lesson.yml` to English (phase 6 and 8).
 - Double CI names, check names in `requiredChecks` and the ruleset (D6, phase 8). The dead items of D11 (own PRs).
-- English GitHub labels (D20) and the hook events of `rails/hooks/lib/werkstraat.mjs` with `.claude/hooks/laden.mjs`
+- English GitHub labels (D20) and the hook events of `rails/hooks/lib/workflow.mjs` with `.claude/hooks/laden.mjs`
   and its anchor variable `RAILS_ANKER` (D25) (phase 8).
 - `.kit/baseline.json` keys (D2), `eslint-suppressions.json` (tool-owned) and CODEOWNERS (generated by
   `scripts/kit/codeowners.mjs` from the gates file, output unchanged).
@@ -827,8 +827,8 @@ Deel L — gaps of the phase 2 audit
 - `foutcode-status` beyond statuses (it reads cell shapes, no Dutch word) and the marker of `snapshot-van-ci` (it holds
   only the script name, renamed in phase 8).
 - Removing Dutch from the parsers and making `check:language` strict (phase 9).
-- The test seams `NIEUWE_APP_WERKMAP`, `NIEUWE_APP_BEZETTE_POORTEN`, `NIEUWE_APP_INOTIFY_WATCHES`,
-  `NIEUWE_APP_OS_RELEASE` and `NIEUWE_APP_PID1_COMM` of `scripts/kit/nieuwe-app.mjs` (identifiers, phase 7, D27).
+- The test seams `NEW_APP_WORKTREE`, `NEW_APP_BUSY_PORTS`, `NEW_APP_INOTIFY_WATCHES`,
+  `NEW_APP_OS_RELEASE` and `NEW_APP_PID1_COMM` of `scripts/kit/new-app.mjs` (identifiers, phase 7, D27).
 
 ## Test plan
 

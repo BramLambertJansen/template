@@ -57,7 +57,7 @@ function contents(root: string): Record<string, string> {
 }
 
 function run(root: string, name: string) {
-  return spawnSync(process.execPath, [script, name, '--rollen', 'user'], { cwd: root, encoding: 'utf8' });
+  return spawnSync(process.execPath, [script, name, '--roles', 'user'], { cwd: root, encoding: 'utf8' });
 }
 
 test.each([

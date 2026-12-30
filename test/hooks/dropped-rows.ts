@@ -1,6 +1,6 @@
 // Spec rolhek-leerpunten/AC-13 to AC-17 (#1347): the comparers and the base read that notice a dropped corpus row. The
 // synthetic cases are in `dropped-rows.test.ts`, the assertions on the real repo in
-// `shell-lezer-differentieel.test.ts`.
+// `shell-reader-differential.test.ts`.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,7 +8,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { z } from 'zod';
-import type { ComparisonBase } from '../../scripts/kit/basis.mjs';
+import type { ComparisonBase } from '../../scripts/kit/base.mjs';
 
 /**
  * The Dutch names on a base from before the conversion to English (spec english-conversion-identifiers), of the corpora
@@ -20,6 +20,44 @@ const FORMER_CORPORA: ReadonlyMap<string, string> = new Map([
   ['COMMENTAAR_RIJEN', 'COMMENT_ROWS'],
   ['PADCORPUS', 'PATH_CORPUS'],
 ]);
+/** The renames of the repository (spec english-conversion-names): files, `pnpm` scripts and environment names. */
+const RENAMES = z
+  .object({ entries: z.array(z.object({ kind: z.string(), old: z.string().optional(), new: z.string().optional() })) })
+  .parse(JSON.parse(readFileSync(path.join(import.meta.dirname, '../../.kit/rename-map.json'), 'utf8')))
+  .entries.flatMap(({ kind, old, new: next }) =>
+    ['file', 'pnpm-script', 'token'].includes(kind) && old !== undefined && next !== undefined
+      ? [{ kind, old, next }]
+      : [],
+  );
+
+/** The path that `file` had on a base from before the renames, or `file` itself. */
+export const formerPath = (file: string): string =>
+  RENAMES.find(({ kind, next }) => kind === 'file' && next === file)?.old ?? file;
+
+const NAME_CHAR = '[\\w./:-]';
+const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Longest first, so that a name inside a longer one never wins; a file also by its tails after a `/`. */
+const RENAMED_TEXTS = [
+  ...RENAMES.flatMap(({ kind, old, next }) => {
+    if (kind === 'pnpm-script') return [[`pnpm ${old}`, `pnpm ${next}`] as const];
+    if (kind === 'token') return [[old, next] as const];
+    const [from, to] = [old.split('/'), next.split('/')];
+    return from.map((_, at) => [from.slice(at).join('/'), to.slice(at).join('/')] as const);
+  }),
+].sort(([a], [b]) => b.length - a.length);
+
+/** A row of the base with every renamed file, script and environment name under its new name. */
+const withNewNames = (identity: string): string =>
+  RENAMED_TEXTS.reduce(
+    (text, [old, next]) =>
+      text.includes(old)
+        ? text.replace(
+            new RegExp(`(?<!${NAME_CHAR.replace('/', '')})${escaped(old)}(?!${NAME_CHAR.replace('.', '')})`, 'g'),
+            () => next,
+          )
+        : text,
+    identity,
+  );
 const FORMER_FIELDS: ReadonlyMap<string, string> = new Map([
   ['achteraf', 'afterwards'],
   ['alsVeranderd', 'asChanged'],
@@ -173,7 +211,9 @@ function droppedPerText(corpus: string, base: readonly unknown[], now: readonly 
   const left = now.map((row) => readRow(corpus, row).identity);
   const dropped = new Map<string, number>();
   for (const { text, identity } of base.map((row) => readRow(corpus, row))) {
-    const found = left.indexOf(identity);
+    const same = left.indexOf(identity);
+    // A row that only follows a rename of the map on main is the same row.
+    const found = same === -1 ? left.indexOf(withNewNames(identity)) : same;
     if (found === -1) dropped.set(text, (dropped.get(text) ?? 0) + 1);
     else left.splice(found, 1);
   }
@@ -254,9 +294,9 @@ export function baseFile(
 
 const HOOKS = 'test/hooks';
 const CORPUS_MODULES: readonly (readonly [string, readonly string[]])[] = [
-  [`${HOOKS}/rolhek-aanvalscorpus.ts`, ['BASES', 'PERMITTED']],
-  [`${HOOKS}/shell-commentaar-rijen.ts`, ['COMMENT_ROWS']],
-  [`${HOOKS}/rolhek-padcorpus.ts`, ['PATH_CORPUS']],
+  [`${HOOKS}/role-gate-attack-corpus.ts`, ['BASES', 'PERMITTED']],
+  [`${HOOKS}/shell-comment-rows.ts`, ['COMMENT_ROWS']],
+  [`${HOOKS}/role-gate-path-corpus.ts`, ['PATH_CORPUS']],
   [`${HOOKS}/hard-core-rows.ts`, ['HARD_CORE', 'ORDINARY']],
 ];
 
@@ -321,7 +361,10 @@ async function importCorpora(
   files: Sources['files'],
   former: boolean,
 ): Promise<{ corpora: Corpora; causes: readonly string[] }> {
-  const present = CORPUS_MODULES.filter(([module]) => files.has(module));
+  // On the base a corpus can still have its name from before the renames; skipping it would hide every dropped row.
+  const present = CORPUS_MODULES.map(
+    ([file, names]) => [former && !files.has(file) ? formerPath(file) : file, names] as const,
+  ).filter(([file]) => files.has(file));
   const modules = await Promise.all(
     present.map(([file, names]) => importModule(pathToFileURL(path.join(dir, file)).href, names, former)),
   );

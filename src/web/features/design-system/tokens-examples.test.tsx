@@ -7,7 +7,7 @@ import { DesignSystemPage } from './design-system-page.tsx';
 
 // semantische-tokens/AC-20 (3c): the "Tokens" section on /design-system. CSS is empty in vitest (also with ?raw), so
 // the colour names come from the literal examples (`<TokenSwatch color="…"`) in the catalogue source; that these are
-// exactly the --color-* names from @theme and the color union is proven by test/ui/tokens-catalogus.test.ts. Sources as
+// exactly the --color-* names from @theme and the color union is proven by test/ui/tokens-catalog.test.ts. Sources as
 // text via import.meta.glob (?raw): without examples an assertion fails, not an import.
 afterEach(cleanup);
 

@@ -14,9 +14,9 @@ const KIT_ONLY: [string, RegExp, [string, ...string[]]][] = [
   ['the ratchet', /ratchet/i, ['pnpm ratchet', 'Ratchet']],
   ['a template ADR number', /\bADR \d{4}\b/, ['ADR 0046', '(ADR 0104)']],
   ['framework.md', /framework(\.md|\s§)/i, ['docs/framework.md', 'framework §8']],
-  ['feiten.mjs', /feiten/, ['node scripts/kit/feiten.mjs koppelingen']],
+  ['facts.mjs', /feiten|facts\.mjs/, ['node scripts/kit/facts.mjs integrations']],
   ['check-docs', /check-docs/, ['`check-docs` checks the path']],
-  ['scripts/kit', /scripts\/kit/, ['node scripts/kit/feiten.mjs']],
+  ['scripts/kit', /scripts\/kit/, ['node scripts/kit/facts.mjs']],
   ['a kit spec name', /\(spec [a-z-]+/, ['(spec spec-koppen)', '(spec ac-toets, AC-7)']],
 ];
 
@@ -61,8 +61,8 @@ describe('starter spec and ADR templates', () => {
   });
 
   test('the referenced starter golden path and its cited section exist', () => {
-    expect(existsSync(path.join(REAL_REPO, 'starter/docs/gouden-pad.md'))).toBe(true);
-    expect(read('starter/docs/gouden-pad.md')).toContain('## Path parameters and error order');
+    expect(existsSync(path.join(REAL_REPO, 'starter/docs/golden-path.md'))).toBe(true);
+    expect(read('starter/docs/golden-path.md')).toContain('## Path parameters and error order');
 
     for (const file of ['starter/docs/specs/_template.md', 'starter/docs/specs/_mini.md'])
       expect(read(file), file).toContain('"Path parameters\nand error order"');

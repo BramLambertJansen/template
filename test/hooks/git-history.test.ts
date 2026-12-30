@@ -288,8 +288,8 @@ function toolchain(w: World, { packageManager = `pnpm@${PNPM}`, node = process.v
 }
 
 function entry(w: World, payload: Record<string, unknown> = STARTUP) {
-  const script = path.join(REPO, 'rails/hooks/werkstraat.mjs');
-  const r = spawnSync(process.execPath, [script, 'toolchain-herstel'], {
+  const script = path.join(REPO, 'rails/hooks/workflow.mjs');
+  const r = spawnSync(process.execPath, [script, 'toolchain-repair'], {
     cwd: w.root,
     input: JSON.stringify({ ...payload, cwd: w.root }),
     encoding: 'utf8',
@@ -366,7 +366,7 @@ describe('werkstraat toolchain-herstel and the history', () => {
     const w = world();
     // A deviating pin and an anchor that does not exist: the comparison with the anchor throws.
     toolchain(w, { node: '999.0.0' });
-    w.env['RAILS_ANKER'] = 'a'.repeat(40);
+    w.env['RAILS_ANCHOR'] = 'a'.repeat(40);
     unreachable(w);
 
     const result = entry(w);

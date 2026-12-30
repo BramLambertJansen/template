@@ -23,7 +23,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { gitText } from '../../rails/hooks/lib/authority-context.mjs';
 import { packageHash, readVerdicts, verdictsDir } from '../../rails/hooks/lib/review-verdict.mjs';
-import { dutchGates, combined } from '../../rails/hooks/lib/padtabel.mjs';
+import { dutchGates, combined } from '../../rails/hooks/lib/path-table.mjs';
 import {
   answerCheck,
   headPackages,
@@ -37,12 +37,12 @@ import { isDocument } from './docs-lane.mjs';
 import { CORE_FILES, floorFiles, FLOOR_OWN } from './floor.mjs';
 import { protectedPath, specStatusTouched } from './merge-door.mjs';
 import { all, fileAt, ownSkillsOutcome } from './own-skills.mjs';
-import { branchOf, packageNames } from './reviewpakket.mjs';
+import { branchOf, packageNames } from './review-package.mjs';
 import { isLower, packagedRoute, routeLine } from './route.mjs';
 import { parseCheckRun, WITHOUT_BIN } from './github-evidence.mjs';
 import { repository } from './github-rest.mjs';
 import { checkProgress } from './pr-verify.mjs';
-import { fieldOf } from './veld.mjs';
+import { fieldOf } from './field.mjs';
 
 const SHA = /^[0-9a-f]{40}$/;
 
@@ -126,7 +126,7 @@ export function mainReasons(raw, required) {
 const CANNOT_READ = 'the files of the PR or the path table on main cannot be read: the owner lands it';
 const MAX_NAMED = 5;
 
-// `protectedPath` (the owner path, framework R-REPO-03) is in merge-door.mjs, shared with `feiten.mjs pad` (AC-13).
+// `protectedPath` (the owner path, framework R-REPO-03) is in merge-door.mjs, shared with `facts.mjs path` (AC-13).
 export { protectedPath };
 
 /** At most five paths, with `, en <n> meer`. @param {string[]} paths */
@@ -441,7 +441,7 @@ export function landVerdict(api, target) {
 
 const THREADS_UNREADABLE = 'the review threads cannot be read: the owner lands it';
 
-/** The ids of `leerpunt.accounts` in `.claude/gates.json` on the tip of main; throws when they cannot be read. */
+/** The ids of `lesson.accounts` in `.claude/gates.json` on the tip of main; throws when they cannot be read. */
 function answeringAccounts(/** @type {Api} */ api, /** @type {string} */ repo) {
   const mainSha = text(filePath(api(`repos/${repo}/branches/main`), 'commit', 'sha'));
   if (!SHA.test(mainSha)) throw new Error('tip of main unreadable');
@@ -490,7 +490,7 @@ function threadPasses(
 
 /**
  * The thread rule (spec github-route/AC-11, ADR 0120 point 3): no reason when every review thread was opened by a bot and is
- * answered or outdated. Reads `leerpunt.accounts` on the tip of main first and the review comments last; never throws.
+ * answered or outdated. Reads `lesson.accounts` on the tip of main first and the review comments last; never throws.
  * @param {Api} api @param {{ repo: string, number: number }} target @returns {string[]}
  */
 export function threadReasons(api, { repo, number }) {

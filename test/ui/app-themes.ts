@@ -3,7 +3,7 @@ import path from 'node:path';
 
 // The theme blocks of an app (spec app-thema, part C) from theme.css: per theme the declarations of the light block
 // `[data-app-theme='<naam>']` and of the dark block (`[data-app-theme='<naam>'][data-theme='dark']` and/or
-// `[data-theme='dark'] [data-app-theme='<naam>']`). Shared by themas.test.ts and contrast-themas.test.ts.
+// `[data-theme='dark'] [data-app-theme='<naam>']`). Shared by themes.test.ts and contrast-themes.test.ts.
 export interface ThemeBlocks {
   readonly light: ReadonlyMap<string, string>;
   readonly dark: ReadonlyMap<string, string>;

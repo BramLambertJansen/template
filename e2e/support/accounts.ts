@@ -136,16 +136,16 @@ export async function setInvitationState(email: string, state: 'queued' | 'sent'
   if (rowCount !== 1) throw new Error(`no invitation row for ${email}`);
 }
 
-// Ends the `duur` rate limit window of this account: the server of the browser tests has the limits of the app, which
-// an app may lower to 1. Call it directly after the answer to a `duur` call that another one follows: later the purge may
+// Ends the `expensive` rate limit window of this account: the server of the browser tests has the limits of the app, which
+// an app may lower to 1. Call it directly after the answer to a `expensive` call that another one follows: later the purge may
 // have removed the row. An update, because a policy allows a delete only of an expired window.
 export async function endRateLimitWindow(email: string): Promise<void> {
   const { rowCount } = await migrator.query(
     `update app.rate_limits set window_start = window_start - interval '60 seconds'
-     where key = 'duur:' || (select id from better_auth."user" where lower(email) = lower($1))`,
+     where key = 'expensive:' || (select id from better_auth."user" where lower(email) = lower($1))`,
     [email],
   );
-  if (rowCount !== 1) throw new Error(`no duur rate limit row for ${email}`);
+  if (rowCount !== 1) throw new Error(`no expensive rate limit row for ${email}`);
 }
 
 function idOfFirst(found: unknown): string | null {

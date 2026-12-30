@@ -34,20 +34,20 @@ equal, and every changed text unit goes from Dutch to English (spec english-conv
 
 ```markdown
 ---
-soort: toegevoegd
+kind: added
 ---
 
-- <wat verandert, met spec en pad>
+- <what changes, with spec and path>
 
-### Bij een update
+### When updating
 
-- <wat een app moet doen, zelfstandig leesbaar>
+- <what an app has to do, readable on its own>
 ```
 
-- `soort` is one of `toegevoegd`, `gewijzigd`, `opgelost`, `verwijderd`, `documentatie`; it sets the
+- `kind` is one of `added`, `changed`, `fixed`, `removed`, `documentation`; it sets the
   subheading in the release.
 - After that at least one list item (`- …`); a continuation line of an item is indented.
-- The only allowed heading is `### Bij een update`, at most once and with at least one list item under it. Leave the
+- The only allowed heading is `### When updating`, at most once and with at least one list item under it. Leave the
   heading out if an app has nothing to do. In the release a note stands apart from the item above it: write it so that
   it can be understood without that item. With a note the next release is a minor, otherwise a patch.
 - Leave the steps for the ruleset of GitHub out of a note: the PR text of `pnpm kit:update` gives them with their moment

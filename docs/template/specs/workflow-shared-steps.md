@@ -11,7 +11,7 @@ Route: ultra (`.github/**`). Source: `docs/roadmap.md`, ST-14 point 4; candidate
 
 The four blocks below, which `.github/workflows/ci.yml` now repeats word for word, stand there once, while the jobs, their names, the required checks and what each job runs stay exactly the same.
 
-- Four blocks: toolchain (`jdx/mise-action` with `install_args: node pnpm`, 5 times), store path (`id: pnpm-store`, 5), store cache (`actions/cache`, 5), cage script (bubblewrap, AppArmor, `kooi.mjs --proef`, 3).
+- Four blocks: toolchain (`jdx/mise-action` with `install_args: node pnpm`, 5 times), store path (`id: pnpm-store`, 5), store cache (`actions/cache`, 5), cage script (bubblewrap, AppArmor, `cage.mjs --proef`, 3).
 - The first use, in `gate-fast-part`, holds the anchor and the comment. The three steps are anchored whole: `- &node-pnpm`, `- &pnpm-store`, `- &pnpm-cache`, each alone on its line with the step below it, because on the same line as a key YAML gives the anchor to the key. Later uses are `- *<name>`.
 - Of the cage only the script is shared, `run: &cage |` and `run: *cage`, because `early-tests` has its own `if`. Never an anchor for `permissions`, `env`, `if` or secrets, and no merge key (`<<`): GitHub does not support it.
 
@@ -33,7 +33,7 @@ n/a — no new external service; GitHub Actions reads anchors since 2025-09-18 (
 
 ## Copy the shape of
 
-- `test/rails/app-padtabel-kit.ts` — a helper next to the tests in `test/rails` that use it.
+- `test/rails/app-path-table-kit.ts` — a helper next to the tests in `test/rails` that use it.
 
 ## Reuse and UX
 
@@ -63,7 +63,7 @@ AC-1, AC-2, AC-6 and AC-7 hold in the template (`inTemplate`); an app may write 
 
 Tried on a throwaway copy with the new `ci.yml`: of the 70 test files that name a workflow, 5 turn red.
 
-- Six tests read the shared steps per job, two of them only for what must be absent (`docs-lane-ci`, `een-proefkopie`): unexpanded they stay green but see less. Only the line that reads `ci.yml` changes, to `expandAliases(…)`; every assertion stays, and all are green on the expanded text: `test/rails/docs-lane-ci.test.ts`, `test/scripts/een-proefkopie.test.ts`, `test/rails/ci-in-delen.test.ts`, `test/rails/ci-store-cache.test.ts` (only for `ci.yml`, not the other workflows), `test/rails/early-tests-ci.test.ts`, `test/rails/vereiste-checks.test.ts`.
+- Six tests read the shared steps per job, two of them only for what must be absent (`docs-lane-ci`, `een-proefkopie`): unexpanded they stay green but see less. Only the line that reads `ci.yml` changes, to `expandAliases(…)`; every assertion stays, and all are green on the expanded text: `test/rails/docs-lane-ci.test.ts`, `test/scripts/one-trial-copy.test.ts`, `test/rails/ci-in-parts.test.ts`, `test/rails/ci-store-cache.test.ts` (only for `ci.yml`, not the other workflows), `test/rails/early-tests-ci.test.ts`, `test/rails/required-checks.test.ts`.
 - `test/scripts/english-strings-v.test.ts` (withdrawn) turns red on the cage script, through the reader of AC-8. The reader is fixed, the test stays; with both fixes the 48 test files around the language readers are green.
 - Unchanged and green: `kooi-gate-fast` (its job holds the anchor), `gate-slow-ci`, `meting-stuurt`, `ci-scan`, `brief-gate`, `budget`, `floor-gate` (all in `test/rails/`), `github-ruleset`, `starter-versions` (in `test/scripts/`). `scripts/kit/starter-versions.mjs` needs no change: `uses:` on its own line is a form it knows.
 - `test/rails/action-pins.test.ts` (floor) stays as it is. It still judges every `uses:`. It does not see `run: &cage |` as the start of a script, so a `uses:` line in there would count as an action of the folder; the cage script has none.

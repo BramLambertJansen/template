@@ -1,5 +1,5 @@
 // Entry for the workflow hooks (framework §8): `node rails/hooks/workflow.mjs <post-edit|stop|subagent-stop|session-start|toolchain-repair>`.
-// The decisions are in lib/werkstraat.mjs (tested in test/hooks/werkstraat.test.ts); here only stdin, commands and output.
+// The decisions are in lib/workflow.mjs (tested in test/hooks/workflow.test.ts); here only stdin, commands and output.
 // Root: the git root of `cwd` from the payload (a worktree), fallback CLAUDE_PROJECT_DIR and then process.cwd() (lib/root.mjs).
 // An error in the hook: on stop and subagent-stop it blocks with the error, on post-edit it reports it with exit 2 (visible
 // to Claude, the edit stays), on session-start only on stderr; those never block anything. `toolchain-repair` (ADR 0112)
@@ -7,17 +7,17 @@
 // cloud-toolchain-zelfherstel/AC-13). `toolchain-herstel` is the same event.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { metricsFile } from './lib/meting.mjs';
+import { metricsFile } from './lib/metrics.mjs';
 import { payloadCwd, projectRoot } from './lib/root.mjs';
 import { branchFrom, PACKAGE_DIR, readHeadPackage } from './lib/signal-answers.mjs';
 import { gitText, trustedBase } from './lib/authority-context.mjs';
 import { verdictsDir, writeVerdict } from './lib/review-verdict.mjs';
 import { worktreeChanges } from './lib/worktree-changes.mjs';
-import { roleGateContext } from './lib/rolhek-context.mjs';
+import { roleGateContext } from './lib/role-gate-context.mjs';
 import { createRun } from './lib/run.mjs';
 import { completeHistory } from './lib/git-history.mjs';
-import { toolchainRepair } from './lib/toolchain-herstel.mjs';
-import { changedFiles, postEdit, sessionStart, stop, subagentStop } from './lib/werkstraat.mjs';
+import { toolchainRepair } from './lib/toolchain-repair.mjs';
+import { changedFiles, postEdit, sessionStart, stop, subagentStop } from './lib/workflow.mjs';
 
 const event = process.argv[2] ?? '';
 
@@ -43,7 +43,7 @@ function reviewPackage(root) {
 }
 
 /**
- * Appends one metrics line to the session file of the payload (as `recordRefusals` in rolhek.mjs); swallows every error.
+ * Appends one metrics line to the session file of the payload (as `recordRefusals` in role-gate.mjs); swallows every error.
  * @param {unknown} payload @param {Record<string, unknown>} line
  */
 function record(payload, line) {

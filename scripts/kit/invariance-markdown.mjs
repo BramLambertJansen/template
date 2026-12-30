@@ -1,6 +1,6 @@
 // The Markdown checks of the invariance CLI (spec english-conversion-tools, deel C; ADR 0116, criteria B1, B2), kept
 // apart from scripts/kit/invariance-checks.mjs, whose token checks load the TypeScript compiler, so a reader of Markdown
-// alone (check-docs rule 19, and through it feiten.mjs) runs without it. invariance-checks.mjs re-exports both.
+// alone (check-docs rule 19, and through it facts.mjs) runs without it. invariance-checks.mjs re-exports both.
 //   B1 bucketCompare    numbers, R-ids, code spans, URLs, AC and ADR ids and paths of a Markdown file, as multisets
 //   B2 structureCompare headings, list items, table rows and checkboxes of a Markdown file
 import { AC_NR } from '../../rails/hooks/lib/ac-id.mjs';

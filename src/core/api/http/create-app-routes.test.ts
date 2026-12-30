@@ -159,7 +159,7 @@ describe('account-module/AC-91: a route of another registry than `roles`', () =>
     return {
       defineRoute: kit.defineRoute(contracts.defineContract({ ...base, path: '/plain' }), () => ({})),
       definePartnerRoute: kit.definePartnerRoute(
-        contracts.defineContract({ ...base, path: '/partner', rateLimit: 'duur' }),
+        contracts.defineContract({ ...base, path: '/partner', rateLimit: 'expensive' }),
         { integration: INTEGRATION, call: () => Promise.resolve({}) },
         () => ({}),
       ),

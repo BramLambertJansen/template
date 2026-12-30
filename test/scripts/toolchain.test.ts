@@ -14,7 +14,7 @@ import path from 'node:path';
 import { toolchainProblem, toolchainProblemIn } from '../../scripts/kit/toolchain.mjs';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-// scripts/kit/toolchain.mjs and the precheck in scripts/kit/feiten.mjs: one readable line instead of a stack trace.
+// scripts/kit/toolchain.mjs and the precheck in scripts/kit/facts.mjs: one readable line instead of a stack trace.
 const REPO = path.join(import.meta.dirname, '../..');
 const MISE = '[tools]\nnode = "26.11.1"\npnpm = "11"\n';
 const dirs: string[] = [];
@@ -220,7 +220,7 @@ describe('toolchainProblem the repair per problem (AC-12)', () => {
   });
 });
 
-describe('scripts/kit/feiten.mjs precheck', () => {
+describe('scripts/kit/facts.mjs precheck', () => {
   test.each([
     { name: 'linked worktree (.git is a file)', gitIsBestand: true },
     { name: 'main checkout (.git is a directory)', gitIsBestand: false },
@@ -230,7 +230,7 @@ describe('scripts/kit/feiten.mjs precheck', () => {
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
     for (const name of readdirSync(path.join(REPO, 'scripts/kit')))
-      if (/^(feiten|toolchain|gates|catalogus|woordtabel)\.mjs$|^catalogus-.*\.ts$/.test(name))
+      if (/^(facts|toolchain|gates|catalog|word-table)\.mjs$|^catalog-.*\.ts$/.test(name))
         copyFileSync(path.join(REPO, 'scripts/kit', name), path.join(kit, name));
     copyFileSync(path.join(REPO, 'mise.toml'), path.join(root, 'mise.toml'));
     // Valid pin plus a fake pnpm with that version: the pnpm check then reports nothing and only node_modules remains.
@@ -241,7 +241,7 @@ describe('scripts/kit/feiten.mjs precheck', () => {
     if (gitIsBestand) writeFileSync(path.join(root, '.git'), 'gitdir: /nowhere/.git/worktrees/wt\n');
     else mkdirSync(path.join(root, '.git'));
 
-    const r = spawnSync('node', ['scripts/kit/feiten.mjs', 'specs'], {
+    const r = spawnSync('node', ['scripts/kit/facts.mjs', 'specs'], {
       cwd: root,
       encoding: 'utf8',
       env: { ...process.env, PATH: [path.join(root, 'bin'), process.env['PATH'] ?? ''].join(path.delimiter) },
@@ -266,11 +266,11 @@ describe('scripts/kit/feiten.mjs precheck', () => {
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
     for (const name of readdirSync(path.join(REPO, 'scripts/kit')))
-      if (/^(feiten|toolchain|gates|catalogus|woordtabel)\.mjs$|^catalogus-.*\.ts$/.test(name))
+      if (/^(facts|toolchain|gates|catalog|word-table)\.mjs$|^catalog-.*\.ts$/.test(name))
         copyFileSync(path.join(REPO, 'scripts/kit', name), path.join(kit, name));
     copyFileSync(path.join(REPO, 'mise.toml'), path.join(root, 'mise.toml'));
 
-    const r = spawnSync('node', ['scripts/kit/feiten.mjs', 'specs'], { cwd: root, encoding: 'utf8' });
+    const r = spawnSync('node', ['scripts/kit/facts.mjs', 'specs'], { cwd: root, encoding: 'utf8' });
 
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('node_modules is missing');
@@ -288,7 +288,7 @@ describe('scripts/kit/feiten.mjs precheck', () => {
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
     for (const name of readdirSync(path.join(REPO, 'scripts/kit')))
-      if (/^(feiten|toolchain|gates|catalogus|woordtabel)\.mjs$|^catalogus-.*\.ts$/.test(name))
+      if (/^(facts|toolchain|gates|catalog|word-table)\.mjs$|^catalog-.*\.ts$/.test(name))
         copyFileSync(path.join(REPO, 'scripts/kit', name), path.join(kit, name));
     copyFileSync(path.join(REPO, 'mise.toml'), path.join(root, 'mise.toml'));
     mkdirSync(path.join(root, 'node_modules'));
@@ -298,7 +298,7 @@ describe('scripts/kit/feiten.mjs precheck', () => {
       writeFileSync(target, '{}');
     }
 
-    const r = spawnSync('node', ['scripts/kit/feiten.mjs', 'specs'], { cwd: root, encoding: 'utf8' });
+    const r = spawnSync('node', ['scripts/kit/facts.mjs', 'specs'], { cwd: root, encoding: 'utf8' });
 
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('node_modules is missing or incomplete');
@@ -309,7 +309,7 @@ describe('scripts/kit/feiten.mjs precheck', () => {
   test('in the real repo: status 0 and no ✗ toolchain', () => {
     expect(existsSync(path.join(REPO, 'node_modules'))).toBe(true);
 
-    const r = spawnSync('node', ['scripts/kit/feiten.mjs', 'specs'], { cwd: REPO, encoding: 'utf8' });
+    const r = spawnSync('node', ['scripts/kit/facts.mjs', 'specs'], { cwd: REPO, encoding: 'utf8' });
 
     expect(r.status).toBe(0);
     expect(r.stdout + r.stderr).not.toContain('✗ toolchain');

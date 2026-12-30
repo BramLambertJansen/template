@@ -124,7 +124,7 @@ describe('the derivation of a starter agent', () => {
 
 // --- AC-4 and AC-5: what holds in both repositories -----------------------------------------------------------------------
 
-const TEMPLATE_ONLY = [/feiten\.mjs/, /\bR-[A-Z]+-\d+/, /\bframework §/i, /\bADR \d+/];
+const TEMPLATE_ONLY = [/facts\.mjs/, /\bR-[A-Z]+-\d+/, /\bframework §/i, /\bADR \d+/];
 
 const templateOnly = (text: string) =>
   TEMPLATE_ONLY.filter((pattern) => pattern.test(text)).map((pattern) => pattern.source);
@@ -199,7 +199,7 @@ function realRepos(): Has {
 
 describe('what holds in both repositories', () => {
   test('shared-agents/AC-4: no shared part or starter agent names the rulebook of the template', () => {
-    const bad = ['node scripts/kit/feiten.mjs specs', '(R-TEST-02)', 'see Framework §8', 'proven (ADR 0046)'];
+    const bad = ['node scripts/kit/facts.mjs specs', '(R-TEST-02)', 'see Framework §8', 'proven (ADR 0046)'];
     expect(bad.map(templateOnly)).toStrictEqual(TEMPLATE_ONLY.map((pattern) => [pattern.source]));
     expect(templateOnly('ADRs in `docs/adr/`, the framework of the app, an R-id.')).toStrictEqual([]);
 
@@ -233,7 +233,7 @@ describe('what holds in both repositories', () => {
     const shared = ROLES.map((role) => parts(read(templateFile(role))).shared).join('\n');
     const found = named(shared);
 
-    expect(found.path).toEqual(expect.arrayContaining(['scripts/kit/kooi.mjs', 'db/tests/', 'e2e/']));
+    expect(found.path).toEqual(expect.arrayContaining(['scripts/kit/cage.mjs', 'db/tests/', 'e2e/']));
     expect(found.script).toEqual(expect.arrayContaining(['typecheck', 'lint', 'test:db']));
     // The table of the developer, counted by hand.
     expect(found.skill).toStrictEqual([
@@ -301,9 +301,9 @@ const SAFETY: SafetyLine[] = [
     rule: 'the developer runs every destructive experiment in the cage',
     roles: ['developer'],
     pattern:
-      /outside the worktree, and every destructive experiment, runs only in the cage \(`scripts\/kit\/kooi\.mjs`\)\./,
-    says: ['outside the worktree, and every destructive experiment, runs only in the cage (`scripts/kit/kooi.mjs`).'],
-    turned: ['outside the worktree runs only in the cage (`scripts/kit/kooi.mjs`).'],
+      /outside the worktree, and every destructive experiment, runs only in the cage \(`scripts\/kit\/cage\.mjs`\)\./,
+    says: ['outside the worktree, and every destructive experiment, runs only in the cage (`scripts/kit/cage.mjs`).'],
+    turned: ['outside the worktree runs only in the cage (`scripts/kit/cage.mjs`).'],
   },
   {
     rule: 'the developer keeps existing tests',
@@ -343,10 +343,10 @@ const SAFETY: SafetyLine[] = [
     rule: 'destructive commands only in the cage',
     roles: ['developer', 'tester'],
     pattern:
-      /(?:^|\. )A command that can delete or overwrite outside the worktree(?:, and every destructive experiment,)? runs only in the cage(?: \(`scripts\/kit\/kooi\.mjs`\))?\./m,
+      /(?:^|\. )A command that can delete or overwrite outside the worktree(?:, and every destructive experiment,)? runs only in the cage(?: \(`scripts\/kit\/cage\.mjs`\))?\./m,
     says: [
-      'Report it. A command that can delete or overwrite outside the worktree runs only in the cage (`scripts/kit/kooi.mjs`).',
-      'Report it. A command that can delete or overwrite outside the worktree, and every destructive experiment, runs only in the cage (`scripts/kit/kooi.mjs`).',
+      'Report it. A command that can delete or overwrite outside the worktree runs only in the cage (`scripts/kit/cage.mjs`).',
+      'Report it. A command that can delete or overwrite outside the worktree, and every destructive experiment, runs only in the cage (`scripts/kit/cage.mjs`).',
     ],
     turned: [
       'Report it. A command that can delete or overwrite outside the worktree runs with care.',
@@ -610,7 +610,7 @@ describe('rights, roles, skills, size and trials', () => {
 const BUDGET =
   /^Budget: the first version of [^.\n]*\bskeleton\b[^.\n]*\bafter at most 15 tool calls; then fill it in\./m;
 const TEST_USERS =
-  /^3\. .*\btest kit\b[^()\n]*; real accounts for a race, a real session or committed rows: `docs\/gouden-pad\.md`/m;
+  /^3\. .*\btest kit\b[^()\n]*; real accounts for a race, a real session or committed rows: `docs\/golden-path\.md`/m;
 
 const THREE_CASES =
   /\. A route test that needs two requests at the same moment, a real sign-in or session, or rows that are committed uses real accounts\b/;
@@ -680,14 +680,14 @@ describe('the texts of the trial build', () => {
       '3. Place: integration in `test/` (`*.int.test.ts`, with the test kit `beginTestDb`/`asUser`), e2e.';
     const good = without.replace(
       '`asUser`',
-      '`asUser`; real accounts for a race, a real session or committed rows: `docs/gouden-pad.md`, "Integration tests"',
+      '`asUser`; real accounts for a race, a real session or committed rows: `docs/golden-path.md`, "Integration tests"',
     );
     expectTells(TEST_USERS, good, [without]);
 
     expect(parts(read(templateFile('tester'))).shared).toMatch(TEST_USERS);
   });
 
-  test.each(['docs/gouden-pad.md', 'starter/docs/gouden-pad.md'])(
+  test.each(['docs/golden-path.md', 'starter/docs/golden-path.md'])(
     'shared-agents/AC-17: the integration step of %s names when real accounts are needed and the job shape',
     (file) => {
       if (!inTemplate(ROOT)) return;

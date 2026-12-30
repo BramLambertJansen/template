@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import * as gate from '../../rails/hooks/lib/rolhek.mjs';
+import * as gate from '../../rails/hooks/lib/role-gate.mjs';
 
 // spec shared-agents, "The role `docs` goes from the role gate": the agent files, the write rows and the role names of
 // the gate are one list, and the name `docs` has the rights of any name the gate does not know.
@@ -40,7 +40,7 @@ const agentFiles = () =>
 /** `SUBAGENT_ROLES` as the gate exports it; fails on an assertion when it is missing or no set of names. */
 function subagentRoles(): string[] {
   const exported = new Map<string, unknown>(Object.entries(gate)).get('SUBAGENT_ROLES');
-  expect(exported, 'rolhek.mjs exports SUBAGENT_ROLES as a Set').toBeInstanceOf(Set);
+  expect(exported, 'role-gate.mjs exports SUBAGENT_ROLES as a Set').toBeInstanceOf(Set);
   const members: unknown[] = exported instanceof Set ? [...exported] : [];
   const names = members.filter((member): member is string => typeof member === 'string');
   expect(names, 'every member of SUBAGENT_ROLES is a name').toHaveLength(members.length);
@@ -69,7 +69,7 @@ describe('shared-agents/AC-13: agent files, write rows and role names are one li
 });
 
 // The paths of the old row `schrijfrecht.docs`, written out: the row itself is gone after the build.
-const DOCS_PATHS = ['docs/operations/x.md', 'docs/README.md', 'docs/gouden-pad.md', 'README.md', 'CHANGELOG.md'];
+const DOCS_PATHS = ['docs/operations/x.md', 'docs/README.md', 'docs/golden-path.md', 'README.md', 'CHANGELOG.md'];
 const UNKNOWN = 'general-purpose';
 
 describe('shared-agents/AC-14: a subagent named docs has the rights of an unknown one', () => {

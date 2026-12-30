@@ -15,11 +15,11 @@ import type { ResourceRow, RouteClass } from './resources.ts';
 // stub first and then import dynamically. The source checks parse with the TypeScript AST; each has a counter-example.
 
 let fixtures: typeof import('./fixtures.ts');
-let checks: typeof import('./controles.ts');
+let checks: typeof import('./checks.ts');
 beforeAll(async () => {
   vi.stubEnv('APP_ORIGIN', 'http://localhost:5173');
   fixtures = await import('./fixtures.ts');
-  checks = await import('./controles.ts');
+  checks = await import('./checks.ts');
 });
 afterAll(() => {
   vi.unstubAllEnvs();
@@ -500,7 +500,7 @@ describe('the app part is written by hand (read from the source)', () => {
 });
 
 describe('the messages in the source', () => {
-  const KIT_FILES = ['test/security/controles.ts', 'test/security/fixtures.ts', 'test/security/routes.int.test.ts'];
+  const KIT_FILES = ['test/security/checks.ts', 'test/security/fixtures.ts', 'test/security/routes.int.test.ts'];
   const naming = (file: string) => (part: string) => stringsIn(readRepo(file)).filter((text) => text.includes(part));
 
   test('kit-app-parts/AC-73: no message names the old files, except the one for A and B', () => {
@@ -515,10 +515,10 @@ describe('the messages in the source', () => {
     ]);
   });
 
-  const checksTexts = () => stringsIn(readRepo('test/security/controles.ts'));
+  const checksTexts = () => stringsIn(readRepo('test/security/checks.ts'));
   const APP_RESOURCES_FILE = '(test/security/app/resources.ts)';
 
-  test('kit-app-parts/AC-73: the messages of controles.ts that name a constant are those of the table', () => {
+  test('kit-app-parts/AC-73: the messages of checks.ts that name a constant are those of the table', () => {
     const naming = checksTexts().filter((text) => /resources \(|APP_RESOURCES|APP_ROUTES/.test(text));
     const noRow = `<role>: owner table without an entry in APP_RESOURCES ${APP_RESOURCES_FILE}`;
 
@@ -534,7 +534,7 @@ describe('the messages in the source', () => {
     );
   });
 
-  test('kit-app-parts/AC-73: the messages of controles.ts without a constant name the app part', () => {
+  test('kit-app-parts/AC-73: the messages of checks.ts without a constant name the app part', () => {
     const FRAGMENTS = [
       'does not exist in <role>; use the column name',
       'B has no UPDATE privilege on',

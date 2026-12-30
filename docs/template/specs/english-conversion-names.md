@@ -81,7 +81,7 @@ n/a — no new external service. GitHub labels: see "Order and owner actions".
 - `scripts/kit/rename-identifiers.mjs` — the tool: compute all, judge, then write or print.
 - `scripts/kit/invariance.mjs` — `fileLines` and `pureMappedRename`, which rule 6 extends.
 - `rails/hooks/lib/bilingual.mjs` — how a reader accepts two names.
-- `test/hooks/vertrouwde-basis-anker.test.ts` — a stub and loader against a temporary repository with an anchor.
+- `test/hooks/trusted-base-anchor.test.ts` — a stub and loader against a temporary repository with an anchor.
 
 ## Reuse and UX
 
@@ -291,8 +291,8 @@ The closed list; each is a reader outside the commit (D2).
 
 1. `rails/hooks/`: the five old entry names are doors that only import the new file. An open branch has old stubs.
 2. `.claude/hooks/`: the five old stub names stay and ask the loader for the new hook, so the loader itself knows only new
-   hook names. A running session and an older `.claude/settings.json` point to the old stubs. `laden.mjs` goes: only stubs
-   load it.
+   hook names. A running session and an older `.claude/settings.json` point to the old stubs. `laden.mjs` has no
+   stub left but the dead `effect.mjs`; both go in phase 9, with the five old stubs.
 3. `RAILS_ANKER` beside `RAILS_ANCHOR`, read by `objecten.mjs`, `toolchain-herstel.mjs` and `check-env.mjs` in
    `rails/hooks/lib/`. One present: that one counts. Both present and different: a set but invalid anchor, never "no
    anchor", so every reader takes its path for an unusable anchor and the role gate exits 2. The new loader writes only the
@@ -311,6 +311,8 @@ The closed list; each is a reader outside the commit (D2).
    during the update has the old settings.
 10. Flags, subcommands and keys that are `both` in the map, and the hook event argument `toolchain-herstel`: the loader and
     the hook accept it beside `toolchain-repair` (the hook from PR 1, the loader from PR 2, which first sends the new one).
+11. The cage (`scripts/kit/cage.mjs`) also shows `mise-terugval` beside `mise-fallback`: a cloud container that was set up
+    earlier still links there.
 
 ### Rule 6 — the proof (PR 1)
 
@@ -331,7 +333,7 @@ The closed list; each is a reader outside the commit (D2).
   In a file whose old text holds both names of an entry (`identifier` excepted), in any spelling, that entry replaces
   nothing: the doubles of rule 5 change only in a `none` commit. A bare new name that several entries share holds all of
   them. Workflow, job, hook, label and required-check names, keys and values
-  are always `none`. In PR 2 `.kit/floor.json` changes only in `paths` commits.
+  are always `none`. In PR 2 `.kit/floor.json` changes only in `paths` commits, and in one test title that names two renamed lint rules.
 - **The entries come from the merge-base with `origin/main`**, so an entry added in the same branch excuses nothing. PR 1
   has no `paths` commit; PR 2 starts from a `main` that has PR 1, and changes in the map only `state`.
 - **Old code names in specs** are `identifier` entries with scope `docs/template/specs/`, or one file when an old name
@@ -349,7 +351,7 @@ The closed list; each is a reader outside the commit (D2).
 |---|---|
 | AC coverage, `ac-toets`, spec headings, suppressions, glossary, `check:language` | Follow `git diff -M`. The 7 files git does not pair (5 stubs, 2 small fixtures) have no criterion or suppression. Nothing red |
 | `ac-tekst` | Red for 2 `CHANGED` comments that name a moved test or script: they get the existing words "AC text holds" |
-| `check:floor` | 62 moved entries count as dropped: one `Floor-drop:` line each in the PR body. The proof shows that `.kit/floor.json` changed only in its paths |
+| `check:floor` | 62 moved entries count as dropped: one `Floor-drop:` line each in the PR body. The proof shows that `.kit/floor.json` changed only in its paths, and in one title that names two renamed lint rules |
 | `check:budget` | One `Factory-growth:` line in the PR body |
 | route, docs lane, `early-tests`, `gate:push`, signals | See a move as a delete and an add: ultra, every gate, every moved test runs (from their code, not run) |
 | reading budget, document references, old R-ids, changelog, migrations | Nothing |
@@ -371,10 +373,10 @@ The closed list; each is a reader outside the commit (D2).
    agents and rules; keys, values, fields and buckets per row of rule 4; workflows and labels (all `none`); generated
    files with their own command (`codeowners.mjs --write`, `starter-overlays.mjs --write`, the lint suppressions, the
    parser list); docs and the changelog fragment.
-4. **Owner, in the checkout of PR 2, when all stubs load `loader.mjs`:** `git rm .claude/hooks/laden.mjs`, then commit
-   and push. An agent cannot delete there; it gives the full commands, with a message that ends in `Invariance: none`. The
-   same commit takes `.claude/hooks/effect.mjs` out, a stub without a hook that no setting names (OV-5); its branch in the
-   loader goes too.
+4. `.claude/hooks/laden.mjs` and `.claude/hooks/effect.mjs`, a stub without a hook that no setting names (OV-5), stay in
+   PR 2: an agent cannot delete there, and the owner deletes the five old stubs in phase 9 anyway, so it is one step then
+   (changed after the code review of PR 2). The new loader has no branch for `effect`. That deletion also needs an old
+   loader as a fixture in `test/hooks/hook-doors.test.ts` or its end, and a new keyword list.
 5. **Owner, just before landing PR 2:** in the template repository on GitHub, Issues, Labels, rename `leerpunt` to
    `lesson`, `leerpunt-onvolledig` to `lesson-incomplete`, `leerpunt-zonder-bewijs` to `lesson-without-evidence`. No app has
    these labels. Renaming keeps them on every issue; `main` reads both since PR 1. Not earlier: the lesson script on `main`
@@ -423,21 +425,21 @@ PR 1:
 
 PR 2 (each criterion on the loader is tested through the old and the new stub name):
 
-- **english-conversion-names/AC-14** — Given an anchor without the new hook names, then the role gate is refused with the existing line on a new session, without a network call or an old entry; and the status line prints nothing on stdout and exits 0, also without a network call. Test: `test/hooks/loader-names.test.ts` (new)
-- **english-conversion-names/AC-15** — Given that same anchor and a remote whose `main` has PR 1, then a workflow hook first fetches the new anchor and then runs; without a network it is refused. Test: `test/hooks/loader-names.test.ts` (new)
-- **english-conversion-names/AC-22** — Given that the script of the role gate, or of the workflow on `post-edit`, `stop` or `subagent-stop`, ends with another code than 0 or 2, then the loader exits 2. Test: `test/hooks/loader-names.test.ts` (new)
-- **english-conversion-names/AC-23** — Given a planted `.git/commondir`, then the role gate and the workflow gates are refused, the notification, session start and toolchain repair report it, and metrics and status line stay silent. Test: `test/hooks/loader-names.test.ts` (new)
-- **english-conversion-names/AC-24** — Given `toolchain-repair` or `toolchain-herstel` and an anchor that has the hook, then the loader fetches a new anchor in the cloud only, and turns every failure into one line with exit 0. Test: `test/hooks/loader-names.test.ts` (new)
-- **english-conversion-names/AC-25** — Given `session-start`, then the loader fetches the anchor and cleans old versions from its cache. Test: `test/hooks/loader-names.test.ts` (new)
-- **english-conversion-names/AC-26** — Every hook command in `.claude/settings.json` names an existing stub, and an old stub name starts the same hook as the new one. Test: `test/hooks/loader-names.test.ts` (new)
-- **english-conversion-names/AC-16** — No tracked file has the old path of a `file` entry (whole, or as an import or link that resolves to it), `pnpm` with an old script name, or an old environment name, except the files of D3, the doubles of rule 5, `docs/glossary.md`, the map, `.kit/parser-keywords.json`, `rails/hooks/lib/bilingual.mjs` and the specs of the conversion. Test: `test/rails/no-old-names.test.ts` (new)
-- **english-conversion-names/AC-17** — `new-resource.mjs` names `--roles` and no Dutch flag in its usage and messages, and still accepts `--rollen`. Test: `test/scripts/new-resource-roles-text.test.ts` (new)
-- **english-conversion-names/AC-18** — The outputs of rule 4 (`tokens.mjs`, `styles.json`, `new-app`, `check-toolchain`) have only the new fields and values. Test: `test/scripts/output-field-names.test.ts` (new)
-- **english-conversion-names/AC-19** — Each bucket `read`, `write` and `expensive` has the limit and window that its Dutch name had. Test: `src/core/shared/rate-limit-names.test.ts` (new)
-- **english-conversion-names/AC-20** — Given an app on the release before, when it updates, then no old `kit` file and no old script of `package.json` stays beside its new one, and the notice names each of the eight old `seed` files that stay. Test: `test/scripts/kit-update-renames.test.ts` (new)
-- **english-conversion-names/AC-21** — The app guard gives `pnpm issue:lesson` the verdict that `pnpm issue:leerpunt` had in every form it knows; and the old name, or a `package.json` that has a script of either name beside `issue:lesson`, never passes without a question. Test: `test/starter/guard-lesson-names.test.ts` (new)
-- **english-conversion-names/AC-27** — Every required check of `starter/github/ruleset.json` is a job of the starter that runs an existing script or workflow; and given an app that requires `check:catalogus`, when it updates, then the text of the update PR names the old check to take out before landing and the new ruleset to write after. Test: `test/starter/required-check-names.test.ts` (new)
-- **english-conversion-names/AC-28** — For every `file` entry that ships in an app, the class of the new path in the starter manifest is the class the old path had before PR 2, frozen as a fixture. Test: `test/rails/renamed-path-classes.test.ts` (new)
+- **english-conversion-names/AC-14** — Given an anchor without the new hook names, then the role gate is refused with the existing line on a new session, without a network call or an old entry; and the status line prints nothing on stdout and exits 0, also without a network call. Test: `test/hooks/loader-names.test.ts`
+- **english-conversion-names/AC-15** — Given that same anchor and a remote whose `main` has PR 1, then a workflow hook first fetches the new anchor and then runs; without a network it is refused. Test: `test/hooks/loader-names.test.ts`
+- **english-conversion-names/AC-22** — Given that the script of the role gate, or of the workflow on `post-edit`, `stop` or `subagent-stop`, ends with another code than 0 or 2, then the loader exits 2. Test: `test/hooks/loader-names.test.ts`
+- **english-conversion-names/AC-23** — Given a planted `.git/commondir`, then the role gate and the workflow gates are refused, the notification, session start and toolchain repair report it, and metrics and status line stay silent. Test: `test/hooks/loader-names.test.ts`
+- **english-conversion-names/AC-24** — Given `toolchain-repair` or `toolchain-herstel` and an anchor that has the hook, then the loader fetches a new anchor in the cloud only, and turns every failure into one line with exit 0. Test: `test/hooks/loader-names.test.ts`
+- **english-conversion-names/AC-25** — Given `session-start`, then the loader fetches the anchor and cleans old versions from its cache. Test: `test/hooks/loader-names.test.ts`
+- **english-conversion-names/AC-26** — Every hook command in `.claude/settings.json` names an existing stub, and an old stub name starts the same hook as the new one. Test: `test/hooks/loader-names.test.ts`
+- **english-conversion-names/AC-16** — No tracked file has the old path of a `file` entry (whole, or as an import or link that resolves to it), `pnpm` with an old script name, or an old environment name, except the files of D3, the doubles of rule 5, `docs/glossary.md`, the map, `.kit/parser-keywords.json`, `rails/hooks/lib/bilingual.mjs` and the specs of the conversion. Test: `test/rails/no-old-names.test.ts`
+- **english-conversion-names/AC-17** — `new-resource.mjs` names `--roles` and no Dutch flag in its usage and messages, and still accepts `--rollen`. Test: `test/scripts/new-resource-roles-text.test.ts`
+- **english-conversion-names/AC-18** — The outputs of rule 4 (`tokens.mjs`, `styles.json`, `new-app`, `check-toolchain`) have only the new fields and values. Test: `test/scripts/output-field-names.test.ts`
+- **english-conversion-names/AC-19** — Each bucket `read`, `write` and `expensive` has the limit and window that its Dutch name had. Test: `src/core/shared/rate-limit-names.test.ts`
+- **english-conversion-names/AC-20** — Given an app on the release before, when it updates, then no old `kit` file and no old script of `package.json` stays beside its new one, and the notice names each of the eight old `seed` files that stay. Test: `test/scripts/kit-update-renames.test.ts`
+- **english-conversion-names/AC-21** — The app guard gives `pnpm issue:lesson` the verdict that `pnpm issue:leerpunt` had in every form it knows; and the old name, or a `package.json` that has a script of either name beside `issue:lesson`, never passes without a question. Test: `test/starter/guard-lesson-names.test.ts`
+- **english-conversion-names/AC-27** — Every required check of `starter/github/ruleset.json` is a job of the starter that runs an existing script or workflow; and given an app that requires `check:catalogus`, when it updates, then the text of the update PR names the old check to take out before landing and the new ruleset to write after. Test: `test/starter/required-check-names.test.ts`
+- **english-conversion-names/AC-28** — For every `file` entry that ships in an app, the class of the new path in the starter manifest is the class the old path had before PR 2, frozen as a fixture. Test: `test/rails/renamed-path-classes.test.ts`
 
 ## Edge cases
 

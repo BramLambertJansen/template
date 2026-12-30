@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { expectAbsent } from '../support/absence';
 
-// PR #1264, finding 6: the reviewer stays read-only (R-WORK-11). The main session runs `reviewpakket.mjs`
+// PR #1264, finding 6: the reviewer stays read-only (R-WORK-11). The main session runs `review-package.mjs`
 // and passes the path; the reviewer only reads the package file under `.reviewpakket/`.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
@@ -25,9 +25,9 @@ function verdict(command: string, agent: string) {
   return 'allow';
 }
 
-const COMMANDS = ['node scripts/kit/reviewpakket.mjs', 'node scripts/kit/reviewpakket.mjs --sinds 1234567'];
+const COMMANDS = ['node scripts/kit/review-package.mjs', 'node scripts/kit/review-package.mjs --sinds 1234567'];
 
-describe('role gate: reviewpakket.mjs is for the main session, not the reviewer', () => {
+describe('role gate: review-package.mjs is for the main session, not the reviewer', () => {
   test.each(COMMANDS)('reviewer: %s → deny', (command) => {
     expect(verdict(command, 'reviewer')).toBe('deny');
   });
@@ -46,15 +46,15 @@ describe('reviewer.md step 1: read the package, do not make it', () => {
     expect(step1).toMatch(/\.reviewpakket\//);
   });
 
-  test('step 1 does not prescribe running node scripts/kit/reviewpakket.mjs', () => {
-    expectAbsent(step1, /node\s+(?:\.\/)?scripts\/kit\/reviewpakket\.mjs/, {
+  test('step 1 does not prescribe running node scripts/kit/review-package.mjs', () => {
+    expectAbsent(step1, /node\s+(?:\.\/)?scripts\/kit\/review-package\.mjs/, {
       recognizes: [
-        'node scripts/kit/reviewpakket.mjs',
-        'node scripts/kit/reviewpakket.mjs --sinds <sha>',
-        'node ./scripts/kit/reviewpakket.mjs',
+        'node scripts/kit/review-package.mjs',
+        'node scripts/kit/review-package.mjs --sinds <sha>',
+        'node ./scripts/kit/review-package.mjs',
       ],
       allows: [
-        'the main session runs `reviewpakket.mjs`',
+        'the main session runs `review-package.mjs`',
         'the package file `.reviewpakket/<branch>-<sha>.md`',
         'the review package (reviewpakket)',
       ],
@@ -62,7 +62,7 @@ describe('reviewer.md step 1: read the package, do not make it', () => {
   });
 
   test('step 1 keeps the facts command and the diff fallback', () => {
-    expect(step1).toMatch(/node scripts\/kit\/feiten\.mjs gates specs fase/);
+    expect(step1).toMatch(/node scripts\/kit\/facts\.mjs gates specs phase/);
     expect(step1).toMatch(/git diff origin\/main\.\.\.HEAD/);
   });
 });

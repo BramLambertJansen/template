@@ -50,10 +50,10 @@ A list and not a search: the list has no delay after a new issue. A text from Gi
 
 ## Copy the shape of
 
-n/a for `docs/gouden-pad.md` — no app code. Shapes in this repository:
+n/a for `docs/golden-path.md` — no app code. Shapes in this repository:
 
 - `scripts/kit/check-kit.mjs` — a script that lives in `scripts/kit/`, ships through `files` in `.kit/starter.json` and imports only `node:` and the module of the birth card
-- `scripts/kit/issue-leerpunt.mjs` — the subcommands, the target check before a write, one line of output
+- `scripts/kit/issue-lesson.mjs` — the subcommands, the target check before a write, one line of output
 - `scripts/kit/github-rest.mjs` — the call, the way a file is read once, a `PATH` without the programs of packages
 - `scripts/kit/signal-search.mjs` — the form of a signal name and line
 
@@ -68,16 +68,16 @@ Reuses the helpers of the birth card and the shapes above; no component, because
 | `scripts/kit/lesson-lint.mjs` (new) | pure functions: the six leak rules and the check of the lesson form. No file, git or network |
 | `scripts/kit/app-lesson.mjs` (new) | the command: answer, card, files, linter, GitHub |
 
-Both ship as class `kit`. `starter/package.json` gets `"issue:leerpunt": "node scripts/kit/app-lesson.mjs"`; that of the template keeps its own script. From `kit-card.mjs` come `CARD`, `CLASSES_FILE`, `gitBytes()` and `objectIn()`.
+Both ship as class `kit`. `starter/package.json` gets `"issue:lesson": "node scripts/kit/app-lesson.mjs"`; that of the template keeps its own script. From `kit-card.mjs` come `CARD`, `CLASSES_FILE`, `gitBytes()` and `objectIn()`.
 
-The code of the template's `issue:leerpunt` is not shared: it leans on the trusted base, the role gate and `.claude/gates.json`, which an app does not have, and its file rules serve more places. About sixty lines come back in a smaller form, and the kit's
+The code of the template's `issue:lesson` is not shared: it leans on the trusted base, the role gate and `.claude/gates.json`, which an app does not have, and its file rules serve more places. About sixty lines come back in a smaller form, and the kit's
 protected files stay as they are. The one thing that must stay equal, the lesson form, is held by AC-13.
 
 ### The command
 
-- `pnpm issue:leerpunt create .pr-text/<title> .pr-text/<body> --opens-app=no`
-- `pnpm issue:leerpunt comment <nr> .pr-text/<body> --opens-app=no`
-- `pnpm issue:leerpunt update <nr> .pr-text/<title> .pr-text/<body> --opens-app=no`
+- `pnpm issue:lesson create .pr-text/<title> .pr-text/<body> --opens-app=no`
+- `pnpm issue:lesson comment <nr> .pr-text/<body> --opens-app=no`
+- `pnpm issue:lesson update <nr> .pr-text/<title> .pr-text/<body> --opens-app=no`
 
 `--opens-app` answers one question: **does this open a running app or its data, this app or another one made from the kit?** It is `yes` or `no`, always the last word, and in doubt `yes`.
 `yes` ends the command: the weakness goes to the owner and nowhere else.
@@ -126,7 +126,7 @@ between two parts may stand nothing, or at most ten characters that are no lette
 
 ### The form of the lesson
 
-The headings, kinds and places are fixed text in `lesson-lint.mjs`, in English, equal in meaning to `.github/ISSUE_TEMPLATE/leerpunt.yml` of the kit, whose workflow checks each lesson. The app does not get that file: it would become an issue form of the app. An app on an older release has the form of that release.
+The headings, kinds and places are fixed text in `lesson-lint.mjs`, in English, equal in meaning to `.github/ISSUE_TEMPLATE/lesson.yml` of the kit, whose workflow checks each lesson. The app does not get that file: it would become an issue form of the app. An app on an older release has the form of that release.
 
 `create` and `update` want:
 
@@ -152,14 +152,14 @@ The headings, kinds and places are fixed text in `lesson-lint.mjs`, in English, 
 
 - the main session asks (no `agent_type`);
 - the whole Bash text is one of the three forms, with single spaces, the literal file names above, `--opens-app=yes` or `--opens-app=no` last, and nothing before, behind or around it;
-- `scripts/kit/app-lesson.mjs`, `lesson-lint.mjs` and `kit-card.mjs` in the worktree are those of `origin/main`, and the only script in `package.json` whose name holds `issue:leerpunt` is that of the kit. Otherwise it **asks**: the command runs outside the sandbox. The comparison is part of `Env`, like `migrations`.
+- `scripts/kit/app-lesson.mjs`, `lesson-lint.mjs` and `kit-card.mjs` in the worktree are those of `origin/main`, and the only script in `package.json` whose name holds `issue:lesson` is that of the kit. Otherwise it **asks**: the command runs outside the sandbox. The comparison is part of `Env`, like `migrations`.
   The same question comes when a file by which `pnpm` or `mise` starts other code differs from `origin/main` or is new, or when `node_modules/.bin` holds a `gh`, `git`, `node`, `sh` or `bash`: `pnpm-workspace.yaml`, `.npmrc`, `.pnpmfile.cjs`, `.pnpmfile.mjs`, `.pnp.cjs` and every path of `mise` in `MERGE_FILES` of `rails/hooks/lib/runner-authority.mjs`, which the kit uses for its own script.
 
 `--opens-app=yes` passes the guard, so that the script gives its answer. The guard **refuses** every other command that runs the script, in every role: `pnpm run`, `npm`, `yarn`, `pnpm exec`, an option before the name, another word, a variable or glob, an assignment, a pipe, redirect or second command,
 a pattern of `pnpm run` (`/…/`) that selects the script or cannot be read, and `node` or a shell with the path of `app-lesson.mjs` as its program or as a file it loads, also behind an option with a value of its own (`node -r <file>`). A command that only reads or checks the files (`git diff`, `grep`, `pnpm exec eslint`) is judged as before. Refusal, number 34 of the KEEP set:
 
 ```text
-guard: a lesson goes only from the main session, alone in one call, as exactly `pnpm issue:leerpunt create .pr-text/<title> .pr-text/<body> --opens-app=no`, `… comment <nr> .pr-text/<body> --opens-app=no` or `… update <nr> .pr-text/<title> .pr-text/<body> --opens-app=no`. The last word answers: does this open a running app or its data? Then it is yes, and only the owner hears it (#34)
+guard: a lesson goes only from the main session, alone in one call, as exactly `pnpm issue:lesson create .pr-text/<title> .pr-text/<body> --opens-app=no`, `… comment <nr> .pr-text/<body> --opens-app=no` or `… update <nr> .pr-text/<title> .pr-text/<body> --opens-app=no`. The last word answers: does this open a running app or its data? Then it is yes, and only the owner hears it (#34)
 ```
 
 An issue or comment in the kit goes only through this command, because only it reads the text first. The guard therefore refuses, with the text of number 34 and in every role, a write to an issue or a comment in the repository that the birth card names as `kit`: through `gh api`, also with
@@ -170,7 +170,7 @@ The birth card is that of the folder of the session and that of the repository i
 
 A pull request to the kit is no lesson and stays outside this. A read of the kit, and an issue or comment in another repository, are judged as before. Without a readable birth card nothing changes here.
 
-`starter/.claude/settings.json` gets `Bash(pnpm issue:leerpunt *)` in `allow` and `pnpm issue:leerpunt *` in `excludedCommands`: `gh` needs its login, as for `gh api *`. A refusal or question of the guard goes before `allow`.
+`starter/.claude/settings.json` gets `Bash(pnpm issue:lesson *)` in `allow` and `pnpm issue:lesson *` in `excludedCommands`: `gh` needs its login, as for `gh api *`. A refusal or question of the guard goes before `allow`.
 
 ### Output
 
@@ -201,7 +201,7 @@ One line of at most 512 bytes, without a text from GitHub or from the files. Eve
 Other texts of the app:
 
 - `starter/.claude/skills/deliver/cleanup.md`, a step before the report: the PR carries `## Lesson (to file)`: try the command once more; refused again: it stays, and the report names it.
-- `starter/.claude/repo.md`, "Core": "Something missing or wrong there: stop, tell the owner and file a lesson (`.claude/skills/deliver/lessons.md`); it changes in the kit." "Issues" gets one sentence: that is for issues of this app; a lesson for the kit goes only through `pnpm issue:leerpunt`.
+- `starter/.claude/repo.md`, "Core": "Something missing or wrong there: stop, tell the owner and file a lesson (`.claude/skills/deliver/lessons.md`); it changes in the kit." "Issues" gets one sentence: that is for issues of this app; a lesson for the kit goes only through `pnpm issue:lesson`.
 - `starter/docs/app-skills/_template.md`, "Rules": an addition that would help every app is proposed to the kit through the lesson step of `deliver`.
 
 Screens, states, focus and keyboard: n/a — command line.
@@ -227,7 +227,7 @@ The command (`test/scripts/app-lesson.test.ts`: a real git repository with a car
 
 The linter (`test/scripts/lesson-lint.test.ts`, with a card and class file made from `plan()` of the real assembly where the kit's paths matter):
 
-- **app-lessons/AC-13** (risk) — Given the headings, kinds and places in `lesson-lint.mjs`, then they equal the English labels and options in `.github/ISSUE_TEMPLATE/leerpunt.yml`, read from the file itself, in the same order and as required; and each body in the test that the app accepts gives no error in `toetsBody()`. Test: `test/scripts/lesson-lint.test.ts`
+- **app-lessons/AC-13** (risk) — Given the headings, kinds and places in `lesson-lint.mjs`, then they equal the English labels and options in `.github/ISSUE_TEMPLATE/lesson.yml`, read from the file itself, in the same order and as required; and each body in the test that the app accepts gives no error in `checkBody()`. Test: `test/scripts/lesson-lint.test.ts`
 - **app-lessons/AC-16** (risk) — Given per required heading a body without it, empty, twice and out of order, an unknown kind and place, `Remove or simplify` without one of the three lines, no signal line, two, one outside Source and one with a name that is too long or holds a `:` (`check:kit`, where the line names `+`), and a title without `Lesson: `, then the form line names each problem by its heading and not its value. Test: `test/scripts/lesson-lint.test.ts`
 - **app-lessons/AC-17** (risk) — Given each spelling of the rule `app name` for each of the four sources, with an accent, an invisible character between the letters, inside a longer word, over a line end (also in a quote or a list), with two spaces, with Markdown marks between or around its parts, with `\_` and with the dashes U+2010 to U+2014 between them, then refused, with the line where the name starts; a name of four letters inside another word passes. The name in the placeholder of an accepted path, or behind the repository in an accepted link, is refused too; a link to a commit, an issue or a file of the kit passes. Test: `test/scripts/lesson-lint.test.ts`
 - **app-lessons/AC-18** (risk) — Given the sources with their default value, the repository of the starter or the owner of the kit, then they are no app name; given no `origin`, an unreadable `package.json` or an `src/shared/app.ts` without a readable `APP_NAME`, then the name line, exit 1, without a call. A remote through a local proxy (`http://<host>:<port>/git/<owner>/<repo>`) gives the same name. Test: `test/scripts/app-lesson.test.ts`
@@ -244,10 +244,10 @@ The guard, the settings and the assembly:
 - **app-lessons/AC-26** (risk) — Given the three forms, each with `yes` and with `no`, from the main session with unchanged files, then the guard neither refuses nor asks. Test: `test/starter/guard-lesson.test.ts`
 - **app-lessons/AC-27** (risk) — Given the same from `developer`, `tester`, `reviewer`, `architect` and an unknown agent, then refused. Test: `test/starter/guard-lesson.test.ts`
 - **app-lessons/AC-28** (risk) — Given each way of "every other command that runs the script" above, a form without the answer, a closing form and a file outside `.pr-text/`, then refused with the text of number 34; `git diff -- scripts/kit/app-lesson.mjs`, `grep issue:leerpunt package.json` and `pnpm exec eslint scripts/kit/app-lesson.mjs`, and a commit or PR title that mentions the command, get the verdict they had before. Test: `test/starter/guard-lesson.test.ts`
-- **app-lessons/AC-29** (risk) — Given one of the three files changed or missing against `origin/main`, no `origin/main`, another command behind `issue:leerpunt` in `package.json`, a script `preissue:leerpunt` or `postissue:leerpunt`, each file of the list for `pnpm` and `mise` changed or new, or each of the five programs in `node_modules/.bin`, then the guard asks; what `MERGE_FILES` has beyond the list of the guard is a list written out in the test; the entry point is run once on a real git repository. Test: `test/starter/guard-lesson.test.ts`
+- **app-lessons/AC-29** (risk) — Given one of the three files changed or missing against `origin/main`, no `origin/main`, another command behind `issue:lesson` in `package.json`, a script `preissue:leerpunt` or `postissue:leerpunt`, each file of the list for `pnpm` and `mise` changed or new, or each of the five programs in `node_modules/.bin`, then the guard asks; what `MERGE_FILES` has beyond the list of the guard is a list written out in the test; the entry point is run once on a real git repository. Test: `test/starter/guard-lesson.test.ts`
 - **app-lessons/AC-36** (risk) — Given a write to an issue or a comment in the kit of the birth card, one case per way (`gh api` with a method, with a field and with `--input`; an address by number; `gh issue create`, `comment`, `edit`, `close`, `reopen` and `transfer` with `-R`, `--repo` and an address; `gh pr comment`, `gh pr close` and `gh pr reopen` with a comment; a comment on a commit; an address with `ssh://`, `git@` or a user; `GH_REPO` on the line and in the session; an MCP call that names the kit in another field, or whose repository cannot be read; no name or `{owner}/{repo}` in a folder with the kit as a remote, after a `cd` to it, from a session that stands in it, and in a folder without a readable remote; the MCP tools that create and update an issue and add a comment), also with the name in other case, then refused with the text of number 34; so is `gh issue transfer` with the kit as its last word; the same calls on the app's own repository by name, and both reads of `lessons.md` and a read of one issue of the kit, get the verdict they had before; without a card too. Test: `test/starter/guard-lesson.test.ts`
-- **app-lessons/AC-30** (risk) — Given `starter/.claude/settings.json`, then the script is named exactly twice, as `Bash(pnpm issue:leerpunt *)` in `allow` and `pnpm issue:leerpunt *` in `excludedCommands`. Test: `test/rails/issue-leerpunt-settings.test.ts`
-- **app-lessons/AC-31** — Given the assembled starter, then both files have class `kit`, import only `node:`, `kit-card.mjs` and, for the command, `lesson-lint.mjs`, and `pnpm issue:leerpunt` without words prints the question line there. Test: `test/scripts/app-lesson-starter.test.ts`
+- **app-lessons/AC-30** (risk) — Given `starter/.claude/settings.json`, then the script is named exactly twice, as `Bash(pnpm issue:lesson *)` in `allow` and `pnpm issue:lesson *` in `excludedCommands`. Test: `test/rails/issue-lesson-settings.test.ts`
+- **app-lessons/AC-31** — Given the assembled starter, then both files have class `kit`, import only `node:`, `kit-card.mjs` and, for the command, `lesson-lint.mjs`, and `pnpm issue:lesson` without words prints the question line there. Test: `test/scripts/app-lesson-starter.test.ts`
 
 The texts:
 
@@ -279,7 +279,7 @@ The texts:
 | The kit gave the lesson no label (GitHub drops it when the account may not write there) | `lesson #<n> has no label, so the kit does not see it: tell the owner to add leerpunt` | 2 |
 | Uncertain after a write | `GitHub <status> on <call>; it may have arrived. Look at the open lessons before you send it again.` | 2 |
 | Two sessions send the same signal at the same moment | two lessons; the kit closes one as a duplicate | — |
-| The command in the kit itself | the card line: the kit has no birth card. Its own `pnpm issue:leerpunt` is another script | 1 |
+| The command in the kit itself | the card line: the kit has no birth card. Its own `pnpm issue:lesson` is another script | 1 |
 | The release has another form than the kit has today | the lesson arrives; the workflow of the kit marks what is missing | 0 |
 
 ## Also affects
@@ -290,16 +290,16 @@ Not touched: `starter/scripts/kit/pr-merge.mjs`, `starter/github/CODEOWNERS`, `s
 **Specs that become untrue.**
 
 - `docs/template/specs/issue-leerpunt.md`, AC-1, the last clause: "`starter/.claude/settings.json` names the script of the app, with rules of its own (app-lessons/AC-30)" instead of "does not name the script, which the starter does not have".
-- `docs/template/specs/deliver.md`: the row `lessons.md` in the table of files (`:59`, app limit 150 → 620); the reason why the core names no `issue:leerpunt` (`:66`: the app has it now, with other words); the row `lessons.md` of "The files of the app" (`:190`); "a way for an app to file a lesson" under Out of scope (`:322`).
-- `docs/template/specs/check-kit-shared.md`, rule 4 of the scripts and AC-40: 16 tied scripts instead of 15. `issue:leerpunt` is tied because its command starts a file in `scripts/kit/`, so `check:kit` is red on another command or on a `pre` or `post` script around it. That is meant.
+- `docs/template/specs/deliver.md`: the row `lessons.md` in the table of files (`:59`, app limit 150 → 620); the reason why the core names no `issue:lesson` (`:66`: the app has it now, with other words); the row `lessons.md` of "The files of the app" (`:190`); "a way for an app to file a lesson" under Out of scope (`:322`).
+- `docs/template/specs/check-kit-shared.md`, rule 4 of the scripts and AC-40: 16 tied scripts instead of 15. `issue:lesson` is tied because its command starts a file in `scripts/kit/`, so `check:kit` is red on another command or on a `pre` or `post` script around it. That is meant.
 - `docs/template/specs/app-extensions.md`: the literal form of an extension gets the line of "Other texts of the app".
 - `docs/template/specs/app-knows-its-kit.md` and `check-kit.md`: unchanged.
 
-**Existing tests that change, with this spec as the reason.** `test/rails/issue-leerpunt-settings.test.ts` (its last test); the word limit in `test/rails/deliver-moved-rules.test.ts`; the literal form in `app-extensions/AC-12` (`test/rails/app-extensions.test.ts`), one line more; `starter-hollow-scripts/AC-5` (one row) and `check-kit-shared/AC-43` (`TIED`, one name) in `test/scripts/starter-started-scripts.test.ts`; the test of `check-kit-shared/AC-40`.
+**Existing tests that change, with this spec as the reason.** `test/rails/issue-lesson-settings.test.ts` (its last test); the word limit in `test/rails/deliver-moved-rules.test.ts`; the literal form in `app-extensions/AC-12` (`test/rails/app-extensions.test.ts`), one line more; `starter-hollow-scripts/AC-5` (one row) and `check-kit-shared/AC-43` (`TIED`, one name) in `test/scripts/starter-started-scripts.test.ts`; the test of `check-kit-shared/AC-40`.
 `deliver/AC-13` and `deliver/AC-14` stay: they read the new texts, so those write `.pr-text/<name>` with a placeholder and call `.kit/owned.json` "the birth card", because `plan()` has no class for it.
 
 **Texts of the kit.** `docs/plans/backlog/app-updates.md:30` (writing a lesson from an app: built, not tried) and §11 (a cloud session asks the owner first); `docs/plans/backlog/starter-design.md`, row 34 (KEEP, refuse and ask) with its line under the totals; `docs/how-it-works.md:97`, the row **Lesson** (an app files its own, through a linter); the boxes of
-`docs/plans/backlog/framework-refactor-tickets/61-app-lesson-route.md`; a fragment in `docs/template-changelog.d/`. `docs/operations/recepten.md:46` is about an app made on the old route and stays.
+`docs/plans/backlog/framework-refactor-tickets/61-app-lesson-route.md`; a fragment in `docs/template-changelog.d/`. `docs/operations/recipes.md:46` is about an app made on the old route and stays.
 
 **Checks touched:** `check:docs`, `check:budget`, `check:language`, `check:floor`, the starter tests, the secrets check (no token or 64-character hash in a fixture). Not touched: `check:migrations`, `check:secdef`, `test:db`, `test/security/app/resources.ts`, permissions.
 

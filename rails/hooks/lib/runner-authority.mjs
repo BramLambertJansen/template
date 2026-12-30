@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { checkAnchor } from './anchor-check.mjs';
 import { gitText, safeRepositoryPath, trustedBase } from './authority-context.mjs';
-import { dutchGates, maintenanceOf } from './padtabel.mjs';
+import { dutchGates, maintenanceOf } from './path-table.mjs';
 
 export const HOST_FILES = ['scripts', 'package.json', 'pnpm-workspace.yaml', '.npmrc', '.pnpmfile.cjs', 'mise.toml',
   'compose.yaml', 'compose.*.yaml', 'compose.override.yaml', 'db/test.env', 'db/docker',
@@ -74,7 +74,7 @@ function mergeMode(text) {
 }
 
 /**
- * Is origin the repository that the anchor names (`onderhoud.repository`, only in the template)? An app has no such key;
+ * Is origin the repository that the anchor names (`maintenance.repository`, only in the template)? An app has no such key;
  * there the remote decides. An unreadable file counts as no.
  * @param {import('./task-authority.mjs').Authority} authority
  */

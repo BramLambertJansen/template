@@ -4,7 +4,7 @@ import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
-import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
+import { pathLevel } from '../../rails/hooks/lib/path-table.mjs';
 import { isPlain } from '../../scripts/kit/kit-plan.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';

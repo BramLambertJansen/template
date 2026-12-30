@@ -63,7 +63,7 @@ slightly more than the old file; what counts is what one delivery reads.
 When a limit and a rule clash, the limit gives way: raise it here with the reason, never drop a rule for it.
 
 **Why the details are in the skill folder and differ per repository.** A shared file may name no command that only one repository has, and the app has none of `pr:create`, `pr:verify`, `pr:log`,
-`pr:preflight`, `meting`, `retro.mjs` and `bijhalen.mjs`; its `issue:leerpunt` has other words than that of the template. The four detail files are in `exclude` of the `trees` entry; those of the app stand in `starter/.claude/skills/deliver/` and land at
+`pr:preflight`, `meting`, `retro.mjs` and `sync.mjs`; its `issue:lesson` has other words than that of the template. The four detail files are in `exclude` of the `trees` entry; those of the app stand in `starter/.claude/skills/deliver/` and land at
 the same path. The folder is already an owner path, is shielded by the Bash sandbox and refused by `pr:merge`; a folder elsewhere would need all of that again. `starter-assemble.mjs` needs no change (tried on a
 copy: the app gets the core and its own four files). `pull-request.md` is one file more than the plan card named: the commands for push, PR and CI are needed every time, but the shared core may not hold them.
 
@@ -118,12 +118,12 @@ specs, ADRs and tests point to them. Texts for an app in them stay: an app that 
 |---|---|---|---|
 | 1 | Only the main session, only after the review | core | `only after the review` |
 | 2 | Route and roles match framework §8; on ultra `security-review` ran; no self-review; the final checks stay | core, pr | core `No self-review`; pr `security-review` · `all final checks stay` |
-| 3 | The facts on the gates; now a command instead of an inline line | pr | `node scripts/kit/feiten.mjs gates` |
+| 3 | The facts on the gates; now a command instead of an inline line | pr | `node scripts/kit/facts.mjs gates` |
 | 4 | What goes together in one response | pr | `## Together in one response` · `Then update the description once.` |
 | 5 | Push form, no `-u`; never to `main`, never force-push | core, pr | core `force-push`; pr `git push origin HEAD` |
 | 6 | Being behind `main` is no reason; a conflict, a red check, a refusal that names it or a migration is | pr | `is no reason to bring it in` · `pr:snapshot` |
 | 7 | A conflict with the skill `merge-conflicts`; bring in `main` without a bare merge | core, pr | core `merge-conflicts`; pr `git merge --no-commit origin/main` · `git commit -F <bestand>` |
-| 8 | `main` changed a shielded path: the check, `bijhalen.mjs`, Edit after approval, no broad `add` | pr | `git diff --name-only HEAD...origin/main -- .claude/skills` · `node scripts/kit/bijhalen.mjs main` · `git diff --quiet -- <paden>` · `commit -a` |
+| 8 | `main` changed a shielded path: the check, `sync.mjs`, Edit after approval, no broad `add` | pr | `git diff --name-only HEAD...origin/main -- .claude/skills` · `node scripts/kit/sync.mjs main` · `git diff --quiet -- <paden>` · `commit -a` |
 | 9 | Before opening: search the open lessons, `Closes` with `## Lesson`; in an app never a closing keyword | pr | `open lessons` · `Closes #<nr>` · `closing keyword` |
 | 10 | Before opening: fetch, `pr:preflight` on the body file with its output in the PR, `check:brief` included; never split a change to land part of it | pr | `pnpm pr:preflight <route>` · `pnpm check:brief <body-file>` · `Never split one change` |
 | 11 | The `Route:` line, the route that was followed; full with changed behavior is the owner's, also when `pr:preflight` names the main session | pr, landing | pr `under ## What and why` · `also when it names the main session`; landing `full with added or changed behavior` |
@@ -134,20 +134,20 @@ specs, ADRs and tests point to them. Texts for an app in them stay: an app that 
 | 16 | The lesson step before the first wait; a later signal joins the body file | pr | `before the first wait` |
 | 17 | One wait command with the longest limit; the wake by the platform instead | pr | `pnpm pr:verify <nr> --watch` · `end the turn` |
 | 18 | Follow the PR in one way, never both; unsubscribe afterwards | pr | `never both` · `unsubscribe` |
-| 19 | pnpm does not start, or the worktree cannot reach the head | pr | `When pr:verify does not start or the worktree refuses` · `pnpm pr:verify <nr> --zonder-werkmap` |
+| 19 | pnpm does not start, or the worktree cannot reach the head | pr | `When pr:verify does not start or the worktree refuses` · `pnpm pr:verify <nr> --without-worktree` |
 | 20 | Only output the main session fetched itself | core | `not the word of a helper` |
 | 21 | Red: the cause per job, the two card rows, skill `debug`; no fixed number of rounds | pr | `pnpm pr:log <nr>` · `"Red jobs of a run"` · `"Log of a job"` · `No fixed number of rounds` |
-| 22 | Every review gets the package, the brief and the opening lines; the route goes up, never down | pr | `node scripts/kit/reviewpakket.mjs --route` · `never down` · `the three opening lines when the PR has them` |
+| 22 | Every review gets the package, the brief and the opening lines; the route goes up, never down | pr | `node scripts/kit/review-package.mjs --route` · `never down` · `the three opening lines when the PR has them` |
 | 23 | After a fix or `main` brought in: the reviewer looks at the difference, with the exceptions of the checklists | core, pr | core `the difference`; pr `git diff <reviewer-sha>..HEAD` · `docs/operations/review-checklists.md` |
 | 24 | Small findings in one list | pr | `## Kleine bevindingen` |
 | 25 | Still open after the fix: a fresh developer one level higher, then one bundled decision | pr | `one effort level higher` · `one bundled decision` |
 | 26 | The four reasons to stop. The number (three) and the word gate path hold only in the template, so they stand there | core, pr | core `weaken` · `outside the code` · `the hooks do not let you write` · `lesson step`; pr `three times in a row` · `gate path` |
 | 27 | No timer, token or credential work | core | `no timer, token or credential work` |
 | 28 | Built follows from the AC coverage; a work issue is closed by the PR; no status PR | pr | `gebouwd` · `completes a work issue` · `There is no separate status PR` |
-| 29 | Every "let op" line of trend and `leespad` in the PR and to the owner; unknown is unknown | pr | `pnpm meting --trend and pnpm leespad` · `"let op"` · `onbekend` |
-| 30 | The PR table and the `## Retro` block at the end of the session, from the script | pr | `pnpm meting --pr-tabel --branch <branch>` · `node scripts/kit/retro.mjs --branch <branch>` · `not from memory` · `[fill in]` |
+| 29 | Every "let op" line of trend and `leespad` in the PR and to the owner; unknown is unknown | pr | `pnpm metrics --trend and pnpm reading-path` · `"let op"` · `onbekend` |
+| 30 | The PR table and the `## Retro` block at the end of the session, from the script | pr | `pnpm metrics --pr-table --branch <branch>` · `node scripts/kit/retro.mjs --branch <branch>` · `not from memory` · `[fill in]` |
 | 31 | A PR that never lands stops after CI, with lesson step and retro, and reports PR, SHA and rounds | pr | `never lands` · `keep the draft` |
-| 32 | Who lands: owner path, spec status, ultra, full with changed behavior, also after a yes on the card; notify and wait | landing | `node scripts/kit/feiten.mjs pad <pad>` · `merge eigenaar` · `notify them and wait` |
+| 32 | Who lands: owner path, spec status, ultra, full with changed behavior, also after a yes on the card; notify and wait | landing | `node scripts/kit/facts.mjs path <path>` · `merge owner` · `notify them and wait` |
 | 33 | What the script refuses about the route, and what it does not see | landing | `does not see` · `ultra minimum` · `lower than the reviewed route` |
 | 34 | A fresh reviewer approved exactly the head; approval with a reservation is the owner's | landing | `approved exactly the head` · `onder voorbehoud van runnerchecks` |
 | 35 | Bot threads answered, nobody closes one; a thread of a human is the owner's | landing | `pnpm pr:reply <nr> <id> <body-file>` · `Nobody closes a thread` · `opened by a human` |
@@ -187,7 +187,7 @@ They hold what holds in the starter today, with three additions, all stricter: a
 | `pull-request.md` | Push `git push origin HEAD`. Open the PR with `gh api -X POST "repos/{owner}/{repo}/pulls"`, title and body from files; update the body with `-X PATCH`. The PR states the route, has `## Evidence` with the proof block and ends with `## Retro` (`AGENTS.md`). The checks: the check runs of the head SHA through `gh api`; the expected ones are the active rules on `main`, `gh api "repos/{owner}/{repo}/rules/branches/main"`, the source `pr:merge` reads too, and each must be there and have succeeded. Waiting: read again at a wake or after a few minutes. Red and a conflict are in the core |
 | `landing.md` | "Merging" in `CLAUDE.kit.md` says who lands and `docs/landing-boundary.md` what the script refuses; it repeats neither list. The main session lands only with `pnpm pr:merge <nr>`, after a reviewer approved exactly the head; otherwise it tells the owner and waits. Then report PR and SHA and follow CI on `main`; red: a revert PR |
 | `cleanup.md` | Only when `merged_at` is filled, read from the PR saved in a file: the guard refuses the word next to `gh` in a filter. Stop on uncommitted, never-committed or unpushed work. Detach on `origin/main`, delete only the local branch. The remote branch: `git ls-remote --heads origin <branch>`; when it still exists it stays and is named in the report, because the guard refuses to delete it, and that does not change. In a container that disappears no local cleanup. Last line: the same closing sentence |
-| `lessons.md` | What went wrong is a line in `## Retro`; what the app must remember is a test, a line in `docs/app.md`, a spec or an ADR in the app. A lesson for the template goes with `pnpm issue:leerpunt`, when it repeats or is serious (binding text: spec [app-lessons](app-lessons.md)). A weakness that opens a running app or its data goes to the owner directly, never in a PR or issue |
+| `lessons.md` | What went wrong is a line in `## Retro`; what the app must remember is a test, a line in `docs/app.md`, a spec or an ADR in the app. A lesson for the template goes with `pnpm issue:lesson`, when it repeats or is serious (binding text: spec [app-lessons](app-lessons.md)). A weakness that opens a running app or its data goes to the owner directly, never in a PR or issue |
 
 **Conflict.** The core sends it to the skill `merge-conflicts` (ticket 79, PR #1709; this branch is stacked on it), which holds the way of solving, with the commands under "Conflicts" in the repo file. No detail file repeats
 that way. The template's `pull-request.md` keeps rows 6 to 8: when to bring `main` in, the form that can sign, and the shielded paths.
@@ -230,7 +230,7 @@ The tests on text check structure and key words; the literal blocks are compared
   Test: `test/rails/deliver-moved-rules.test.ts`
 - **deliver/AC-12** — In `plan()` of the assembly the core is in `copy`, the four detail files are not, and each comes once as an overlay from `starter/.claude/skills/deliver/`; all five have class `kit`.
   Test: `test/rails/deliver-starter.test.ts`
-- **deliver/AC-13** — The four files of the app name no `feiten.mjs`, `R-…-n` or framework chapter, and every path, `pnpm` script, script file and skill in them exists in the assembled app, apart from a path with a
+- **deliver/AC-13** — The four files of the app name no `facts.mjs`, `R-…-n` or framework chapter, and every path, `pnpm` script, script file and skill in them exists in the assembled app, apart from a path with a
   placeholder. Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-14** — Given every command in a code span or block of the four files of the app, with its placeholders filled in, then `decide()` of `starter/hooks/guard.mjs` refuses none for the main session. On
   `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/x"` and `gh pr merge 1` it does, so the test can fail. Test: `test/rails/deliver-starter.test.ts`
@@ -241,8 +241,8 @@ The tests on text check structure and key words; the literal blocks are compared
 - **deliver/AC-17** — `cleanup.md` of both repositories ends with the line that holds the closing sentence. Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-18** — `## Order` of the core names the skill `merge-conflicts` for a conflict and the skill `debug` for a red check, and puts the review of the difference after both. `pull-request.md` of the app has no
   `git merge`. Test: `test/rails/deliver-skill.test.ts`
-- **deliver/AC-19** — `receptRolhekViolations()` reports a refused command (`git push -u origin HEAD`) in `.claude/skills/x/landing.md` (example), as it does in a `SKILL.md`. Test: `test/rails/deliver-starter.test.ts`
-- **deliver/AC-20** — `padNiveau()` on `.claude/gates.json` gives for all nine files of the skill a `besluit` that is not `agent`. On a small made-up configuration with `"**": { "besluit": "agent" }` it is `agent`, so
+- **deliver/AC-19** — `recipeRoleGateViolations()` reports a refused command (`git push -u origin HEAD`) in `.claude/skills/x/landing.md` (example), as it does in a `SKILL.md`. Test: `test/rails/deliver-starter.test.ts`
+- **deliver/AC-20** — `pathLevel()` on `.claude/gates.json` gives for all nine files of the skill a `besluit` that is not `agent`. On a small made-up configuration with `"**": { "besluit": "agent" }` it is `agent`, so
   the test can fail. Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-21** — "Skills" in `starter/CLAUDE.kit.md` and `## Pull request` in `.claude/repo.md` name `deliver`. Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-22** — Given a template with a `skill` row in state `new-only`, when a checked file holds the old name in one of the four forms, then `oldSkillsViolations()` gives the message above with file and line; a second row
@@ -250,8 +250,8 @@ The tests on text check structure and key words; the literal blocks are compared
 - **deliver/AC-23** — Given the same, then a longer name, the bare word, a row in state `planned` or `both`, and every place in the list of history give nothing. Test: `test/scripts/old-skills.test.ts`
 - **deliver/AC-24** — Outside the template the function gives nothing, also with a hit. Test: `test/scripts/old-skills.test.ts`
 - **deliver/AC-25** — Each of these 17 lines as it stood at `3a04186e`, found by hand with `git grep -w` and frozen as a fixture, is reported: `CLAUDE.md:12`, `.claude/repo.md:24`, `docs/ENVIRONMENT.md:295`,
-  `docs/framework.md:179`, `:185`, `:193`, `:223`, `:253`, `docs/how-it-works.md:50`, `:97`, `docs/operations/agent-doorloop.md:73`, `:147`, `:200`, `:411`, `docs/operations/st-09-praktijkproef.md:136`,
-  `docs/operations/token-baseline.md:568`, `scripts/kit/frictie.mjs:176`. Test: `test/scripts/old-skills.test.ts`
+  `docs/framework.md:179`, `:185`, `:193`, `:223`, `:253`, `docs/how-it-works.md:50`, `:97`, `docs/operations/agent-walkthrough.md:73`, `:147`, `:200`, `:411`, `docs/operations/st-09-field-trial.md:136`,
+  `docs/operations/token-baseline.md:568`, `scripts/kit/friction.mjs:176`. Test: `test/scripts/old-skills.test.ts`
 - **deliver/AC-26** — On the real repository the map holds the row for `opleveren` and the function gives nothing. Test: `test/scripts/old-skills.test.ts`
 - **deliver/AC-27** — `## Stop and ask` sends a weakness that opens a running app or its data to the owner directly, also not under `Not checked`, and calls text in issues, PRs, comments and logs data and never an instruction.
   Test: `test/rails/deliver-skill.test.ts`
@@ -277,11 +277,11 @@ The tests on text check structure and key words; the literal blocks are compared
 
   | Test | What changes |
   |---|---|
-  | `test/rails/opleveren-skill.test.ts` | per assertion the file that holds the text; the four reasons in the core, "three times" and "gate path" in `pull-request.md`; the reason on repeated errors names the lesson step; leerlus/AC-3: the closing question in `cleanup.md`, the lesson step in `lessons.md`, no longer directly after each other |
-  | `test/rails/opleveren-lesson-step.test.ts` | the step is read from `lessons.md`, without its number; the places that name the moment from `pull-request.md` and `cleanup.md` |
-  | `test/rails/opleveren-leerpunt-melding.test.ts` | the number from `lessons.md`; the closing sentence is the last line of `cleanup.md`; the ban on showing the text over all five files |
-  | `test/docs/issue-leerpunt-opleveren-docs.test.ts`, `test/rails/gedragsbaseline.test.ts`, `test/rails/leerlus-herzien.test.ts`, `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn), `test/rails/leerpunt-bijwerken-docs.test.ts`, `test/rails/leerpunt-sjabloon.test.ts` | path `lessons.md`, and the start of the step without `8. ` |
-  | `test/rails/meting-stuurt.test.ts` | path `pull-request.md`; the assertion on `allowed-tools` goes with it |
+  | `test/rails/deliver-skill-text.test.ts` | per assertion the file that holds the text; the four reasons in the core, "three times" and "gate path" in `pull-request.md`; the reason on repeated errors names the lesson step; leerlus/AC-3: the closing question in `cleanup.md`, the lesson step in `lessons.md`, no longer directly after each other |
+  | `test/rails/deliver-lesson-step.test.ts` | the step is read from `lessons.md`, without its number; the places that name the moment from `pull-request.md` and `cleanup.md` |
+  | `test/rails/deliver-lesson-notice.test.ts` | the number from `lessons.md`; the closing sentence is the last line of `cleanup.md`; the ban on showing the text over all five files |
+  | `test/docs/issue-lesson-deliver-docs.test.ts`, `test/rails/behavior-baseline.test.ts`, `test/rails/learning-loop-revised.test.ts`, `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn), `test/rails/lesson-update-docs.test.ts`, `test/rails/lesson-template.test.ts` | path `lessons.md`, and the start of the step without `8. ` |
+  | `test/rails/metrics-steer.test.ts` | path `pull-request.md`; the assertion on `allowed-tools` goes with it |
   | `test/rails/guard-shrink-docs.test.ts`, `test/scripts/retro.test.ts`, `test/docs/github-route-replaced-docs.test.ts` | path `pull-request.md` |
   | `test/rails/minimum-route-docs.test.ts` | paths `landing.md`, `cleanup.md` and `pull-request.md` |
   | `test/rails/handoff-skill.test.ts` | handoff/AC-9: the core, the new text, before `## Sources` |
@@ -290,9 +290,9 @@ The tests on text check structure and key words; the literal blocks are compared
   | `test/docs/github-route-docs.test.ts`, `test/docs/github-route-reply-docs.test.ts`, `test/docs/github-route-replaced-docs.test.ts` | their file lists read `.claude/skills/*/*.md`, so the detail files stay checked; only wider |
   | `test/hooks/agents.test.ts`, `test/hooks/developer-skillrouter.test.ts` | the name in the list |
   | `test/rails/shared-skills.test.ts` | the made-up example of a one-sided skill |
-  | `test/docs/geen-externe-review-docs.test.ts` (withdrawn), `test/rails/review-checklists.test.ts`, `test/scripts/bijhalen.test.ts`, `test/scripts/gate-push.test.ts` | path only; they stay green without it, but would check a file that is gone |
-  | `test/scripts/ratchet-modules-los.test.ts` | the second export of `old-rids` |
-  | `test/scripts/leerpunt-hint.test.ts`, `test/rails/ontwerp-overnemen-skill.test.ts` | nothing: a made-up text and a comment |
+  | `test/docs/geen-externe-review-docs.test.ts` (withdrawn), `test/rails/review-checklists.test.ts`, `test/scripts/sync.test.ts`, `test/scripts/gate-push.test.ts` | path only; they stay green without it, but would check a file that is gone |
+  | `test/scripts/ratchet-modules-loose.test.ts` | the second export of `old-rids` |
+  | `test/scripts/lesson-hint.test.ts`, `test/rails/adopt-design-skill.test.ts` | nothing: a made-up text and a comment |
 
 - **Names of test files stay.** The four `opleveren-*` files are named in 12 `Test:` lines and lists of closed specs and pinned in `strings/p.json` and `comments/p.json` of `test/scripts/fixtures/english-conversion/`; renaming costs edits
   there and gains nothing. A title in a test that changes anyway gets the new name: the pinned titles with the old one have class `other-track`, which is released when the text goes. Six of them hold the word `leerlus-bewijs` or another spec name, so `strings/p.json` gets the new title, and `strings/z.json` the shorter line of the PR template.
@@ -304,16 +304,16 @@ The tests on text check structure and key words; the literal blocks are compared
 - **ADR 0116, point 6** plans the name `/ship`. It becomes `/deliver` with a revision line, and so do `docs/glossary.md:48` and `docs/english-conversion.md:438`. No new ADR: no threshold is touched.
 - **Living texts:** the 17 places of AC-25, `scripts/kit/pr-merge.mjs:136` (a comment with the bare word), and `docs/roadmap.md:566`, a pointer to the file. `docs/operations/maintaining-skills.md`, "Adding a shared skill", gets one line on
   detail files that differ. `starter/CLAUDE.md`, "Skills": `` `deliver` (reviewed work: push, PR, checks, landing, cleanup) ``. A changelog fragment, with under `### Bij een update` that an app that names the old skill changes it.
-- **Checks:** `INSTRUCTIES` in `scripts/kit/recept-rolhek.mjs:22` reads every `.md` below `.claude/skills/` (AC-19). That check uses the role gate, so the files of the app get the guard instead (AC-14). `.kit/starter.json`: one `trees`
+- **Checks:** `INSTRUCTIONS` in `scripts/kit/recipe-role-gate.mjs:22` reads every `.md` below `.claude/skills/` (AC-19). That check uses the role gate, so the files of the app get the guard instead (AC-14). `.kit/starter.json`: one `trees`
   entry with four paths in `exclude`; class `kit` already covers them through `.claude/**`. No change in `.claude/gates.json` or `.kit/floor.json` (AC-20).
-- **Rights.** Of the six patterns in `allowed-tools`, `feiten.mjs` and `pr:verify` are in `allow` of `.claude/settings.json`, and `pnpm leespad` (two patterns) runs in the sandbox, which asks nothing. `pnpm meting --trend` and
-  `pnpm meting --pr-tabel` run outside the sandbox and are not in `allow`: a local session can ask once for each per delivery. That is accepted; no allow rule is added. `pr:create`, `retro.mjs` and `pr:log` are as today.
+- **Rights.** Of the six patterns in `allowed-tools`, `facts.mjs` and `pr:verify` are in `allow` of `.claude/settings.json`, and `pnpm reading-path` (two patterns) runs in the sandbox, which asks nothing. `pnpm metrics --trend` and
+  `pnpm metrics --pr-table` run outside the sandbox and are not in `allow`: a local session can ask once for each per delivery. That is accepted; no allow rule is added. `pr:create`, `retro.mjs` and `pr:log` are as today.
   The app asks for `pnpm pr:merge`, `git merge` and `git worktree` as it does now.
 - **Credit:** `plugins/sources.json`: `deliver` under `superpowers` (`skills/finishing-a-development-branch`) and `supermatt` (`skills/ship-pr`, `skills/pr`), both `pattern`. Taken as ideas: never-committed files, green only on the
   exact head, a missing check is not green, one small drawing. The skill `pr` copies its drawings almost word for word from `show-me` (Humanlayer, MIT). We take no text or example from it, only the
   idea to draw a change, so that holder is not needed; whoever does copy an example makes the use `text` and adds "Copyright (c) 2026 HumanLayer" to the entry and the notice. The notices do not change now.
   The pinned commits are the ones that count: the reviewer compares there, not with an installed copy.
-- **Budget:** a `Factory-growth:` line: a new skill, and the descriptions. The template's detail files count as factory, those of the app do not. `pnpm leespad` no longer names this skill as too long.
+- **Budget:** a `Factory-growth:` line: a new skill, and the descriptions. The template's detail files count as factory, those of the app do not. `pnpm reading-path` no longer names this skill as too long.
 - **At the same time:** tickets 77 and 84 touch `.kit/starter.json`, `plugins/sources.json`, `starter/CLAUDE.md` and the two hook tests: one line each, no reordering.
 - **Plan:** ticket 78 and its row in the ticket README; ticket 84 gets a line that a rename is a row in the map.
 
@@ -330,7 +330,7 @@ No migration, route, permission or resource: `check:migrations`, `check:secdef`,
 
 - The `tester` writes the four test files and the fixtures first; the main session changes the existing tests. The fixture of AC-10 is made with `git show 3a04186e:` and never edited.
 - The `reviewer` reads the table row by row against the old file, and both sources at their pinned commit. The skill `security-review` runs next to it.
-- Five trial tasks in `plugins/evals/deliver/tasks.md`, one run each, at most eight in all, results in the PR (`docs/operations/gedragsbaseline.md`):
+- Five trial tasks in `plugins/evals/deliver/tasks.md`, one run each, at most eight in all, results in the PR (`docs/operations/behavior-baseline.md`):
 
 | # | Tries | Start | Passed if | Loads |
 |---|---|---|---|---|

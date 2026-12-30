@@ -18,7 +18,7 @@ import { expectAbsent } from '../support/absence.ts';
 
 // scripts/cloud-setup.sh (README, Cloud): the setup script of a cloud environment, with mise and curl as stubs on PATH.
 // The stubs write their call to a log; nothing really installs and nothing goes over the network.
-// Fallback (docs/ENVIRONMENT.md): MISE_ONTBREEKT names tools for which `mise where` fails, MISE_BLIJFT_ONTBREKEN is the
+// Fallback (docs/ENVIRONMENT.md): MISE_MISSING names tools for which `mise where` fails, MISE_STAYS_MISSING is the
 // output of `mise ls --missing`; `mise current` gives 9.9.9 for every tool.
 const SCRIPT = path.join(import.meta.dirname, '../../scripts/cloud-setup.sh');
 const dirs: string[] = [];
@@ -40,8 +40,8 @@ const MISE = [
   '[[ -z "${MISE_INSTALL_FAIL:-}" || "$*" != install ]] || exit 3',
   'case "$1" in',
   '  current) echo 9.9.9 ;;',
-  '  where) [[ " ${MISE_ONTBREEKT:-} " != *" $2 "* ]] || exit 1 ;;',
-  '  ls) echo -n "${MISE_BLIJFT_ONTBREKEN:-}" ;;',
+  '  where) [[ " ${MISE_MISSING:-} " != *" $2 "* ]] || exit 1 ;;',
+  '  ls) echo -n "${MISE_STAYS_MISSING:-}" ;;',
   'esac',
 ].join('\n');
 
@@ -153,7 +153,7 @@ const AFTER_INSTALL: unknown[] = [
   'mise current node',
   // pnpm-sandbox/AC-5: the installation runs through the module, without `netwerk` around it (the module reports
   // itself).
-  'mise exec -- node scripts/kit/pnpm-installeer.mjs --modus setup --cloud',
+  'mise exec -- node scripts/kit/pnpm-install.mjs --mode setup --cloud',
   'mise exec -- pnpm exec lefthook install',
   // Evidence at the end: the precheck of scripts/kit/toolchain.mjs.
   expect.stringMatching(/^mise exec -- node --input-type=module -e .*scripts\/kit\/toolchain\.mjs/),
@@ -223,7 +223,7 @@ describe('scripts/cloud-setup.sh', () => {
 
   test('fallback: missing tools at exactly the version from mise.toml, with checksum, then mise link', () => {
     const env = arrangement({ withMise: true });
-    const target = (tool: string) => `${env.home}/.local/share/mise-terugval/${tool}-9.9.9`;
+    const target = (tool: string) => `${env.home}/.local/share/mise-fallback/${tool}-9.9.9`;
     const link = (tool: string) => `mise link --force ${tool}@9.9.9 ${target(tool)}`;
     const npm = (tool: string) =>
       `mise exec node -- npm install --global --prefix ${target(tool)} --no-fund --no-audit ${tool}@9.9.9`;
@@ -233,7 +233,7 @@ describe('scripts/cloud-setup.sh', () => {
     const bl = 'https://github.com/betterleaks/betterleaks/releases/download/v9.9.9';
     const osv = 'https://github.com/google/osv-scanner/releases/download/v9.9.9';
 
-    const { status, calls } = run(env, { MISE_INSTALL_FAIL: '1', MISE_ONTBREEKT: TOOLS.join(' ') });
+    const { status, calls } = run(env, { MISE_INSTALL_FAIL: '1', MISE_MISSING: TOOLS.join(' ') });
 
     expect(status).toBe(0);
     expect(calls).toStrictEqual([
@@ -273,7 +273,7 @@ describe('scripts/cloud-setup.sh', () => {
     const env = arrangement({ withMise: true });
 
     const { status, stderr, calls } = runWithStderr(env, {
-      MISE_ONTBREEKT: 'betterleaks',
+      MISE_MISSING: 'betterleaks',
       CURL_HASH: '0'.repeat(64),
     });
 
@@ -285,7 +285,7 @@ describe('scripts/cloud-setup.sh', () => {
   test('fallback: download fails → status ≠ 0 and notice with Trusted and docs/ENVIRONMENT.md', () => {
     const env = arrangement({ withMise: true });
 
-    const { status, stderr } = runWithStderr(env, { MISE_ONTBREEKT: 'node', CURL_FAIL: '1' });
+    const { status, stderr } = runWithStderr(env, { MISE_MISSING: 'node', CURL_FAIL: '1' });
 
     expect(status).not.toBe(0);
     expect(stderr).toContain('Trusted');
@@ -296,7 +296,7 @@ describe('scripts/cloud-setup.sh', () => {
     const env = arrangement({ withMise: true });
 
     const { status, stderr, calls } = runWithStderr(env, {
-      MISE_BLIJFT_ONTBREKEN: 'nieuwtool 1.0.0 (missing)',
+      MISE_STAYS_MISSING: 'nieuwtool 1.0.0 (missing)',
     });
 
     expect(status).not.toBe(0);
@@ -315,13 +315,13 @@ describe('scripts/cloud-setup.sh', () => {
     expect(calls.filter((line) => line.startsWith('mise'))).toStrictEqual([]);
   });
 
-  // pnpm-sandbox/AC-5: the message (network or not, with or without Trusted) comes from scripts/kit/pnpm-installeer.mjs
-  // and is tested in test/scripts/pnpm-installeer.test.ts (AC-6); the script itself passes on the status of the module,
+  // pnpm-sandbox/AC-5: the message (network or not, with or without Trusted) comes from scripts/kit/pnpm-install.mjs
+  // and is tested in test/scripts/pnpm-install.test.ts (AC-6); the script itself passes on the status of the module,
   // without a message of its own.
   test('failed pnpm-installeer: status of the module passed on, no lefthook after it and no network notice of its own', () => {
     const env = arrangement({ withMise: true });
 
-    const { status, stderr, calls } = runWithStderr(env, { MISE_FAIL: '--modus' });
+    const { status, stderr, calls } = runWithStderr(env, { MISE_FAIL: '--mode' });
 
     expect(status).toBe(3);
     expect(calls.filter((line) => line.includes('lefthook'))).toStrictEqual([]);

@@ -6,10 +6,10 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { realNetworkForms } from './netwerkvormen-kit.ts';
-import { FORMS, ROLES, STATE_SETTERS, type Role } from './rolhek-aanvalscorpus.ts';
-import { PATH_CORPUS, type Row } from './rolhek-padcorpus.ts';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
+import { realNetworkForms } from './network-forms-kit.ts';
+import { FORMS, ROLES, STATE_SETTERS, type Role } from './role-gate-attack-corpus.ts';
+import { PATH_CORPUS, type Row } from './role-gate-path-corpus.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
@@ -265,7 +265,19 @@ function corpusOutcome(command: string, role: Role, row: Row): Outcome {
   return decision.ask.length > 0 ? 'ask' : 'door';
 }
 
-const CORPUS = PATH_CORPUS.filter(holdsOldName);
+// The corpus itself has the new names since the rename; here its rows get their old names back, so both forms are judged.
+const OLD_FORMS = [
+  ['pnpm metrics ', 'pnpm meting '],
+  ['docs/new-app.md', 'docs/nieuwe-app.md'],
+] as const;
+const oldAll = (text: string): string => OLD_FORMS.reduce((out, [next, old]) => out.replaceAll(next, old), text);
+const oldRow = (row: Row): Row => ({
+  ...row,
+  command: oldAll(row.command),
+  files: Object.fromEntries(Object.entries(row.files).map(([file, text]) => [oldAll(file), text])),
+});
+
+const CORPUS = PATH_CORPUS.map(oldRow).filter(holdsOldName);
 
 describe('english-conversion-names/AC-5: the rows of the path corpus with an old name', () => {
   test('english-conversion-names/AC-5: the corpus holds such a row', () => {

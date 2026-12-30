@@ -34,7 +34,7 @@ n/a — no external service.
 - `scripts/kit/lost-titles.mjs` — an own module for one signal line with rows; the caller passes the function that reads
 - `scripts/kit/signals.mjs` — reading calls through the TypeScript AST, and the place of the line in the list
 - `scripts/kit/check-policies.mjs` — which pgTAP statements are no assertion (`plan`, `finish`, `skip`, `todo`, `diag`)
-- `test/scripts/signals.test.ts` — a real temporary git repo and the package that `scripts/kit/reviewpakket.mjs` writes, no mock of git
+- `test/scripts/signals.test.ts` — a real temporary git repo and the package that `scripts/kit/review-package.mjs` writes, no mock of git
 
 ## Reuse and UX
 
@@ -46,7 +46,7 @@ paths, `read(side, file)` gives the text at `base` or `head`, or `null` when the
 `floor.mjs` and `postgres-tokens.mjs`, never `signals.mjs` (no import cycle). `countsOf(text, file)` returns
 `{ assertions, rows }`, or `null` when unreadable, and is exported for AC-12.
 
-`SignalsRange` in `signals.mjs` gets an optional `base` (default `from`); `reviewpakket.mjs` passes the merge-base with
+`SignalsRange` in `signals.mjs` gets an optional `base` (default `from`); `review-package.mjs` passes the merge-base with
 `refs/remotes/origin/main` there, or `null` when git gives none (AC-19).
 The paths come from `git diff --name-only --no-renames -z <base>..<head>`. The reader for this line first asks
 `git ls-tree` whether the file exists, so a failing `git show` stops the script and never reads as an empty file.
@@ -60,7 +60,7 @@ Example of the output:
 - guard files touched: 3, 2 with a drop
   - db/tests/security.sql: assertions 15 → 14, table rows 13 → 13, DROP
   - scripts/kit/floor.mjs: no test file, read the change; table rows 41 → 40, DROP
-  - test/hooks/rolhek-padcorpus.ts: assertions 0 → 0, table rows 580 → 584
+  - test/hooks/role-gate-path-corpus.ts: assertions 0 → 0, table rows 580 → 584
 ```
 
 ## Acceptance criteria
@@ -70,7 +70,7 @@ Definitions:
 - **Base** is the merge-base of HEAD with `origin/main`, whatever `--basis` or `--sinds` says; **head** is HEAD.
 - **Floor files**: the files named in `.kit/floor.json` at the base and at the head, the entries of `VLOER_EIGEN` at the base, and
   the `VLOER_EIGEN` of the running script. From the list every string `file` in the arrays under `outcomes` counts, whatever the
-  names of the outcomes; an entry without one makes the list unreadable (AC-5): `vloerBestanden` refuses a list whose outcomes differ from the running script. A missing list or `floor.mjs` adds nothing.
+  names of the outcomes; an entry without one makes the list unreadable (AC-5): `floorFiles` refuses a list whose outcomes differ from the running script. A missing list or `floor.mjs` adds nothing.
 - **Assertion**, in a `.ts` or `.tsx` file: a call of one of these forms, and no other: `expect(…)`, `expect.soft(…)`, `expect.poll(…)`,
   `expect<Name>(…)` and `assert<Name>(…)` with a capital after the prefix (`expectAbsent`, `expectNegativeTable`), `assert(…)`, and
   `assert.<name>(…)` except `assert.fail(…)`. The matcher call on the result does not count again. A matcher helper such as
@@ -117,7 +117,7 @@ The criteria:
 - **guard-shrink/AC-11** — A `.sql` file that `lexPostgres` cannot read, or a `.json` file that is no JSON, gives `  - <path>: unreadable at <side>, DROP`, with
   `<side>` as in AC-5. One that is unreadable at the base and gone at the head gives `  - <path>: unreadable at the base, DROP (file gone)`. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-12** — On the real repo: every `.ts`, `.tsx` and `.sql` file named in `.kit/floor.json` has at least 1
-  assertion; every file in `db/tests/` has as many as its own `select plan(<n>)`; `test/hooks/rolhek-padcorpus.ts` has at least `PADCORPUS.length`
+  assertion; every file in `db/tests/` has as many as its own `select plan(<n>)`; `test/hooks/role-gate-path-corpus.ts` has at least `PADCORPUS.length`
   rows (the imported list); and `test/security/resources.ts` without its line `'GET /me': …` has exactly one row less. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-13** — With `--basis <ref>` the line and its rows are the same as without it: the base is always the merge-base with
   `origin/main`, as in `## Route` (`scripts/kit/route.mjs:275`). Test: `test/scripts/guard-shrink.test.ts`
@@ -131,7 +131,7 @@ The criteria:
   `{ route: 'ultra', reason: 'a reason' }`, `declaredDrops` that one drop, `signalsSection` holds the answer and `briefItems` gives that one criterion. The same body with an
   attribution line above the three lines gives the same four values. Test: `test/rails/guard-shrink-docs.test.ts`
 - **guard-shrink/AC-18** — `docs/operations/review-checklists.md`, `.claude/skills/opleveren/SKILL.md` (withdrawn) and
-  `docs/operations/agent-doorloop.md` hold the texts of "Texts", line breaks aside. Changed by deliver/AC-9: the rules for the skill stand in `.claude/skills/deliver/pull-request.md`, in shorter words. Test: `test/rails/guard-shrink-docs.test.ts`
+  `docs/operations/agent-walkthrough.md` hold the texts of "Texts", line breaks aside. Changed by deliver/AC-9: the rules for the skill stand in `.claude/skills/deliver/pull-request.md`, in shorter words. Test: `test/rails/guard-shrink-docs.test.ts`
 - **guard-shrink/AC-19** — Without `origin/main` the package is still made (minimum-route/AC-11 with `--basis`), and the value is
   `unknown (no merge-base with origin/main)`, without rows. That value is non-zero. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-20** — A branch that adds an outcome to `FLOOR_OUTCOMES` and to `.kit/floor.json` still reads the list at the base: a file named
@@ -161,7 +161,7 @@ Copy `guard files touched` with all its rows from the last review package.
 - `guard files touched`: equal numbers prove nothing, judge if an assertion got weaker. Check the PR's three opening lines.
 ```
 
-The file may hold 4600 bytes and has 4597. Room comes from three cuts: the bullet ``- Workings, gaps: `feiten.mjs hoofdstuk 13`.``
+The file may hold 4600 bytes and has 4597. Room comes from three cuts: the bullet ``- Workings, gaps: `facts.mjs hoofdstuk 13`.``
 (step 1 of `reviewer.md` names that command), `; on lite a changed test or spec without its reason` (the same step has it) and
 `Each line slipped through before; numbers are lessons.`, which becomes `Numbers are lessons.` `reviewer.md` stays as it is: its step 7
 already asks for an answer per non-zero line.
@@ -175,7 +175,7 @@ When `guard files touched` in the review package is not `0`, the PR description 
 In that file `The PR description opens with` becomes `Next, or first when those lines are not there, comes`, and step 4 gets, after "on full also the brief":
 `, and the three opening lines when the PR has them`.
 
-`docs/operations/agent-doorloop.md`, in the paragraph on the review package, after the sentence on `frictie.mjs`:
+`docs/operations/agent-walkthrough.md`, in the paragraph on the review package, after the sentence on `friction.mjs`:
 
 ```text
 "guard files touched" (`scripts/kit/guard-shrink.mjs`, spec `guard-shrink`) also covers the whole branch, from the merge-base with `origin/main`: per touched floor file the assertions and table rows before and after, with DROP at a drop. A drop does not block. Equal numbers prove nothing: the reviewer still judges whether an assertion got weaker.
@@ -188,7 +188,7 @@ In that file `The PR description opens with` becomes `Next, or first when those 
 | An assertion gets weaker, a row changes, or one goes and another comes | equal numbers, no mark: the reviewer judges | n/a |
 | An exception list grows (`db/tests/security.sql`) | a rise, although it is weaker: the reviewer judges | n/a |
 | An assertion inside a helper, called less often | not counted per call; `test titles lost` shows a lost test | n/a |
-| A row in a tagged-template `test.each`, a JSON fixture or a module that is no floor file (`test/hooks/shell-commentaar-rijen.ts`) | not counted; `test/hooks/dropped-rows.ts` guards the attack corpora against the base | n/a |
+| A row in a tagged-template `test.each`, a JSON fixture or a module that is no floor file (`test/hooks/shell-comment-rows.ts`) | not counted; `test/hooks/dropped-rows.ts` guards the attack corpora against the base | n/a |
 | A cell goes from a row, or a field from an entry | not counted | n/a |
 | A floor file is taken off the list and not changed itself | no row of its own; `.kit/floor.json` has one with `DROP`, and `pnpm check:floor` asks for a `Floor-drop:` line | n/a |
 | `select todo_start(…)` or `todo(…)` before assertions in a pgTAP file | they may fail from then on while the count stays, no mark: the reviewer judges | n/a |
@@ -199,7 +199,7 @@ In that file `The PR description opens with` becomes `Next, or first when those 
 
 ## Also affects
 
-- `scripts/kit/signals.mjs` (the line, `base`, the head comment, "eleven" becomes "twelve") and `scripts/kit/reviewpakket.mjs` (passes `base`, head comment).
+- `scripts/kit/signals.mjs` (the line, `base`, the head comment, "eleven" becomes "twelve") and `scripts/kit/review-package.mjs` (passes `base`, head comment).
 - Specs, changed with this one: `signals` (AC-1, AC-12, out of scope), `signal-answers` (AC-1, the intro line) and `floor-list` (two edge rows).
 - `docs/how-it-works.md` (the Floor row), the checkboxes of ticket 48, and a new changelog fragment `docs/template-changelog.d/claude-project-thread-d6nkez.md`.
 - `pnpm check:budget`: a new kit script is growth, so the PR body needs a `Factory-growth:` line.
@@ -212,7 +212,7 @@ Existing tests that change (R-TEST-02, reason: this spec):
 - `test/scripts/signals.test.ts`, signals/AC-1: `LABELS`, the exact zero block with the intro line, and "eleven" in two titles; `guard files touched` comes after `test titles lost`.
 - `test/hooks/signal-answers.test.ts`, the constant `INTRO`: signal-answers/AC-2 asks for the intro line as it is. It stays green either way, as does the older line in
   `test/scripts/pr-merge-signals.test.ts` (signal-answers/AC-9), which gets the same text.
-- `test/rails/spec-en-bouw.test.ts`, gebouwd-zonder-nummer/AC-14: the first non-empty line is no longer the heading, so `eerste` becomes the first line that starts with `## `. The title and the assertion on the two headings stay.
+- `test/rails/spec-and-build.test.ts`, gebouwd-zonder-nummer/AC-14: the first non-empty line is no longer the heading, so `eerste` becomes the first line that starts with `## `. The title and the assertion on the two headings stay.
 
 ## Out of scope
 
@@ -227,7 +227,7 @@ developer has stubbed `guardFilesLine` and `countsOf` with their final signature
 
 Measured on 24 December 2026 at `7fb5e2f1` with these definitions: 133 floor files, 3442 assertions and 10708 rows. No test
 file counts 0 assertions (the lowest is 1). The ten files with 0 are the six floor scripts, `.kit/floor.json`, the two
-attack corpora (153 and 580 rows) and `test/security/resources.ts` (35 rows). `db/tests/invarianten.sql` counts 83 and
+attack corpora (153 and 580 rows) and `test/security/resources.ts` (35 rows). `db/tests/invariants.sql` counts 83 and
 `db/tests/security.sql` 15, equal to their plans. In the last 200 commits on `main` 38 touched a floor file, 6 with a drop, at
 most 14 files at once. A row for all 133 is about 15 kB, well under the 65,536 characters of a PR body, so no cap is needed.
 

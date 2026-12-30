@@ -189,7 +189,7 @@ describe('minimum-route/AC-7: the judge lines', () => {
     ['permissions.ts at ultra', [PERMISSIONS, 'package.json']],
     ['an own-row .md at full', ['docs/operations/x.md', 'docs/specs/a.md']],
     ['an own-row .md at ultra', ['docs/operations/x.md', 'package.json']],
-    ['a .md with eigenaar from the default, at lite', ['docs/nieuwe-app.md']],
+    ['a .md with eigenaar from the default, at lite', ['docs/new-app.md']],
     ['a file with decision agent', ['src/web/x.tsx']],
     ['a unit test file', ['src/core/shared/x.test.ts']],
     ['an e2e test file', ['e2e/x.spec.ts']],
@@ -212,9 +212,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 
 /** The real path table without these rows. */
 function without(...globs: string[]): unknown {
-  if (!isRecord(TABLE) || !isRecord(TABLE['paden'])) throw new Error('the path table has paden');
-  const rows = Object.entries(TABLE['paden']).filter(([glob]) => !globs.includes(glob));
-  return { ...TABLE, paden: Object.fromEntries(rows) };
+  if (!isRecord(TABLE) || !isRecord(TABLE['paths'])) throw new Error('the path table has paths');
+  const rows = Object.entries(TABLE['paths']).filter(([glob]) => !globs.includes(glob));
+  return { ...TABLE, paths: Object.fromEntries(rows) };
 }
 
 describe('minimum-route/AC-6: the floor of the path table', () => {

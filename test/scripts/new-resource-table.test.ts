@@ -25,9 +25,9 @@ describe('new-resource: the fixed copies equal the shared word table', () => {
 
 describe('new-resource: dutchArgs behaves as dutchFlags', () => {
   test.each([
-    [['invoices', '--roles', 'user,admin']],
+    [['invoices', '--rollen', 'user,admin']],
     [['invoices', '--roles=user']],
-    [['invoices', '--rollen', 'user']],
+    [['invoices', '--roles', 'user']],
     [['invoices', '--dry-run', '--', '--roles', 'x']],
     [[]],
   ])('%j maps equally', (argv) => {

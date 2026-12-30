@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
-import { readTemplate, checkBody } from '../../scripts/kit/leerpunt.mjs';
+import { readTemplate, checkBody } from '../../scripts/kit/lesson.mjs';
 import { formProblems, LESSON_FORM, leakLine, leaks, signalName } from '../../scripts/kit/lesson-lint.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
@@ -67,7 +67,7 @@ interface Field {
 
 /** The fields of the issue form, read line by line from the file itself. */
 function issueForm(): Field[] {
-  const text = readFileSync(path.join(ROOT, '.github/ISSUE_TEMPLATE/leerpunt.yml'), 'utf8');
+  const text = readFileSync(path.join(ROOT, '.github/ISSUE_TEMPLATE/lesson.yml'), 'utf8');
   return text
     .split(/^ {2}- type: /m)
     .slice(1)
@@ -103,7 +103,7 @@ describe('the lesson form', () => {
   });
 
   test('app-lessons/AC-13: each body that the app accepts gives no error in checkBody()', () => {
-    const fields = readTemplate(readFileSync(path.join(ROOT, '.github/ISSUE_TEMPLATE/leerpunt.yml'), 'utf8'));
+    const fields = readTemplate(readFileSync(path.join(ROOT, '.github/ISSUE_TEMPLATE/lesson.yml'), 'utf8'));
     const bodies = [BODY, bodyOf(removal()), ...SAMPLES.map((entry) => entry.body)];
     for (const body of bodies) {
       expect(formProblems({ title: TITLE, body })).toStrictEqual([]);
@@ -395,7 +395,7 @@ describe('the rule path not in the kit', () => {
     if (!inTemplate(ROOT)) return;
     const file = 'src/web/routes/_app/invoices.tsx';
     refusedBy('path not in the kit', [`(${file})`, `\`${file}:18\``, `"${file}:18-20",`, `${file}#totals.`]);
-    const kit = ['(scripts/kit/check-kit.mjs)', '`src/api/server.ts:18-20`', 'docs/gouden-pad.md#merge-conflicts.'];
+    const kit = ['(scripts/kit/check-kit.mjs)', '`src/api/server.ts:18-20`', 'docs/golden-path.md#merge-conflicts.'];
     expect(verdicts(kit)).toStrictEqual(passing(kit));
   });
 
@@ -440,7 +440,7 @@ describe('the rule path not in the kit', () => {
       'file:src/api/server.ts',
       'file=src/api/server.ts',
       'see:src/api/server.ts:18',
-      'docs/gouden-pad.md:18',
+      'docs/golden-path.md:18',
       'src/api/server.ts:18',
       'node:fs/promises',
     ];
@@ -539,7 +539,7 @@ describe('the line of the leaks', () => {
       return `${rule} (body line ${numbers})`;
     });
     expect(line).toContain(`not sent; ${places.join(', ')}. Write it without them.`);
-    expect(Buffer.byteLength(`issue:leerpunt: ${line}\n`)).toBeLessThanOrEqual(512);
+    expect(Buffer.byteLength(`issue:lesson: ${line}\n`)).toBeLessThanOrEqual(512);
     for (const [, match] of BROKEN) expect(line).not.toContain(match);
   });
 
@@ -564,7 +564,7 @@ describe('the line of the leaks', () => {
     const listed = Array.from(line.matchAll(/body line ([\d, ]+)/g), (match) => (match[1] ?? '').split(', ').length);
     expect(listed).toHaveLength(BROKEN.length);
     expect(Math.max(...listed)).toBeLessThanOrEqual(3);
-    expect(Buffer.byteLength(`issue:leerpunt: ${line}\n`)).toBeLessThanOrEqual(512);
+    expect(Buffer.byteLength(`issue:lesson: ${line}\n`)).toBeLessThanOrEqual(512);
   });
 });
 

@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
-import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/role-gate-context.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import { removeFixtures, repository } from '../support/github-route-fixture.ts';
 
 // Spec gh-endpoint-form: the role gate reads one form of a `gh api` endpoint. Black box through `decide` (stub context as
-// in rolhek-verdict-hook.test.ts), except AC-12 (anchor context) and AC-14 (reads the source).
+// in role-gate-verdict-hook.test.ts), except AC-12 (anchor context) and AC-14 (reads the source).
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const SUBAGENTS = ['developer', 'tester', 'architect', 'reviewer'];
 const ROLES = ['', ...SUBAGENTS];
@@ -278,7 +278,7 @@ describe('gh-endpoint-form/AC-12: the closed lists do not widen', () => {
   function anchored(command: string, agent: string) {
     vi.stubEnv('CLAUDE_PROJECT_DIR', root);
     vi.stubEnv('CLAUDE_CODE_REMOTE', undefined);
-    vi.stubEnv('RAILS_ANKER', undefined);
+    vi.stubEnv('RAILS_ANCHOR', undefined);
     vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null');
     vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
     try {
@@ -311,7 +311,7 @@ describe('gh-endpoint-form/AC-12: the closed lists do not widen', () => {
 
 /** Every `gh api` command of the recipe card: code spans and the lines of its code blocks, placeholders filled in. */
 function recipes() {
-  const card = readFileSync('docs/operations/recepten.md', 'utf8');
+  const card = readFileSync('docs/operations/recipes.md', 'utf8');
   const spans = [...card.matchAll(/`(gh api [^`\n]+)`/g)].map(([, span]) => (span ?? '').replaceAll('\\|', '|'));
   const blocks = [...card.matchAll(/^```sh\n([\s\S]*?)^```/gm)].flatMap(([, block]) =>
     (block ?? '')
@@ -417,8 +417,8 @@ describe('gh-endpoint-form/AC-14: one way to make a NormalEndpoint', () => {
     expect(casts(sample)).toBe(0);
   });
 
-  test('gh-endpoint-form/AC-14: rolhek.mjs holds one cast, inside normalEndpoint', () => {
-    const source = readFileSync('rails/hooks/lib/rolhek.mjs', 'utf8');
+  test('gh-endpoint-form/AC-14: role-gate.mjs holds one cast, inside normalEndpoint', () => {
+    const source = readFileSync('rails/hooks/lib/role-gate.mjs', 'utf8');
 
     expect({ all: casts(source), inside: casts(source, 'normalEndpoint') }).toStrictEqual({ all: 1, inside: 1 });
   });

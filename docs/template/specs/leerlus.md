@@ -11,7 +11,7 @@ A lesson from building an app ends up as an issue with label `leerpunt` in the t
 without app data, so that the owner can pick it up and the next app benefits from it, without always-loaded prose growing.
 
 **Check against framework §1 (P1, points 5 and 9).** Trigger: ST09-08, ST09-09 and ST09-11 in
-[the ST-09 protocol](../../operations/st-09-praktijkproef.md) ask that template findings come back, but there is no fixed
+[the ST-09 protocol](../../operations/st-09-field-trial.md) ask that template findings come back, but there is no fixed
 channel; the closing question of `opleveren` has no follow-up. Baseline: zero template improvements brought back from apps.
 Decision: [ADR 0059](../adr/0059-leerlus-van-app-naar-template.md) (owner, 2026-10-27). No new roadmap item: carried out within ST-09.
 
@@ -29,8 +29,8 @@ Decision: [ADR 0059](../adr/0059-leerlus-van-app-naar-template.md) (owner, 2026-
 | Moment | Source in the session |
 |---|---|
 | Closing question after the merge | the existing closing line of `opleveren` |
-| Third CI round on the same cause | stop reason (b) of `opleveren`; CI rounds from `pnpm meting` |
-| Owner correction | corrections from `pnpm meting` and the owner's messages in the session |
+| Third CI round on the same cause | stop reason (b) of `opleveren`; CI rounds from `pnpm metrics` |
+| Owner correction | corrections from `pnpm metrics` and the owner's messages in the session |
 | Blocking review finding | the lines `Leerpunt: ja (<soort>)` in the reviewer report |
 | Second failed correction attempt | the stop-and-ask from `CLAUDE.md` ("After two failed correction attempts") in the session |
 
@@ -53,89 +53,89 @@ n/a — no external service.
 
 ## Copy the shape of
 
-n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shapes:
+n/a for `docs/golden-path.md` (no resource); rails work follows the existing shapes:
 
 - `.claude/skills/opleveren/SKILL.md` (withdrawn) — the fixed closing line after the cleanup; the lesson step comes directly after it, in the same skill
 - `.github/pull_request_template.md` — headings as a fixed structure that an agent fills in
-- `rails/hooks/lib/rolhek.mjs` — `ghForbidden` and the subagent rule for `gh pr create` in `forbidden`; extend, no second gate
-- `test/hooks/rolhek.test.ts` — table test with real stdin payloads per role
-- `test/rails/opleveren-skill.test.ts` — text assertions on skill and framework
+- `rails/hooks/lib/role-gate.mjs` — `ghForbidden` and the subagent rule for `gh pr create` in `forbidden`; extend, no second gate
+- `test/hooks/role-gate.test.ts` — table test with real stdin payloads per role
+- `test/rails/deliver-skill-text.test.ts` — text assertions on skill and framework
 
 ## Reuse and UX
 
-- Existing components: n/a — no app UI. Reused: GitHub issue forms, `gh issue create`, `pnpm meting`
+- Existing components: n/a — no app UI. Reused: GitHub issue forms, `gh issue create`, `pnpm metrics`
   (counts), the closing question of `opleveren`, `template.repository` (since spec `agent-recepten`). No new dependency.
 - States per screen: n/a — GitHub shows the form; the CLI outcome is created (issue URL), asked or refused.
-- All visible text verbatim, for `.github/ISSUE_TEMPLATE/leerpunt.yml` (issue form, `labels: [leerpunt]`, title `Lesson: `):
+- All visible text verbatim, for `.github/ISSUE_TEMPLATE/lesson.yml` (issue form, `labels: [leerpunt]`, title `Lesson: `):
   - Name: `Lesson`. Description: `A lesson from building an app that can improve the template. Only in the template repo; no app code, app data or secrets.`
   - `soort` (dropdown, mandatory), label `Kind`, options in this order: `Missed error`, `Repeated manual work`,
     `Unclear instruction`, `Missing component`, `Friction in the workflow`, `Pitfall without a check`,
     `Code efficiency`, `Coding agent strength`, `Token efficiency`.
   - `bron` (text, mandatory), label `Source`, explanation: `App PR number, check name or signal moment (closing question, third CI round, owner correction, review finding, second correction attempt). No app data, logs or screenshots.`
-  - `kosten` (text, mandatory), label `Cost`, explanation: `Only counts from pnpm meting or the PR: CI rounds, turns, prompts, minutes. Unknown is unknown.`
+  - `kosten` (text, mandatory), label `Cost`, explanation: `Only counts from pnpm metrics or the PR: CI rounds, turns, prompts, minutes. Unknown is unknown.`
   - `reproductie` (text, mandatory), label `Generic reproduction`, explanation: `Steps on a fresh copy of the template, without app code or app data. No reproduction, no lesson.`
   - `ladder` (dropdown, mandatory), label `Proposed place`, options: `Type`, `Check`, `Golden path or generator`, `Skill`, `Path rule`, `AGENTS.md`.
   - `template_sha` (line, mandatory), label `Template SHA of the app`, explanation: `Output of git merge-base HEAD template/main (40 characters); in the template itself: HEAD.`
   - `eerder` (line, optional), label `Earlier`, explanation: `For a recurring error: earlier: #nnn. Otherwise empty.`
 - Via the CLI the agent uses the same layout in which GitHub renders a filled-in form: per field `### <label>` with the
   value below it, in the order above. Title: `Lesson: <kind>: <one sentence>`.
-- Closing step in `opleveren` (after the existing closing line), the original text, replaced by step 8 of spec `retro` (AC-14): `Walk through the signal moments of this session: closing question, third CI round, owner correction (pnpm meting), blocking review finding (Leerpunt: ja), second failed correction attempt. For each lesson learned: Lesson? Generic: file it following the issue template leerpunt (gh issue create to template.repository with --label leerpunt) and report only the issue number (#<nr>), not the text. Only for this app: a path rule, spec or ADR (`docs/specs/`, `docs/adr/`) in the app, no issue. Nothing: say "no lesson".`
+- Closing step in `opleveren` (after the existing closing line), the original text, replaced by step 8 of spec `retro` (AC-14): `Walk through the signal moments of this session: closing question, third CI round, owner correction (pnpm metrics), blocking review finding (Leerpunt: ja), second failed correction attempt. For each lesson learned: Lesson? Generic: file it following the issue template leerpunt (gh issue create to template.repository with --label leerpunt) and report only the issue number (#<nr>), not the text. Only for this app: a path rule, spec or ADR (`docs/specs/`, `docs/adr/`) in the app, no issue. Nothing: say "no lesson".`
 - Last line of `opleveren` (end of step 8), verbatim: `Workflow clean; start a new session for new work.` (owner decision 26-11-2026, lesson #560).
 - Reviewer, per blocking finding the line: `Leerpunt: ja (<soort>)` or `Leerpunt: nee`.
 - Focus order and keyboard: n/a — no own UI.
 
 ## Acceptance criteria
 
-- **leerlus/AC-1** — `.github/ISSUE_TEMPLATE/leerpunt.yml` has exactly the fields `soort`, `bron`, `kosten`, `reproductie`,
+- **leerlus/AC-1** — `.github/ISSUE_TEMPLATE/lesson.yml` has exactly the fields `soort`, `bron`, `kosten`, `reproductie`,
   `ladder`, `template_sha` and `eerder` with the labels from "Reuse and UX"; all except `eerder` are mandatory; `soort` has
   exactly the nine options and `ladder` the six, in that order; `labels` is `[leerpunt]`. A missing, extra or renamed field,
   a missing option or a mandatory field that is not mandatory makes the test fail.
-  Test: `test/rails/leerpunt-sjabloon.test.ts`
+  Test: `test/rails/lesson-template.test.ts`
 - **leerlus/AC-2** — The template asks for no app data: outside the seven field ids there is no input field, no field has the
   type for attachments or logs, and the description and the explanations of `bron` and `reproductie` explicitly exclude app code,
   app data or secrets. An extra field (for example `appnaam` or `logs`) makes the test fail.
-  Test: `test/rails/leerpunt-sjabloon.test.ts`
-- **leerlus/AC-3** — Changed by deliver/AC-9 (names and places) and by retro/AC-14 (ADR 0127): the skill no longer holds the headings; `issue:leerpunt` checks them against the template (issue-leerpunt/AC-11), and
+  Test: `test/rails/lesson-template.test.ts`
+- **leerlus/AC-3** — Changed by deliver/AC-9 (names and places) and by retro/AC-14 (ADR 0127): the skill no longer holds the headings; `issue:lesson` checks them against the template (issue-leerpunt/AC-11), and
   a one-off stays in its PR. What stays: the skill `deliver` keeps the existing closing question (`cleanup.md`) and has the lesson step of spec `retro` (`lessons.md`), with
-  `pnpm issue:leerpunt create`, `template.repository` and the exception for an app-specific lesson
+  `pnpm issue:lesson create`, `template.repository` and the exception for an app-specific lesson
   (path rule, spec or ADR in `docs/specs/` or `docs/adr/`, no issue). The stop reason on repeated errors also refers to this step.
   The closing step reports a filed lesson only by its issue number, not by its text, and `cleanup.md` ends with the fixed
   session line from "Reuse and UX" (owner decision 26-11-2026, lesson #560); a closing step that shows the text of the lesson
   or a missing session line makes the test fail.
-  Test: `test/rails/opleveren-skill.test.ts`, `test/rails/opleveren-leerpunt-melding.test.ts`
+  Test: `test/rails/deliver-skill-text.test.ts`, `test/rails/deliver-lesson-notice.test.ts`
 - **leerlus/AC-4** — `.claude/agents/reviewer.md` asks per blocking finding for the line `Leerpunt: ja (<soort>)` or
   `Leerpunt: nee`, with the same list of kinds as the template (the test compares).
-  Test: `test/rails/leerpunt-sjabloon.test.ts`
+  Test: `test/rails/lesson-template.test.ts`
 - **leerlus/AC-5** — Role gate, main session: `gh issue create` with `--repo`/`-R` equal to `template.repository`
   (since spec `template-repo`, also in an app; case-insensitive, shape `<owner>/<repo>`) and exactly one label
   `leerpunt` gives no deny and no ask. If `--repo` is missing, it points at another repo or another shape (URL, host), the label is missing, another label stands next to it,
   or the command sets `GH_REPO`/`GH_HOST`, the outcome is ask with a reason.
-  Test: `test/hooks/rolhek-leerpunt.test.ts`
+  Test: `test/hooks/role-gate-lesson.test.ts`
 - **leerlus/AC-6** — Role gate, every subagent (also an unknown one): `gh issue create` gives deny, also with the right repo and the
-  right label. Test: `test/hooks/rolhek-leerpunt.test.ts`
+  right label. Test: `test/hooks/role-gate-lesson.test.ts`
 - **leerlus/AC-7** — Role gate, every subagent: `gh issue edit|close|reopen|delete|transfer|lock|unlock|pin|unpin|comment|develop`
   gives deny, and `gh api` with a writing method to `…/issues…` stays deny (existing rule, now also in the table test);
   `gh issue view|list|status` stay allowed. Changed by ADR 0101 (spec leerlus-bewijs AC-11): for the
   main session `comment`, `edit` and `close` outside the lesson shape and the other write actions are now ask. Was: "For the
-  main session the outcome of these commands does not change." Test: `test/hooks/rolhek-leerpunt.test.ts`
+  main session the outcome of these commands does not change." Test: `test/hooks/role-gate-lesson.test.ts`
   Revised 2026-12-23 ([issue-leerpunt](issue-leerpunt.md)): the `gh issue` reads and lesson actions of AC-5 to AC-8 are refused
-  for every role with the replacing form; a lesson runs as `pnpm issue:leerpunt`, and no allow rule names `gh issue`.
+  for every role with the replacing form; a lesson runs as `pnpm issue:lesson`, and no allow rule names `gh issue`.
 - **leerlus/AC-8** — `.claude/settings.json` allows the exact shape `gh issue create --repo <onderhoud.repository> --label leerpunt …`
   (no permission prompt); no other `gh issue create` falls under an allow rule. A test reads the rule and
-  compares the repo with `onderhoud.repository`. Test: `test/rails/leerpunt-settings.test.ts`
-- **leerlus/AC-9** — `docs/framework.md` §10 (Template updates to an app) and `docs/operations/st-09-praktijkproef.md`
+  compares the repo with `onderhoud.repository`. Test: `test/rails/lesson-settings.test.ts`
+- **leerlus/AC-9** — `docs/framework.md` §10 (Template updates to an app) and `docs/operations/st-09-field-trial.md`
   (at ST09-08, ST09-09 and ST09-11 and in the final report) name the label `leerpunt` as the channel with a link to ADR 0059;
   framework §8 (role gate table) names the new `gh issue` rules. The protocol explicitly says at ST09-09 that the evidence is the
   chain lesson issue → template PR with merge commit (without the roadmap item since ADR 0134). If one of the
-  mentions or that chain is missing, the test fails. Test: `test/rails/opleveren-skill.test.ts`
+  mentions or that chain is missing, the test fails. Test: `test/rails/deliver-skill-text.test.ts`
 - **leerlus/AC-11** — Changed by deliver/AC-9: the lesson step of `deliver` names all five signal moments (closing question, third CI round,
   owner correction, blocking review finding, second failed correction attempt) with their source from the table under "Roles and
-  who sees what" (`pnpm meting` for CI rounds and corrections, `Leerpunt: ja` from the reviewer report). If a moment or
-  its source is missing, the test fails. Test: `test/rails/opleveren-skill.test.ts`
-- **leerlus/AC-10** — `docs/operations/st-09-praktijkproef.md` asks in the final report for the three counts from the
+  who sees what" (`pnpm metrics` for CI rounds and corrections, `Leerpunt: ja` from the reviewer report). If a moment or
+  its source is missing, the test fails. Test: `test/rails/deliver-skill-text.test.ts`
+- **leerlus/AC-10** — `docs/operations/st-09-field-trial.md` asks in the final report for the three counts from the
   measurement agreement under "Test plan" (total, picked up, repeats), with the command `gh issue list --label leerpunt --state all`
   and the baseline 0. If a count, the command or the baseline is missing, the test fails.
-  Test: `test/rails/opleveren-skill.test.ts`
+  Test: `test/rails/deliver-skill-text.test.ts`
 
 ## Edge cases
 
@@ -155,11 +155,11 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shap
 
 ## Also affects
 
-- New: `.github/ISSUE_TEMPLATE/leerpunt.yml` (protected path `.github/`, owner approval).
+- New: `.github/ISSUE_TEMPLATE/lesson.yml` (protected path `.github/`, owner approval).
 - `.claude/skills/opleveren/SKILL.md` (withdrawn), `.claude/agents/reviewer.md`, `.claude/settings.json` (`altijdVragen`),
-  `rails/hooks/lib/rolhek.mjs`: protected paths, diff guard with label `gate-wijziging` and owner review. A role gate change
+  `rails/hooks/lib/role-gate.mjs`: protected paths, diff guard with label `gate-wijziging` and owner review. A role gate change
   only works after the merge (anchor on main).
-- `docs/framework.md` §8 and §10, `docs/operations/st-09-praktijkproef.md`; `check:docs-drift` (no `src/`).
+- `docs/framework.md` §8 and §10, `docs/operations/st-09-field-trial.md`; `check:docs-drift` (no `src/`).
 - `check-docs` rule 1: in `.claude/**` no repo name `<owner>/<repo>` between backticks (reads as a path); refer to `onderhoud.repository`.
 - No `check:migrations`, `check:secdef`, `test:db`, `test/security/resources.ts` or permission test: no database or route.
 - `specplicht`: not touched (no migration, route, permission or page).
@@ -176,14 +176,14 @@ stay as they are; this spec only governs `gh issue create` with label `leerpunt`
 
 Phase 1, ST-09. The tester writes before the build, red on assertions:
 
-- `test/rails/leerpunt-sjabloon.test.ts` — AC-1, AC-2, AC-3 (headings equal), AC-4: reads the template line by line
+- `test/rails/lesson-template.test.ts` — AC-1, AC-2, AC-3 (headings equal), AC-4: reads the template line by line
   (no YAML dependency; the template uses one fixed format) and compares with skill and reviewer.
-- `test/rails/opleveren-skill.test.ts` extend (add, change nothing) — AC-3 closing step and stop reason (b); AC-9; AC-11.
-- `test/hooks/rolhek-leerpunt.test.ts` — AC-5 to AC-7 with real stdin payloads: right shape, `-R`, upper case, URL shape,
+- `test/rails/deliver-skill-text.test.ts` extend (add, change nothing) — AC-3 closing step and stop reason (b); AC-9; AC-11.
+- `test/hooks/role-gate-lesson.test.ts` — AC-5 to AC-7 with real stdin payloads: right shape, `-R`, upper case, URL shape,
   other repo, no label, `--label leerpunt,x`, two `--label`, `GH_REPO=`, `GH_HOST=`, `bash -c` (refused, spec `guard-text-commands`), subagent and unknown role;
   for the main session also that `gh issue close` and `gh api -X POST …/issues/1/comments` get no new deny.
 - `test/rails/sandbox-settings.test.ts` or a new file — AC-8.
-- `test/rails/opleveren-skill.test.ts` (the same extension) — AC-10: the protocol text for the counts.
+- `test/rails/deliver-skill-text.test.ts` (the same extension) — AC-10: the protocol text for the counts.
 
 **Measurement agreement** (ADR 0059 point 7, P6; not an acceptance criterion): after ST-09 the final report counts with
 `gh issue list --label leerpunt --state all` on the template repo the total, the number picked up (with a roadmap item that

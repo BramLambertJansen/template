@@ -1,5 +1,5 @@
 // Access to any existing account again, for whoever has MIGRATOR_DATABASE_URL (spec accountbeheer, "Recovery of any
-// account with `account:recover`"; runbook docs/operations/eerste-admin.md). It disables the password, clears 2FA and
+// account with `account:recover`"; runbook docs/operations/first-admin.md). It disables the password, clears 2FA and
 // mails a new password link; the role stays, and a block or deactivation too. On a database that is not local or test
 // only a person in their own terminal, who types the host name (spec production-database-guard).
 // Usage: pnpm account:recover --email <address>

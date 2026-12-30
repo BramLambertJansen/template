@@ -6,7 +6,7 @@ import { expectAbsent } from '../support/absence.ts';
 // the checklist is gone because the signals exist.
 const CHECKLIST = 'docs/operations/review-checklists.md';
 const REVIEWER = '.claude/agents/reviewer.md';
-const WALKTHROUGH = 'docs/operations/agent-doorloop.md';
+const WALKTHROUGH = 'docs/operations/agent-walkthrough.md';
 const checklist = readFileSync(CHECKLIST, 'utf8');
 const reviewer = readFileSync(REVIEWER, 'utf8');
 const walkthrough = readFileSync(WALKTHROUGH, 'utf8');
@@ -80,12 +80,12 @@ describe('reviewer-signals/AC-4 the signals do not replace the review', () => {
 
 describe('reviewer-signals/AC-5 the manual evasion list is gone', () => {
   test('reviewer-signals/AC-5: the checklist holds none of the old literals', () => {
-    const old = /Spot as a skip yourself|testChangeRisk|testvoorwaarde\.mjs|test\.extend|net equal count|#424/;
+    const old = /Spot as a skip yourself|testChangeRisk|test-condition\.mjs|test\.extend|net equal count|#424/;
     expectAbsent(checklist, old, {
       recognizes: [
         'Spot as a skip yourself: x',
         '- `testChangeRisk` (#424)',
-        'rails/hooks/lib/testvoorwaarde.mjs',
+        'rails/hooks/lib/test-condition.mjs',
         '`test.extend` alias',
         'loop, net equal count',
         'lesson #424',
@@ -99,7 +99,7 @@ describe('reviewer-signals/AC-6 agent-doorloop says the reviewer answers every n
   test('reviewer-signals/AC-6: the review package paragraph names the two answers and drops the old sentence', () => {
     const paragraph = walkthrough
       .split('\n\n')
-      .find((block) => block.includes('node scripts/kit/reviewpakket.mjs') && block.includes('--sinds'))
+      .find((block) => block.includes('node scripts/kit/review-package.mjs') && block.includes('--since'))
       ?.replace(/\s+/g, ' ');
     expect(paragraph).toBeDefined();
     expect(paragraph).toContain('answers every non-zero line');
@@ -113,7 +113,7 @@ describe('reviewer-signals/AC-7 reviewer.md dropped the enforced and duplicated 
   test('reviewer-signals/AC-7: no REVIEWER_COMMANDS, normen-vervallen.md or style: lint', () => {
     expectAbsent(reviewer, /REVIEWER_COMMANDS|normen-vervallen\.md|style: lint/, {
       recognizes: [
-        '(`REVIEWER_COMMANDS`, `REVIEWER_READS` in `rails/hooks/lib/rolhek.mjs`)',
+        '(`REVIEWER_COMMANDS`, `REVIEWER_READS` in `rails/hooks/lib/role-gate.mjs`)',
         'for `normen-vervallen.md` or English headings also Docs',
         'the tests; style: lint.',
       ],

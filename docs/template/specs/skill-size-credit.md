@@ -34,8 +34,8 @@ n/a — no external call. Comparing a source with its pinned commit is ticket 89
 ## Copy the shape of
 
 - `scripts/kit/budget.mjs`: `agentChanges()`, a pure function over both sides whose rows join the growth lines.
-- `scripts/kit/check-docs.mjs`: `indexZonderBestand()` inside `docsKrimp()`, a strict rule that never goes into the baseline.
-- `test/rails/skill-trial.test.ts`: `plan()` and `padNiveau()` on the real repository.
+- `scripts/kit/check-docs.mjs`: `indexWithoutFile()` inside `docsShrink()`, a strict rule that never goes into the baseline.
+- `test/rails/skill-trial.test.ts`: `plan()` and `pathLevel()` on the real repository.
 
 ## Reuse and UX
 
@@ -101,7 +101,7 @@ a `text` block. For Apache-2.0 the block also holds the NOTICE of the source if 
 **Accepted licences**, each with the phrase that its block must hold: `MIT` ("Permission is hereby granted, free of charge") and `Apache-2.0` ("Apache License"). Any other is refused until
 the owner adds it to that list. `copyright` may be an empty list for `Apache-2.0` only.
 
-**The check** is a rule of `scripts/kit/check-docs.mjs`, in `docsKrimp()` behind `inTemplate()`: strict, never in the baseline, and not in an app. It reads `.claude/skills/*/SKILL.md` and
+**The check** is a rule of `scripts/kit/check-docs.mjs`, in `docsShrink()` behind `inTemplate()`: strict, never in the baseline, and not in an app. It reads `.claude/skills/*/SKILL.md` and
 `starter/.claude/skills/*/SKILL.md`; the key under `skills` is the name of the folder. Keys `docs:credit:<…>`.
 
 **Shipping:** only the notices go to the starter, in `files` of `.kit/starter.json`, at the same path, class `kit`: an update replaces them together with the skills. Nothing in an app reads
@@ -129,9 +129,9 @@ Size: in a temporary repository through the command. Credit: on made-up files, a
   field (except `version`, and `copyright` for `Apache-2.0`), a commit that is not 40 hexadecimal characters, a repository that does not start with `https://`, a licence outside the list or a
   `use` other than `pattern` and `text`. Two ids with one repository pass. Test: `test/rails/skill-credit.test.ts`
 - **skill-size-credit/AC-11** — An entry is refused when the notices have no heading `## <id>` with a code block that holds the phrase of its licence and every `copyright` line. Test: `test/rails/skill-credit.test.ts`
-- **skill-size-credit/AC-12** — `docsKrimp()` reports a credit violation in the template and none in an app with the same files. Test: `test/rails/skill-credit.test.ts`
+- **skill-size-credit/AC-12** — `docsShrink()` reports a credit violation in the template and none in an app with the same files. Test: `test/rails/skill-credit.test.ts`
 - **skill-size-credit/AC-7** — In `plan()` of the assembly `plugins/THIRD-PARTY-NOTICES.md` is in `copy` with class `kit`, and `plugins/sources.json` is not in the starter. Test: `test/rails/skill-credit.test.ts`
-- **skill-size-credit/AC-8** — `padNiveau()` on `.claude/gates.json` gives for both files in `plugins/` a `besluit` that is not `agent`; with a made-up row `"plugins/**": { "besluit": "agent" }` it
+- **skill-size-credit/AC-8** — `pathLevel()` on `.claude/gates.json` gives for both files in `plugins/` a `besluit` that is not `agent`; with a made-up row `"plugins/**": { "besluit": "agent" }` it
   is, so the test can fail. Test: `test/rails/skill-credit.test.ts`
 
 ## Edge cases
@@ -157,10 +157,10 @@ Size: in a temporary repository through the command. Credit: on made-up files, a
 - **`disable-model-invocation`:** only for a skill that nobody but the user starts. The model cannot load it, and an agent cannot get it preloaded. One sentence in "Adding a shared skill", no
   check. `starter/.claude/skills/new-integration/SKILL.md:4` had it (that file is withdrawn, spec build-skills), while `starter/.claude/agents/architect.md:16` and `starter/.claude/agents/developer.md:15` told those agents to load
   that skill: the line went in that PR. `docs/plans/backlog/starter-design.md:202` and `:203` chose it because the skill is rarely used; that sentence goes too.
-- **Texts about the check:** header, `HELP` and types in `scripts/kit/budget.mjs`, the description at `scripts/kit/gates.mjs:71`, `docs/operations/agent-doorloop.md:114`, the hint at
+- **Texts about the check:** header, `HELP` and types in `scripts/kit/budget.mjs`, the description at `scripts/kit/gates.mjs:71`, `docs/operations/agent-walkthrough.md:114`, the hint at
   `.github/pull_request_template.md:14`, and a rule 25 in the header of `scripts/kit/check-docs.mjs`.
 - **Docs:** `docs/operations/maintaining-skills.md`, "Adding a shared skill": the growth line, the three places of a credit and the sentence above. A changelog fragment.
-- **Paths:** no rule in `.claude/gates.json`. A path without one is already the owner's (`node scripts/kit/feiten.mjs pad plugins/sources.json`), so a rule would change nothing; AC-8 turns red
+- **Paths:** no rule in `.claude/gates.json`. A path without one is already the owner's (`node scripts/kit/facts.mjs pad plugins/sources.json`), so a rule would change nothing; AC-8 turns red
   when a wider rule hands it over.
 - **Budget:** the PR needs a `Factory-growth:` line: `sources.json` and the scripts count. `intake` ends with fewer words than on the base.
 - **Plan:** ticket 74: tick "Size" and "Credit". The last box moves to ticket 57, whose second box gets "for a shared skill once, in `starter/.claude/repo.md`" (spec shared-skills); so 74

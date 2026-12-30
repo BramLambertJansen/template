@@ -12,13 +12,13 @@
 // merge-base. A missing file exits 2.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { comparisonBase } from './basis.mjs';
+import { comparisonBase } from './base.mjs';
 import { declaresLine } from './budget.mjs';
 import { chosenNames, isDutchName } from './check-language-names.mjs';
 import { checkLanguage, countsPerDirectory, extractUnits } from './check-language.mjs';
 import { isDutch, readParserKeywords } from './language-detector.mjs';
 import { hasRecallWord } from './parser-keywords.mjs';
-import { toSummary } from './samenvatting.mjs';
+import { toSummary } from './summary.mjs';
 
 const root = process.cwd();
 const args = process.argv.slice(2);

@@ -7,7 +7,7 @@
 // errors.
 // When test:unit is red, a block `Failing tests:` is in the header and at the end, so header or tail is enough (lesson
 // #957, #1000).
-// In CI the suite runs in three parts side by side (`--deel`, ADR 0076, spec ci-in-delen): `checks` (everything except
+// In CI the suite runs in three parts side by side (`--shard`, ADR 0076, spec ci-in-delen): `checks` (everything except
 // test:unit) and `test-1`/`test-2` (each half of test:unit via `vitest --shard`). Without `--deel` everything runs.
 import { Buffer } from 'node:buffer';
 import { spawn } from 'node:child_process';
@@ -15,7 +15,7 @@ import { performance } from 'node:perf_hooks';
 import { stripVTControlCharacters } from 'node:util';
 import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { gates } from './gates.mjs';
-import { littleMemory } from './geheugen.mjs';
+import { littleMemory } from './memory.mjs';
 
 /** @typedef {{ script: string, code: number, output: string, seconds: number }} Result */
 /** @typedef {{ scripts: readonly string[], args: Readonly<Record<string, readonly string[]>> }} Part */
@@ -216,11 +216,11 @@ if (import.meta.main) {
   }
   // During this hardening: an ESLint process of 1,8 GiB next to the tests on a shared 8-GiB host filled the swap too.
   // Leave room for the third lane and other processes; also under high CPU load (lesson #1000). This limit
-  // (scripts/kit/geheugen.mjs) changes only the planning.
+  // (scripts/kit/memory.mjs) changes only the planning.
   const limited = littleMemory();
   if (limited)
     console.info(
-      'gate:fast: little memory or high CPU load (scripts/kit/geheugen.mjs); lint and tests run one after the other',
+      'gate:fast: little memory or high CPU load (scripts/kit/memory.mjs); lint and tests run one after the other',
     );
   const args = choice?.part?.args ?? {};
   const run = (/** @type {string} */ script) => runScript(script, args[script] ?? []);

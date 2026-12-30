@@ -98,7 +98,7 @@ describe('the check itself', () => {
   });
 
   test('it reads only files that start something, not tests or documents', () => {
-    expect(startedScripts('docs/gouden-pad.md', 'scripts/a.sh')).toEqual([]);
+    expect(startedScripts('docs/golden-path.md', 'scripts/a.sh')).toEqual([]);
     expect(startedScripts('test/scripts/a.test.ts', "'scripts/a.sh'")).toEqual([]);
   });
 });
@@ -172,7 +172,7 @@ describe('the package scripts of the starter', () => {
     expect(Object.fromEntries(checked)).toStrictEqual({
       dev: 'node scripts/dev.mjs',
       start: 'node src/api/server.ts',
-      'check:catalogus': 'node scripts/kit/catalogus.mjs',
+      'check:catalog': 'node scripts/kit/catalog.mjs',
       'check:secdef': 'node scripts/kit/check-secdef.mjs',
       'check:migrations': 'node scripts/kit/check-migrations.mjs',
       'db:seed': 'node --env-file=.env.local scripts/seed.mjs',
@@ -182,7 +182,7 @@ describe('the package scripts of the starter', () => {
       'new:resource': 'node scripts/kit/new-resource.mjs',
       'github:ruleset': 'node scripts/github-ruleset.mjs',
       'pr:merge': 'node scripts/kit/pr-merge.mjs',
-      'issue:leerpunt': 'node scripts/kit/app-lesson.mjs',
+      'issue:lesson': 'node scripts/kit/app-lesson.mjs',
       'schema:from-ci': 'node scripts/kit/schema-from-ci.mjs',
       'kit:update': 'node scripts/kit/kit-update.mjs',
     });
@@ -214,13 +214,13 @@ describe('the package scripts of the starter', () => {
 // happens to come from a package of the kit. A command with the name of its own package always wins.
 const TIED = [
   'build',
-  'check:catalogus',
+  'check:catalog',
   'check:layers',
   'check:migrations',
   'check:secdef',
   'check:snapshot',
   'format:check',
-  'issue:leerpunt',
+  'issue:lesson',
   'kit:update',
   'lint',
   'new:resource',

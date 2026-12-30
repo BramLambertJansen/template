@@ -40,13 +40,13 @@ The agent files are in `.claude/agents/`. No agent reviews its own work. A large
    a few plain lines on what is built, why it matters and which route it takes (skill `intake`). For a large or unclear idea the consultant first offers a
    **council**, with its price; its questions join those of the intake (skill `council`). Work of more than one PR first becomes a list of pieces, each useful on
    its own; after a yes each piece is filed (in an app as an issue, here in a file) and starts here again (skill `plan`).
-2. **Route.** `node scripts/kit/feiten.mjs route <path>…` gives the lowest allowed route for the files expected; the consultant picks the
+2. **Route.** `node scripts/kit/facts.mjs route <path>…` gives the lowest allowed route for the files expected; the consultant picks the
    route and says why, never below that minimum except the way down: a small text change, or a PR that only moves pins.
 3. **Brief or spec.** Full work gets a brief of at most 20 lines, written by the consultant; ultra work gets a spec (`docs/specs/_template.md`),
    written by the architect. Both come from the answers of the intake, and the reviewer reads both before the build.
 4. **Tests first.** On ultra the tester writes them, on full the developer, on lite the consultant (when behavior changes).
 5. **Build.** The developer builds until the tests pass; on lite the consultant does.
-6. **Review.** The consultant runs `node scripts/kit/reviewpakket.mjs --route "<route>: <reason>"`, which puts the minimum of the real diff
+6. **Review.** The consultant runs `node scripts/kit/review-package.mjs --route "<route>: <reason>"`, which puts the minimum of the real diff
    next to the chosen route, and hands the result to a fresh reviewer.
 7. **Ship.** The consultant follows the skill `deliver`: push, PR, `pnpm pr:verify <nr> --watch` until green.
 8. **Merge.** A PR with an owner path, one that changes the status line of a spec, one on ultra, or one on full with new or changed behavior goes to the owner. Any other PR
@@ -90,7 +90,7 @@ When the route goes up there, the work stops for a new card and a new yes.
 | **CI** | Runs every required check on the PR | `.github/workflows/` |
 | **Sandbox** | Limits what a Bash command can read, write and reach | `.claude/settings.json` |
 | **Git hooks** | Format, lint and secret scan on commit; conventional commit message; `pnpm gate:push` on push | `lefthook.yml` |
-| **Role gate** | The template's in-session safety net: refuses forbidden actions per role before they run | `rails/hooks/lib/rolhek.mjs` (loaded by `.claude/hooks/rolhek.mjs`) |
+| **Role gate** | The template's in-session safety net: refuses forbidden actions per role before they run | `rails/hooks/lib/role-gate.mjs` (loaded by `.claude/hooks/role-gate.mjs`) |
 | **Guard** | The starter's in-session safety net, smaller than the role gate; both read a command with the same reader | `starter/hooks/guard.mjs`, with `starter/hooks/lib/shell-exact.mjs` (a copy that `scripts/kit/starter-overlays.mjs` makes) |
 | **Floor** | The outcomes that never weaken, each proven by named tests; `test/rails/floor-list.test.ts` is red when a listed test is gone, and `pnpm check:floor` refuses a PR that drops an entry or title unless the PR body names it. The review package shows per touched floor file the assertions and table rows before and after, and marks a drop (`scripts/kit/guard-shrink.mjs:1`) | `.kit/floor.json`, specs `floor-list`, `floor-gate`, `guard-shrink` |
 | **Brief gate** | On full, each line under "Done when" of the brief in the PR has a live test with that title; `pnpm check:brief` refuses the PR otherwise, and a full PR without a brief or spec | `scripts/kit/brief-gate.mjs`, spec `brief-gate` |
@@ -99,9 +99,9 @@ When the route goes up there, the work stops for a new card and a new yes.
 
 | Term | Meaning |
 |---|---|
-| **Lesson** | A GitHub issue with label `leerpunt`: what went wrong twice, or once when it is serious (ADR 0127), a generic reproduction, the proposed place to fix it. An app files its own, after a check on what may not become public; a workaround in the app carries the marker `kit-lesson:` with the number, or `to-file` while nothing is filed |
+| **Lesson** | A GitHub issue with label `lesson`: what went wrong twice, or once when it is serious (ADR 0127), a generic reproduction, the proposed place to fix it. An app files its own, after a check on what may not become public; a workaround in the app carries the marker `kit-lesson:` with the number, or `to-file` while nothing is filed |
 | **Retro** | The end of every PR, also one that never lands. First: was the ticket needed. Then four questions, each with evidence or "nothing": the agents, the way of working, the use of subagents, the interaction with the owner. `scripts/kit/retro.mjs` prints the numbers and the form; the lesson step of `deliver` decides what becomes a lesson |
-| **Learning loop** | Retro → group repeats (skill `skill-sharpen`) → change a skill, check or agent text → the next run shows whether cost or quality improved; a change that does not help is reverted; see [Learning loop](operations/leerpunten-voorsorteren.md#learning-loop) |
+| **Learning loop** | Retro → group repeats (skill `skill-sharpen`) → change a skill, check or agent text → the next run shows whether cost or quality improved; a change that does not help is reverted; see [Learning loop](operations/presorting-lessons.md#learning-loop) |
 | **Baseline run** | One of the three fixed briefs of the measurement set (lite, full, ultra "manage customers"), run in a fresh cloud session. The starting runs stay as a benchmark; there are no measurement rounds any more (`docs/operations/token-baseline.md`, plan D52) |
 | **Canary** | One trial build in a freshly assembled starter before the first real app: a feature from request to green PR, to see what does not work there; no numbers to pass. Run on 29 December 2026 (plan D52, ticket 42) |
 | **Fixed load** | The tokens in the context before any work: system prompt, tools, skill and MCP listings, always-loaded files |
@@ -125,7 +125,7 @@ When the route goes up there, the work stops for a new card and a new yes.
 | **council** | Several readers that look at one idea apart from each other, before anything is written, and one note from the consultant with tensions, blind spots and questions (skill `council`). Only when the owner wants it. All the same model, so agreement proves nothing | a review |
 | **piece** | One PR out of a larger piece of work, useful on its own (skill `plan`). The list of pieces holds the order, the open decisions and what is not known yet | a plan card, a brief; a ticket (the word of the framework refactor) |
 | **route** | Which steps a piece of work runs: lite, full or ultra | "track", "tier" (not used) |
-| **owner path** | A path whose PR only the owner lands; `node scripts/kit/feiten.mjs pad <path>` says which | gate path |
+| **owner path** | A path whose PR only the owner lands; `node scripts/kit/facts.mjs path <path>` says which | gate path |
 | **gate path** | A path the role gate guards per role when writing | owner path, a CI gate |
 | **path table** | The list of paths with their write level and who merges | `.claude/gates.json` |
 | **gate** | A bundle of checks: `pnpm gate:fast`, `pnpm gate:slow`, `pnpm gate:push` | role gate, gate path |
@@ -140,9 +140,9 @@ When the route goes up there, the work stops for a new card and a new yes.
 | **extension** | What an app adds to one kit skill or agent, in `docs/app-skills/<name>.md` of the app (form: `starter/docs/app-skills/_template.md`) | an own skill of the app (`app-<name>`) |
 | **trial task** | A fixed task with a criterion that a new or changed skill has to pass in a fresh session (`plugins/evals/<name>/tasks.md`) | a test in CI |
 | **build skill** | A skill that builds one kind of thing: `migration`, `new-route`, `new-screen`, `new-integration`, `new-component`. Proposed name (plan P13) | recipes |
-| **recipes** | The command card for git, `gh` and CI (`docs/operations/recepten.md`) | build skills |
-| **golden path** | The standard way to build a feature in this stack (`docs/gouden-pad.md`) | — |
+| **recipes** | The command card for git, `gh` and CI (`docs/operations/recipes.md`) | build skills |
+| **golden path** | The standard way to build a feature in this stack (`docs/golden-path.md`) | — |
 | **workflow** | A CI workflow file, or the Claude Code Workflow tool. Proposed (plan P12); the glossary still translates `werkstraat` as workflow | the routes, the way of working |
-| **cage** | Where a destructive or untrusted command runs (`node scripts/kit/kooi.mjs`) | a worktree, which is no boundary |
+| **cage** | Where a destructive or untrusted command runs (`node scripts/kit/cage.mjs`) | a worktree, which is no boundary |
 | **runner check** | A check that runs in a container through `scripts/runner.sh`, locally as in CI | a CI job |
 | **starter manifest** | The list of files the starter ships and, per file, whose it is in an app: the kit's, the app's, merged or generated (`.kit/starter.json`), guarded by `test/scripts/starter-manifest.test.ts` and `starter-classes.test.ts` | — |

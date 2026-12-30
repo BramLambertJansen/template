@@ -3,7 +3,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { ruleIdsOf } from '../../rails/hooks/lib/refusal-rules.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { decide as appDecide } from '../../starter/hooks/guard.mjs';
 import {
   HARD_CORE,

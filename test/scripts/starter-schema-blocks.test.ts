@@ -194,7 +194,7 @@ describe('check-snapshot.sh of the starter', () => {
     {
       name: 'the second build fails',
       gen: { snapshot: dump('red'), schema: OLD[SCHEMA], core: OLD[CORE] },
-      env: { STUB_FAILS: 'gen-volgorde' },
+      env: { STUB_FAILS: 'gen-order' },
       spoil: arrival,
       status: 1,
       says: 'the build in order of arrival fails',
@@ -288,7 +288,7 @@ describe('what ships', () => {
 
   // What each of the three must say, so that the absence below is measured on the text that has the new route.
   test.each([
-    { file: SCRIPT, holds: ['docs/gouden-pad.md', '.claude/repo.md'] },
+    { file: SCRIPT, holds: ['docs/golden-path.md', '.claude/repo.md'] },
     { file: 'scripts/check-snapshot.sh', holds: [SCRIPT] },
     { file: 'scripts/db-generate.sh', holds: [SCRIPT] },
   ])('kit-schema-from-ci/AC-35: $file names no kit-only route and no doc that does not ship', ({ file, holds }) => {
@@ -301,7 +301,7 @@ describe('what ships', () => {
     const text = read(file);
 
     for (const needle of holds) expect(text).toContain(needle);
-    for (const name of ['BramLambertJansen/template', 'snapshot-van-ci', 'pr:snapshot'])
+    for (const name of ['BramLambertJansen/template', 'snapshot-van-ci', 'snapshot-from-ci', 'pr:snapshot'])
       expect(text).not.toContain(name);
     expect(docPaths(text).filter((doc) => !existsSync(path.join(target, doc)))).toStrictEqual([]);
   });

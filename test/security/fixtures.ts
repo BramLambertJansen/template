@@ -511,7 +511,7 @@ export function createSecurityFixtures(
     const existing = named.get(key);
     if (existing !== undefined) return existing;
     const kind = source.mfaRoles.includes(role) ? `${role}Mfa` : role;
-    const fresh = name === 'A' ? actor(kind, 'lezen') : make(kind);
+    const fresh = name === 'A' ? actor(kind, 'read') : make(kind);
     named.set(key, fresh);
     return fresh;
   }
@@ -562,9 +562,9 @@ export type SecurityFixtures = ReturnType<typeof createSecurityFixtures>;
 // ---------------------------------------------------------------------------------------------------------------------
 const PROBE_TABLE = 'security_probes';
 
-// The statements of the generator template (scripts/kit/templates/migratie.sql.tmpl) for this table, without comments.
+// The statements of the generator template (scripts/kit/templates/migration.sql.tmpl) for this table, without comments.
 export function templateStatements(table: string): string[] {
-  const template = readFileSync(new URL('../../scripts/kit/templates/migratie.sql.tmpl', import.meta.url), 'utf8');
+  const template = readFileSync(new URL('../../scripts/kit/templates/migration.sql.tmpl', import.meta.url), 'utf8');
   return template
     .replaceAll('__tabel__', table)
     .replaceAll('__naam__', table.replaceAll('_', '-'))

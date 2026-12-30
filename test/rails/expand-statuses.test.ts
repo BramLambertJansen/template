@@ -3,17 +3,17 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { WORDS } from '../../rails/hooks/lib/bilingual.mjs';
-import { coverageOfSpec, ownerStatus, specNames, lapsedAcs } from '../../rails/hooks/lib/ac-dekking.mjs';
-import { specViolations as acCheckViolations } from '../../scripts/kit/ac-toets.mjs';
+import { coverageOfSpec, ownerStatus, specNames, lapsedAcs } from '../../rails/hooks/lib/ac-coverage.mjs';
+import { specViolations as acCheckViolations } from '../../scripts/kit/ac-check.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
-import { adrs, specs } from '../../scripts/kit/feiten-secties.mjs';
-import { adrOverview, specsOverview } from '../../scripts/kit/feiten-tekst.mjs';
-import { errorCodeStatusViolations } from '../../scripts/kit/foutcode-status.mjs';
+import { adrs, specs } from '../../scripts/kit/facts-sections.mjs';
+import { adrOverview, specsOverview } from '../../scripts/kit/facts-text.mjs';
+import { errorCodeStatusViolations } from '../../scripts/kit/error-code-status.mjs';
 import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
 import { approveSkeleton } from '../../scripts/kit/check-new-resource.mjs';
 import { phase } from '../../scripts/kit/new-resource.mjs';
-import { specHeadingsViolations } from '../../scripts/kit/spec-koppen.mjs';
-import { withoutPromptViolations } from '../../scripts/kit/zonder-prompt.mjs';
+import { specHeadingsViolations } from '../../scripts/kit/spec-headings.mjs';
+import { withoutPromptViolations } from '../../scripts/kit/without-prompt.mjs';
 import { git, makeGateRepo, cleanUpRepos } from './repo-kit';
 
 // Spec english-conversion-expand, deel C (statuses everywhere else): AC-8 every reader of a spec or ADR status accepts the

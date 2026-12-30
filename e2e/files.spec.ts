@@ -5,7 +5,7 @@ import { errorTexts } from '../src/web/copy/errors.ts';
 import { copy, fileTypeLabels } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
-import { axeAtBothWidths, signIn } from './support/eigen-account.ts';
+import { axeAtBothWidths, signIn } from './support/own-account.ts';
 import { armFileChooser } from './support/file-chooser.ts';
 import { coreTexts, format } from './support/language.ts';
 

@@ -113,7 +113,7 @@ In `starter/CLAUDE.kit.md`, in the list under "Skills": `` `handoff` (a piece is
 
 ### The status line (binding)
 
-`rails/hooks/statusregel.mjs` reads `context_window.used_percentage` from the payload and `rails/hooks/lib/statusregel.mjs` shows it as `42% context`, rounded to a whole number, between the
+`rails/hooks/status-line.mjs` reads `context_window.used_percentage` from the payload and `rails/hooks/lib/status-line.mjs` shows it as `42% context`, rounded to a whole number, between the
 stack and the model: `feat/x · 2 changed · stack ✓ · 42% context · Opus`. Null, missing, not a number or not finite: the part drops out. Everything else stays byte for byte equal.
 In a local session the share is relative to the point where Claude Code compacts by itself (https://code.claude.com/docs/en/statusline, read on 24 December 2026; since 2.1.336), so 100 % is that point and not the size of the model's window.
 
@@ -142,10 +142,10 @@ checked by shared-skills/AC-1 to AC-8 and skill-size-credit/AC-4, AC-5.
 - **handoff/AC-11** — R-WORK-14 names the skill `handoff` for a handover to a fresh session, and still has the headings for a helper: `Goal`, `Spec and ACs`, `Paths`,
   `Constraints and open choices`, `Checks`. Test: `test/rails/handoff-skill.test.ts`
 - **handoff/AC-12** — Given a share, `statusregel()` puts `<n>% context` between stack and model, rounded (`42.4` gives `42% context`, `0` gives `0% context`); without a model it is the last part.
-  Without a share the three existing expectations hold unchanged. Test: `test/hooks/statusregel.test.ts`
-- **handoff/AC-13** — Given the entry script with `context_window.used_percentage` of `42` in the payload, then its one line has `42% context`. Test: `test/hooks/statusregel.test.ts`
+  Without a share the three existing expectations hold unchanged. Test: `test/hooks/status-line.test.ts`
+- **handoff/AC-13** — Given the entry script with `context_window.used_percentage` of `42` in the payload, then its one line has `42% context`. Test: `test/hooks/status-line.test.ts`
 - **handoff/AC-14** — Given the entry script with a share that is `null`, missing, `"42"` or `1e999` (not finite; raw JSON text), or a `context_window` that is `null`, then its line has no `context` part, does have
-  the branch and the model, and the exit code is 0. Test: `test/hooks/statusregel.test.ts`
+  the branch and the model, and the exit code is 0. Test: `test/hooks/status-line.test.ts`
 
 ## Edge cases
 
@@ -164,21 +164,21 @@ checked by shared-skills/AC-1 to AC-8 and skill-size-credit/AC-4, AC-5.
 
 - **New:** `.claude/skills/handoff/SKILL.md`, `plugins/evals/handoff/tasks.md`, the test above.
 - **Existing tests (R-TEST-02, main session, reason in the PR):** `test/hooks/agents.test.ts:78`, the list of skills gets `handoff`; `test/hooks/developer-skillrouter.test.ts:7`,
-  `UITZONDERINGEN` gets `handoff`: no build skill, so no row in the router. `test/hooks/statusregel.test.ts` only gets cases.
+  `EXCEPTIONS` gets `handoff`: no build skill, so no row in the router. `test/hooks/status-line.test.ts` only gets cases.
 - **Tests that read a changed file** are found with `git grep -l -F -e '<path>' -- 'test/'` per changed file and stay green unchanged. Watch: the closing sentence stays the last line of
-  Cleanup (`test/rails/opleveren-leerpunt-melding.test.ts`), and new test titles and comments against `test/scripts/fixtures/english-conversion/` (`comments/n.json` and `strings/n.json` name `test/hooks/statusregel.test.ts`).
+  Cleanup (`test/rails/deliver-lesson-notice.test.ts`), and new test titles and comments against `test/scripts/fixtures/english-conversion/` (`comments/n.json` and `strings/n.json` name `test/hooks/status-line.test.ts`).
 - **Manifest:** `.kit/starter.json`, one `trees` entry `.claude/skills/handoff`. `plugins/sources.json`: `handoff` in both entries, `pattern`, paths `skills/handoff` and
   `skills/productivity/handoff`. The notices do not change.
 - **R-WORK-14** says "no separate file", and the local form is one. One sentence is added to `docs/framework.md`, nothing else in that rule changes: "This is the handover to a helper; one to a fresh session follows the
   skill `handoff`, where a file outside the worktree is allowed."
 - **R-WORK-11** puts the review before the push. It gets half a sentence: unfinished work that would be lost with the container may be pushed to the own branch first (skill `handoff`).
-- **Docs:** `docs/how-it-works.md`, one sentence after "How one piece of work runs" and the row "handover", which gets the second meaning; `docs/operations/agent-doorloop.md:279` (the status line also shows the
-  share of context in use, and what 100 % means). `rails/hooks/lib/statusregel.mjs:1` and the type of `statusregel()`. A changelog fragment.
+- **Docs:** `docs/how-it-works.md`, one sentence after "How one piece of work runs" and the row "handover", which gets the second meaning; `docs/operations/agent-walkthrough.md:279` (the status line also shows the
+  share of context in use, and what 100 % means). `rails/hooks/lib/status-line.mjs:1` and the type of `statusregel()`. A changelog fragment.
 - **Plan:** ticket 75: the boxes and the status line "built, the owner lands it (spec handoff)", the same in its row of the ticket README; ticket 78 gets a line that `## Fresh session` moves along to `deliver`.
-- **Rights:** no `allowed-tools`, no change in `.claude/settings.json` or a gate. Both gates leave a write to the temporary folder alone (`rails/hooks/lib/rolhek.mjs:586`,
+- **Rights:** no `allowed-tools`, no change in `.claude/settings.json` or a gate. Both gates leave a write to the temporary folder alone (`rails/hooks/lib/role-gate.mjs:586`,
   `starter/hooks/guard.mjs:534`). The main session writes both skill files with Edit or Write, after the owner's approval: the Bash sandbox cannot.
-- **When it works:** the status line runs the version on `main` (`.claude/hooks/laden.mjs:132`), so the share shows after the landing and a new session, not on the branch.
-- **Budget:** a `Factory-growth:` line: the skill is new and the descriptions, `opleveren`, the status line and the tasks grow. `pnpm leespad` shows the growth of `opleveren`.
+- **When it works:** the status line runs the version on `main` (`.claude/hooks/loader.mjs:132`), so the share shows after the landing and a new session, not on the branch.
+- **Budget:** a `Factory-growth:` line: the skill is new and the descriptions, `opleveren`, the status line and the tasks grow. `pnpm reading-path` shows the growth of `opleveren`.
 - **At the same time:** tickets 79, 80 and 81 touch the same lists (`.kit/starter.json`, `plugins/sources.json`, `starter/CLAUDE.md`, the two hook tests): one line each, no reordering.
 
 No migration, route, permission or resource: `check:migrations`, `check:secdef`, `test:db` and `test/security/resources.ts` are not touched.
@@ -191,9 +191,9 @@ No migration, route, permission or resource: `check:migrations`, `check:secdef`,
 
 ## Test plan
 
-- The `tester` writes `test/rails/handoff-skill.test.ts` and the cases in `test/hooks/statusregel.test.ts` first; the main session changes the two lists.
+- The `tester` writes `test/rails/handoff-skill.test.ts` and the cases in `test/hooks/status-line.test.ts` first; the main session changes the two lists.
 - The reviewer reads both sources at the commit pinned in `plugins/sources.json` and judges `pattern`.
-- Five trial tasks in `plugins/evals/handoff/tasks.md`, one run each, at most eight in all, results in the PR (`docs/operations/gedragsbaseline.md`):
+- Five trial tasks in `plugins/evals/handoff/tasks.md`, one run each, at most eight in all, results in the PR (`docs/operations/behavior-baseline.md`):
 
 | # | Tries | Start | Passed if | Loads |
 |---|---|---|---|---|

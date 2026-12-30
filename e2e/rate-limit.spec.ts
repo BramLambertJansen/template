@@ -1,16 +1,16 @@
 import { expect, test } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
-import { signIn } from './support/eigen-account.ts';
+import { signIn } from './support/own-account.ts';
 import { createInvitedAccount, mailCount } from './support/rate-limit.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { RATE_LIMITS } from '../src/shared/limits.ts';
 import { errorTexts } from '../src/web/copy/errors.ts';
 import { copy } from '../src/web/copy/ui.ts';
 
-// Rate limit against the real stack (spec rate-limit/AC-6): the real `duur` limit of the app (10 per 60 s here), no test
+// Rate limit against the real stack (spec rate-limit/AC-6): the real `expensive` limit of the app (10 per 60 s here), no test
 // button or separate e2e limit. CSP on, axe at 375 and 1280 px with the RATE_LIMITED message visible.
-const EXPENSIVE_LIMIT = RATE_LIMITS.duur;
+const EXPENSIVE_LIMIT = RATE_LIMITS.expensive;
 
 test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());

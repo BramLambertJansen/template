@@ -131,7 +131,7 @@ Accepted, and named under "Known gaps" in the design, because the guard does not
 ## Test plan
 
 1. The tester writes the cases of AC-1 to AC-8, moves the one row and adds its line in `test/hooks/dropped-rows.json`. Red first: AC-1, AC-5, AC-7, AC-3 except `git clean` and `git clean -i` (they ask today) and in AC-4 only `git clean -f --dry` (asks today, deletes nothing). The rest is green before and after and catches a rule that is too wide.
-2. The developer builds until `pnpm exec vitest run test/starter test/hooks/shell-lezer-differentieel.test.ts test/hooks/dropped-rows.test.ts test/rails/deliver-starter.test.ts test/rails/plan-skill.test.ts` is green, and updates the design and the changelog fragment.
+2. The developer builds until `pnpm exec vitest run test/starter test/hooks/shell-reader-differential.test.ts test/hooks/dropped-rows.test.ts test/rails/deliver-starter.test.ts test/rails/plan-skill.test.ts` is green, and updates the design and the changelog fragment.
 3. The `reviewer` and the skill `security-review` look at the exact head; the owner lands the PR.
 
 ## Open questions

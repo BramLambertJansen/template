@@ -56,7 +56,7 @@ column of the row). The owner of the file stays the uploader (OV-3).
   has no type from `VIEWABLE_IMAGE_TYPES` or does not belong to the actor (42501 → `FORBIDDEN`);
 - no extra `update` or `delete` policy: writing and deleting stay with the owner of the file.
 
-The function `app.check_linked_image()` comes in a core migration in part B, with a line in `db/tests/functies.sql`.
+The function `app.check_linked_image()` comes in a core migration in part B, with a line in `db/tests/functions.sql`.
 
 ## Routes and error codes
 
@@ -101,7 +101,7 @@ itself, with the provider in an app ADR (spec [bestandsopslag](bestandsopslag.md
 - `src/core/api/http/security-headers.ts` — one place for the CSP; the optional `img-src` origin is added here.
 - `src/core/web/ui/image.tsx` — existing component with a fixed ratio, mandatory `alt` and a text if the image does not load.
 - `src/core/web/account/accounts/queries.ts` — key factory and refreshing.
-- `e2e/ui-weergave-basis.spec.ts` — e2e of `Image` with axe at 375 and 1280 px.
+- `e2e/ui-display-basics.spec.ts` — e2e of `Image` with axe at 375 and 1280 px.
 
 ## Reuse and UX
 
@@ -179,8 +179,8 @@ itself, with the provider in an app ADR (spec [bestandsopslag](bestandsopslag.md
 
 ## Also affects
 
-- `check:migrations`, `check:secdef`, `check-policies`, `db/tests/functies.sql`; the new check from AC-14 in `gate:fast`.
-- `docs/framework.md`: R-STOR-02 (view next to attachment) and the CSP rule; `docs/gouden-pad.md`: section "An image on a row".
+- `check:migrations`, `check:secdef`, `check-policies`, `db/tests/functions.sql`; the new check from AC-14 in `gate:fast`.
+- `docs/framework.md`: R-STOR-02 (view next to attachment) and the CSP rule; `docs/golden-path.md`: section "An image on a row".
 - `test/security/resources.ts`: a resource with a link field gets the case "reader without ownership" in its samples.
 - The spec bestandsopslag: AC-1 and the port description get the fifth method through a spec change (decision route).
 - After ST-05: the owner's GDPR export holds the metadata of a shared file, not of those who can only see it.

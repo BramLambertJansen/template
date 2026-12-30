@@ -32,7 +32,7 @@ const mail = defineRoute(
     input: z.object({}).strict(),
     output: z.null(),
     permission: 'notes:read',
-    rateLimit: 'duur',
+    rateLimit: 'expensive',
   }),
   () => null,
 );
@@ -67,13 +67,13 @@ function appWith(deps: ReturnType<typeof recording>, limits?: Parameters<typeof 
 }
 
 describe('rate limit: category per contract', () => {
-  test('without the field: GET → lezen, every other method → schrijven; a chosen category wins', () => {
-    expect(rateLimitCategory({ method: 'GET' })).toBe('lezen');
+  test('without the field: GET → read, every other method → write; a chosen category wins', () => {
+    expect(rateLimitCategory({ method: 'GET' })).toBe('read');
     for (const method of ['POST', 'PUT', 'PATCH', 'DELETE'] as const) {
-      expect(rateLimitCategory({ method })).toBe('schrijven');
+      expect(rateLimitCategory({ method })).toBe('write');
     }
-    expect(rateLimitCategory({ method: 'POST', rateLimit: 'duur' })).toBe('duur');
-    expect(rateLimitCategory({ method: 'GET', rateLimit: 'schrijven' })).toBe('schrijven');
+    expect(rateLimitCategory({ method: 'POST', rateLimit: 'expensive' })).toBe('expensive');
+    expect(rateLimitCategory({ method: 'GET', rateLimit: 'write' })).toBe('write');
   });
 
   test('createApp passes bucket, window and maximum per route to withUser; by default the hard limit from core', async () => {
@@ -85,22 +85,22 @@ describe('rate limit: category per contract', () => {
 
     const limits: (RateLimit | undefined)[] = deps.seen.map((options) => options.rateLimit);
     expect(limits).toStrictEqual([
-      { bucket: 'lezen', windowSeconds: RATE_LIMIT_WINDOW_SECONDS, max: RATE_LIMIT_MAX.lezen },
-      { bucket: 'schrijven', windowSeconds: RATE_LIMIT_WINDOW_SECONDS, max: RATE_LIMIT_MAX.schrijven },
-      { bucket: 'duur', windowSeconds: RATE_LIMIT_WINDOW_SECONDS, max: RATE_LIMIT_MAX.duur },
+      { bucket: 'read', windowSeconds: RATE_LIMIT_WINDOW_SECONDS, max: RATE_LIMIT_MAX.read },
+      { bucket: 'write', windowSeconds: RATE_LIMIT_WINDOW_SECONDS, max: RATE_LIMIT_MAX.write },
+      { bucket: 'expensive', windowSeconds: RATE_LIMIT_WINDOW_SECONDS, max: RATE_LIMIT_MAX.expensive },
     ]);
     expect(deps.seen.map((options) => options.readOnly)).toStrictEqual([true, false, false]);
   });
 
   test('a lower limit from the app passes through; createApp refuses a higher one, 0 or a fraction at startup', async () => {
     const deps = recording();
-    await request(appWith(deps, { lezen: 3, schrijven: 2, duur: 1 }), '/api/notes/n1');
+    await request(appWith(deps, { read: 3, write: 2, expensive: 1 }), '/api/notes/n1');
     expect(deps.seen[0]?.rateLimit?.max).toBe(3);
 
-    const above = { ...RATE_LIMIT_MAX, schrijven: RATE_LIMIT_MAX.schrijven + 1 };
-    expect(() => appWith(recording(), above)).toThrow('rate limit schrijven');
-    expect(() => appWith(recording(), { ...RATE_LIMIT_MAX, duur: 0 })).toThrow('rate limit duur');
-    expect(() => appWith(recording(), { ...RATE_LIMIT_MAX, lezen: 2.5 })).toThrow('rate limit lezen');
+    const above = { ...RATE_LIMIT_MAX, write: RATE_LIMIT_MAX.write + 1 };
+    expect(() => appWith(recording(), above)).toThrow('rate limit write');
+    expect(() => appWith(recording(), { ...RATE_LIMIT_MAX, expensive: 0 })).toThrow('rate limit expensive');
+    expect(() => appWith(recording(), { ...RATE_LIMIT_MAX, read: 2.5 })).toThrow('rate limit read');
   });
 });
 

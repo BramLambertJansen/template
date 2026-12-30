@@ -130,7 +130,7 @@ describe('intake/AC-3: the challenge questions', () => {
 
 describe('intake/AC-4: the repo file of the template points to the script and the rules', () => {
   test.each([
-    ['## Routes', ['feiten.mjs route', 'R-WORK-03', 'R-WORK-04']],
+    ['## Routes', ['facts.mjs route', 'R-WORK-03', 'R-WORK-04']],
     ['## Stop rules', ['R-WORK-20']],
     ['## Landing', ['R-REPO-01']],
   ])('intake/AC-4: "%s" of the repo file of the template names its references', (heading, names) => {

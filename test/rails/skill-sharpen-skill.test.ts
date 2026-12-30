@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // Ticket 87: the structure of the skill `skill-sharpen`. Whether the text works shows in plugins/evals/skill-sharpen/tasks.md.
 const ROOT = path.join(import.meta.dirname, '../..');

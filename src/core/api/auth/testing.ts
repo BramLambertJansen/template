@@ -1,4 +1,4 @@
-// Test files only (dependency-cruiser: testing-alleen-in-tests; rail test/rails/test-password-hashing.test.ts). A cheap
+// Test files only (dependency-cruiser: testing-only-in-tests; rail test/rails/test-password-hashing.test.ts). A cheap
 // scrypt for integration tests (spec test-password-hashing, Werking 3); production keeps Better Auth's default.
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { verifyPassword } from 'better-auth/crypto';

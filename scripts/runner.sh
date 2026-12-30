@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs tests and configs written by the agent in the runner container (ADR 0044): limited read-only input, no
 # capabilities, only on the internal network test-net with its own fresh test database.
-# Usage: scripts/runner.sh db|ui|gen|gen-volgorde [--sta-wijzigingen-toe]   (via pnpm test:db, pnpm ui:check,
+# Usage: scripts/runner.sh db|ui|gen|gen-order [--allow-changes]   (via pnpm test:db, pnpm ui:check,
 # pnpm db:generate and pnpm check:snapshot)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -29,9 +29,9 @@ fi
 export HOME="$account_home"
 
 # What the host runs or reads before the container must equal what is already on main (ADR 0044 point 3–4):
-# locally the merge-base with the real main at the remote (git ls-remote, like .claude/hooks/laden.mjs), not the
+# locally the merge-base with the real main at the remote (git ls-remote, like .claude/hooks/loader.mjs), not the
 # local ref origin/main that an agent can move; so even a committed change does not run unread on the host. In
-# CI (shallow checkout, throwaway runner) HEAD. Only the owner may skip that with --sta-wijzigingen-toe, after
+# CI (shallow checkout, throwaway runner) HEAD. Only the owner may skip that with --allow-changes, after
 # reading the change.
 # 'compose.*.yaml' is quoted: git reads it as a pathspec, bash does not expand it to the files that exist now
 # (a removed compose.<x>.yaml would then drop out of the comparison). The hook (rails/hooks/lib/runner-authority.mjs)
@@ -43,7 +43,7 @@ suite="${1:-}"
 # The English word becomes the Dutch one before every comparison, so output and messages stay the same (spec
 # english-conversion-expand, D2 and D22); test/scripts/expand-cli.test.ts keeps the pairs equal to bilingual.mjs.
 case "$suite" in
-  gen-volgorde|gen-order) suite=gen-volgorde ;;
+  gen-volgorde|gen-order) suite=gen-order ;;
 esac
 case "$suite" in
   # pgTAP first: those tests run in a rolled-back transaction and expect the fresh database after the migrations.
@@ -54,12 +54,12 @@ case "$suite" in
   early) services=(test-pgtap early-runner) ;;
   ui) services=(ui-runner) ;;
   # Output to .runner-output/gen; scripts/db-generate.sh puts it in place.
-  # gen-volgorde (scripts/check-snapshot.sh): the same SQL build, with the added migrations in the temporary input dir
+  # gen-order (scripts/check-snapshot.sh): the same SQL build, with the added migrations in the temporary input dir
   # renamed to a later version (rename_arrival_order below). Only gen-snapshot: scripts/check-snapshot.sh
   # compares only the SQL dump after that build; the first build already checks schema.ts (lesson #812).
   gen) services=(gen-snapshot gen-schema) ;;
-  gen-volgorde) services=(gen-snapshot) ;;
-  *) echo "Usage: scripts/runner.sh db|ui|gen|gen-volgorde [--sta-wijzigingen-toe]" >&2; exit 2 ;;
+  gen-order) services=(gen-snapshot) ;;
+  *) echo "Usage: scripts/runner.sh db|ui|gen|gen-order [--allow-changes]" >&2; exit 2 ;;
 esac
 
 unsafe_host_path() {
@@ -222,12 +222,12 @@ rm -- "$RUNNER_INPUT_DIR/files"
 mkdir -p "$RUNNER_INPUT_DIR/node_modules"
 
 arrival_order_failed() {
-  printf '✗ gen-volgorde: %s\n' "$1" >&2
+  printf '✗ gen-order: %s\n' "$1" >&2
   printf '  → the build in order of arrival does not run; no agent override.\n' >&2
   exit 1
 }
 
-# gen-volgorde (spec template-update, AC-7): the build in order of arrival. scripts/kit/migratie-volgorde.mjs names
+# gen-order (spec template-update, AC-7): the build in order of arrival. scripts/kit/migration-order.mjs names
 # per added migration one line `<naam> <nieuwe naam>`, as soon as there is one that is not later than the newest existing one (all
 # added ones, because production applies them after the existing ones in version order); those files
 # get the later version only in the copy ($RUNNER_INPUT_DIR), never in the worktree. The helper script is host code under
@@ -240,11 +240,11 @@ rename_arrival_order() {
   local LC_ALL=C # otherwise the character ranges [a-z] depend on the locale
   command -v node >/dev/null 2>&1 || arrival_order_failed "node is missing on the host"
   lines="$(env -i PATH="$PATH" HOME="$HOME" GIT_NO_REPLACE_OBJECTS=1 GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1 \
-    node scripts/kit/migratie-volgorde.mjs)" || arrival_order_failed "scripts/kit/migratie-volgorde.mjs failed"
+    node scripts/kit/migration-order.mjs)" || arrival_order_failed "scripts/kit/migration-order.mjs failed"
   [[ -n "$lines" ]] || arrival_order_failed "no added migration that is older than an existing one"
   [[ -d "$dir" && ! -L "$dir" ]] || arrival_order_failed "db/migrations is missing in the input directory"
   while IFS= read -r line; do
-    [[ "$line" =~ $form ]] || arrival_order_failed "unexpected line from scripts/kit/migratie-volgorde.mjs"
+    [[ "$line" =~ $form ]] || arrival_order_failed "unexpected line from scripts/kit/migration-order.mjs"
     from="${BASH_REMATCH[1]}"
     to="${BASH_REMATCH[2]}"
     [[ -f "$dir/$from" && ! -L "$dir/$from" ]] || arrival_order_failed "$from is not a regular file in the input directory"
@@ -252,7 +252,7 @@ rename_arrival_order() {
     mv -- "$dir/$from" "$dir/$to"
   done <<<"$lines"
 }
-if [[ "$suite" == "gen-volgorde" ]]; then rename_arrival_order; fi
+if [[ "$suite" == "gen-order" ]]; then rename_arrival_order; fi
 
 # No influence of the shell on compose: fixed files, own project name, never .env or .env.local.
 while IFS= read -r name; do unset "$name"; done < <(compgen -e | grep '^COMPOSE_' || true)
@@ -291,7 +291,7 @@ trap cleanup EXIT
 compose down --volumes --remove-orphans >/dev/null 2>&1 || true
 pull_images
 # db and early keep running after a red service (lesson #1080): pgTAP rolls back every test, so the integration tests get the same
-# fresh database and one CI round shows all errors. gen, gen-volgorde and ui stay fail-fast (gen-schema follows
+# fresh database and one CI round shows all errors. gen, gen-order and ui stay fail-fast (gen-schema follows
 # gen-snapshot).
 red=()
 for service in "${services[@]}"; do

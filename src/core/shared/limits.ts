@@ -60,13 +60,13 @@ export const MAX_REQUEST_ID_LENGTH = 64;
 export const MAX_TIMESTAMP_LENGTH = 48;
 
 // Rate limit of app routes (spec rate-limit, framework §6 Verharding): fixed window per user per category. An app
-// picks a category per contract (`rateLimit` in defineContract; without one: GET → lezen, otherwise schrijven) and may
+// picks a category per contract (`rateLimit` in defineContract; without one: GET → read, otherwise write) and may
 // set the maxima in src/shared/limits.ts lower, never higher (createApp then refuses at startup; test in limits.test.ts).
 export const RATE_LIMIT_WINDOW_SECONDS = 60;
-export const RATE_LIMIT_CATEGORIES = ['lezen', 'schrijven', 'duur'] as const;
+export const RATE_LIMIT_CATEGORIES = ['read', 'write', 'expensive'] as const;
 export type RateLimitCategory = (typeof RATE_LIMIT_CATEGORIES)[number];
 export type RateLimits = Readonly<Record<RateLimitCategory, number>>;
-export const RATE_LIMIT_MAX: RateLimits = { lezen: 300, schrijven: 60, duur: 10 };
+export const RATE_LIMIT_MAX: RateLimits = { read: 300, write: 60, expensive: 10 };
 
 // The categories whose maximum is not an integer ≥ 1 or lies above the hard limit; empty = fine.
 export function invalidRateLimits(limits: RateLimits): RateLimitCategory[] {
@@ -119,7 +119,7 @@ export const MAIL_CLAIM_BATCH = 10;
 export const MAIL_JOBS_INTERVAL_SECONDS = 5;
 // Better Auth 1.7.31 (spec achtergrondtaken, OV-A4): the default rate limit window, set explicitly in
 // src/core/api/auth/options.ts, and the purge period of better_auth."rateLimit" = the longest fixed window of Better Auth
-// (60 s for /forget-password* and /email-otp/*). Equal to the row in app.retention (test/datapad/retention-limits.int.test.ts).
+// (60 s for /forget-password* and /email-otp/*). Equal to the row in app.retention (test/data-path/retention-limits.int.test.ts).
 export const AUTH_RATE_LIMIT_WINDOW_SECONDS = 10;
 export const AUTH_RATE_LIMIT_KEEP_SECONDS = 60;
 // File storage (spec bestandsopslag, ADR 0060): hard limits. The same values as the CHECKs on public.files (part B).

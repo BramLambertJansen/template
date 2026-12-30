@@ -51,11 +51,11 @@ describe('retro/AC-16 the docs', () => {
     expect(retro).toContain('First: was the ticket needed. Then four questions');
     expect(inOrder(retro)).toBe(true);
     expect(flat(row(how, '**Lesson**'))).toContain('what went wrong twice, or once when it is serious (ADR 0127)');
-    expect(row(how, '**Learning loop**')).toContain('leerpunten-voorsorteren.md#learning-loop');
+    expect(row(how, '**Learning loop**')).toContain('presorting-lessons.md#learning-loop');
   });
 
   test('retro/AC-16: the learning loop is its own last section, outside the prompt', () => {
-    const doc = read('docs/operations/leerpunten-voorsorteren.md');
+    const doc = read('docs/operations/presorting-lessons.md');
     const headings = [...doc.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
     expect(headings.at(-1)).toBe('Learning loop');
     const section = flat(doc.slice(doc.indexOf('\n## Learning loop\n')));
@@ -66,7 +66,7 @@ describe('retro/AC-16 the docs', () => {
   });
 
   test('retro/AC-16: the recipe card has the search and names the lesson form', () => {
-    const card = read('docs/operations/recepten.md');
+    const card = read('docs/operations/recipes.md');
     const search = card.split('\n').find((line) => line.startsWith('| Search a signal name')) ?? '';
     expect(search).toContain('node scripts/kit/signal-search.mjs <name>');
     expect(search).toContain('not a full search');
@@ -76,7 +76,7 @@ describe('retro/AC-16 the docs', () => {
   });
 
   test('retro/AC-16: agent-doorloop names the form and the Not measured lines', () => {
-    const doc = read('docs/operations/agent-doorloop.md');
+    const doc = read('docs/operations/agent-walkthrough.md');
     const paragraph = doc.split('\n\n').find((part) => part.startsWith('`node scripts/kit/retro.mjs')) ?? '';
     expect(paragraph).toContain('form');
     expect(paragraph).toContain('Not measured:');

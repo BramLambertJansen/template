@@ -4,12 +4,12 @@ The admin page `/design-system` is the toolbox of the app: the same UI kit as th
 theme ([spec designsystem-toolbox](template/specs/designsystem-toolbox.md)). At the top is the **Component index**:
 search by name or variant, with the search parameter `q`. The list of all components (internal parts too, with tab,
 variants and a Show button) is collapsed and opens as soon as you search. Source path and import name are not on the
-page; you look them up with `node scripts/kit/feiten.mjs componenten` ([ADR 0048](template/adr/0048-ui-catalogus.md)).
+page; you look them up with `node scripts/kit/facts.mjs components` ([ADR 0048](template/adr/0048-ui-catalogus.md)).
 
 Below the index are the examples, spread over tabs. The search parameter `vak` opens the matching tab. On
 `/design-system?vak=schillen`, for example, you compare navigation in a sidebar and in the top bar. To add such a layout
-to your app, follow [Een tweede schil](gouden-pad.md#een-tweede-schil).
-The tab names and their URL values are in [vakken.ts](../src/web/features/design-system/vakken.ts). An unknown value
+to your app, follow [Een tweede schil](golden-path.md#een-tweede-schil).
+The tab names and their URL values are in [sections.ts](../src/web/features/design-system/sections.ts). An unknown value
 opens Basics.
 Every example has a title, one sentence on its use and a framed example area
 ([Section](../src/core/web/ui/section.tsx) with `description` and `framed`).
@@ -32,8 +32,8 @@ The examples come with the following usage recipes.
 | A searchable select field, accordion or list | [Combobox and collections](ui-collections.md) |
 | A date field, password field, breadcrumb trail or copy button | [Input and utilities](ui-input-utilities.md) |
 | An editable detail, a form with unsaved changes or a bulk action | [Form and list patterns](ui-ux-patterns.md) |
-| A form in steps, as on the Patterns tab | [Step form](ui-stappenformulier.md) |
-| An avatar, image or key figure | [Avatar, Image and StatTile](ui-weergave-basis.md) |
+| A form in steps, as on the Patterns tab | [Step form](ui-step-form.md) |
+| An avatar, image or key figure | [Avatar, Image and StatTile](ui-display-basics.md) |
 
 Every index row has **Show [component]**. That button opens the tab of the example, scrolls to it and moves the
 keyboard focus to the named section. The search is kept. Parts such as CardHeader and TableCell are shown in their
@@ -73,18 +73,18 @@ in [examples.tsx](../src/web/features/app-examples/examples.tsx): the component 
 sentence and the content ([app-example.ts](../src/web/features/design-system/app-example.ts)). It shows in the last tab,
 `Own components`, which exists only with at least one entry. The code of the examples can be downloaded without signing
 in and every example is mounted on each visit, so only invented data, and no requests or effects. No kit file changes. A test names a wrong entry, and
-`check:catalogus` refuses an own export with the name of a kit export. Own examples count in `bundleBudgetKb.catalogus`
+`check:catalog` refuses an own export with the name of a kit export. Own examples count in `bundleBudgetKb.catalogus`
 ([bundle-budget.ts](../src/web/bundle-budget.ts)).
 
 For a **kit component**, export it in [kit.ts](../src/web/ui/kit.ts); `index.ts` passes it on, and kit screens import
 from `kit.ts`. In addition, add the location, the tab (`vak`) and a short operating instruction in
 [example-targets.ts](../src/web/features/design-system/example-targets.ts), and put the section in the right tab in
-[vak-panels.tsx](../src/web/features/design-system/vak-panels.tsx), with `description` and `framed`. The target is the
+[section-panels.tsx](../src/web/features/design-system/section-panels.tsx), with `description` and `framed`. The target is the
 `id` of a Section; it only becomes programmatically focusable with an explicit id. New Section calls without an id do
 not change. In e2e tests you open a tab with a local `openSection` helper (click the tab in the list "Components by kind")
 or directly via `?vak=`.
 
-`pnpm check:catalogus` checks source reachability and finite string variants. The e2e test
+`pnpm check:catalog` checks source reachability and finite string variants. The e2e test
 [design-system-coverage.spec.ts](../e2e/design-system-coverage.spec.ts) operates the example button for every index row
 and checks the existing focus target, also in another tab.
 The same test checks local states, form errors, mobile overflow, CSP and axe in light/dark.

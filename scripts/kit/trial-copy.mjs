@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { WITHOUT_BIN } from './github-evidence.mjs';
 import { Refusal } from './github-rest.mjs';
-import { fieldOf } from './veld.mjs';
+import { fieldOf } from './field.mjs';
 
 const SCRIPT = 'trial-copy';
 const USAGE = 'usage: node scripts/kit/trial-copy.mjs <copy> <commit> [--keep <path>]...';

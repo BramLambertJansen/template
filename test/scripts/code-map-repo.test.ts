@@ -4,7 +4,7 @@ import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, test, vi } from 'vitest';
 import { codeMap, namesOf } from '../../scripts/kit/code-map.mjs';
-import { factsCalls } from '../../scripts/kit/leespad-feiten.mjs';
+import { factsCalls } from '../../scripts/kit/reading-path-facts.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { contracts } from '../../src/shared/contracts/index.ts';
 import { expectAbsent } from '../support/absence.ts';
@@ -71,40 +71,40 @@ describe('code map on this repo: names', () => {
   });
 });
 
-describe('code map on this repo: feiten.mjs where', () => {
+describe('code map on this repo: facts.mjs where', () => {
   test('code-map/AC-14: the same answer as the standalone script', () => {
-    expect(json('feiten.mjs', 'where', 'files')).toStrictEqual(json('code-map.mjs', 'files'));
-    expect(json('feiten.mjs', 'where')).toStrictEqual(json('code-map.mjs'));
-    expect(json('feiten.mjs', 'where').where.areas).toBeDefined();
+    expect(json('facts.mjs', 'where', 'files')).toStrictEqual(json('code-map.mjs', 'files'));
+    expect(json('facts.mjs', 'where')).toStrictEqual(json('code-map.mjs'));
+    expect(json('facts.mjs', 'where').where.areas).toBeDefined();
   });
 
   test.each(['phase', 'path'])('code-map/AC-14: where %s searches for that word', (word) => {
-    expect(json('feiten.mjs', 'where', word).where.words).toStrictEqual([word]);
+    expect(json('facts.mjs', 'where', word).where.words).toStrictEqual([word]);
   });
 
   // `button` is a word with more hits than the short answer shows, in few enough files to search quickly.
   test('code-map/AC-14: --alle and --all give the same whole answer', () => {
-    const dutch = run('feiten.mjs', 'where', 'button', '--alle');
+    const dutch = run('facts.mjs', 'where', 'button', '--alle');
     expect(dutch.status, dutch.stderr).toBe(0);
     expectAbsent(dutch.stdout, /\d+ more in \S+: --al/, {
-      recognizes: ['2 more in src: --alle', '2 more in src: --all'],
+      recognizes: ['2 more in src: --all', '2 more in src: --alle'],
     });
-    expect(dutch.stdout).toBe(run('feiten.mjs', 'where', 'button', '--all').stdout);
+    expect(dutch.stdout).toBe(run('facts.mjs', 'where', 'button', '--all').stdout);
   });
 
-  test('code-map/AC-14: the count line names --alle', () => {
-    expect(run('feiten.mjs', 'where', 'button').stdout).toMatch(/more in \S+: --alle\n/);
+  test('code-map/AC-14: the count line names --all', () => {
+    expect(run('facts.mjs', 'where', 'button').stdout).toMatch(/more in \S+: --all\n/);
   });
 
   test('code-map/AC-14: an unknown option of where gives the usage', () => {
-    const unknown = run('feiten.mjs', 'where', '--nope');
+    const unknown = run('facts.mjs', 'where', '--nope');
     expect(unknown.status).toBe(2);
     expect(unknown.stderr).toContain('Usage: ');
     // Four runs over the whole repo: more than the default 15 s when the full suite runs beside it.
   }, 60_000);
 
   test('code-map/AC-14: a reader that stops ends the output of where quietly', async () => {
-    const facts = path.join(REPO, 'scripts/kit/feiten.mjs');
+    const facts = path.join(REPO, 'scripts/kit/facts.mjs');
     const child = spawn(process.execPath, [facts, 'where', 'files', '--all', '--json'], { cwd: REPO });
     child.stdout.destroy();
     let stderr = '';
@@ -115,10 +115,10 @@ describe('code map on this repo: feiten.mjs where', () => {
   });
 
   test('code-map/AC-14: where is no section', () => {
-    const all = run('feiten.mjs', '--json');
+    const all = run('facts.mjs', '--json');
     expect(all.status, all.stderr).toBe(0);
     expect(Object.keys(unsafeCast<object>(JSON.parse(all.stdout), 'the sections by name'))).not.toContain('where');
-    const section = run('feiten.mjs', 'specs', 'where');
+    const section = run('facts.mjs', 'specs', 'where');
     expect(section.status).toBe(2);
     expect(section.stderr).toContain('Unknown section: where');
   });

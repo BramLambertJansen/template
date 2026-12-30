@@ -23,7 +23,7 @@ const DIRS: string[] = [];
 const ENV = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
 const HEADER = '✗ gate:push: push refused: skill, agent or hook files differ from the commit. Nothing was pushed.';
 const LAST =
-  'See "Branch switches in a sandbox" in docs/operations/agent-doorloop.md; without the owner: stop and report.';
+  'See "Branch switches in a sandbox" in docs/operations/agent-walkthrough.md; without the owner: stop and report.';
 const restore = (filePath: string) => `  ${filePath}: restore it (owner approval), or commit your change`;
 const remove = (filePath: string) =>
   `  ${filePath}: gone from the commit, delete it (in a sandbox: the owner), or commit it if it is new`;

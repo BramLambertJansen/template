@@ -111,7 +111,7 @@ describe('skills', () => {
   const own = skills.filter((skill) => !trees.some(({ dir }) => dir === `.claude/skills/${skill}`));
 
   test.each(own)('%s: the live facts via !-injection', (skill) => {
-    expect(readFileSync(`.claude/skills/${skill}/SKILL.md`, 'utf8')).toContain('!`node scripts/kit/feiten.mjs');
+    expect(readFileSync(`.claude/skills/${skill}/SKILL.md`, 'utf8')).toContain('!`node scripts/kit/facts.mjs');
   });
 });
 

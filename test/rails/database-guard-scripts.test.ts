@@ -24,7 +24,7 @@ const SCRIPTS: Record<string, Entry> = {
   'scripts/auth-schema.mjs': { guard: 'none', reason: 'its pg.Pool never connects' },
   'scripts/doctor.sh': { guard: 'none', reason: 'compares port numbers, never connects' },
   'scripts/check-image.sh': { guard: 'none', reason: 'sets its own URLs: db.invalid or its own container' },
-  'scripts/kit/nieuwe-app.mjs': {
+  'scripts/kit/new-app.mjs': {
     guard: 'none',
     reason: 'psql connects only to the host in the committed .env.example, never .env.local',
   },

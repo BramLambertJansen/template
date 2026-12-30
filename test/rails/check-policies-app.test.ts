@@ -307,22 +307,22 @@ const include = (lines: string, plan: number) =>
 const APP_AND_KIT = '\\ir app/functions.psql\n\\ir kit/tables.psql';
 
 test('kit-app-parts/AC-49: a wrong plan in a kit file with \\ir lines to .psql files is a violation, not a notice', () => {
-  const root = repo({ 'db/tests/functies.sql': include(APP_AND_KIT, 2) });
+  const root = repo({ 'db/tests/functions.sql': include(APP_AND_KIT, 2) });
 
   expect(policies.pgTapPlanViolations(root).map(({ key }) => key)).toStrictEqual([
-    'db/tests/functies.sql: plan(2) but 1 assertions counted',
+    'db/tests/functions.sql: plan(2) but 1 assertions counted',
   ]);
   expect(policies.pgTapPlanMessages(root)).toStrictEqual([]);
-  expect(policies.pgTapPlanViolations(repo({ 'db/tests/functies.sql': include(APP_AND_KIT, 1) }))).toStrictEqual([]);
+  expect(policies.pgTapPlanViolations(repo({ 'db/tests/functions.sql': include(APP_AND_KIT, 1) }))).toStrictEqual([]);
 });
 
 test.each(['\\ir helpers/asserts.psql', '\\ir app/asserts.sql', '\\i app/functions.psql', '\\ir app/../asserts.psql'])(
   'kit-app-parts/AC-49: %s next to the row files keeps the wrong plan a notice',
   (line) => {
-    const root = repo({ 'db/tests/functies.sql': include(`${APP_AND_KIT}\n${line}`, 2) });
+    const root = repo({ 'db/tests/functions.sql': include(`${APP_AND_KIT}\n${line}`, 2) });
 
     expect(policies.pgTapPlanViolations(root)).toStrictEqual([]);
-    expect(policies.pgTapPlanMessages(root)).toStrictEqual([expect.stringContaining('db/tests/functies.sql')]);
+    expect(policies.pgTapPlanMessages(root)).toStrictEqual([expect.stringContaining('db/tests/functions.sql')]);
   },
 );
 

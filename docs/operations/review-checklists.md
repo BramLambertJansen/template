@@ -20,14 +20,14 @@ The reviewer walks only the lists of the classes in the diff. Numbers are lesson
 
 ## Tests
 
-- A negative table runs via `expectNegativeTable` (`rails/negatieve-tabel`, #401); a loop (`for … of`, `forEach`), an expectation column (`toBe(want)`), `null`, `[]`, `!x` or `assert` falls outside it: test it yourself on a true base, and run it against the old code.
+- A negative table runs via `expectNegativeTable` (`rails/negative-table`, #401); a loop (`for … of`, `forEach`), an expectation column (`toBe(want)`), `null`, `[]`, `!x` or `assert` falls outside it: test it yourself on a true base, and run it against the old code.
 - Two code paths in one AC or brief line: a test per path (#1553); a testable edge case too (#1149).
 - Tests clean up their tmp directories (#396); no absolute ms, but a ratio or a wide margin.
-- A test on code reads the AST (`test/rails/kooi-voorwaarde.test.ts`), no regex over the source (R-CODE-01, #835).
+- A test on code reads the AST (`test/rails/cage-condition.test.ts`), no regex over the source (R-CODE-01, #835).
 
 ## Text checks
 
-- An absence test runs via `expectAbsent` (`rails/afwezigheid`, #402); check that `recognizes` names every form and language variant from the source, also Dutch.
+- An absence test runs via `expectAbsent` (`rails/absence`, #402); check that `recognizes` names every form and language variant from the source, also Dutch.
 - Every dropped norm keeps an R-id or a reason; `check-docs` refuses norm words under "How (not a norm)" (rule 12, #393).
 
 ## Scale and scripts
@@ -43,7 +43,7 @@ The reviewer walks only the lists of the classes in the diff. Numbers are lesson
 
 ## App logic
 
-- Transaction boundary: one `withUser` transaction per request (R-DB-03); a side effect outside the database (mail, token storage, revoking sessions) follows after the commit via `ctx.afterCommit` (`docs/gouden-pad.md`) and an error in it leaves a recoverable state.
+- Transaction boundary: one `withUser` transaction per request (R-DB-03); a side effect outside the database (mail, token storage, revoking sessions) follows after the commit via `ctx.afterCommit` (`docs/golden-path.md`) and an error in it leaves a recoverable state.
 - Uniqueness, money or status transition: race test: of two concurrent requests exactly one succeeds, the audit writes one row (R-TEST-03).
 - Cache: a mutation invalidates its own resource and what brief or spec names under "Also affects" (R-WEB-02); logout and a 401 clear it before navigation.
 - Ownership in every changed handler: the actor from `ctx.actor`, not from the input; access to a resource from the input goes through RLS (R-DB-04).

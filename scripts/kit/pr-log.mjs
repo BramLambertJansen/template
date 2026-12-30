@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { readAuthority, gitText } from '../../rails/hooks/lib/authority-context.mjs';
 import { jobLines } from './ci-cause.mjs';
 import { jobLog, logLines, parsePullRequest, WITHOUT_BIN } from './github-evidence.mjs';
-import { fieldOf } from './veld.mjs';
+import { fieldOf } from './field.mjs';
 
 const BEFORE = 15;
 const MAX = 120;

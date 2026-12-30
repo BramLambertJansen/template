@@ -2,12 +2,12 @@
 // written by hand; every form also runs with a harmless word, so the form itself is proven allowed. Black box: `decide`
 // with the real `roleGateContext`. The repository is never written after the setup.
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
-import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { decide } from '../../rails/hooks/lib/rolhek.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/role-gate-context.mjs';
+import { decide } from '../../rails/hooks/lib/role-gate.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import { removeFixtures, repository } from '../support/github-route-fixture.ts';
 import { expectNegativeTable } from '../support/negative-table.ts';
-import { ROLES } from './rolhek-aanvalscorpus.ts';
+import { ROLES } from './role-gate-attack-corpus.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 let root = '';
@@ -19,7 +19,7 @@ afterAll(removeFixtures);
 function verdictOf(command: string, agent = '') {
   vi.stubEnv('CLAUDE_PROJECT_DIR', root);
   vi.stubEnv('CLAUDE_CODE_REMOTE', 'true');
-  vi.stubEnv('RAILS_ANKER', undefined);
+  vi.stubEnv('RAILS_ANCHOR', undefined);
   vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null');
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   try {

@@ -27,17 +27,17 @@ Owner decisions (2026-12-06):
   of an English unit stay red, so the relaxation closes itself once the file is English. ADR 0116 point 7 (the
   changelog is translated, with no exception) stays as it is.
 - D2 scope: phase 4 translates every `.md` document that no other phase owns: the areas the plan names and also
-  `docs/gouden-pad.md`, `docs/ENVIRONMENT.md`, `docs/nieuwe-app.md`, `docs/app-naslag.md`, `docs/README.md`,
-  `README.md`, `START-NIEUWE-APP.md`, `docs/design-system-catalogue.md`, `docs/offline-en-print.md` and
+  `docs/golden-path.md`, `docs/ENVIRONMENT.md`, `docs/new-app.md`, `docs/app-reference.md`, `docs/README.md`,
+  `README.md`, `START-NEW-APP.md`, `docs/design-system-catalogue.md`, `docs/offline-and-print.md` and
   `docs/template-changelog.d/README.md`. The three remaining templates, `docs/adr/_template.md`,
-  `docs/ontwerp/_template.md` and `.github/pull_request_template.md`, move to phase 6 with the spec templates, because
-  tests pin their headings (`test/rails/ontwerp-overnemen-skill.test.ts:94-104`) or scripts read them
-  (`scripts/kit/leerpunt.mjs`). This spec's PR updates the plan lines of phase 4 and phase 6 and adds a revision line to
+  `docs/design/_template.md` and `.github/pull_request_template.md`, move to phase 6 with the spec templates, because
+  tests pin their headings (`test/rails/adopt-design-skill.test.ts:94-104`) or scripts read them
+  (`scripts/kit/lesson.mjs`). This spec's PR updates the plan lines of phase 4 and phase 6 and adds a revision line to
   ADR 0116.
-- D3 `docs/normen-vervallen.md`: every row `old → target` stays byte-equal (`scripts/kit/normen.mjs:220-233` refuses
+- D3 `docs/normen-vervallen.md`: every row `old → target` stays byte-equal (`scripts/kit/norms.mjs:220-233` refuses
   any other change, and the file is the permanent alias table); only its intro is translated. The Dutch rows join the
   closed list of exceptions of plan criterion D2; this spec's PR adds them to that list in the plan and in ADR 0116.
-- D4 older specs: a translated AC counts as changed (`normaliseer`, `scripts/kit/ac-toets.mjs:99-101`, maps only
+- D4 older specs: a translated AC counts as changed (`normaliseer`, `scripts/kit/ac-check.mjs:99-101`, maps only
   parsed words back to Dutch), so `ac-toets` and then `spec-koppen` check the whole spec. Measured on `main` at
   `d6eeb06`: 87 specs lack one or more template headings and 718 ACs in 73 specs have no `Toets:` path, while every
   one of those 718 ACs is built (a test names it). The part that translates a spec brings it to the current form first
@@ -57,8 +57,8 @@ Design decisions:
   drops out of the test's list in that PR, which changes an existing test with the reason in the PR (R-TEST-02; the
   removal follows the existing route for withdrawn documents).
 - D8 who translates: the role gate lets only the architect and the main session rewrite an accepted ADR
-  (`rails/hooks/lib/rolhek.mjs:524-529`) or the content of an approved spec (`rails/hooks/lib/rolhek.mjs:602-605`), and
-  refuses the developer every spec change (`rails/hooks/lib/rolhek.mjs:572-575`). So the architect translates the ADR
+  (`rails/hooks/lib/role-gate.mjs:524-529`) or the content of an approved spec (`rails/hooks/lib/role-gate.mjs:602-605`), and
+  refuses the developer every spec change (`rails/hooks/lib/role-gate.mjs:572-575`). So the architect translates the ADR
   and spec parts in place (in the template on request of the main session); a developer translates every other part.
   The main session edits the existing tests (D15) and every protected file (`.claude/skills/**`, `.claude/agents/**`)
   with Edit, with owner approval per change; a tester per part writes the new part test and the verbatim files (D16).
@@ -75,21 +75,21 @@ Design decisions:
   - a spec heading changes language only for all headings of that spec at once: a spec with the same heading in both
     languages is refused (`rails/hooks/lib/document-words.mjs:110-134`, and `documentInfo` reads no status from it,
     `rails/hooks/lib/document-state.mjs:96-97`);
-  - in an error-code table with an `HTTP` column (the tables `scripts/kit/foutcode-status.mjs:43-45` reads, as `code`
+  - in an error-code table with an `HTTP` column (the tables `scripts/kit/error-code-status.mjs:43-45` reads, as `code`
     or `foutcode` next to `HTTP`), a column `Code` stays and a column `Foutcode` becomes `Code`, never `Error code`,
     which would silently drop the table out of the check; in any other table, such as an Edge cases table, `Foutcode`
     becomes `Error code`;
   - a bare roadmap `stuk <n>` becomes `phase 1, part <n>`, because a bare `part <n>` is not read as a phase
-    (`scripts/kit/roadmap-words.mjs:79`; `scripts/kit/feiten-tekst.mjs:178-179` reads a bare `stuk <n>` as phase 1), and
+    (`scripts/kit/roadmap-words.mjs:79`; `scripts/kit/facts-text.mjs:178-179` reads a bare `stuk <n>` as phase 1), and
     both words of one reference are in the same language (`roadmap-words.mjs:72-81`).
 - D10 the current form of a spec (D4), in its own commit before the translation (D12): every heading of its template
-  (`scripts/kit/spec-koppen.mjs:22-48`) is present, with content or `n.v.t. — <reason>`; a reason says why the heading
+  (`scripts/kit/spec-headings.mjs:22-48`) is present, with content or `n.v.t. — <reason>`; a reason says why the heading
   does not apply to that spec (for `Koppeling`: no external service; for `Datawijzigingen (met grants)`: no table or
   migration; for `Routes en foutcodes`: no API route), or points to the section of the spec that covers it. A heading
   that does apply but has no content (for example an external call without the six fields of the integration section)
   is a stop-and-ask: the translator invents no content. Every own AC without a valid `Toets:` path gets
   `` Toets: `<path>` ``, with `<path>` a tracked test file that names the AC id as a whole word (the index of
-  `rails/hooks/lib/ac-dekking.mjs:131-143`); `ac-toets` AC-7 proves that the path exists and names the id. If more
+  `rails/hooks/lib/ac-coverage.mjs:131-143`); `ac-toets` AC-7 proves that the path exists and names the id. If more
   than one file names it, the translator picks the file whose test names the id in a `describe` or `test` title. No AC
   text, no AC id and no AC coverage changes (AC-7 to AC-15: every AC built at the part's base is still built).
 - D11 accepted ADRs: each translated ADR gets exactly one new line
@@ -111,7 +111,7 @@ Design decisions:
   blocks, paths, commands, URLs, numbers; AC ids and their order; R-ids in their form on `main`; quoted names of
   headings in docs that are still Dutch; UI strings and the Dutch UI word lists; the rows of
   `docs/normen-vervallen.md` (D3); the marker `<!-- terminal: eigenaar -->` (read by
-  `test/rails/docs-codeblok-rolhek.test.ts:88-104`); the anchor row `` | `<app-tabel>` | `` of
+  `test/rails/docs-code-block-role-gate.test.ts:88-104`); the anchor row `` | `<app-tabel>` | `` of
   `docs/operations/privacyregister.md` (`scripts/kit/new-resource.mjs:270-279`); the README line `# App-template`
   (`scripts/kit/app-init.mjs:120`); the line `## [Unreleased]` and every changelog version heading
   (`scripts/kit/template-release.mjs:103-118`); and every heading whose name a file other than a `.md` file cites (D14).
@@ -120,15 +120,15 @@ Design decisions:
   one. A heading whose name a non-`.md` file cites keeps its Dutch text until phase 6 translates that string, because
   the citing message would otherwise point at a section that does not exist. Found at `d6eeb06`
   (`git grep -n -e 'agent-doorloop' -e 'ENVIRONMENT.md' -e 'gouden-pad' -- rails scripts .claude/hooks ':!*.md'`):
-  - `docs/operations/agent-doorloop.md`: "Migratie in de cloud" (`rails/hooks/lib/werkstraat.mjs:34`,
-    `scripts/db-generate.sh:20`), "Metingen lezen" (`scripts/kit/meting.mjs:77`);
-  - `docs/ENVIRONMENT.md`: "Cloud: commit, push, PR en bewijs" (`rails/hooks/lib/rolhek.mjs:3008`,
-    `scripts/kit/pr-resolve.mjs:25`, `scripts/kit/snapshot-van-ci.mjs:6`), "Grens van de sandbox"
-    (`rails/hooks/lib/rolhek.mjs:3070`), "Problemen" (`rails/hooks/lib/toolchain-herstel.mjs:23`,
-    `rails/hooks/lib/toolchain-herstel.mjs:397`, `scripts/cloud-setup.sh:46`, `:212`,
-    `scripts/kit/pnpm-installeer.mjs:180-181`), "Opzetten" (`scripts/cloud-omgeving.sh:2`), "Terugval"
+  - `docs/operations/agent-walkthrough.md`: "Migratie in de cloud" (`rails/hooks/lib/workflow.mjs:34`,
+    `scripts/db-generate.sh:20`), "Metingen lezen" (`scripts/kit/metrics.mjs:77`);
+  - `docs/ENVIRONMENT.md`: "Cloud: commit, push, PR en bewijs" (`rails/hooks/lib/role-gate.mjs:3008`,
+    `scripts/kit/pr-resolve.mjs:25`, `scripts/kit/snapshot-from-ci.mjs:6`), "Grens van de sandbox"
+    (`rails/hooks/lib/role-gate.mjs:3070`), "Problemen" (`rails/hooks/lib/toolchain-repair.mjs:23`,
+    `rails/hooks/lib/toolchain-repair.mjs:397`, `scripts/cloud-setup.sh:46`, `:212`,
+    `scripts/kit/pnpm-install.mjs:180-181`), "Opzetten" (`scripts/cloud-environment.sh:2`), "Terugval"
     (`scripts/cloud-setup.sh:136`, `:145`);
-  - `docs/gouden-pad.md`: "Een tweede schil" (`scripts/kit/check-schillen.mjs:12`), "Padparameters en foutvolgorde"
+  - `docs/golden-path.md`: "Een tweede schil" (`scripts/kit/check-shells.mjs:12`), "Padparameters en foutvolgorde"
     (`scripts/kit/templates/spec.md.tmpl:58`).
   Exception found by deel U: the code comment in `src/shared/roles.ts` cites "Een rol toevoegen of weghalen"; AC-22 needs
   that section in English, so deel U points the comment at the English heading (a comment is no printed message). The
@@ -201,15 +201,15 @@ Design decisions:
 | deel L | specs from `privacy.md` to `rolhek-vooraf.md` (14 files) | B1–B4 | B |
 | deel M | specs from `rolhek-weigerroute.md` to `suite-volgt-contract.md` (14 files) | B1–B4 | B |
 | deel N | specs from `template-release.md` to the end (21 files) | B1–B4 | B |
-| deel O | `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md` (quoted by the rulebook) | B1–B4 | R-id rename |
+| deel O | `docs/operations/agent-walkthrough.md`, `recipes.md`, `review-checklists.md` (quoted by the rulebook) | B1–B4 | R-id rename |
 | deel P | the other `docs/operations/*.md` | B1–B4 | R-id rename |
-| deel Q | UI docs: `docs/ui-*.md`, `docs/design-system-catalogue.md`, `docs/offline-en-print.md` | B1–B4 | R-id rename |
+| deel Q | UI docs: `docs/ui-*.md`, `docs/design-system-catalogue.md`, `docs/offline-and-print.md` | B1–B4 | R-id rename |
 | deel R | `docs/roadmap.md` | B1–B4 | R-id rename |
 | deel S | summaries of `docs/reviews/*.md` and `docs/roadmap-archief.md` (D17) | B4 | R-id rename |
 | deel T | `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md` | B1–B4 | A |
-| deel U | `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md`, the intro of `docs/normen-vervallen.md` | B1–B4 | R-id rename |
+| deel U | `docs/golden-path.md`, `docs/README.md`, `docs/app-reference.md`, the intro of `docs/normen-vervallen.md` | B1–B4 | R-id rename |
 | deel V | `docs/ENVIRONMENT.md` | B1–B4 | R-id rename |
-| deel W | `docs/nieuwe-app.md`, `README.md`, `START-NIEUWE-APP.md` | B1–B4 | R-id rename |
+| deel W | `docs/new-app.md`, `README.md`, `START-NEW-APP.md` | B1–B4 | R-id rename |
 
 Route and classification (the main session names it in each PR, the reviewer checks it):
 
@@ -220,22 +220,22 @@ Route and classification (the main session names it in each PR, the reviewer che
 - Deel A: the tester writes the red tests first against `changelogBehoud` as it stood before deel A (#1207); the main session changes
   `scripts/kit/check-docs.mjs`.
 
-Path facts (`node scripts/kit/feiten.mjs pad <pad>` at this spec):
+Path facts (`node scripts/kit/facts.mjs pad <pad>` at this spec):
 
 | Path | Write | Decision |
 |---|---|---|
 | `docs/template/specs/*.md`, `docs/template/adr/*.md` | `gate` | `eigenaar` |
-| `docs/operations/*.md`, `docs/gouden-pad.md`, `docs/reviews/*.md`, `README.md`, `START-NIEUWE-APP.md` | `vrij` | `eigenaar` |
-| `docs/roadmap.md`, `docs/roadmap-archief.md`, `docs/nieuwe-app.md` | `gate` | `eigenaar` |
+| `docs/operations/*.md`, `docs/golden-path.md`, `docs/reviews/*.md`, `README.md`, `START-NEW-APP.md` | `vrij` | `eigenaar` |
+| `docs/roadmap.md`, `docs/roadmap-archief.md`, `docs/new-app.md` | `gate` | `eigenaar` |
 | `docs/normen-vervallen.md` | `voorReview` | `eigenaar` |
-| `docs/ui-*.md`, `docs/design-system-catalogue.md`, `docs/ENVIRONMENT.md`, `docs/README.md`, `docs/app-naslag.md`, `docs/template-changelog.md` | `vrij` | `agent` |
+| `docs/ui-*.md`, `docs/design-system-catalogue.md`, `docs/ENVIRONMENT.md`, `docs/README.md`, `docs/app-reference.md`, `docs/template-changelog.md` | `vrij` | `agent` |
 | `scripts/kit/check-docs.mjs` (deel A) | `voorReview` | `eigenaar` |
 | `test/**` | `gate` | `eigenaar` |
 | `CLAUDE.md`, `.claude/skills/*/SKILL.md` (reference fixes, D14) | `voorReview`, skills protected (main-session Edit) | `eigenaar` |
 | `docs/glossary.md`, `docs/english-conversion.md` | `vrij` | `agent` (the owner confirms glossary rows with the merge, P4) |
 
 Every part is owner-merged whatever its paths, because each changes tests (`test/**`). Whoever writes another path runs
-`feiten.mjs pad` for it first; a result outside this table goes to the owner.
+`facts.mjs pad` for it first; a result outside this table goes to the owner.
 
 ## Roles and who sees what
 
@@ -265,7 +265,7 @@ n/a — no external service.
 - `scripts/kit/check-docs.mjs` — `changelogBehoud` (:401-426), the check deel A changes; its key and message shape stay.
 - `scripts/kit/invariance-markdown.mjs` — `bucketCompare` (:72) and `structureCompare` (:131), re-exported by
   `scripts/kit/invariance-checks.mjs:16`, the B1 and B2 comparisons deel A reuses per released section.
-- `test/rails/changelog-behoud.test.ts` — temporary repositories with a merge-base, the cases deel A extends.
+- `test/rails/changelog-retention.test.ts` — temporary repositories with a merge-base, the cases deel A extends.
 - `docs/template/specs/english-conversion-rulebook.md` — parts, invariance commits, reference fixes and test changes per
   part.
 
@@ -273,7 +273,7 @@ n/a — no external service.
 
 - Existing components: n/a — no UI. Reused modules: `scripts/kit/invariance-checks.mjs`, `scripts/kit/rename-map.mjs`
   (the `rid-prefix` entries for B1), `scripts/kit/template-release.mjs` (`releaseTeksten`), `scripts/kit/check-language.mjs`
-  and `scripts/kit/language-detector.mjs` (through the guard of D16), `rails/hooks/lib/ac-dekking.mjs` (coverage).
+  and `scripts/kit/language-detector.mjs` (through the guard of D16), `rails/hooks/lib/ac-coverage.mjs` (coverage).
 - States per screen: n/a — no screen. Exit codes of existing CLIs do not change.
 - All visible text verbatim (English), deel A, check `changelog-behoud`; the key stays `docs:changelog-behoud:<version>`:
   - a released section that vanished: `docs/template-changelog.md: the released section [<version>] is gone; restore it and put the change in a fragment in docs/template-changelog.d/`
@@ -312,7 +312,7 @@ Deel A — `changelog-behoud` reads a translation
   with one changed code span, one changed number, one list item more, or a changed date in its heading is reported
   under `docs:changelog-behoud:0.1.0`, with the heading message for the date and the "changed beyond a translation"
   message naming the first difference for the others; a vanished section gets the "is gone" message. Test:
-  `test/rails/changelog-behoud.test.ts`
+  `test/rails/changelog-retention.test.ts`
 - **english-conversion-docs/AC-2** — Given a released section, when the head rewrites one Dutch unit into another Dutch
   unit, or adds an English sentence to a unit that is already English, or rewrites an English unit, with B1 and B2
   equal, then the section is reported with `not a translation from Dutch: "<unit>"`; the existing cases of the file
@@ -320,14 +320,14 @@ Deel A — `changelog-behoud` reads a translation
   released section that cites an R-id in a code span next to Dutch prose, with the old form of a prefix on the base and
   its new form on the head, when the head also translates the prose and that prefix is `both` in the rename map of the
   fixture, then nothing is reported; with the prefix still `planned` the section is reported (the sample ids live in
-  the fixture, not in this spec). Test: `test/rails/changelog-behoud.test.ts`
+  the fixture, not in this spec). Test: `test/rails/changelog-retention.test.ts`
 
 Deel B — folder-wide assertions in English
 
 - **english-conversion-docs/AC-3** — Changed by ADR 0100 (point 4: the searches over the folders for removed specs and markers are gone). Given a
   document under `docs/template`, when `check-docs` runs, then a status `withdrawn` or `superseded by <n>` is refused as `vervallen` and
-  `vervangen door <n>` are; and no spec there has a status line `^status: (gebouwd|built)` (`test/rails/gebouwd-zonder-nummer.test.ts`,
-  AC-27 block). Test: `test/rails/adr-per-map.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`
+  `vervangen door <n>` are; and no spec there has a status line `^status: (gebouwd|built)` (`test/rails/built-without-number.test.ts`,
+  AC-27 block). Test: `test/rails/adr-per-folder.test.ts`, `test/rails/built-without-number.test.ts`
 
 Deel C to E — ADRs
 
@@ -362,32 +362,32 @@ Deel F to N — specs
 - **english-conversion-docs/AC-10** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for the file list of deel I. Test:
   `test/docs/english-docs-specs-i.test.ts`
 - **english-conversion-docs/AC-11** — `leerlus.md` keeps
-  `report only the issue number (#<nr>), not the text`. Test: `test/rails/leerpunt-sjabloon.test.ts`
+  `report only the issue number (#<nr>), not the text`. Test: `test/rails/lesson-template.test.ts`
 - **english-conversion-docs/AC-12** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for the file list of deel K. Test:
   `test/docs/english-docs-specs-k.test.ts`
 - **english-conversion-docs/AC-13** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for the file list of deel L, and `rolhek-vooraf.md` has status
   `approved`. Test: `test/docs/english-docs-specs-l.test.ts`, `test/docs/vervallen-documenten-weg.test.ts` (withdrawn)
 - **english-conversion-docs/AC-14** — `specarchief-en-bouwvorm/AC-10` keeps the withdrawal form as
-  `— Withdrawn by ADR 0095 … Was: `. Test: `test/rails/gebouwd-zonder-nummer.test.ts`
+  `— Withdrawn by ADR 0095 … Was: `. Test: `test/rails/built-without-number.test.ts`
 - **english-conversion-docs/AC-15** — The `templateregime` AC-1, AC-6, AC-7 and AC-14 blocks
-  still pin ADR 0093 with English key words (`withdrawn`, `content check`). Test: `test/scripts/pr-merge-samenvoegen.test.ts`
+  still pin ADR 0093 with English key words (`withdrawn`, `content check`). Test: `test/scripts/pr-merge-joining.test.ts`
 
 Deel O to W — the other docs
 
-- **english-conversion-docs/AC-16** — Given `docs/operations/agent-doorloop.md`, `recepten.md` and
+- **english-conversion-docs/AC-16** — Given `docs/operations/agent-walkthrough.md`, `recipes.md` and
   `review-checklists.md` at the head, when the tests run, then the eight review-checklist headings are found in English
   in their order, the file stays within 4600 bytes and keeps `#395` to `#412`, the recipe card is read by `receptRijen`
   with the English task cells and its commands and placeholders (`<nr>`, `<run-id>`, `<job-id>`, `<volledige-sha>`,
   `<zoekwoord>`) unchanged, the cloud paragraph still names `mcp__github__create_pull_request`, and the headings
   "Migratie in de cloud" and "Metingen lezen" stay Dutch (D14). Test:
-  `test/rails/review-checklists.test.ts`, `test/rails/check-docs-recept-rolhek.test.ts`,
+  `test/rails/review-checklists.test.ts`, `test/rails/check-docs-recipe-role-gate.test.ts`,
   `test/docs/cloud-pr-route.test.ts`
 - **english-conversion-docs/AC-17** — Given the other `docs/operations/*.md` at the head, when the tests run, then the
   mail-outbox runbook still has a find, a repair and an at-least-once section with English key words, the practice-trial
   protocol keeps its `### 5.` final-report section and the lesson chain with English key words, the pre-sort guide
   keeps `## Prompt` and the label code spans, and `` | `<app-tabel>` `` and `<!-- terminal: eigenaar -->` are unchanged.
   Test: `test/docs/mail-outbox-runbook.test.ts`,
-  `test/rails/leerpunt-sjabloon.test.ts`, `test/rails/opleveren-skill.test.ts`
+  `test/rails/lesson-template.test.ts`, `test/rails/deliver-skill-text.test.ts`
 - **english-conversion-docs/AC-18** — Withdrawn by ADR 0132 (the part tests went). Was: Given the UI docs at the head, when the part test runs, then each has a verbatim
   file that lists only UI strings and quoted Dutch names, and its headings are English. Test:
   `test/docs/english-docs-ui.test.ts`
@@ -404,27 +404,27 @@ Deel O to W — the other docs
   byte-equal to the base, every `### Bij een update` is `### When updating`, `releasesUit` reads the same versions and
   update steps as on the base, and `changelog-behoud` reports nothing. Test:
   `test/scripts/template-changelog-unreleased.test.ts`
-- **english-conversion-docs/AC-22** — Given `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md` and
+- **english-conversion-docs/AC-22** — Given `docs/golden-path.md`, `docs/README.md`, `docs/app-reference.md` and
   `docs/normen-vervallen.md` at the head, when the tests run, then the golden path keeps "Een tweede schil" and
   "Padparameters en foutvolgorde" as Dutch headings (D14), its other headings that tests read are found in English
   (the resource start heading at line 19, the integration section, the role section with its `**Permissions**` step),
-  the three reference headings of `docs/app-naslag.md` are English and each over 300 characters, and every row of
+  the three reference headings of `docs/app-reference.md` are English and each over 300 characters, and every row of
   `docs/normen-vervallen.md` is byte-equal to the base and `leesLijst` reports no error. Test:
-  `test/rails/koppeling-agentlaag.test.ts`, `test/rails/web-role-guide.test.ts`,
-  `test/docs/nieuwe-app-script-docs.test.ts`
+  `test/rails/integration-agent-layer.test.ts`, `test/rails/web-role-guide.test.ts`,
+  `test/docs/new-app-script-docs.test.ts`
 - **english-conversion-docs/AC-23** — Given `docs/ENVIRONMENT.md` at the head, when the tests run, then the headings of
   D14 stay Dutch, the other headings tests read are English (what the script does, minimum Claude Code version), the
   phrase assertions read English key words, and the script messages it quotes stay byte-equal. Test:
-  `test/docs/cloud-pr-route.test.ts`, `test/docs/cloud-toolchain-zelfherstel.test.ts`,
-  `test/docs/cloud-zelfinstallatie.test.ts`, `test/docs/rolhek-dicht-docs.test.ts`
-- **english-conversion-docs/AC-24** — Given `docs/nieuwe-app.md`, `README.md` and `START-NIEUWE-APP.md` at the head,
+  `test/docs/cloud-pr-route.test.ts`, `test/docs/cloud-toolchain-self-repair.test.ts`,
+  `test/docs/cloud-self-install.test.ts`, `test/docs/role-gate-closed-docs.test.ts`
+- **english-conversion-docs/AC-24** — Given `docs/new-app.md`, `README.md` and `START-NEW-APP.md` at the head,
   when the tests run, then `README.md` starts with `# App-template` and a `Foundation` line and `app:init` still removes
   its setup section and writes the English origin line `Built on [` (in an app copy the README tests assert that app
-  form), the README link into `START-NIEUWE-APP.md` resolves to the English heading of the supported
-  operating systems, the setup step 6 of `START-NIEUWE-APP.md` still runs its bash block, the headings of
-  `docs/nieuwe-app.md` and `docs/operations/template-app.md` that tests split on are found in English, and the sentence assertions on the workflow push read
-  English key words. Test: `test/docs/nieuwe-app-script-docs.test.ts`,
-  `test/docs/workflow-push-docs.test.ts`, `test/docs/setup-platforms.test.ts`, `test/docs/start-nieuwe-app.test.ts`,
+  form), the README link into `START-NEW-APP.md` resolves to the English heading of the supported
+  operating systems, the setup step 6 of `START-NEW-APP.md` still runs its bash block, the headings of
+  `docs/new-app.md` and `docs/operations/template-app.md` that tests split on are found in English, and the sentence assertions on the workflow push read
+  English key words. Test: `test/docs/new-app-script-docs.test.ts`,
+  `test/docs/workflow-push-docs.test.ts`, `test/docs/setup-platforms.test.ts`, `test/docs/start-new-app.test.ts`,
   `test/scripts/app-start-docs.test.ts`, `test/scripts/github-ruleset.test.ts`, `test/scripts/app-init-template.test.ts`,
   `test/scripts/app-init.test.ts`, `test/scripts/template-repo-app-init.test.ts`, `test/scripts/expand-kit.test.ts`
 
@@ -433,12 +433,12 @@ Deel O to W — the other docs
 | Situation | Behaviour | Error code |
 |---|---|---|
 | Legacy spec form (D4, D10) | Missing headings and `Toets:` paths are added in a Dutch `Invariance: none` commit before the translation; a heading that applies but has no content is a stop-and-ask. Covered by AC-7 to AC-15 | n/a |
-| Status words | English in every translated spec and ADR (D9); a legacy comment behind the word stays. `built` stays refused like `gebouwd` (`rails/hooks/lib/ac-dekking.mjs:36`); no spec writes either | n/a |
+| Status words | English in every translated spec and ADR (D9); a legacy comment behind the word stays. `built` stays refused like `gebouwd` (`rails/hooks/lib/ac-coverage.mjs:36`); no spec writes either | n/a |
 | Old revision lines | Text byte for byte, label `Revised:` (D11); the role gate compares the canonical label and sees them kept | n/a |
 | Heading cited by code or frozen text | Keep the heading until the code citation can change in phase 6 or the frozen citation can be updated (D14). List it in the part's verbatim file. | n/a |
 | Quoted names of Dutch docs | Stay verbatim while their target heading is Dutch; the part that translates the target fixes every quote (D14), `doc-refs` catches a miss | n/a |
 | Two parts edit the same line | The later PR resolves it in its merge commit and keeps both translations (D14) | n/a |
-| Spec and design templates | `docs/specs/_template.md`, `docs/specs/_mini.md`, `docs/adr/_template.md`, `docs/ontwerp/_template.md`, `.github/pull_request_template.md`: phase 6 (D2) | n/a |
+| Spec and design templates | `docs/specs/_template.md`, `docs/specs/_mini.md`, `docs/adr/_template.md`, `docs/design/_template.md`, `.github/pull_request_template.md`: phase 6 (D2) | n/a |
 | UI strings | Stay Dutch (the Dutch UI language set, plan criterion D2) | n/a |
 | `docs/normen-vervallen.md` rows | Byte-equal (D3); listed in its verbatim file | n/a |
 | Frozen history | Dutch body byte-equal below an English summary (D17) | n/a |
@@ -456,55 +456,55 @@ Deel O to W — the other docs
 - New per part (tester): the part test of AC-4 to AC-24 (`test/docs/english-docs-*.test.ts`) and the verbatim files of
   D16; no part edits `test/docs/rulebook-english.test.ts` except deel U (below).
 - Existing tests changed by the main session (D15), per part:
-  - deel A: `test/rails/changelog-behoud.test.ts` (new cases; the existing cases keep their verdict).
+  - deel A: `test/rails/changelog-retention.test.ts` (new cases; the existing cases keep their verdict).
   - deel B: `test/docs/vervallen-documenten-weg.test.ts` (withdrawn) (AC-2 block :166-173, AC-3 block :195-201, AC-4 (b)
-    :236-249), `test/rails/gebouwd-zonder-nummer.test.ts` (:438-444).
+    :236-249), `test/rails/built-without-number.test.ts` (:438-444).
   - deel C to E: none expected. Must hold: `test/rails/expand-statuses.test.ts:351-472`,
-    `test/scripts/feiten-per-map.test.ts:500-538`, `test/rails/opleveren-skill.test.ts:176`.
-  - deel F to N: `test/rails/leerpunt-sjabloon.test.ts:296` (deel J, status `approved # #538`);
+    `test/scripts/facts-per-folder.test.ts:500-538`, `test/rails/deliver-skill-text.test.ts:176`.
+  - deel F to N: `test/rails/lesson-template.test.ts:296` (deel J, status `approved # #538`);
     `test/docs/vervallen-documenten-weg.test.ts:160-163` (withdrawn) (deel L and M: the shared `test.each` gets one expected value
-    per row; the first of the two parts splits it); `test/rails/gebouwd-zonder-nummer.test.ts:393-399` (deel M and N:
+    per row; the first of the two parts splits it); `test/rails/built-without-number.test.ts:393-399` (deel M and N:
     the rows of `VERVALLEN` get one expected form each; the first of the two parts splits it);
-    `test/scripts/pr-merge-samenvoegen.test.ts:488-505` (deel N). Must hold:
-    `test/rails/opleveren-leerpunt-melding.test.ts`, `test/rails/koppeling-agentlaag.test.ts:96-105`.
-  - deel O: `test/rails/review-checklists.test.ts` (:37-46, :66-75), `test/rails/check-docs-recept-rolhek.test.ts`
-    (:48-59), `test/docs/cloud-pr-route.test.ts` (:58-64). Must hold: `test/hooks/rolhek-lezen.test.ts:1444-1454`,
-    `test/hooks/werkstraat-migratie-cloudroute.test.ts:36`, `test/docs/typecheck-recovery.test.ts`. Reference fixes:
+    `test/scripts/pr-merge-joining.test.ts:488-505` (deel N). Must hold:
+    `test/rails/deliver-lesson-notice.test.ts`, `test/rails/integration-agent-layer.test.ts:96-105`.
+  - deel O: `test/rails/review-checklists.test.ts` (:37-46, :66-75), `test/rails/check-docs-recipe-role-gate.test.ts`
+    (:48-59), `test/docs/cloud-pr-route.test.ts` (:58-64). Must hold: `test/hooks/role-gate-read.test.ts:1444-1454`,
+    `test/hooks/workflow-migration-cloud-route.test.ts:36`, `test/docs/typecheck-recovery.test.ts`. Reference fixes:
     `CLAUDE.md`, `.claude/skills/opleveren/SKILL.md` (withdrawn) and their verbatim files (main-session Edit for the skill).
-  - deel P: `test/docs/mail-outbox-runbook.test.ts` (:50-114), `test/rails/leerpunt-sjabloon.test.ts` (:282-291,
-    :297-298), `test/rails/opleveren-skill.test.ts` (:171-191). Must hold: `test/docs/rollen-runbook.test.ts`,
-    `test/rails/gedragsbaseline.test.ts:77-86`, `test/rails/privacyregister.test.ts`,
-    `test/rails/new-resource.test.ts:177-185`, `test/rails/docs-codeblok-rolhek.test.ts`.
+  - deel P: `test/docs/mail-outbox-runbook.test.ts` (:50-114), `test/rails/lesson-template.test.ts` (:282-291,
+    :297-298), `test/rails/deliver-skill-text.test.ts` (:171-191). Must hold: `test/docs/roles-runbook.test.ts`,
+    `test/rails/behavior-baseline.test.ts:77-86`, `test/rails/privacyregister.test.ts`,
+    `test/rails/new-resource.test.ts:177-185`, `test/rails/docs-code-block-role-gate.test.ts`.
   - deel Q: none.
-  - deel R: `test/rails/meting-stuurt-leespad.test.ts` (:337-376). Must hold: `test/rails/check-roadmap.test.ts:399-454`,
-    `test/scripts/feiten.test.ts:134-141`.
+  - deel R: `test/rails/metrics-steer-reading-path.test.ts` (:337-376). Must hold: `test/rails/check-roadmap.test.ts:399-454`,
+    `test/scripts/facts.test.ts:134-141`.
   - deel S: none. Must hold: `test/rails/check-roadmap.test.ts` (the herijking rules read the archive).
   - deel T: `test/scripts/template-changelog-unreleased.test.ts` (:34-44). Must hold:
     `test/scripts/template-version.test.ts`, `test/scripts/app-init-template.test.ts`.
   - deel U: `test/docs/rulebook-english.test.ts` (:217-222) with
     `test/scripts/fixtures/english-conversion/rulebook/deel-f/fixture.json` (`goudenPadHeading`),
-    `test/rails/koppeling-agentlaag.test.ts` (:108-170), `test/rails/web-role-guide.test.ts` (:6-10),
-    `test/docs/nieuwe-app-script-docs.test.ts` (:99-108). Must hold: `test/rails/check-schillen.test.ts`,
-    `test/rails/krimp-op-normen.test.ts:176-178`, `test/rails/new-resource.test.ts:277-284`. Reference fixes:
+    `test/rails/integration-agent-layer.test.ts` (:108-170), `test/rails/web-role-guide.test.ts` (:6-10),
+    `test/docs/new-app-script-docs.test.ts` (:99-108). Must hold: `test/rails/check-shells.test.ts`,
+    `test/rails/shrink-on-norms.test.ts:176-178`, `test/rails/new-resource.test.ts:277-284`. Reference fixes:
     `.claude/skills/nieuw-route/SKILL.md` (main-session Edit).
-  - deel V: `test/docs/cloud-pr-route.test.ts` (:30-56), `test/docs/cloud-toolchain-zelfherstel.test.ts` (:26-44),
-    `test/docs/cloud-zelfinstallatie.test.ts` (:27-61), `test/docs/rolhek-dicht-docs.test.ts` (:55-60). Must hold:
-    `test/scripts/bewaking.test.ts:274-276`, `test/rails/kooi-gate-fast.test.ts:59`, and the tests that pin the Dutch
-    headings kept by D14: `test/scripts/pnpm-installeer.test.ts:199-217`, `test/scripts/cloud-zelfinstallatie.test.ts:266`
+  - deel V: `test/docs/cloud-pr-route.test.ts` (:30-56), `test/docs/cloud-toolchain-self-repair.test.ts` (:26-44),
+    `test/docs/cloud-self-install.test.ts` (:27-61), `test/docs/role-gate-closed-docs.test.ts` (:55-60). Must hold:
+    `test/scripts/safeguards.test.ts:274-276`, `test/rails/cage-gate-fast.test.ts:59`, and the tests that pin the Dutch
+    headings kept by D14: `test/scripts/pnpm-install.test.ts:199-217`, `test/scripts/cloud-self-install.test.ts:266`
     and the network-form tests of the role gate in `test/hooks/`. Reference fixes: `CLAUDE.md` and
     `AGENTS.md` keep "Grens van de sandbox" (D14).
-  - deel W: `test/docs/nieuwe-app-script-docs.test.ts` (:30-98, :109-132), `test/docs/workflow-push-docs.test.ts`
-    (:11-19), `test/docs/setup-platforms.test.ts`, `test/docs/start-nieuwe-app.test.ts` (:15-16),
+  - deel W: `test/docs/new-app-script-docs.test.ts` (:30-98, :109-132), `test/docs/workflow-push-docs.test.ts`
+    (:11-19), `test/docs/setup-platforms.test.ts`, `test/docs/start-new-app.test.ts` (:15-16),
     `test/scripts/app-start-docs.test.ts` (:6-11), `test/scripts/github-ruleset.test.ts` (:103-115),
-    `test/docs/cloud-zelfinstallatie.test.ts` (:63-69), `test/scripts/app-init-template.test.ts` (:34-127; unchanged,
+    `test/docs/cloud-self-install.test.ts` (:63-69), `test/scripts/app-init-template.test.ts` (:34-127; unchanged,
     app:init reads both forms). For the origin-line exception (Out of scope): `test/scripts/app-init.test.ts` (:112-113),
     `test/scripts/template-repo-app-init.test.ts` (:78-79), `test/scripts/expand-kit.test.ts` (:393-395, golden
     `appInit` in `test/scripts/fixtures/english-conversion/expand/deel-j/golden.json`). Must hold:
-    `test/rails/leerpunt-bijwerken-docs.test.ts:152-168`.
+    `test/rails/lesson-update-docs.test.ts:152-168`.
 - Files edited by several parts: `docs/english-conversion.md` (each part's line), `docs/glossary.md` (proposed rows),
-  `test/docs/cloud-pr-route.test.ts` (O and V, separate blocks), `test/docs/nieuwe-app-script-docs.test.ts` (U and W,
-  separate blocks), `test/docs/cloud-zelfinstallatie.test.ts` (V and W, separate blocks),
-  `test/rails/leerpunt-sjabloon.test.ts` (J and P, separate blocks), `test/rails/gebouwd-zonder-nummer.test.ts` (B, M,
+  `test/docs/cloud-pr-route.test.ts` (O and V, separate blocks), `test/docs/new-app-script-docs.test.ts` (U and W,
+  separate blocks), `test/docs/cloud-self-install.test.ts` (V and W, separate blocks),
+  `test/rails/lesson-template.test.ts` (J and P, separate blocks), `test/rails/built-without-number.test.ts` (B, M,
   N), `test/docs/vervallen-documenten-weg.test.ts` (withdrawn) (B, L, M), and the rulebook and docs lines that quote a heading
   another part renames (D14).
 - This spec's PR: `docs/english-conversion.md` (phase 4 and phase 6 lines, the exception list of criterion D2),

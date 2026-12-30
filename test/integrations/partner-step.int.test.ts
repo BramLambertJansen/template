@@ -178,7 +178,7 @@ const input = z.object({}).strict();
 const output = z.object({ id: z.string() }).strict();
 const item = z.object({ id: z.string() }).strict();
 const contractFor = (path: `/${string}`) =>
-  defineContract({ method: 'POST', path, input, output, permission: 'partner:read', rateLimit: 'duur' });
+  defineContract({ method: 'POST', path, input, output, permission: 'partner:read', rateLimit: 'expensive' });
 
 // The step of every partner route here: load reads its own row in public.user_roles with the tx and returns the role as
 // ID (AC-8), or throws NOT_FOUND (AC-3), or writes an audit row in the first transaction (AC-10).
@@ -381,11 +381,11 @@ describe('partnerstap/AC-3: situations that occur together, each with 0 calls', 
   });
 
   test('partnerstap/AC-3: rate limit used up + everything else valid: RATE_LIMITED', async () => {
-    state.rateLimits = { ...RATE_LIMIT_MAX, duur: 1 };
+    state.rateLimits = { ...RATE_LIMIT_MAX, expensive: 1 };
     const admin = await signedIn('admin', 'mfa');
-    // Use up the only slot of duur in this window beforehand, with the same key as the route (bucket + actor).
+    // Use up the only slot of expensive in this window beforehand, with the same key as the route (bucket + actor).
     await realWithUser({ userId: admin.id, sessionStrength: 'mfa' }, () => Promise.resolve(null), {
-      rateLimit: { bucket: 'duur', windowSeconds: RATE_LIMIT_WINDOW_SECONDS, max: 1 },
+      rateLimit: { bucket: 'expensive', windowSeconds: RATE_LIMIT_WINDOW_SECONDS, max: 1 },
     });
 
     const response = await send('/partnerstap/aan', { user: admin });
@@ -424,8 +424,8 @@ describe('partnerstap: the call outside every transaction', () => {
     expect(state.handlers).toBe(0);
   });
 
-  test('partnerstap/AC-7: with rateLimits.duur 2 two requests succeed (one count per request), the third gets 429 with Retry-After', async () => {
-    state.rateLimits = { ...RATE_LIMIT_MAX, duur: 2 };
+  test('partnerstap/AC-7: with rateLimits.expensive 2 two requests succeed (one count per request), the third gets 429 with Retry-After', async () => {
+    state.rateLimits = { ...RATE_LIMIT_MAX, expensive: 2 };
     const admin = await signedIn('admin', 'mfa');
 
     const first = await send('/partnerstap/aan', { user: admin });

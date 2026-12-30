@@ -9,8 +9,8 @@ import { expectAbsent } from '../support/absence.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const read = (file: string): string => readFileSync(path.join(ROOT, file), 'utf8');
-const start = read('START-NIEUWE-APP.md');
-const playbook = read('docs/nieuwe-app.md');
+const start = read('START-NEW-APP.md');
+const playbook = read('docs/new-app.md');
 const flat = (text: string): string => text.replace(/\s+/g, ' ');
 
 /** The section from a heading up to the next heading of the same or a higher level. */
@@ -40,9 +40,9 @@ test('the start guide and the playbook make the app from the starter and use no 
   const old = /app:init|app-init|doctor\.sh|doctor-(?:full|machine)|bootstrap\.json|github-ruleset\.sh|check-core|gate:fast|merge commit|merge-commit(?!=false)|-s ours|template\/main(?!\/)/g;
   for (const text of [start, playbook]) expect(text.match(old) ?? []).toStrictEqual([]);
   for (const text of [start, playbook])
-    expectAbsent(text, /nieuwe-app\.mjs (?:koppel|repo-instellingen)/, {
-      recognizes: ['nieuwe-app.mjs koppel --dry-run', 'nieuwe-app.mjs repo-instellingen --repo a/b'],
-      allows: ['nieuwe-app.mjs poorten --env', 'nieuwe-app.mjs preflight'],
+    expectAbsent(text, /new-app\.mjs (?:koppel|connect|repo-instellingen|repo-settings)\b/, {
+      recognizes: ['new-app.mjs koppel --dry-run', 'new-app.mjs connect', 'new-app.mjs repo-settings --repo a/b'],
+      allows: ['new-app.mjs ports --env', 'new-app.mjs preflight'],
     });
 });
 
@@ -59,7 +59,7 @@ test('every app file and every pnpm command that the playbook names exists in th
     ].map(([file]) => file),
   );
   // This guide itself; the birth card is written when a release is assembled (app-knows-its-kit).
-  for (const file of ['docs/nieuwe-app.md', '.kit/owned.json']) named.delete(file);
+  for (const file of ['docs/new-app.md', '.kit/owned.json']) named.delete(file);
   expect(named.size).toBeGreaterThan(12);
   const absent = [...named].filter((file) => !files.some((known) => known === file || known.startsWith(`${file.replace(/\/$/, '')}/`)));
   expect(absent).toStrictEqual([]);
@@ -82,11 +82,11 @@ test('a step of the playbook needs no file that only the template holds', () => 
   expect(targets.filter((target) => !/^(?:https:|#)/.test(target))).toStrictEqual([]);
   // An app has no LICENSE of the template, so only the template can check the files behind the two addresses.
   if (!inTemplate(ROOT)) return;
-  for (const file of ['LICENSE', 'docs/app-naslag.md']) {
+  for (const file of ['LICENSE', 'docs/app-reference.md']) {
     expect(steps).toContain(`https://raw.githubusercontent.com/BramLambertJansen/template/main/${file}`);
     expect(read(file)).not.toBe('');
   }
-  expect(read('docs/app-naslag.md')).toContain('\n## Local accounts\n');
+  expect(read('docs/app-reference.md')).toContain('\n## Local accounts\n');
 });
 
 test('every text that the playbook lets the agent replace stands in the assembled starter', () => {
@@ -162,8 +162,8 @@ test('both guides say up front how a newer kit release reaches an app from the s
 // scripts/check-snapshot.sh sends the reader to link to the section that took over its rows on a red migration check.
 test('both places that check-snapshot.sh names link to the section on a red check on a migration', () => {
   for (const heading of ['## Een template-update binnenhalen', '## Fout → oorzaak'])
-    expect(section(heading), heading).toContain('operations/testuitvoering.md#a-red-check-on-a-migration)');
-  const [, after = ''] = read('docs/operations/testuitvoering.md').split('\n## A red check on a migration\n');
+    expect(section(heading), heading).toContain('operations/running-tests.md#a-red-check-on-a-migration)');
+  const [, after = ''] = read('docs/operations/running-tests.md').split('\n## A red check on a migration\n');
   const moved = after.split('\n## ')[0] ?? '';
   // One text per row, each found in that row only: the names of the checks also stand in the prose around the table.
   for (const text of [

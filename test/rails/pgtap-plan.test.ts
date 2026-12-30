@@ -40,7 +40,7 @@ function channel<T>(channels: Record<string, T>): T[] {
 }
 
 test('plan equal to the assertion count is green', async () => {
-  const root = rootWith('goed.sql', "select plan(2);\nselect ok(true, 'a');\nselect is(1, 1, 'b');");
+  const root = rootWith('good.sql', "select plan(2);\nselect ok(true, 'a');\nselect is(1, 1, 'b');");
   expect(await planned(root)).toEqual({ violations: [], notices: [] });
 });
 
@@ -76,7 +76,7 @@ test.each([
   "table_to_xml('app.t', true, false, '')",
 ])('the setup call %s is no assertion', async (call) => {
   const body = `select ${call};\nselect ok(true, 'a');`;
-  expect(await planned(rootWith('goed.sql', `select plan(1);\n${body}`))).toEqual({ violations: [], notices: [] });
+  expect(await planned(rootWith('good.sql', `select plan(1);\n${body}`))).toEqual({ violations: [], notices: [] });
   const { violations, notices } = await planned(rootWith('fout.sql', `select plan(2);\n${body}`));
   expect(violations).toEqual([]);
   expect(notices).toHaveLength(1);

@@ -13,7 +13,7 @@ import {
   TableRow,
 } from '#web/ui/kit.ts';
 import { exampleTarget, type ExampleTarget } from './example-targets.ts';
-import { sectionLabel } from './vakken.ts';
+import { sectionLabel } from './sections.ts';
 import { components, type ComponentMetadata } from '#web/ui/component-metadata.ts';
 
 const LIST_ID = 'alle-componenten';

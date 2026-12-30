@@ -23,7 +23,7 @@ export type RouteClass =
   | { readonly scope: 'owner'; readonly resource: string; readonly action: Action };
 
 // What a step after create sees (ResourceRow.finish): the response of create, the same sender as the same user and the
-// app for a URL that create returned. Structurally typed, so resources.ts needs no type from controles.ts.
+// app for a URL that create returned. Structurally typed, so resources.ts needs no type from checks.ts.
 export interface FinishContext {
   readonly id: string;
   readonly answer: unknown;
@@ -91,7 +91,7 @@ const KIT_ROUTES: Readonly<Record<string, RouteClass>> = {
   'DELETE /accounts/:id': { scope: 'admin' },
 };
 
-// The probe resource of the suite itself (public.security_probes, built from scripts/kit/templates/migratie.sql.tmpl plus
+// The probe resource of the suite itself (public.security_probes, built from scripts/kit/templates/migration.sql.tmpl plus
 // the field label, see fixtures.ts).
 const KIT_RESOURCES: Readonly<Record<string, ResourceRow>> = {
   security_probes: {
@@ -118,7 +118,7 @@ const suite = joinSuite(
 export const routeClassification: SuitePart['routes'] = suite.routes;
 export const resources: SuitePart['resources'] = suite.resources;
 
-// The routes of the probe app (test/security/probe-eigenaar.ts): same shape as routeClassification, for AC-9 and AC-10.
+// The routes of the probe app (test/security/probe-owner.ts): same shape as routeClassification, for AC-9 and AC-10.
 export const probeRouteClassification: Readonly<Record<string, RouteClass>> = {
   'POST /probes': { scope: 'owner', resource: 'security_probes', action: 'create' },
   'GET /probes': { scope: 'owner', resource: 'security_probes', action: 'list' },
@@ -134,7 +134,7 @@ export const resourcesOutsideProbe: Readonly<Record<string, ResourceRow>> = Obje
   Object.entries(resources).filter(([name]) => name !== 'security_probes'),
 );
 
-// The probe in generator shape (test/security/probe-eigenaar.ts, openGeneratorProbe; spec suite-volgt-contract, design 6):
+// The probe in generator shape (test/security/probe-owner.ts, openGeneratorProbe; spec suite-volgt-contract, design 6):
 // the table from the template with only `grant insert (label)`, and the routes the generator makes minus editing. No
 // sample.update: there is no update route and no update grant.
 const KIT_GENERATOR_RESOURCES: Readonly<Record<string, ResourceRow>> = {

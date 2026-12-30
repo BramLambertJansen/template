@@ -63,7 +63,7 @@ the compose service `postgres` are not on the list: no script connects to them.
 | `scripts/auth-schema.mjs` | none | not guarded: its `pg.Pool` never connects |
 | `scripts/doctor.sh` | reads ports from `.env.local` | not guarded: compares numbers, never connects |
 | `scripts/check-image.sh` | sets its own | not guarded: `db.invalid` or its own container |
-| `scripts/kit/nieuwe-app.mjs` | `.env.example` | not guarded: `psql` connects, but only to the host in the committed `.env.example`, never `.env.local` |
+| `scripts/kit/new-app.mjs` | `.env.example` | not guarded: `psql` connects, but only to the host in the committed `.env.example`, never `.env.local` |
 
 `scripts/runner.sh`, `scripts/db-generate.sh`, `scripts/check-snapshot.sh` and the copies in `starter/scripts/` name no
 URL and connect only inside `test-net`, which has no route out (`compose.yaml`). `scripts/kit/new-resource.mjs` uses no
@@ -75,7 +75,7 @@ Texts, verbatim (`<script>` is `admin:create`, `account:recover`, `integration:s
 - `<script> refuses: <NAME> is not a usable database URL (postgres://user:password@host:port/database; parameters only sslmode, sslrootcert, channel_binding, connect_timeout, application_name)`
 - `<script> refuses: PGHOSTADDR or PGSERVICE is set and can redirect the connection; unset it`
 - `<script> refuses: database on '<host>' is not local` (with `'local-and-test'`: `… is not local or test`)
-- after that text, for a script with the person route: `; a person can run this in their own terminal, outside an agent session (docs/operations/eerste-admin.md)`
+- after that text, for a script with the person route: `; a person can run this in their own terminal, outside an agent session (docs/operations/first-admin.md)`
 - the same place, for another `db-migrate` command: `; there only up, migrate and status are allowed`
 - question: `<script> will connect to the database on '<host>'. This is not a local or test database.` and on the next line
   `Type the host name to continue, or press Enter to stop: `
@@ -144,7 +144,7 @@ One build PR; the owner lands it (`scripts/**`, `.kit/**`):
   host name in their own terminal (a safety net, spec production-database-guard)".
 - `docs/framework.md` R-DB-07 (and its copy in `.claude/rules/database.md`): "never by hand on production" gets the exception of a
   person with `scripts/db-migrate.sh` as a step of an approved release.
-- `docs/operations/eerste-admin.md`: the question, a separate terminal, `ssh -t`, and migrations by the same route
+- `docs/operations/first-admin.md`: the question, a separate terminal, `ssh -t`, and migrations by the same route
   (only `up`, `migrate` and `status`).
 - Specs `accountbeheer` (Roles, and the edge row "`admin:create` does work elsewhere") and `koppelingsregister` ("Set without a
   screen"); the headers of `scripts/admin-create.mjs` and `scripts/integration-switch.mjs` ("Works in every environment").

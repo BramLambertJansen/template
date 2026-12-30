@@ -18,7 +18,7 @@ const USER = 'zanzibar-owner';
 const PASSWORD = 'zq-'.repeat(6);
 
 const notLocal = (target: 'APP_ORIGIN' | 'the database') =>
-  `admin:create refuses: ${target} is not local, but SMTP_URL points to a local mail server; nothing was changed. A variable that the shell does not set can come from .env.local (docs/operations/eerste-admin.md)`;
+  `admin:create refuses: ${target} is not local, but SMTP_URL points to a local mail server; nothing was changed. A variable that the shell does not set can come from .env.local (docs/operations/first-admin.md)`;
 const missing = (name: string) => `admin:create refuses: ${name} is missing`;
 const BAD_ORIGIN = 'admin:create refuses: APP_ORIGIN is not a usable URL';
 const BAD_SMTP = 'admin:create refuses: SMTP_URL is not a usable mail URL (smtp://user:password@host:port)';
@@ -204,7 +204,7 @@ describe('accounts/AC-40: admin:create checks the mail server before any connect
     const result = adminCreate(REMOTE_DB);
 
     expect(result.stderr).toBe(
-      `✗ admin:create refuses: database on '${REMOTE_DB}' is not local or test; a person can run this in their own terminal, outside an agent session (docs/operations/eerste-admin.md)\n`,
+      `✗ admin:create refuses: database on '${REMOTE_DB}' is not local or test; a person can run this in their own terminal, outside an agent session (docs/operations/first-admin.md)\n`,
     );
     expect(result.status).toBe(1);
   });

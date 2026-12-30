@@ -2,7 +2,7 @@ import { cn } from '#core/web/ui/cn.ts';
 
 // Colour tokens for the catalogue (spec semantische-tokens, 3c): every --color-*-name from @theme in index.css, except
 // transparent and current. A new colour token comes here and as an example on /design-system
-// (test/ui/tokens-catalogus.test.ts).
+// (test/ui/tokens-catalog.test.ts).
 export type TokenColor =
   | 'background'
   | 'foreground'

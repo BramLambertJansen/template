@@ -14,10 +14,10 @@ import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { checkEnv } from '../../rails/hooks/lib/check-env.mjs';
-import { messageCommand } from '../../rails/hooks/lib/melding.mjs';
-import { anchor } from '../../rails/hooks/lib/objecten.mjs';
-import { toolchainRepair } from '../../rails/hooks/lib/toolchain-herstel.mjs';
-import { subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
+import { messageCommand } from '../../rails/hooks/lib/notification.mjs';
+import { anchor } from '../../rails/hooks/lib/objects.mjs';
+import { toolchainRepair } from '../../rails/hooks/lib/toolchain-repair.mjs';
+import { subagentStop } from '../../rails/hooks/lib/workflow.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
 import { envWith, envWithout } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
@@ -177,7 +177,7 @@ function store(kind: 'dutch' | 'english'): string {
 
 function measurement(dir: string, ...args: string[]): string {
   const cwd = tmp('expand-metrics-cwd-');
-  const result = spawnSync('node', [path.join(REPO, 'scripts/kit/meting.mjs'), ...args], {
+  const result = spawnSync('node', [path.join(REPO, 'scripts/kit/metrics.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
     env: envWith(process.env, { METING_DIR: dir, ...MEASUREMENT_DIR_ENV }), // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
@@ -188,7 +188,7 @@ function measurement(dir: string, ...args: string[]): string {
 
 describe('english-conversion-expand/AC-25: metrics records', () => {
   // CHANGED (spec schaduwmodus-weg): the "Shadow" record part of this case went with shadow mode.
-  test('english-conversion-expand/AC-25: scripts/kit/meting.mjs reads "main-session" like "hoofdsessie"', () => {
+  test('english-conversion-expand/AC-25: scripts/kit/metrics.mjs reads "main-session" like "hoofdsessie"', () => {
     const dutch = measurement(store('dutch'), '--json');
     const english = measurement(store('english'), '--json');
 

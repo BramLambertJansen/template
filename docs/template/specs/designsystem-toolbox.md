@@ -37,7 +37,7 @@ n/a — no API route or error code. The screen route `src/web/routes/_app/design
 - **designsystem-toolbox/AC-4** — Given a non-empty `q` (on opening or while typing), then the Accordion item "Lijst met alle componenten" is open; with an empty `q` on opening it is closed. Test: `src/web/features/design-system/toolbox.test.tsx`
 - **designsystem-toolbox/AC-5** — Every section from the table below shows its usage sentence verbatim below the title, with the example in a framed area (`framed`). Test: `src/web/features/design-system/toolbox.test.tsx`
 - **designsystem-toolbox/AC-6** — Per tab at 375 and 1280 px, light and dark: `scanAxe` without errors, no horizontal scrolling, no CSP violation; design-system/AC-5 stays. Test: `e2e/design-system.spec.ts`
-- **designsystem-toolbox/AC-7** — `pnpm check:catalogus` and `test/ui/bundle-budget.test.ts` stay green unchanged; `scripts/kit/` does not change. Test: `src/web/features/design-system/toolbox.test.tsx`
+- **designsystem-toolbox/AC-7** — `pnpm check:catalog` and `test/ui/bundle-budget.test.ts` stay green unchanged; `scripts/kit/` does not change. Test: `src/web/features/design-system/toolbox.test.tsx`
 - **designsystem-toolbox/AC-8** — Opening, switching tabs and "Toon" make no extra `/api/` call (design-system/AC-10 stays). Test: `e2e/design-system.spec.ts`
 - **designsystem-toolbox/AC-9** — The list with all components has the columns Component, Tabblad, Varianten and Voorbeeld; source path (`src/…/x.tsx`) and import name appear nowhere on the page, and searching for a source path finds nothing (B3). Test: `src/web/features/design-system/component-index.test.tsx`
 
@@ -65,11 +65,11 @@ n/a — no API route or error code. The screen route `src/web/routes/_app/design
 - **Split and focus targets:** the group `example-header` in `example-targets.ts` splits into PageTitle/PageHeader (`example-header`, `layout`) and Notice (new target `example-notice`, `meldingen`). Every group gets the `vak` of its section (Section group: `layout`; Toast and error provider groups: `meldingen`; FormErrorSummary group: `patronen`; TokenSwatch/TypeSample: `basis`).
 - **Usage sentence:** only on the page (prop `description`), not in component source code or `component-metadata.ts` (B2). Source path and import name are not on the examples (B3).
 - **Focus and keyboard:** like every page in the AppShell; Tabs according to the existing component (arrows move, Enter activates). "Toon {naam}" first sets `vak` (new history step, `q` stays), then focus and scroll to the section through `showExample`. Back in the browser restores the previous tab.
-- **Unchanged:** guard, permission `design-system:read`, only example data, no API, lazy chunk, bundle budget, `check:catalogus` and `scripts/kit/`. All panels stay rendered (`hidden`), so that everything stays reachable from `DesignSystemPage`.
+- **Unchanged:** guard, permission `design-system:read`, only example data, no API, lazy chunk, bundle budget, `check:catalog` and `scripts/kit/`. All panels stay rendered (`hidden`), so that everything stays reachable from `DesignSystemPage`.
 
 ## Decisions
 
-Owner (Bram), 2026-11-03: **B1** tabs per kind, the tab in the address bar (`vak`). **B2** a usage sentence per example, only on the page. **B3** source path and import name entirely off the page, also not in the collapsed list; they are only in `feiten.mjs componenten` ([ADR 0048](../adr/0048-ui-catalogus.md), revised in #501). With that the former OV-1 is answered.
+Owner (Bram), 2026-11-03: **B1** tabs per kind, the tab in the address bar (`vak`). **B2** a usage sentence per example, only on the page. **B3** source path and import name entirely off the page, also not in the collapsed list; they are only in `facts.mjs componenten` ([ADR 0048](../adr/0048-ui-catalogus.md), revised in #501). With that the former OV-1 is answered.
 
 ## Also affects
 
@@ -79,13 +79,13 @@ Owner (Bram), 2026-11-03: **B1** tabs per kind, the tab in the address bar (`vak
 
 ## Out of scope
 
-Usage sentences in the source code or in `feiten.mjs` (later step); new components in core; changes in `scripts/kit/`.
+Usage sentences in the source code or in `facts.mjs` (later step); new components in core; changes in `scripts/kit/`.
 
 ## Test plan
 
 - **Unit:** `src/web/features/design-system/*.test.tsx` (AC-1 to AC-5: order, `vak` fallback, Toon sets tab and focus, accordion on `q`, usage sentence per section) and `src/core/web/ui/section.test.tsx` (`description`, `framed`, default unchanged).
-- **E2E:** `e2e/design-system*.spec.ts` (AC-1–AC-3, AC-6, AC-8). Changed existing tests: `e2e/design-system.spec.ts`, `e2e/design-system-coverage.spec.ts`, `e2e/typografie-en-layout.spec.ts`, `e2e/ui-collections.spec.ts`, `e2e/ui-data-display.spec.ts`, `e2e/ui-kit-basics.spec.ts`, `e2e/ui-ux-patterns.spec.ts`, `e2e/input-utilities.spec.ts`, `e2e/semantische-tokens.spec.ts`, `e2e/compound-input-controls.spec.ts` first open the right tab through `?vak=` where they look at a section outside Basis. Reason: tabs hide sections outside the active tab (this spec); the assertions stay, except that the URL check in `e2e/ui-ux-patterns.spec.ts` now also expects `vak=patronen`. For AC-9 (B3), `component-index.test.tsx`, `typografie-examples.test.tsx` and `e2e/design-system.spec.ts` no longer check source path and import name on the page, but that they are absent and that the tab is right.
-- **Rails:** `pnpm check:catalogus` and `test/ui/bundle-budget.test.ts` unchanged (AC-7).
+- **E2E:** `e2e/design-system*.spec.ts` (AC-1–AC-3, AC-6, AC-8). Changed existing tests: `e2e/design-system.spec.ts`, `e2e/design-system-coverage.spec.ts`, `e2e/typography-and-layout.spec.ts`, `e2e/ui-collections.spec.ts`, `e2e/ui-data-display.spec.ts`, `e2e/ui-kit-basics.spec.ts`, `e2e/ui-ux-patterns.spec.ts`, `e2e/input-utilities.spec.ts`, `e2e/semantic-tokens.spec.ts`, `e2e/compound-input-controls.spec.ts` first open the right tab through `?vak=` where they look at a section outside Basis. Reason: tabs hide sections outside the active tab (this spec); the assertions stay, except that the URL check in `e2e/ui-ux-patterns.spec.ts` now also expects `vak=patronen`. For AC-9 (B3), `component-index.test.tsx`, `typography-examples.test.tsx` and `e2e/design-system.spec.ts` no longer check source path and import name on the page, but that they are absent and that the tab is right.
+- **Rails:** `pnpm check:catalog` and `test/ui/bundle-budget.test.ts` unchanged (AC-7).
 
 ## Data changes (with grants)
 

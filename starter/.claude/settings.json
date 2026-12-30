@@ -96,7 +96,7 @@
       "Bash(pnpm typecheck)",
       "Bash(pnpm test:unit)",
       "Bash(pnpm test:unit *)",
-      "Bash(pnpm check:catalogus)",
+      "Bash(pnpm check:catalog)",
       "Bash(pnpm check:secdef)",
       "Bash(gh pr create *)",
       "Bash(gh pr view *)",
@@ -105,7 +105,7 @@
       "Bash(gh pr checks *)",
       "Bash(gh run list *)",
       "Bash(gh run view *)",
-      "Bash(pnpm issue:leerpunt *)",
+      "Bash(pnpm issue:lesson *)",
       "Bash(pnpm schema:from-ci)"
     ]
   },
@@ -121,7 +121,7 @@
       "git commit *",
       "git push origin HEAD",
       "gh api *",
-      "pnpm issue:leerpunt *",
+      "pnpm issue:lesson *",
       "pnpm schema:from-ci"
     ],
     "filesystem": {

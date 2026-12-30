@@ -3,8 +3,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { realNetworkForms } from './netwerkvormen-kit.ts';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
+import { realNetworkForms } from './network-forms-kit.ts';
 
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 const PATTERNS = ['node scripts/kit/signal-search.mjs *', 'node scripts/kit/retro.mjs *'];
@@ -65,7 +65,7 @@ describe('signal-search and retro at the role gate', () => {
   });
 
   test('retro/AC-13: another node script in a pipe is not touched', () => {
-    expect(gate('node scripts/kit/feiten.mjs gates | head -3')).toStrictEqual({ deny: '', ask: '' });
+    expect(gate('node scripts/kit/facts.mjs gates | head -3')).toStrictEqual({ deny: '', ask: '' });
   });
 
   test('retro/AC-13: the developer may search', () => {

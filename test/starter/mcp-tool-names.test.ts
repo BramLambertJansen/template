@@ -2,7 +2,7 @@
 // Tools and server names are written by hand.
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide as roleGate, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide as roleGate, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { githubTracker } from '../../scripts/kit/github-calls.mjs';
 import { decide as starterGuard } from '../../starter/hooks/guard.mjs';
 

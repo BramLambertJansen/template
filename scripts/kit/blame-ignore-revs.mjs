@@ -1,13 +1,13 @@
 // `.git-blame-ignore-revs` of the English conversion (spec english-conversion-tools, deel D; ADR 0116). The file lists
 // the mechanical commits that `git blame` skips: R-id and identifier renames and comment-only translations, not pure
 // file renames (`git blame -M` follows those). Each SHA is a full 40-digit SHA directly under a `# #<PR> <kind>` line
-// and is reachable from the comparison base (scripts/kit/basis.mjs), so a listed commit is on main. A merge commit is
+// and is reachable from the comparison base (scripts/kit/base.mjs), so a listed commit is on main. A merge commit is
 // red: `git blame` follows its branch commits, so those are listed instead (AC-38, lesson #1190). The strict channel
 // `blame-ignore-revs` in `pnpm ratchet` checks this. Only in the template: an app does not hold template SHAs.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { comparisonBase } from './basis.mjs';
+import { comparisonBase } from './base.mjs';
 import { inTemplate } from './template-release.mjs';
 
 export const BLAME_IGNORE = '.git-blame-ignore-revs';

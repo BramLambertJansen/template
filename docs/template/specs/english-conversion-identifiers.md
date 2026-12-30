@@ -250,7 +250,7 @@ Part A
   names for one place, a place that has to stay, a name that TypeScript cannot rename, a `tsconfig` with errors), when the tool runs, then it exits 1 or 2, says
   why and writes no file. Test: `test/scripts/rename-identifiers.test.ts`
 - **english-conversion-identifiers/AC-43** — Given the reviewer, when the role gate judges
-  `pnpm check:invariance <range> --names`, then it allows it. Test: `test/hooks/rolhek-lezen.test.ts`
+  `pnpm check:invariance <range> --names`, then it allows it. Test: `test/hooks/role-gate-read.test.ts`
 - **english-conversion-identifiers/AC-33** — Given a renamed export, a renamed property and a `value`, when the tool runs,
   then its list names each kind of place of rule 3, with an object that holds the old optional field and is spread into the
   renamed type, and not a local variable with the same name. Test: `test/scripts/rename-identifiers.test.ts`
@@ -349,8 +349,8 @@ Withdrawn
 - Part B updates the living texts that name the fields and values of D6 or a renamed export of `test/security`:
   `security-suite.md` (the example, the rules on `scope` and samples, AC-8, AC-9, AC-11), `suite-volgt-contract.md` (the update
   trial with `sample.updateRij`, `sampleVoor`, `ResourceRegel.rol`), `kit-and-app-parts.md` (the types, the messages,
-  AC-31, AC-66, AC-75, AC-79), `bestandsopslag.md` (scope and `createTweede`) and `docs/gouden-pad.md` (the printed
-  declaration). `starter/docs/gouden-pad.md` does not name them, and `eigenaar` in `rollenregister.md` is a role name.
+  AC-31, AC-66, AC-75, AC-79), `bestandsopslag.md` (scope and `createTweede`) and `docs/golden-path.md` (the printed
+  declaration). `starter/docs/golden-path.md` does not name them, and `eigenaar` in `rollenregister.md` is a role name.
 - `docs/english-conversion.md`: each part ticks its line; part G ticks the phase.
 - `docs/template-changelog.d/`: parts B and C, with the table old → new of every name an app can use, and the optional
   fields of D5 apart.

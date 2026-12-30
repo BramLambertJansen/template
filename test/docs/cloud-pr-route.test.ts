@@ -7,7 +7,7 @@ import { ruleId } from '../support/rule-ids.ts';
 // takes for commit, push, PR and evidence.
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const environment = read('docs/ENVIRONMENT.md');
-const walkthrough = read('docs/operations/agent-doorloop.md');
+const walkthrough = read('docs/operations/agent-walkthrough.md');
 const framework = read('docs/framework.md');
 
 // The text of a ## section up to the next ## heading.
@@ -60,7 +60,7 @@ describe('docs of the cloud route for commit, push, PR and evidence (spec cloud-
     });
   });
 
-  test('cloud-pr-route/AC-4: agent-doorloop.md names the MCP tool as the cloud route for a PR', () => {
+  test('cloud-pr-route/AC-4: agent-walkthrough.md names the MCP tool as the cloud route for a PR', () => {
     // CHANGED (english-conversion-docs/AC-16): the doc is English; the paragraph "In a cloud session" up to the next
     // blank line, with the English key words of the PR route.
     const paragraph = walkthrough.split('**In a cloud session**')[1]?.split(/\n\n/)[0] ?? '';

@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { CODESPAN } from '../../scripts/kit/markdown.mjs';
-import { recipeRoleGateViolations } from '../../scripts/kit/recept-rolhek.mjs';
+import { recipeRoleGateViolations } from '../../scripts/kit/recipe-role-gate.mjs';
 import { manifestFiles, manifestRules, plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
@@ -48,7 +48,7 @@ const codeSpans = (text: string) => [...text.matchAll(CODESPAN)].map(([span]) =>
 
 /** AC-2: the references to the rulebook of the template. */
 function templateRefs(text: string): string[] {
-  const patterns = [/feiten\.mjs/g, /\bR-[A-Z]+-\d+/g, /\bframework §/gi];
+  const patterns = [/facts\.mjs/g, /\bR-[A-Z]+-\d+/g, /\bframework §/gi];
   return patterns.flatMap((pattern) => [...text.matchAll(pattern)].map(([found]) => found));
 }
 
@@ -151,8 +151,8 @@ describe('shared skills', () => {
   });
 
   test('shared-skills/AC-2: no shared skill or starter repo file names the rulebook of the template', () => {
-    const bad = 'Run `node scripts/kit/feiten.mjs specs` (R-WORK-20, Framework §8).';
-    expect(templateRefs(bad)).toStrictEqual(['feiten.mjs', 'R-WORK-20', 'Framework §']);
+    const bad = 'Run `node scripts/kit/facts.mjs specs` (R-WORK-20, Framework §8).';
+    expect(templateRefs(bad)).toStrictEqual(['facts.mjs', 'R-WORK-20', 'Framework §']);
     expect(templateRefs('See ADR 0107, decision 12, and "Stop rules" in the repo file.')).toStrictEqual([]);
 
     const files = sharedSkillFiles();

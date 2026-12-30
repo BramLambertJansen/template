@@ -22,10 +22,10 @@ import {
 // `adopt-design` needs.
 const ROOT = path.join(import.meta.dirname, '../..');
 const SELF = 'test/rails/build-design-skill.test.ts';
-const DESIGN_TEMPLATE = 'docs/ontwerp/_template.md';
-const MEASURE = 'scripts/kit/ontwerp-meten.mjs';
+const DESIGN_TEMPLATE = 'docs/design/_template.md';
+const MEASURE = 'scripts/kit/measure-design.mjs';
 const REVIEW_SKILL = '.claude/skills/security-review/SKILL.md';
-const INVALID_NAME = "Invalid --naam: only lower case letters, digits and '-'.";
+const INVALID_NAME = "Invalid --name: only lower case letters, digits and '-'.";
 // `ontwerp-overnemen` is an old name only as a skill: the spec of that name and its ids stay.
 const OLD_NAMES = { words: [], asSkill: ['ontwerp-overnemen'] };
 
@@ -34,7 +34,7 @@ const IN_ULTRA =
   'the tester writes the tests before the build, two extra readers go before the reviewer (`.claude/review/README.md`), ' +
   'the skill `security-review` runs next to the reviewer, and the owner reviews and lands the PR in the GitHub UI, always.';
 const IN_UX =
-  'UX (diff touches `src/web/` or `docs/ontwerp/`): walk `.claude/review/ux.md`; design: `docs/ontwerp/<source>.md`.';
+  'UX (diff touches `src/web/` or `docs/design/`): walk `.claude/review/ux.md`; design: `docs/design/<source>.md`.';
 const IN_REVIEWER =
   'On ultra the main session also runs the skill `security-review`; if the PR shows no outcome, name it as not ' +
   'verified.';
@@ -63,13 +63,13 @@ function sample(files: Readonly<Record<string, string>>): string {
   return dir;
 }
 
-/** AC-14: what is wrong when the measuring script of the app in `root` gets a `--naam` that it must refuse. */
+/** AC-14: what is wrong when the measuring script of the app in `root` gets a `--name` that it must refuse. */
 function refusalProblems(root: string): string[] {
-  const run = spawnSync(process.execPath, [MEASURE, 'x.html', '--naam', '../x'], { cwd: root, encoding: 'utf8' });
+  const run = spawnSync(process.execPath, [MEASURE, 'x.html', '--name', '../x'], { cwd: root, encoding: 'utf8' });
   return [
     ...(existsSync(path.join(root, 'rails/hooks')) ? ['rails/hooks/ is there'] : []),
     ...(run.status === 2 ? [] : [`exit code ${String(run.status)}`]),
-    ...(run.stderr.includes(INVALID_NAME) ? [] : ['no message on --naam']),
+    ...(run.stderr.includes(INVALID_NAME) ? [] : ['no message on --name']),
   ];
 }
 
@@ -84,7 +84,7 @@ function templateProblems(text: string): string[] {
       .startsWith('docs/template/'),
   );
   return [
-    ...(text.includes('feiten.mjs') ? ['feiten.mjs'] : []),
+    ...(text.includes('facts.mjs') ? ['facts.mjs'] : []),
     ...intoTemplate.map((target) => `link into docs/template/: ${target}`),
     ...[...text.matchAll(/\bR-[A-Z]+-\d+/g)].map(([id]) => `rule id ${id}`),
   ];
@@ -182,7 +182,7 @@ describe('build-skills', () => {
     const refuses = `console.error(${JSON.stringify(INVALID_NAME)});\nprocess.exit(2);\n`;
     const needsRails = `import '../../rails/hooks/lib/bilingual.mjs';\n${refuses}`;
     expect(refusalProblems(sample({ [MEASURE]: refuses }))).toStrictEqual([]);
-    expect(refusalProblems(sample({ [MEASURE]: needsRails }))).toStrictEqual(['exit code 1', 'no message on --naam']);
+    expect(refusalProblems(sample({ [MEASURE]: needsRails }))).toStrictEqual(['exit code 1', 'no message on --name']);
     expect(refusalProblems(sample({ [MEASURE]: needsRails, 'rails/hooks/lib/bilingual.mjs': '' }))).toStrictEqual([
       'rails/hooks/ is there',
     ]);
@@ -201,9 +201,9 @@ describe('build-skills', () => {
   });
 
   test('build-skills/AC-15: the mapping template names nothing that an app does not have', () => {
-    const bad = 'Run `node scripts/kit/feiten.mjs tokens` (R-UI-04), [s](../template/specs/x.md).';
+    const bad = 'Run `node scripts/kit/facts.mjs tokens` (R-UI-04), [s](../template/specs/x.md).';
     expect(templateProblems(bad)).toStrictEqual([
-      'feiten.mjs',
+      'facts.mjs',
       'link into docs/template/: ../template/specs/x.md',
       'rule id R-UI-04',
     ]);

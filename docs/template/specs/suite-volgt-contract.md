@@ -20,8 +20,8 @@ the permission oracle and the list of management roles (`MFA_ROLES`) stay by han
 
 | Ticket | What happens now | File:line |
 |---|---|---|
-| #656 | The suite always sends `limit: 1` and, with two rows per user, demands a second page. A generated list comes from `defineListSearch`, strict without `limit`: 400 `VALIDATION`, "check aborted", and with that AC-9 and AC-10 drop out for the whole resource. Without `limit` it does not fit either: the fixed page size is 25, two rows give one page. The self-test notices nothing, because the probe list has its own `limit`. | `test/security/controles.ts:400`, `:438`; `src/core/shared/list-search.ts:113-127`; `scripts/kit/new-resource.mjs:26`; `test/security/probe-eigenaar.ts:88` |
-| #657 | AC-8 on the database demands for every owner table a non-empty `sample.update` with a column on which B has UPDATE privilege, even if the resource is not editable. The migration template gives no update grant on purpose. If `sample.update` is missing, the check stops before the select and delete trial. The API side already skips update without an update route. | `controles.ts:153-160`, `:116-134`, `:465`, `:544`; `scripts/kit/templates/migratie.sql.tmpl:15-18` |
+| #656 | The suite always sends `limit: 1` and, with two rows per user, demands a second page. A generated list comes from `defineListSearch`, strict without `limit`: 400 `VALIDATION`, "check aborted", and with that AC-9 and AC-10 drop out for the whole resource. Without `limit` it does not fit either: the fixed page size is 25, two rows give one page. The self-test notices nothing, because the probe list has its own `limit`. | `test/security/checks.ts:400`, `:438`; `src/core/shared/list-search.ts:113-127`; `scripts/kit/new-resource.mjs:26`; `test/security/probe-owner.ts:88` |
+| #657 | AC-8 on the database demands for every owner table a non-empty `sample.update` with a column on which B has UPDATE privilege, even if the resource is not editable. The migration template gives no update grant on purpose. If `sample.update` is missing, the check stops before the select and delete trial. The API side already skips update without an update route. | `checks.ts:153-160`, `:116-134`, `:465`, `:544`; `scripts/kit/templates/migration.sql.tmpl:15-18` |
 | #681 | AC-5 calls the handler of every admin GET with `adminMfa` and demands 200, while the spec only promises refusals and for `adminMfa` only "not `MFA_REQUIRED`". An unknown id (404) or a route not yet built (501) makes AC-5 red. A generated resource with `--rollen user,admin` hits this right away. `routeSamples` does not help: `routes.int.test.ts` calls `sampleFor`, not `sampleForRoute`. | `test/security/routes.int.test.ts:160-171`, `:30`; `docs/template/specs/security-suite.md:110-111`, `:162`, `:182`; `test/security/resources.ts:83-87` |
 | (no ticket) | `new:resource` adds `<naam>:read`/`<naam>:write` to `permissions.ts`, but prints no line for `PERMISSION_ORACLE`: security/AC-4 ("the oracle has exactly the keys of `permissions.names`") turns red. | `scripts/kit/new-resource.mjs:269-295`; `test/security/fixtures.ts:33-41`; `test/security/routes.int.test.ts:114-116` |
 
@@ -33,7 +33,7 @@ Starting point for Ontwerp 7 (main `1113a2a5`, read, not run):
 | #719, C-2 | `ActorKind` is a fixed list; `expectedOutcome` maps every kind that is not `user` to `admin`, and the MFA requirement hangs on the name `admin`, not on `beheer`. | `test/security/fixtures.ts:43`, `:53-66`, `:78-80` |
 | #719, C-2 | `make` makes an `admin` account of every kind that is not `zonderRol` or `user`; `A`/`B` make a `user` account for every role that is not `admin`, so `resources.ts` with `role: 'planner'` silently tests with `user`. `account()` only takes `'user' \| 'admin'`. | `test/security/fixtures.ts:321-327`, `:391-399`; `test/api/account-harness.ts:66` |
 | #719, C-2 | AC-4 only runs `user` and `zonderRol`; AC-5 only routes whose permission `admin` has. A management role of the app gets no MFA refusal, an ordinary role no FORBIDDEN trial. | `test/security/routes.int.test.ts:127`, `:147-173` |
-| #719 | The golden path names "een actorsoort in `test/security/fixtures.ts`" as a step for a new role. | `docs/gouden-pad.md:133-134` |
+| #719 | The golden path names "een actorsoort in `test/security/fixtures.ts`" as a step for a new role. | `docs/golden-path.md:133-134` |
 
 No CI job runs generator output through the suite: `check:new-resource` only runs `gate:fast` and does not apply the declaration
 (`scripts/kit/check-new-resource.mjs:5`, `:36-39`). That is why the evidence comes from a probe in generator form (AC-10).
@@ -83,7 +83,7 @@ n/a — the shape this spec takes over is under Reuse and UX, "Technique we reus
   see whether there are more), not the constant itself.
 - `new:resource` prints, next to the two declarations for `test/security/app/resources.ts`, a third: the lines
   `'<naam>:read'` and `'<naam>:write'` with the roles from `--rollen` in `APP_ORACLE` (`test/security/app/oracle.ts`). Like
-  the other printed changes, an exact, uniquely applicable Edit in `plan().declaratie`; the script does not write the file
+  the other printed changes, an exact, uniquely applicable Edit in `plan().declaration`; the script does not write the file
   (spec `security-suite`, option a). If `test/security/app/oracle.ts` is missing, it prints nothing for that file, as
   now for `resources.ts` (`new-resource.mjs:347-348`).
 - The printed `update` sample gets the comment that it is only needed with an update route or an update grant.
@@ -92,7 +92,7 @@ n/a — the shape this spec takes over is under Reuse and UX, "Technique we reus
 
 ### 3. List check of the suite (#656)
 
-The suite reads the contract of the list route from the resource. `OwnerSetup` (`test/security/controles.ts`) gets for that
+The suite reads the contract of the list route from the resource. `OwnerSetup` (`test/security/checks.ts`) gets for that
 a mandatory field `routes` with the routes the sender works on (real registry: `routes` from `src/api/app.ts`; probe app: the
 probe routes); the suite looks up the contract by the label of the list route. If the contract is missing, that is a problem.
 The decision per field looks at that one field, not at the whole schema (another mandatory filter may not decide the
@@ -130,7 +130,7 @@ Per owner table the suite establishes, under the same app role as B, whether the
 
 Shape:
 
-- Reading the catalog answer is a separate, exported function `updateRightFrom(table, attempt)` in `controles.ts`, with
+- Reading the catalog answer is a separate, exported function `updateRightFrom(table, attempt)` in `checks.ts`, with
   as outcome `recht`, `geen-recht` or `onbekend` with the problem `<tabel>: update privilege cannot be determined: <reden>`. An
   error, an empty row, `null` or an answer that is not a boolean gives `onbekend`. The report takes that problem over
   verbatim; this way the whole path can be proven with a unit test, without making a catalog query fail.
@@ -153,8 +153,8 @@ Shape:
 
 ### 6. Probe in generator form (evidence)
 
-A separate opener (`openGeneratorProbe` in `test/security/probe-eigenaar.ts`) builds, in its own rolled-back transaction, a
-second probe resource from `scripts/kit/templates/migratie.sql.tmpl` (name `security_probes_gen`), with only
+A separate opener (`openGeneratorProbe` in `test/security/probe-owner.ts`) builds, in its own rolled-back transaction, a
+second probe resource from `scripts/kit/templates/migration.sql.tmpl` (name `security_probes_gen`), with only
 `grant insert (label)` (no update grant). The probe app has the routes the generator makes minus editing: a list with
 a contract from `defineListSearch({ …, pageSize })` and a handler with `decodeListCursor` and `containsPattern`, create and
 delete; no `PATCH` and no `GET /:id`. Classification and resources line are separate constants next to those of the first probe.
@@ -185,7 +185,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
 - **Type.** `ActorKind` becomes `string` (the registry is broadly typed). A kind that is not in `actorKinds(source)`
   makes `expectedOutcome`, `sendAs` and `actor` throw with
   `unknown actor kind '<soort>' (not in actorKinds of the role registry)`. `new:resource` adds its oracle lines to
-  `APP_ORACLE` by name (`scripts/kit/new-resource.mjs`, `oracleInhoud`).
+  `APP_ORACLE` by name (`scripts/kit/new-resource.mjs`, `oracleContent`).
 - **Verdict.** `expectedOutcome(soort, permissie, source)` follows `can()`:
   an unknown permission throws (as now); `geenSessie` → `401 UNAUTHENTICATED`; `zonderRol` → `403 FORBIDDEN`; role not in
   `oracle[permissie]` → `403 FORBIDDEN`; role in `mfaRoles` and the kind has no MFA → `403 MFA_REQUIRED`; otherwise allowed.
@@ -205,7 +205,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
 - **Accounts.** `make(kind)` reads `{ role, mfa }` from `actorKinds`: `zonderRol` as now, otherwise `h.account(rol)` and with
   `mfa` then `h.enableTotp`. `A(rol: string = 'user')`/`B(rol: string = 'user')` choose the kind `<rol>Mfa` if the role is in
   `mfaRoles`, otherwise `<rol>`; a role outside the registry throws with the role name. `realSender`
-  (`test/security/controles.ts:404`) and `ResourceRow.role` (`test/security/resources.ts:22`) keep `Role`. `account()` in
+  (`test/security/checks.ts:404`) and `ResourceRow.role` (`test/security/resources.ts:22`) keep `Role`. `account()` in
   `test/api/account-harness.ts` takes any `string` as role (the database refuses an unknown role with `23503`).
   `createSecurityFixtures(source)` gets the source as an optional argument; the API of the fixtures (`createAccountTestApp`) keeps
   using the real registry.
@@ -216,7 +216,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   a forgotten oracle line fails before AC-4 reaches the handler of an `app.use` route.
 - **What an app still does by hand.** The role in the oracle at `app.use` and at every permission it gets, and a management role
   in the MFA roles: `APP_ORACLE` or `APP_ROLE_GRANTS`, and `APP_MFA_ROLES`, in `test/security/app/oracle.ts` (spec
-  kit-and-app-parts, PR 3); `PERMISSION_ORACLE` and `MFA_ROLES` are the join. The golden path (`docs/gouden-pad.md`, "Adding or removing a role", step 5) says that instead of "een
+  kit-and-app-parts, PR 3); `PERMISSION_ORACLE` and `MFA_ROLES` are the join. The golden path (`docs/golden-path.md`, "Adding or removing a role", step 5) says that instead of "een
   actorsoort".
 
 ## Reuse and UX
@@ -227,7 +227,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
 - Focus order and keyboard: n/a.
 - Technique we reuse: `defineListSearch` and the list query helpers (`decodeListCursor`, `containsPattern` from
   `src/core/api/route/list-query.ts`) for the probe in generator form; the probe setup from `test/security/fixtures.ts`; the
-  check functions in `test/security/controles.ts`. For Ontwerp 7: `defineRoles` and `Roles` from `src/core/shared/roles.ts`
+  check functions in `test/security/checks.ts`. For Ontwerp 7: `defineRoles` and `Roles` from `src/core/shared/roles.ts`
   (a fake registry in unit tests), `account()` and `enableTotp()` from `test/api/account-harness.ts`, and `migratorPool` and
   `cleanupTestRoles(pool, ['suitetest_planner', 'suitetest_beheer'])` from `test/auth/role-register-harness.ts`, in `beforeAll`
   and `finally`.
@@ -244,7 +244,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   list route accepts `limit` up to and including `<NAAM>_PAGE_SIZE` and refuses `<NAAM>_PAGE_SIZE + 1`, and the generated route names
   `input.limit`. Test: `test/rails/new-resource-contract-limit.test.ts`
 - **suitecontract/AC-4** — Given `pnpm new:resource <naam> --rollen <rollen>` in a copy with `test/security/app/oracle.ts`,
-  when the plan is made, then `plan().declaratie` contains a uniquely applicable change for `test/security/app/oracle.ts` that
+  when the plan is made, then `plan().declaration` contains a uniquely applicable change for `test/security/app/oracle.ts` that
   adds `'<naam>:read'` and `'<naam>:write'` with those roles to `APP_ORACLE`, and after applying it and
   writing `permissions.ts` the keys of the oracle equal those of the permission table. The script does not write
   `oracle.ts`; without `oracle.ts` in the copy the plan contains no change for it. Test: `test/rails/new-resource-oracle.test.ts`
@@ -266,7 +266,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   0 rows. `tableOwnerProblems` gives the same problems as the report. Test: `test/security/suite-contract.int.test.ts`
 - **suitecontract/AC-9** — Given a catalog answer about update privilege that is an error, has no row, is `null` or is not a
   boolean, when `updateRightFrom(table, attempt)` reads it, then the outcome is `onbekend` with the problem
-  `<tabel>: update privilege cannot be determined: <reden>`; `true` gives `recht` and `false` `geen-recht`. Test: `test/security/updaterecht.test.ts`
+  `<tabel>: update privilege cannot be determined: <reden>`; `true` gives `recht` and `false` `geen-recht`. Test: `test/security/update-right.test.ts`
 - **suitecontract/AC-10** — Given the probe in generator form (`openGeneratorProbe`: template table with only
   `grant insert (label)`, list from `defineListSearch` with `pageSize`, create and delete, no `PATCH` and no `GET /:id`), when
   `tableOwnerReport`, `spoofDbProblems`, `ownerApiProblems`, `spoofApiProblems` and the classification check run on it,
@@ -274,10 +274,10 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
 - **suitecontract/AC-11** — Given the answer of `adminMfa` to an admin GET, when `mfaPassageProblem` judges it,
   then only `200` or `404` with code `NOT_FOUND` is good; `400 VALIDATION`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`,
   `403 MFA_REQUIRED`, `404` without code `NOT_FOUND`, `429 RATE_LIMITED`, `500` and `501` give a message with status and code.
-  AC-5 of spec `security-suite` uses that function. Test: `test/security/mfa-doorgang.test.ts`
+  AC-5 of spec `security-suite` uses that function. Test: `test/security/mfa-passage.test.ts`
 - **suitecontract/AC-12** — Given a samples map with a line for a route, when `sampleForRoute(route, samples)` is
   called, then it returns that line; without a line the derived sample. `test/security/routes.int.test.ts` does not import
-  `sampleFor` and gets every sample via `sampleForRoute`. Test: `test/security/sample-voor.test.ts`
+  `sampleFor` and gets every sample via `sampleForRoute`. Test: `test/security/sample-for-route.test.ts`
 - **suitecontract/AC-13** — Given the fake registry `defineRoles({ planner: { beheer: false }, eigenaar:
   { beheer: true } })` with `mfaRoles` `['admin', 'eigenaar']`, when `actorKinds` reads that source, then the kinds are
   exactly, in this order, `geenSessie`,
@@ -285,7 +285,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   Ontwerp 7. Given the frozen template source (a copy in the test of the registry `user`, `admin` with beheer,
   `mfaRoles` `['admin']` and the oracle as the template ships them; not the live `roles` and `MFA_ROLES`, so that an app with
   an extra role does not have to change this test), then they are exactly `geenSessie`, `zonderRol`, `user`, `adminMfa`,
-  `adminZonderMfa`. With the live source every role from `roles.names` has at least one kind. Test: `test/security/actorsoorten.test.ts`
+  `adminZonderMfa`. With the live source every role from `roles.names` has at least one kind. Test: `test/security/actor-kinds.test.ts`
 - **suitecontract/AC-14** — Given that fake registry and those `mfaRoles` and the fake oracle
   `{ 'app.use': ['user', 'admin', 'planner', 'eigenaar'], 'plan:read': ['planner'], 'eigen:beheer': ['eigenaar'] }`, when
   `expectedOutcome` judges, then `planner` on `plan:read` is allowed, `user` on `plan:read` `403 FORBIDDEN`,
@@ -294,7 +294,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   permission outside the oracle throw with the message from Ontwerp 7 and the existing message respectively. Given the frozen template source
   (AC-13), then the outcome for every permission and each of the five kinds equals a table that the test contains by
   hand: `geenSessie` everywhere `401 UNAUTHENTICATED`, `zonderRol` everywhere `403 FORBIDDEN`, `user` allowed on `app.use`,
-  `me:read` and `me:update` and otherwise `403 FORBIDDEN`, `adminMfa` allowed everywhere, `adminZonderMfa` everywhere `403 MFA_REQUIRED`. Test: `test/security/actorsoorten.test.ts`
+  `me:read` and `me:update` and otherwise `403 FORBIDDEN`, `adminMfa` allowed everywhere, `adminZonderMfa` everywhere `403 MFA_REQUIRED`. Test: `test/security/actor-kinds.test.ts`
 - **suitecontract/AC-15** — Given four fake routes (`POST` with `app.use`, `GET` with `plan:read`, `GET` and
   `POST` with `eigen:beheer`) and the fake source of AC-14, when `ac4Cases` and `ac5Cases` run, then, compared as
   sorted sets of `(soort, routeLabel)`, `ac4Cases` contains exactly these pairs, each with `403 FORBIDDEN`: `zonderRol` on all four; on `plan:read` `user`, `adminMfa`,
@@ -306,20 +306,20 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   then the pairs (also as sorted
   sets) equal what `routes.int.test.ts` runs at `1113a2a5`: AC-4 (`user`, every route whose
   oracle entry does not name `user`) and (`zonderRol`, every route); AC-5 `adminZonderMfa` on every route whose oracle entry names `admin`
-  and `adminMfa` on the `GET` routes among them. Test: `test/security/actorsoorten.test.ts`
+  and `adminMfa` on the `GET` routes among them. Test: `test/security/actor-kinds.test.ts`
 - **suitecontract/AC-16** — Given the fake registry of AC-13 and an oracle in which `app.use` lacks `planner`,
   when `appUseDifference` runs, then the outcome is `['planner']`; with `planner` and `eigenaar` in it `[]`. With `eigenaar` as a
   management role in the registry but not in `MFA_ROLES`, `adminDifference` is `['eigenaar']`; with `mfaRoles`
   `['admin', 'eigenaar', 'planner']` `['planner']`; with `['admin', 'eigenaar']` `[]`. With the real source both are `[]`.
   `test/security/routes.int.test.ts` no longer contains `['admin', 'user']` and `['user', 'zonderRol']`; AC-4 and AC-5 iterate over
-  `ac4Cases` and `ac5Cases`. Test: `test/security/actorsoorten.test.ts`
+  `ac4Cases` and `ac5Cases`. Test: `test/security/actor-kinds.test.ts`
 - **suitecontract/AC-17** — Given the test roles `suitetest_planner` (no beheer) and `suitetest_beheer`
   (beheer), committed via `app.register_role`, and a fake source with the same flags and `mfaRoles` `['admin',
   'suitetest_beheer']`, when `createSecurityFixtures(source)` makes actors, then `actor('suitetest_planner', 'lezen')` has an account with role `suitetest_planner` in `public.user_roles` and
   a session with `session_strength = 'password'`, `A('suitetest_beheer')` and `B('suitetest_beheer')` two different accounts
   with role `suitetest_beheer` and `session_strength = 'mfa'`, and `actor('suitetest_beheerZonderMfa', 'lezen')` role
   `suitetest_beheer` with `password`. `A('boss')` throws with the role name. Afterwards (`cleanupTestRoles` in `finally`) the test roles are no longer in
-  `app.roles`. Test: `test/security/actorsoorten.int.test.ts`
+  `app.roles`. Test: `test/security/actor-kinds.int.test.ts`
 - **suitecontract/AC-18** — Given a list contract with `q` and a `sample.create` without a text value,
   when the suite checks the list, then the report contains a problem that starts with `<naam>: `, names `sample.create` and
   "no text value", and no "check aborted"; a `sample.create` whose only text is whitespace only gives
@@ -361,10 +361,10 @@ Risk work (security suite): tester first, developer, reviewer before the push (f
 - `src/core/shared/list-search.ts` and its tests (core, gate; owner approval given on 2026-11-15).
 - `scripts/kit/new-resource.mjs`, `scripts/kit/templates/contract.ts.tmpl`, `route.ts.tmpl`, `spec.md.tmpl` (`scripts/**`,
   `voorReview`).
-- `test/security/**`: `controles.ts` (`OwnerSetup.routes`, `updateRightFrom`, `tableOwnerReport`, list check),
+- `test/security/**`: `checks.ts` (`OwnerSetup.routes`, `updateRightFrom`, `tableOwnerReport`, list check),
   `fixtures.ts` (`mfaPassageProblem`), `resources.ts` (`sample.updateRow`, `sampleForRoute` with samples map, comment about
-  `sample.update`), `probe-eigenaar.ts` (`setup` fills `routes`, `openGeneratorProbe`).
-- #813: `test/security/controles.ts` (`searchVariant`, `listProblems`), the comment at `sample.create` in
+  `sample.update`), `probe-owner.ts` (`setup` fills `routes`, `openGeneratorProbe`).
+- #813: `test/security/checks.ts` (`searchVariant`, `listProblems`), the comment at `sample.create` in
   `test/security/resources.ts` and the INVULLEN text for `sample.create` in `scripts/kit/new-resource.mjs` (`voorReview`): for
   a list with `q` the first text value is the search term and must find the row. A changelog fragment with "When updating"
   in `docs/template-changelog.d/`, because an app with such a list notices it.
@@ -372,14 +372,14 @@ Risk work (security suite): tester first, developer, reviewer before the push (f
   - `test/security/routes.int.test.ts`: AC-5 with `adminMfa` via `mfaPassageProblem` instead of `toBe(200)`; `sampleForRoute`
     instead of `sampleFor`; the header comment names the exception.
   - `test/security/ownership.int.test.ts:98-103`: the hand-built setup for the real registry gets `routes`.
-  - `test/rails/new-resource-lijst.test.ts:146-148`: the worktree gets `src/shared/limits.ts`, otherwise the generated
+  - `test/rails/new-resource-list.test.ts:146-148`: the worktree gets `src/shared/limits.ts`, otherwise the generated
     contract no longer loads; the expected list input gets `limit`.
   - `test/rails/new-resource-security.test.ts` and `test/rails/new-resource.test.ts`: only if the dry-run report or the
     file plan shows the third printed change.
   - Every self-test that pins the old message `sample.update ontbreekt of is leeg`.
 - Docs: spec `security-suite` (AC-5, AC-8, AC-9, the exception to "only refusals", the row AC-5 in Edge cases,
   `sample.updateRow`; in addition a separate correction: `ROLES` comes from `src/shared/roles.ts`), spec `lijstpagina` (`pageSize`),
-  `docs/gouden-pad.md` (the printed oracle line), `docs/template-changelog.md` under `[Unreleased]`.
+  `docs/golden-path.md` (the printed oracle line), `docs/template-changelog.md` under `[Unreleased]`.
 
 Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer, reviewer before the push.
 
@@ -387,7 +387,7 @@ Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer,
   `new:resource` until spec kit-and-app-parts, PR 3), `MFA_ROLES`, `expectedOutcome` with `source`, `adminRolesWith` instead of `adminHeeftPermissie`,
   `ac4Cases`, `ac5Cases`, `appUseDifference`, `adminDifference`, `make`/`A`/`B` from the source, `createSecurityFixtures(source)`.
 - `test/api/account-harness.ts`: `account()` takes any role name (no other behavior for `user` and `admin`).
-- Affected but unchanged: `test/security/controles.ts` (`realSender` keeps `role: Role`) and `test/security/resources.ts`
+- Affected but unchanged: `test/security/checks.ts` (`realSender` keeps `role: Role`) and `test/security/resources.ts`
   (`ResourceRow.role` keeps `Role`).
 - Existing tests the main session converts, with the reason in the PR (R-TEST-02):
   - `test/security/routes.int.test.ts`: the test on `['admin', 'user']` (`:121-123`) becomes the `appUseDifference` and
@@ -403,7 +403,7 @@ Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer,
 - Docs: spec `security-suite` (the fixture table under "Roles and who sees what" names the kinds from the registry; AC-4 and AC-5
   say "a management role" instead of `admin`; the row `docs/template/specs/security-suite.md:188` ("the role matrix iterates over
   `ROLES` … without change") is rewritten: kinds from `roles.names`, the role by hand in the oracle and, as a
-  management role, in the MFA roles), `docs/gouden-pad.md` ("Adding or removing a role", step 5: the role in the oracle at
+  management role, in the MFA roles), `docs/golden-path.md` ("Adding or removing a role", step 5: the role in the oracle at
   `app.use` and at every permission it gets, a management role also in the MFA roles; no actor kind any more; since spec
   kit-and-app-parts, PR 3, in `test/security/app/oracle.ts`),
   `docs/template-changelog.md` under `[Unreleased]` (by the main session).
@@ -424,9 +424,9 @@ Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer,
 ## Test plan
 
 1. Unit (tester): `src/core/shared/list-search-page-size.test.ts` (AC-1, AC-2); `test/rails/new-resource-contract-limit.test.ts`
-   (AC-3, loads the generated contract like `test/rails/new-resource-lijst.test.ts`); `test/rails/new-resource-oracle.test.ts`
-   (AC-4); `test/security/mfa-doorgang.test.ts` (AC-11); `test/security/updaterecht.test.ts` (AC-9, `updateRightFrom`);
-   `test/security/sample-voor.test.ts` (AC-12, samples map and the shape test on `routes.int.test.ts`).
+   (AC-3, loads the generated contract like `test/rails/new-resource-list.test.ts`); `test/rails/new-resource-oracle.test.ts`
+   (AC-4); `test/security/mfa-passage.test.ts` (AC-11); `test/security/update-right.test.ts` (AC-9, `updateRightFrom`);
+   `test/security/sample-for-route.test.ts` (AC-12, samples map and the shape test on `routes.int.test.ts`).
 2. Integration in `pnpm test:db` (tester): `test/security/suite-contract.int.test.ts` for AC-5 to AC-8 and AC-10, with probe variants: a list without `limit`, a list without `q`, the first probe with and without
    update grant and without `sample.update`, and the probe in generator form.
 3. The tester and the developer put their report in `test/security/verslag-suite-contract.md` (withdrawn) (test path; the main session removes it
@@ -434,11 +434,11 @@ Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer,
 4. Ontwerp 7, without a third role in the template. The evidence that an extra role does not affect the suite comes from pure functions with a
    fake source (`defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true } })`, fake oracle, `mfaRoles`) and fake routes; the
    real registry stays `user` and `admin`.
-   - Unit (tester): `test/security/actorsoorten.test.ts` (AC-13 to AC-16: `actorKinds`, `expectedOutcome`,
+   - Unit (tester): `test/security/actor-kinds.test.ts` (AC-13 to AC-16: `actorKinds`, `expectedOutcome`,
      `adminRolesWith`, `ac4Cases`, `ac5Cases`, `appUseDifference`, `adminDifference`, each time with fake source and real source,
      plus the shape test on `routes.int.test.ts`). A fake route has only `contract.method`, `contract.path` and
      `contract.permission`.
-   - Integration in `pnpm test:db` (tester): `test/security/actorsoorten.int.test.ts` (AC-17): the only place with a real third
+   - Integration in `pnpm test:db` (tester): `test/security/actor-kinds.int.test.ts` (AC-17): the only place with a real third
      role, committed and cleaned up with `cleanupTestRoles`; names with prefix `suitetest_`, so that they do not
      collide with `planner`, `eigenaar` and `toezicht` from those tests.
    - `test/security/routes.int.test.ts` and `owner-actors.int.test.ts` stay green in the runner (`routes.int.test.ts` now iterates over `ac4Cases` and `ac5Cases`): that is the evidence
@@ -459,7 +459,7 @@ Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer,
 - **OV-5** — Does `PERMISSION_ORACLE` stay in `test/security/fixtures.ts`, or does it move to its own data file
   (for example `test/security/oracle.ts` (example), like `resources.ts`), so that an app only changes data for a new role or resource
   and a template update of `fixtures.ts` does not clash with the oracle lines of the app? Moving also affects `new:resource`
-  (`oracleInhoud`), suitecontract/AC-4 and the golden path. Recommendation: leave it in this step (smallest step from #719) and
+  (`oracleContent`), suitecontract/AC-4 and the golden path. Recommendation: leave it in this step (smallest step from #719) and
   record the move as a separate lesson if an app actually clashes on it. Since spec `kit-and-app-parts` the app's oracle
   lines are in `test/security/app/oracle.ts`.
 - **OV-6** — Does AC-17 do a real third role (committed in the shared test database), or does the unit evidence of AC-13 to

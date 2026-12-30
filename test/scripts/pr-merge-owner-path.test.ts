@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { judgeMerge, landReasons } from '../../scripts/kit/pr-merge.mjs';
-import { fresh } from '../rails/padtabel-kit';
+import { fresh } from '../rails/path-table-kit.ts';
 
 // Spec agent-samenvoegen/AC-18: the owner lands a PR with an owner path or a changed spec status line, whatever else holds.
-// Fake API like test/scripts/pr-merge-padtabel.test.ts.
+// Fake API like test/scripts/pr-merge-path-table.test.ts.
 const REPO = 'BramLambertJansen/template';
 const HEAD = 'a'.repeat(40);
 const MAIN = 'b'.repeat(40);
@@ -156,10 +156,10 @@ const readJson = (file: string): unknown =>
   JSON.parse(readFileSync(path.join(import.meta.dirname, '../..', file), 'utf8'));
 const GATES = readJson('.claude/gates.json');
 const FLOOR = readJson('.kit/floor.json');
-/** The same table without `onderhoud`: an app. */
+/** The same table without `maintenance`: an app. */
 const APP_GATES =
   typeof GATES === 'object' && GATES !== null
-    ? Object.fromEntries(Object.entries(GATES).filter(([key]) => key !== 'onderhoud'))
+    ? Object.fromEntries(Object.entries(GATES).filter(([key]) => key !== 'maintenance'))
     : {};
 
 const PACKAGE = [`feat-x-${HEAD.slice(0, 7)}.md`];
@@ -183,7 +183,7 @@ describe('agent-samenvoegen/AC-18: what refuses and what lands, on landReasons',
   test.each([
     'AGENTS.md',
     'docs/framework.md',
-    'docs/operations/agent-doorloop.md',
+    'docs/operations/agent-walkthrough.md',
     'src/core/api/auth/x.ts',
     'db/init/x.sql',
     'db/migrations/1_x.sql',

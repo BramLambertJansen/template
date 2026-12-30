@@ -8,13 +8,13 @@ namespace: __naam__
 Skeleton of `pnpm new:resource __naam__` (phase 1). Routes, permissions and the table are derived from the
 name; the owner answers the questions under "Open questions" (first on purpose, unlike in `_template.md`). Every heading
 stays and has content; if a heading does not apply, write "n/a — reason". If an answer is missing,
-the agent asks for it. After `approved`, `pnpm new:resource __naam__ --rollen <rollen>` makes the contract, the 501
+the agent asks for it. After `approved`, `pnpm new:resource __naam__ --roles <roles>` makes the contract, the 501
 handlers, the migration, the queries, the screen, the route and the menu item; the tester writes the tests.
 
 ## Open questions
 
 - **OV-1 ⚠ open** — the owner answers the questions below; then OV-1 goes to `✅ decided` (only then may the spec go to `approved`); options: see the questions (no recommendation: the owner chooses)
-- **Roles:** which roles may `__naam__:read` and `__naam__:write`? (becomes `--rollen`; the generator does not choose by itself)
+- **Roles:** which roles may `__naam__:read` and `__naam__:write`? (becomes `--roles`; the generator does not choose by itself)
 - **Fields:** which columns, with type, limit (`src/shared/limits.ts`) and whether the user sets them on create and update?
 - **Admin:** does an admin see rows of others? If so: a separate policy `__tabel___select_admin` with
   `(select app.is_mfa_admin())`, never `using (true)`.
@@ -55,7 +55,7 @@ fields from "Open questions". Index on `owner_id`. RLS enabled and forced.
 Path parameter `:id`: the table uses a UUID. The generated contract checks the UUID shape with
 `__naamCamel__IdParam` (`z.uuid().pipe(__Naam__Id)`): an invalid id, also `..%2F..%2Fx`, gives `VALIDATION` before the
 handler. For external calls also describe the validation before that call and the error order of any preceding steps.
-Include combined error cases as acceptance criteria following "Path parameters and error order" in `docs/gouden-pad.md`.
+Include combined error cases as acceptance criteria following "Path parameters and error order" in `docs/golden-path.md`.
 
 A row of someone else does not exist for the user: `NOT_FOUND`, not `FORBIDDEN`. The list has a fixed page size
 (`__NAAM___PAGE_SIZE`, at most `MAX_PAGE_SIZE`), accepts `limit` up to that limit and has a cursor.
@@ -71,7 +71,7 @@ n/a — no external service.
 
 ## Copy the shape of
 
-Per line an existing path from `docs/gouden-pad.md` (the files feature) and what you take over.
+Per line an existing path from `docs/golden-path.md` (the files feature) and what you take over.
 
 - `src/api/routes/files.ts` — the shape of a route with `defineRoute`, permission and error codes; deleting an own row under RLS, and updating by analogy: `.returning()`, 0 rows is `NOT_FOUND`
 - `src/web/features/files/files-page.tsx` — the list with `DataTable` and `loadMore` inside `AsyncView`

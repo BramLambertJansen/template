@@ -5,8 +5,8 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { parseCommands, tokensBoth } from '../../rails/hooks/lib/shell.mjs';
 import { readExactly } from '../../rails/hooks/lib/shell-exact.mjs';
-import { inKooi } from '../../scripts/kit/kooi.mjs';
-import { vermogen } from '../setup/vermogen.ts';
+import { inKooi } from '../../scripts/kit/cage.mjs';
+import { capability } from '../setup/capability.ts';
 
 // Spec gate-launchers (docs/template/specs/gate-launchers.md): the exact reader. Every expected value stands here
 // literally. Only the rows of AC-33 run in bash, inside the cage (R-TOOL-03). `⏎` of the spec is `\n` here.
@@ -278,7 +278,7 @@ const bashMajor = Number(/version (\d+)\./.exec(bashVersion)?.[1] ?? '0');
 /**
  * Bash reads this before it enters restricted mode (BASH_ENV): builtins off, and every command name that it cannot find
  * goes to file descriptor 3, so that a name inside a substitution reaches it too. The shape of
- * `shell-woorden-bash.test.ts`.
+ * `shell-words-bash.test.ts`.
  */
 const PRELUDE = `for __n in $(compgen -b); do
   case $__n in
@@ -334,7 +334,7 @@ function bashRuns(rows: readonly Row[]): string[][] {
 
 describe('gate-launchers/AC-33 against real bash (cage)', () => {
   test(`gate-launchers/AC-33 bash runs exactly the markers of each row (${bashVersion})`, (ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+    ctx.skip(capability('cage').missing, capability('cage').message);
     ctx.skip(bashMajor < 5, `bash older than version 5 (${bashVersion})`);
     const found = bashRuns(ROWS);
 

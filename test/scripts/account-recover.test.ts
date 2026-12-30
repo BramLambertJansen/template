@@ -67,7 +67,7 @@ describe('account:recover before any connection', { timeout: 30_000 }, () => {
   test('accounts/AC-57: a database that is not local or test is refused without a terminal', () => {
     expectOnly(
       accountRecover(VALID, { databaseHost: REMOTE_DB }),
-      `✗ account:recover refuses: database on '${REMOTE_DB}' is not local or test; a person can run this in their own terminal, outside an agent session (docs/operations/eerste-admin.md)\n`,
+      `✗ account:recover refuses: database on '${REMOTE_DB}' is not local or test; a person can run this in their own terminal, outside an agent session (docs/operations/first-admin.md)\n`,
       1,
     );
   });
@@ -75,7 +75,7 @@ describe('account:recover before any connection', { timeout: 30_000 }, () => {
   test('accounts/AC-58: a remote APP_ORIGIN with a local mail server is refused', () => {
     expectOnly(
       accountRecover(VALID, { databaseHost: '127.0.0.1' }),
-      '✗ account:recover refuses: APP_ORIGIN is not local, but SMTP_URL points to a local mail server; nothing was changed. A variable that the shell does not set can come from .env.local (docs/operations/eerste-admin.md)\n',
+      '✗ account:recover refuses: APP_ORIGIN is not local, but SMTP_URL points to a local mail server; nothing was changed. A variable that the shell does not set can come from .env.local (docs/operations/first-admin.md)\n',
       1,
     );
   });

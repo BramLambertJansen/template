@@ -18,11 +18,11 @@ const changed = (...paden: string[]) => ({ changed: paden, existing: paden, adde
 // gate:fast when a change steers every check.
 describe('gate:push plan', () => {
   test('a source and a doc change: format both, lint only the source', () => {
-    expect(plan(changed('src/api/server.ts', 'docs/gouden-pad.md'), NONE)).toStrictEqual({
+    expect(plan(changed('src/api/server.ts', 'docs/golden-path.md'), NONE)).toStrictEqual({
       complete: false,
-      format: ['src/api/server.ts', 'docs/gouden-pad.md'],
+      format: ['src/api/server.ts', 'docs/golden-path.md'],
       lint: ['src/api/server.ts'],
-      related: ['src/api/server.ts', 'docs/gouden-pad.md'],
+      related: ['src/api/server.ts', 'docs/golden-path.md'],
     });
   });
 
@@ -33,8 +33,8 @@ describe('gate:push plan', () => {
     'eslint-suppressions.json',
     'vitest.config.ts',
     'tsconfig.web.json',
-    'rails/eslint/klassen-kit.mjs',
-    'test/setup/vermogen.ts',
+    'rails/eslint/classes-kit.mjs',
+    'test/setup/capability.ts',
     'test/support/absence.ts',
     'scripts/kit/gates.mjs',
     'lefthook.yml',
@@ -42,7 +42,7 @@ describe('gate:push plan', () => {
     '.claude/skills/deliver/SKILL.md',
     '.github/workflows/ci.yml',
     'scripts/kit/format-check.mjs',
-    'scripts/kit/basis.mjs',
+    'scripts/kit/base.mjs',
     '.editorconfig',
   ])('%s steers every check: the whole gate:fast', (path) => {
     expect(plan(changed('src/api/server.ts', path), NONE)).toMatchObject({ complete: true });
@@ -254,7 +254,7 @@ describe('gate:push steering files', () => {
   });
 
   test('push-gate-by-path/AC-19: a deleted steering file runs the whole gate:fast', () => {
-    const diff = { changed: ['rails/eslint/klassen-kit.mjs'], existing: [], added: [] };
+    const diff = { changed: ['rails/eslint/classes-kit.mjs'], existing: [], added: [] };
 
     expect(plan(diff, NONE)).toMatchObject({ complete: true });
   });

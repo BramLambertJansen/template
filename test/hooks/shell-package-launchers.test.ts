@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { launchedCommands, parseCommands, splitCommand } from '../../rails/hooks/lib/shell.mjs';
-import { inKooi } from '../../scripts/kit/kooi.mjs';
-import { vermogen } from '../setup/vermogen.ts';
+import { inKooi } from '../../scripts/kit/cage.mjs';
+import { capability } from '../setup/capability.ts';
 
 // Spec guard-package-launchers/AC-3 and AC-4: the reader of the commands that a package launcher starts. Every line
 // here is data, split on spaces into words; only the coproc rows of AC-4 run, in the cage.
@@ -304,7 +304,7 @@ function bashRuns(text: string): boolean {
 
 describe('guard-package-launchers/AC-4: coproc in the real bash (cage)', () => {
   test('guard-package-launchers/AC-4: without the marker in the line, nothing is seen to run', (ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+    ctx.skip(capability('cage').missing, capability('cage').message);
     expect(bashRuns('coproc true')).toBe(false);
   });
 
@@ -314,7 +314,7 @@ describe('guard-package-launchers/AC-4: coproc in the real bash (cage)', () => {
   });
 
   test.for(COPROCESSES)('guard-package-launchers/AC-4: the real bash runs m1 in %s', (text, ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+    ctx.skip(capability('cage').missing, capability('cage').message);
     expect(bashRuns(text)).toBe(true);
   });
 });

@@ -19,7 +19,7 @@ function job(id: string): string {
 // CHANGED (ADR 0076, ci-in-delen/AC-7): the matrix names the script per part; ui:check is in it in two halves.
 test('ci-in-delen/AC-7 the parts of gate-slow-part cover exactly the slow gates, ui:check in two halves', () => {
   const parts = [
-    ...job('gate-slow-part').matchAll(/^ {10}- \{ deel: ([^,]+), script: ([^,]+), ui: ("[^"]*"|'[^']*'|\S+) \}$/gm),
+    ...job('gate-slow-part').matchAll(/^ {10}- \{ shard: ([^,]+), script: ([^,]+), ui: ("[^"]*"|'[^']*'|\S+) \}$/gm),
   ].map(([, part = '', script = '', ui = '']) => ({ part, script, ui: ui.replaceAll(/["']/g, '') }));
   const slow = gates.filter((gate) => !gate.fast).map((gate) => gate.script);
 
@@ -27,13 +27,13 @@ test('ci-in-delen/AC-7 the parts of gate-slow-part cover exactly the slow gates,
   expect([...new Set(parts.map((d) => d.script))].toSorted()).toStrictEqual(slow.toSorted());
   expect(parts.filter((d) => d.script === 'ui:check').map((d) => d.ui)).toStrictEqual(['1/2', '2/2']);
   expect(parts.filter((d) => d.script !== 'ui:check').every((d) => d.ui === '' && d.part === d.script)).toBe(true);
-  expect(job('gate-slow-part')).toContain('UI_DEEL: ${{ matrix.ui }}');
+  expect(job('gate-slow-part')).toContain('UI_SHARD: ${{ matrix.ui }}');
 });
 
-test('gate-slow-part is named gate:slow (matrix.deel) and lets the other parts run on with a red part', () => {
+test('gate-slow-part is named gate:slow (matrix.shard) and lets the other parts run on with a red part', () => {
   const block = job('gate-slow-part');
 
-  expect(block).toMatch(/^ {4}name: gate:slow \(\$\{\{ matrix\.deel \}\}\)$/m);
+  expect(block).toMatch(/^ {4}name: gate:slow \(\$\{\{ matrix\.shard \}\}\)$/m);
   expect(block).toMatch(/^ {6}fail-fast: false$/m);
 });
 

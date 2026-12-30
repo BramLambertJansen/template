@@ -25,19 +25,19 @@ n/a — no routes.
 
 ## Copy the shape of
 
-- `test/hooks/werkstraat-script.test.ts` — read `.claude/settings.json` and pin a hook entry
-- `test/hooks/rolhek-script.test.ts` — run the role gate as a process with real stdin
+- `test/hooks/workflow-script.test.ts` — read `.claude/settings.json` and pin a hook entry
+- `test/hooks/role-gate-script.test.ts` — run the role gate as a process with real stdin
 - `scripts/kit/toolchain.mjs` — pre-check with a message that names the fix
 
 ## Acceptance criteria
 
 - **rolhek-dicht/AC-1** — Given `.claude/settings.json`, then `"onFailure": "block"` is on the hook object
-  (`hooks[0].onFailure`) of the PreToolUse entry that starts `.claude/hooks/rolhek.mjs`. No other hook object, under
-  any event, has the key. The test reads all events and entries. Test: `test/hooks/rolhek-dicht-settings.test.ts`
+  (`hooks[0].onFailure`) of the PreToolUse entry that starts `.claude/hooks/role-gate.mjs`. No other hook object, under
+  any event, has the key. The test reads all events and entries. Test: `test/hooks/role-gate-closed-settings.test.ts`
 - **rolhek-dicht/AC-2** — The timeout of the role gate stays 10 seconds. The build PR measures the whole chain, `node
-  .claude/hooks/rolhek.mjs` with a real anchor (stub, loader, hash check), with a warm cache and with a cold cache (first
+  .claude/hooks/role-gate.mjs` with a real anchor (stub, loader, hash check), with a warm cache and with a cold cache (first
   call after a new anchor), and puts the median and maximum with the machine in the PR description. If the maximum is above
-  2 seconds, the build stops and a new decision PR comes first. Test: `test/docs/rolhek-dicht-docs.test.ts`
+  2 seconds, the build stops and a new decision PR comes first. Test: `test/docs/role-gate-closed-docs.test.ts`
 - **rolhek-dicht/AC-3** — Version check on Claude Code 2.1.314 or newer. `onFailure` arrived in 2.1.295; the minimum is set
   higher, so the message names the minimum itself and not what a version can do:
   `scripts/doctor.sh` in full and with `--machine` gives exit 1 for an older or unreadable version, with
@@ -46,19 +46,19 @@ n/a — no routes.
   path (CI) the doctor skips the check with a line that says so.
   `werkstraat session-start` puts the same message in the context for a version that is too old or unreadable. A table test covers
   older (2.1.313 too), equal, newer, unreadable and absent. `scripts/doctor.sh`, `docs/ENVIRONMENT.md` and R-ROLE-09 name the
-  same number as `MIN_CLAUDE_VERSIE`. Only the first build (#478) records in its description what a version below 2.1.295 does
+  same number as `MIN_CLAUDE_VERSION`. Only the first build (#478) records in its description what a version below 2.1.295 does
   with the unknown key, and stops for a decision PR if that version rejects the hook or the whole file; a PR that only raises the
-  minimum does not measure this again. Test: `test/hooks/claude-versie.test.ts`, `test/scripts/doctor-claude-versie.test.ts`,
-  `test/docs/rolhek-dicht-docs.test.ts`
+  minimum does not measure this again. Test: `test/hooks/claude-version.test.ts`, `test/scripts/doctor-claude-version.test.ts`,
+  `test/docs/role-gate-closed-docs.test.ts`
 - **rolhek-dicht/AC-4** — With `block`, invalid output is also a failure. A test runs every output form of the role gate
   as a process (deny, ask, allow, context only, empty) and requires: exit code 0 or 2, and stdout empty or one JSON object with only
   the field names from the Claude Code docs for PreToolUse (`hookSpecificOutput.hookEventName`, `permissionDecision`,
-  `permissionDecisionReason`, `additionalContext`, and only next to `allow` also `updatedInput`, spec cloud-netwerkvorm AC-28). Test: `test/hooks/rolhek-uitvoer.test.ts`
+  `permissionDecisionReason`, `additionalContext`, and only next to `allow` also `updatedInput`, spec cloud-netwerkvorm AC-28). Test: `test/hooks/role-gate-output.test.ts`
 - **rolhek-dicht/AC-5** — Docs that would be untrue after the build go along: R-ROLE-09 in `docs/framework.md` (role gate closed on
   every failure; workflow and effect open on timeout; metrics hook, notification, status line always open), the comment in
-  `.claude/hooks/laden.mjs` ("timeout … fail-open"), `docs/ENVIRONMENT.md` (minimum version and why). The rulebook does not
+  `.claude/hooks/loader.mjs` ("timeout … fail-open"), `docs/ENVIRONMENT.md` (minimum version and why). The rulebook does not
   grow net: bytes of `docs/framework.md` before and after in the PR. Historical places (ADR 0046, spec `agent-merge`) stay
-  as they are; this revision of 0045 takes precedence. Test: `test/docs/rolhek-dicht-docs.test.ts`
+  as they are; this revision of 0045 takes precedence. Test: `test/docs/role-gate-closed-docs.test.ts`
 
 ## Reuse and UX
 

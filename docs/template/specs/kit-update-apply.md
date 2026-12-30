@@ -308,7 +308,7 @@ This question stops a mistake, not a deliberate detour. The owner reviewing and 
 
 - **kit-update-apply/AC-33** (risk) — Given a PR that changes only the tag on the card to a newer one, and an update that leaves one kit file as it was, then `check:kit` is red with the line of "Also affects", with that tag in the command; each. Test: `test/scripts/check-kit-card.test.ts`
 - **kit-update-apply/AC-34** — Given `starter/renovate.json`, then the note of the kit release is that of "Also affects", and the file equals its derivation. Test: `test/scripts/starter-renovate.test.ts`
-- **kit-update-apply/AC-35** — Given `START-NIEUWE-APP.md`, `docs/nieuwe-app.md` and `docs/operations/st-09-praktijkproef.md`, then each names `pnpm kit:update`. Test: `test/docs/kit-update-route.test.ts`
+- **kit-update-apply/AC-35** — Given `START-NEW-APP.md`, `docs/new-app.md` and `docs/operations/st-09-field-trial.md`, then each names `pnpm kit:update`. Test: `test/docs/kit-update-route.test.ts`
 
 ## Edge cases
 
@@ -384,7 +384,7 @@ Steps 7 and 8, on the PR and on landing it, stand in [kit-update-text](kit-updat
 
 `docs/how-it-works.md`: the row "Kit update" says what `--apply` does. `app-updates.md` §8: step 1 no longer refuses a dirty worktree or `main`, with the reason (OV-3); steps 4 and 5 say what the command writes and what it names. A fragment in `docs/template-changelog.d/`, kind `added`. Ticket 59: the boxes of piece 2.
 
-**Docs, 2b.** `START-NIEUWE-APP.md` and `docs/nieuwe-app.md` (the paragraph at the start and "Een template-update binnenhalen"): a newer kit reaches the app with `pnpm kit:update <tag> --apply`, and the section "Updating the kit" of `docs/landing-boundary.md` in the app says how. `docs/operations/st-09-praktijkproef.md`, step 4: the same for an app from the starter, instead of waiting for ticket 59. `app-updates.md` §10: the message and the note name the command.
+**Docs, 2b.** `START-NEW-APP.md` and `docs/new-app.md` (the paragraph at the start and "Een template-update binnenhalen"): a newer kit reaches the app with `pnpm kit:update <tag> --apply`, and the section "Updating the kit" of `docs/landing-boundary.md` in the app says how. `docs/operations/st-09-field-trial.md`, step 4: the same for an app from the starter, instead of waiting for ticket 59. `app-updates.md` §10: the message and the note name the command.
 
 **Checks.** `pnpm ratchet`; `check:budget` with a `Factory-growth:` line. Not touched: `check:migrations`, `check:secdef`, `test:db`, `test/security/app/resources.ts`, a permission, the role gate of the kit, any `allowed-tools`, the five files that every session of an app loads.
 

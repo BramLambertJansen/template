@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// Lesson #816: docs/nieuwe-app.md attributed pushing a workflow change to the owner, because the agent supposedly had no
+// Lesson #816: docs/new-app.md attributed pushing a workflow change to the owner, because the agent supposedly had no
 // workflow permission. ADR 0093 (Consequences): the agent works under the owner's gh login, including `workflow`;
 // `.github/**` stays protected, so the owner merges such a PR. Positive assertions on the new text; an
 // old text found via expectAbsent also counts as an assertion since lesson #875.
-// CHANGED (english-conversion-docs/AC-24): docs/nieuwe-app.md is English; the two whole Dutch sentences became structure
+// CHANGED (english-conversion-docs/AC-24): docs/new-app.md is English; the two whole Dutch sentences became structure
 // assertions (the section or numbered point, its code spans and a few English key words, D15).
-const newApp = readFileSync(new URL('../../docs/nieuwe-app.md', import.meta.url), 'utf8');
+const newApp = readFileSync(new URL('../../docs/new-app.md', import.meta.url), 'utf8');
 // CHANGED (old-app-route-removed, ADR 0133): step 8 of the update procedure left with the page of the old route;
 // ADR 0093 and 4.1 hold its rule.
 
@@ -22,7 +22,7 @@ function section(text: string, heading: string): string {
   return (end < 0 ? rest : rest.slice(0, end)).join('\n');
 }
 
-describe('workflow push in docs/nieuwe-app.md follows ADR 0093 (lesson #816)', () => {
+describe('workflow push in docs/new-app.md follows ADR 0093 (lesson #816)', () => {
   test('4.1: the scope workflow is needed because the agent pushes under the login of the owner', () => {
     // CHANGED (english-conversion-docs/AC-24): was the whole Dutch sentence of 4.1.
     const login = section(newApp, '### 4.1 Logging in');

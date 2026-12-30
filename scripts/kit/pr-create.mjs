@@ -1,7 +1,7 @@
 // `pnpm pr:create <title-file> <body-file> [<branch>] [--draft]` (spec github-route, ADR 0120): opens a PR on `main` through REST, the
 // same locally and in the cloud. Runs outside the sandbox under the anchor check of the role gate.
 import { call, git, GitHubError, readInput, Refusal, repository, run } from './github-rest.mjs';
-import { fieldOf } from './veld.mjs';
+import { fieldOf } from './field.mjs';
 
 const SCRIPT = 'pr:create';
 const NO_BRANCH = `${SCRIPT}: no PR from main, a detached HEAD or an invalid branch`;

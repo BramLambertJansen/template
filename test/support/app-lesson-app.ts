@@ -66,7 +66,7 @@ export const cardOf = (extra: Readonly<Record<string, unknown>> = {}): string =>
     commit: COMMIT,
     releaseHash: '',
     kitFiles: { 'scripts/kit/check-kit.mjs': 'x', '.claude/review/README.md': 'x' },
-    seedFiles: { 'src/shared/app.ts': 'x', 'docs/gouden-pad.md': 'x' },
+    seedFiles: { 'src/shared/app.ts': 'x', 'docs/golden-path.md': 'x' },
     ...extra,
   });
 
@@ -148,7 +148,7 @@ export const issue = (extra: Readonly<Record<string, unknown>> = {}): Route => (
   body: {
     state: 'open',
     repository_url: `https://api.github.com/repos/${KIT}`,
-    labels: [{ name: 'leerpunt' }],
+    labels: [{ name: 'lesson' }],
     body: '### Source\n\n- signal: check+kit; the check; SECRET-BODY\n',
     ...extra,
   },
@@ -156,7 +156,7 @@ export const issue = (extra: Readonly<Record<string, unknown>> = {}): Route => (
 
 export const routesFor = (title: string): Routes => ({
   [LIST]: { body: [] },
-  [CREATE]: { body: { number: 12, html_url: NEW_URL, labels: [{ name: 'leerpunt' }], body: 'SECRET-BODY' } },
+  [CREATE]: { body: { number: 12, html_url: NEW_URL, labels: [{ name: 'lesson' }], body: 'SECRET-BODY' } },
   [ISSUE]: issue(),
   [COMMENT]: { body: { html_url: COMMENT_URL, body: 'SECRET-BODY' } },
   [PATCH]: { body: { title, body: 'SECRET-BODY' } },

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { realSender } from './controles.ts';
+import { realSender } from './checks.ts';
 import { createSecurityFixtures } from './fixtures.ts';
 
 test('security/AC-9: A and B get two real accounts per resource with the allowed role and MFA', async () => {

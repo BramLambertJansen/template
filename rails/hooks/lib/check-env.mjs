@@ -1,4 +1,4 @@
-import { ANCHOR_NAMES } from './objecten.mjs';
+import { ANCHOR_NAMES } from './objects.mjs';
 
 /**
  * The environment for the checks the workflow hook starts. The anchor (`RAILS_ANKER`, `RAILS_ANCHOR`) is for the hooks themselves: vitest

@@ -76,7 +76,7 @@ describe('guard-shrink: the texts', () => {
   });
 
   test('guard-shrink/AC-18: the walkthrough has the sentences on guard files touched', () => {
-    expect(read('docs/operations/agent-doorloop.md')).toContain(
+    expect(read('docs/operations/agent-walkthrough.md')).toContain(
       '"guard files touched" (`scripts/kit/guard-shrink.mjs`, spec `guard-shrink`) also covers the whole branch, from the merge-base with `origin/main`: per touched floor file the assertions and table rows before and after, with DROP at a drop. A drop does not block. Equal numbers prove nothing: the reviewer still judges whether an assertion got weaker.',
     );
   });

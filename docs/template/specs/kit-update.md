@@ -475,7 +475,7 @@ In piece 1 `kit-card.mjs` and the assembler do not change; piece 2 changes `gitB
 
 **Docs, 1b.** `starter/docs/landing-boundary.md`: `scripts/kit/kit-release.mjs` joins the list in "When check:kit is broken on main", and after "The kit check" comes a section "Updating the kit"; since piece 2 its text stands in [kit-update-apply](kit-update-apply.md), "Also affects". Not in the files that every session loads: their budget is full.
 
-`docs/how-it-works.md` gets a row. `docs/operations/kit-release.md` gets a line: a release that apps have to take before a later one is named in the release notes of each later one. `docs/nieuwe-app.md` and `START-NIEUWE-APP.md` keep "no update route yet" until piece 2.
+`docs/how-it-works.md` gets a row. `docs/operations/kit-release.md` gets a line: a release that apps have to take before a later one is named in the release notes of each later one. `docs/new-app.md` and `START-NEW-APP.md` keep "no update route yet" until piece 2.
 
 **Docs, 1a.** `app-updates.md`: in the table of §8 "seed becomes kit, still as at birth" gets "or as the old release has it, or gone", and §3 says that a package that the kit drops goes and is named.
 

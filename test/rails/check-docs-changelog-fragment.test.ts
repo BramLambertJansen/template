@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { codeownersText } from '../../scripts/kit/codeowners.mjs';
-import { NEW_ALWAYS_ASK, fresh } from './padtabel-kit';
+import { NEW_ALWAYS_ASK, fresh } from './path-table-kit.ts';
 
 // template-release/AC-1 (docs/template/specs/template-release.md): check-docs accepts a valid changelog fragment in
 // docs/template-changelog.d/ and is red with `docs:changelog-fragment:<bestand>` and the reason for an invalid
@@ -29,14 +29,14 @@ function write(root: string, files: Record<string, string>) {
   }
 }
 
-/** A temporary git repo; `template: true` sets `onderhoud.repository` in `.claude/gates.json` (the template itself). */
+/** A temporary git repo; `template: true` sets `maintenance.repository` in `.claude/gates.json` (the template itself). */
 function repo(setup: { template: boolean; fragments: Record<string, string> }): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-changelog-fragment-'));
   dirs.push(root);
   const gates = {
     ...fresh(),
     template: { repository: REPOSITORY },
-    ...(setup.template ? { onderhoud: { repository: REPOSITORY } } : {}),
+    ...(setup.template ? { maintenance: { repository: REPOSITORY } } : {}),
   };
   write(root, {
     'package.json': JSON.stringify({ scripts: {} }),

@@ -2,9 +2,9 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
+import { sessionStart } from '../../rails/hooks/lib/workflow.mjs';
 
-const CARD = 'docs/operations/recepten.md';
+const CARD = 'docs/operations/recipes.md';
 const REPLACED =
   /mcp__github__|gh pr (?:create|ready|view|diff|checks|list|status)\b|gh run (?:view|list|watch)\b|gh repo view\b|api graphql|\[\s*'(?:pr|run)',/;
 
@@ -16,18 +16,18 @@ const ALLOWED: readonly (readonly [file: string, part: string])[] = [
   ['docs/ENVIRONMENT.md', 'only in that case (the role gate refuses it otherwise)'],
   ['docs/ENVIRONMENT.md', 'the role gate refuses the `gh pr`, `gh run` and `gh repo view` reads'],
   ['docs/ENVIRONMENT.md', '`mcp__github__push_files`), skip lefthook'],
-  ['docs/operations/agent-doorloop.md', 'open the PR there with `mcp__github__create_pull_request`'],
-  // CHANGED (plan §9 candidate 14, piece 2): the role gate text moved from agent-doorloop.md to gate-limits.md.
+  ['docs/operations/agent-walkthrough.md', 'open the PR there with `mcp__github__create_pull_request`'],
+  // CHANGED (plan §9 candidate 14, piece 2): the role gate text moved from agent-walkthrough.md to gate-limits.md.
   ['docs/operations/gate-limits.md', "`git grep -n -F -e 'gh pr list' -- docs`"],
   ['docs/operations/gate-limits.md', 'give an ask or deny (substitution and heredoc)'],
-  ['docs/operations/agent-doorloop.md', '`gh pr checks --watch` does not replace that evidence'],
+  ['docs/operations/agent-walkthrough.md', '`gh pr checks --watch` does not replace that evidence'],
   [CARD, 'Open a PR when the branch changes `scripts/`'],
   [CARD, 'the GitHub MCP issue tools) and names the row to'],
   [CARD, 'gh pr create --repo <owner>/<repo> --head <branch> --base main'],
-  ['rails/hooks/lib/rolhek-lezers.mjs', '(`gh pr view <url>` reads another repo)'],
+  ['rails/hooks/lib/role-gate-readers.mjs', '(`gh pr view <url>` reads another repo)'],
   // A pattern table for issue references, not a `gh` argument list.
-  ['scripts/kit/leerpunt-check.mjs', "['pr', /^#("],
-  ['scripts/kit/meting-trend.mjs', 'Via REST (`gh api`), not `gh pr list`'],
+  ['scripts/kit/lesson-check.mjs', "['pr', /^#("],
+  ['scripts/kit/metrics-trend.mjs', 'Via REST (`gh api`), not `gh pr list`'],
 ];
 
 const files = execFileSync(
@@ -53,7 +53,7 @@ const files = execFileSync(
   { encoding: 'utf8' },
 )
   .split('\n')
-  .filter((file) => file !== '' && file !== 'rails/hooks/lib/rolhek.mjs');
+  .filter((file) => file !== '' && file !== 'rails/hooks/lib/role-gate.mjs');
 
 const read = (file: string): string => readFileSync(file, 'utf8');
 const agentTexts = files.filter((file) => /^\.claude\/(?:agents\/|skills\/|repo\.md$)/.test(file));
@@ -166,7 +166,7 @@ describe('github-route/AC-21 the card replaces every form marked b', () => {
   test('github-route/AC-21: skill deliver adds a needed form to the card or files a lesson', () => {
     const skill = read('.claude/skills/deliver/pull-request.md').replaceAll(/\s+/g, ' ');
     expect(skill).toContain('add it as a row in this PR when it fits the topic, otherwise write a signal line `missing recipe`');
-    expect(skill).toContain('docs/operations/recepten.md');
+    expect(skill).toContain('docs/operations/recipes.md');
   });
 
   // The role gate quotes the unknown-task sentence of the card (spec github-route).
@@ -184,6 +184,6 @@ describe('github-route/AC-21 the card replaces every form marked b', () => {
 
   test('github-route/AC-21: agents and skills that use the gh command name the card', () => {
     const using = agentTexts.filter((file) => /\bgh (?:api|issue|pr|run)\b/.test(read(file)));
-    expect(using.filter((file) => !read(file).includes('recepten'))).toStrictEqual([]);
+    expect(using.filter((file) => !read(file).includes('recipes'))).toStrictEqual([]);
   });
 });

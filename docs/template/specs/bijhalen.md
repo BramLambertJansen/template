@@ -53,11 +53,11 @@ n/a — no external service of the app; the script works with git on its own che
 
 - `scripts/kit/worktree-install.mjs`: a pure core separate from the facts, a `git()` helper without `GIT_*` from the
   environment, and a short error message without a stack trace.
-- `test/scripts/cloud-werkmap-herstel.test.ts`: real git fixtures, also with a merge in progress.
+- `test/scripts/cloud-worktree-repair.test.ts`: real git fixtures, also with a merge in progress.
 
 ## Reuse and UX
 
-There is no UI. The script `scripts/kit/bijhalen.mjs` has three modes. The agent runs `git fetch` itself first; the script
+There is no UI. The script `scripts/kit/sync.mjs` has three modes. The agent runs `git fetch` itself first; the script
 fetches nothing.
 
 - **`main`** brings in `origin/main`. Then the agent updates the named protected files with Edit, checks
@@ -90,27 +90,27 @@ refused by the script up front; that is rare and stays manual work.
 
 **Signatures** (final):
 
-- `isSandboxBeschermd(pad)` returns `boolean`. A prefix under `.claude/skills/`, `.claude/agents/` or `.claude/hooks/`, or
+- `isSandboxProtected(pad)` returns `boolean`. A prefix under `.claude/skills/`, `.claude/agents/` or `.claude/hooks/`, or
   exactly `.claude/settings.json` or `.claude/settings.local.json` (example). That is the same list as in the opleveren skill. Locally
   `.claude/agents/` is writable (`docs/ENVIRONMENT.md`), but for simplicity it still falls under the list.
-- `verdeelPaden(paden, schrijfbaar)` returns `{ schrijven, beschermd }`. `schrijfbaar` is a function from path to boolean.
-  Protected is what `isSandboxBeschermd` or `!schrijfbaar` says. The order of the input is kept.
-- `bijhalenArgumenten(args)` returns `{ stand: 'main' } | { stand: 'volg', ref } | { stand: 'terug' }`.
-- `pasWerkmapToe(stappen, io)`: `stappen` is a list of `{ pad, inhoud: Buffer | null, uitvoerbaar: boolean }`, where
-  `null` means delete. `io` has `lees` (returns `{ inhoud, uitvoerbaar } | null`), `schrijf(pad, inhoud, uitvoerbaar)`
-  and `verwijder(pad)`. On success the function returns the restore steps (newest first), with which the script resets the
+- `dividePaths(paden, schrijfbaar)` returns `{ schrijven, isProtected }`. `schrijfbaar` is a function from path to boolean.
+  Protected is what `isSandboxProtected` or `!schrijfbaar` says. The order of the input is kept.
+- `catchUpArgs(args)` returns `{ stand: 'main' } | { stand: 'volg', ref } | { stand: 'terug' }`.
+- `applyToWorktree(stappen, io)`: `stappen` is a list of `{ pad, inhoud: Buffer | null, executable: boolean }`, where
+  `null` means delete. `io` has `lees` (returns `{ inhoud, executable } | null`), `schrijf(pad, inhoud, executable)`
+  and `remove(pad)`. On success the function returns the restore steps (newest first), with which the script resets the
   worktree if step 3 or 4 fails. If a step fails, the function resets the earlier steps and rethrows
   the original error.
 
 **Texts** (verbatim):
 
-- Usage: `Usage: node scripts/kit/bijhalen.mjs main | volg <ref> | terug`
+- Usage: `Usage: node scripts/kit/sync.mjs main | volg <ref> | terug`
 - `✗ bijhalen refused: worktree or index has changes; commit or restore them first`
-- `✗ bijhalen refused: a merge is already in progress (MERGE_HEAD); finish it with git commit -F <file> or abort with bijhalen.mjs terug`
+- `✗ bijhalen refused: a merge is already in progress (MERGE_HEAD); finish it with git commit -F <file> or abort with sync.mjs terug`
 - `✗ bijhalen refused: HEAD is not on a branch`
 - `✗ bijhalen refused: <ref> is no commit`
-- `✗ bijhalen refused: <ref> is no descendant of HEAD; use bijhalen.mjs main`
-- `✗ bijhalen refused: HEAD is only behind origin/main; use bijhalen.mjs volg origin/main`
+- `✗ bijhalen refused: <ref> is no descendant of HEAD; use sync.mjs main`
+- `✗ bijhalen refused: HEAD is only behind origin/main; use sync.mjs volg origin/main`
 - `✗ bijhalen refused: untracked files would be overwritten:`, then one path per line (only the files that
   differ from the target, AC-15).
 - `✗ bijhalen refused: no merge in progress; nothing to restore`
@@ -137,58 +137,58 @@ refused by the script up front; that is rare and stays manual work.
 
 ## Acceptance criteria
 
-- **bijhalen/AC-1**: Given `isSandboxBeschermd` and `verdeelPaden`:
+- **bijhalen/AC-1**: Given `isSandboxProtected` and `dividePaths`:
   - Paths under the three prefixes and the two exact names are protected. `.claude/rules/x.md` (example), `.claude/settings.jsonc` (example),
     `.claude/skillsx/a` and `docs/a.md` are not.
-  - `verdeelPaden` puts a path for which `schrijfbaar` returns `false` under `beschermd`, also outside the list.
-  - `verdeelPaden` keeps the order of the input. Test: `test/scripts/bijhalen.test.ts`
-- **bijhalen/AC-2**: Given `bijhalenArgumenten`:
+  - `dividePaths` puts a path for which `schrijfbaar` returns `false` under `isProtected`, also outside the list.
+  - `dividePaths` keeps the order of the input. Test: `test/scripts/sync.test.ts`
+- **bijhalen/AC-2**: Given `catchUpArgs`:
   - `['main']`, `['terug']` and `['volg', 'origin/x']` are valid.
   - Empty input, an unknown mode, `volg` without a ref, a ref that starts with `-` and an extra argument give the
-    usage message. Test: `test/scripts/bijhalen.test.ts`
-- **bijhalen/AC-3**: Given `pasWerkmapToe` with an `io` whose `schrijf` fails at the second step. Then afterwards all
+    usage message. Test: `test/scripts/sync.test.ts`
+- **bijhalen/AC-3**: Given `applyToWorktree` with an `io` whose `schrijf` fails at the second step. Then afterwards all
   paths are back at their old content or absence, and the error comes through. Without an error all steps are applied.
-  Test: `test/scripts/bijhalen.test.ts`
+  Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-4**: Given a git fixture with a clean branch. `origin/main` changes `docs/a.md` without a conflict,
-  deletes `docs/b.md`, adds `docs/nieuw/c.md` and changes `.claude/skills/s/SKILL.md` (example). When `bijhalen.mjs main`
+  deletes `docs/b.md`, adds `docs/nieuw/c.md` and changes `.claude/skills/s/SKILL.md` (example). When `sync.mjs main`
   runs, then:
   - the exit code is 0 and HEAD is on the same commit;
   - `MERGE_HEAD` equals `origin/main`;
   - the index equals the tree of `git merge-tree --write-tree HEAD origin/main`;
   - `docs/a.md`, `docs/b.md` and `docs/nieuw/c.md` have the new state in the worktree;
   - `.claude/skills/s/SKILL.md` (example) still has the old content in the worktree;
-  - the block names exactly that one path, and the tmp file has the new content. Test: `test/scripts/bijhalen.test.ts`
+  - the block names exactly that one path, and the tmp file has the new content. Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-5**: Given the state after AC-4 in which the test has made the protected file equal to the
   tmp file (in the fixture without signing). When `git commit -F <bestand>` runs, then the new commit has
   two parents, the old HEAD and `origin/main`, and as its tree the index from AC-4. Afterwards `git status --porcelain` has no
-  tracked changes. Test: `test/scripts/bijhalen.test.ts`
-- **bijhalen/AC-6**: Given an `origin/main` that gives a conflict with the branch. When `bijhalen.mjs main` runs,
+  tracked changes. Test: `test/scripts/sync.test.ts`
+- **bijhalen/AC-6**: Given an `origin/main` that gives a conflict with the branch. When `sync.mjs main` runs,
   then:
   - the exit code is 1 and the conflict message names the path;
   - HEAD, the index and the worktree are byte for byte equal to before;
   - there is no `MERGE_HEAD`;
   - on an error of `merge-tree` (for example a different history without a common ancestor) the
-    error message follows and not the conflict message. Test: `test/scripts/bijhalen.test.ts`
+    error message follows and not the conflict message. Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-7**: Given a dirty worktree, a staged change, a merge in progress, a detached HEAD or a `<ref>` that
   is not a commit. When `main` or `volg` runs, then the exit code is 1 with the matching message and nothing has
   changed. An untracked file on a path that the target does not touch does not count as dirty.
-  Test: `test/scripts/bijhalen.test.ts`
+  Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-8**: Given an untracked file on a path that the target adds, with content that differs from the target
   (AC-15 covers a byte-equal file). When `main` or `volg` runs, then
   the exit code is 1 with the message about untracked files. Afterwards that file, the index and HEAD are byte for byte
-  equal to before. Test: `test/scripts/bijhalen.test.ts`
+  equal to before. Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-9**: Given a `<ref>` that is a descendant of HEAD. The ref changes a protected and a regular file,
-  deletes a regular file and adds a file in a new directory. When `bijhalen.mjs volg <ref>` runs, then:
+  deletes a regular file and adds a file in a new directory. When `sync.mjs volg <ref>` runs, then:
   - the branch is on `<ref>` and the index equals the tree of `<ref>`;
   - the regular paths have the new state;
   - the protected file has the old content and is in the block;
   - a `<ref>` equal to HEAD gives `✓ nothing to sync` and changes nothing;
-  - a ref that is not a descendant gives the fast-forward message and changes nothing. Test: `test/scripts/bijhalen.test.ts`
+  - a ref that is not a descendant gives the fast-forward message and changes nothing. Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-10**: Given a HEAD that is an ancestor of `origin/main`. Then `main` refuses with the pointer to
   `volg origin/main` and changes nothing. If `origin/main` is an ancestor of HEAD, then `main` gives `✓ nothing to sync`
-  with exit code 0 and without `MERGE_HEAD`. Test: `test/scripts/bijhalen.test.ts`
+  with exit code 0 and without `MERGE_HEAD`. Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-11**: Given the state after AC-4, in which the protected file has already been set to the new content by
-  hand. When `bijhalen.mjs terug` runs, then:
+  hand. When `sync.mjs terug` runs, then:
   - the exit code is 0;
   - the index equals HEAD and the regular paths have the state of HEAD;
   - `MERGE_HEAD` and `MERGE_MSG` no longer exist and HEAD is on the same commit;
@@ -198,31 +198,31 @@ refused by the script up front; that is rare and stays manual work.
     message that names that path, and that file, the index and `MERGE_HEAD` are unchanged;
   - if the agent has staged its own change after `main` (the index differs on a writable path from the tree of
     `git merge-tree --write-tree HEAD MERGE_HEAD`), then `terug` refuses with the same message and nothing has changed.
-    Test: `test/scripts/bijhalen.test.ts`
+    Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-12**: Given a target that only changes the mode of a regular file (`100644` to `100755`). Then
   that file has the executable bit after `main` or `volg` and the worktree does not differ from the index. A symlink on a
   changed writable path gives the symlink message and changes nothing. The script does not touch the tmp subdirectory of an
   earlier run with a different target commit; that of the same target commit it empties first.
-  Test: `test/scripts/bijhalen.test.ts`
+  Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-13**: Given an untracked symlink in the worktree (`docs/nieuw -> <map buiten de werkmap>`) and a target that
   adds `docs/nieuw/c.md`. When `main` or `volg` runs, then the script refuses with
   `✗ bijhalen refused: a directory on the path is a symlink:` and the path. Nothing is in the directory outside the worktree
   and nothing has changed. No write or delete follows a symlink in an ancestor (R-TOOL-03).
-  Test: `test/scripts/bijhalen.test.ts`
+  Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-14**: Given a fixture in which step 3 fails (`.git/index.lock` exists) or step 4 fails
   (`.git/refs/heads/<branch>.lock` exists for `volg`, or `MERGE_HEAD` cannot be written for `main`). Then the
   exit code is 1 with `✗ bijhalen: <reason>; everything is restored`, and the worktree, the index, HEAD and `MERGE_HEAD` are
   byte for byte equal to before. A `main` that fails at script level while writing a worktree file gives the message
   `schrijven faalt` and also leaves everything equal. If the reset itself fails, the message names what was not reset
   instead of a raw error. A failing `update-index --refresh` after successful steps does not count as an error.
-  Test: `test/scripts/bijhalen.test.ts`
+  Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-15**: Given an untracked file on a path that the target adds, with exactly the bytes of the target (a
   failed plain `git merge` in a sandbox leaves such files behind, issue #1248). When `main` or `volg` runs, then
   the script does not refuse: the file becomes tracked with the mode of the target, nothing is lost, and the output ends
   with `Taken over (untracked, byte for byte equal to the target):` and the path per line. With one such file and one
   that differs, the script refuses (AC-8) naming only the differing file, and nothing has changed. A file that is not a
   regular file (a symlink, a directory, a FIFO) counts as differing and is never opened. `terug` applies the same rule to
-  an untracked file equal to HEAD on a path that the merge had deleted. Test: `test/scripts/bijhalen.test.ts`
+  an untracked file equal to HEAD on a path that the merge had deleted. Test: `test/scripts/sync.test.ts`
 
 ## Edge cases
 
@@ -234,19 +234,19 @@ refused by the script up front; that is rare and stays manual work.
 | Commit-msg hook | the message starts with `Merge ` (existing row from the recipe card) |
 | Pre-commit hook with an outdated protected file | fails (measured). Hence first Edit and `git diff --quiet -- <paden>`, and only then `git commit -F` |
 | `git commit -a`, `git add -u`, `-A` or `.` before the Edit | would commit an outdated protected file. The recipes and the skill forbid this until `git diff --quiet -- <paden>` succeeds; a next `bijhalen` also refuses (AC-7) |
-| `git merge --abort` | do not use, because it writes protected paths; use `bijhalen.mjs terug` |
+| `git merge --abort` | do not use, because it writes protected paths; use `sync.mjs terug` |
 | git older than 2.38 (no `merge-tree --write-tree`) | error message of AC-6; the toolchain has 2.43 |
 
 ## Also affects
 
 - `.claude/skills/opleveren/SKILL.md` (withdrawn) step 1. If the diff shows something under the protected paths, the agent uses
-  `bijhalen.mjs main`, updates the protected paths with Edit and completes with `git commit -F`, instead of telling the
+  `sync.mjs main`, updates the protected paths with Edit and completes with `git commit -F`, instead of telling the
   owner. No `-a`/`-u`/`-A`/`.` until `git diff --quiet -- <paden>` succeeds and no deleted protected path
   exists any more. This is a protected path: Edit in the
   main session with the owner's approval.
-- `docs/operations/recepten.md`: the rows "Bring `main` into the PR branch" and "New work after a merge on the same branch" name the script and the steps
+- `docs/operations/recipes.md`: the rows "Bring `main` into the PR branch" and "New work after a merge on the same branch" name the script and the steps
   for the case with protected paths. `pnpm ratchet` tests them against the role gate (`docs:recept-rolhek`).
-- `docs/operations/agent-doorloop.md`, "Branch switches in a sandbox": points to the script.
+- `docs/operations/agent-walkthrough.md`, "Branch switches in a sandbox": points to the script.
 - Changelog fragment.
 - No existing tests change.
 - Critical work (workflow and git steps): the owner approves the PR.
@@ -271,7 +271,7 @@ refused by the script up front; that is rare and stays manual work.
 ## Open questions
 
 - **OV-1 ✅ decided**: the merge script gets its own PR (owner, 24 November 2026; spec cloud-werkmap-herstel OV-2).
-- **OV-2**: name and shape, `node scripts/kit/bijhalen.mjs` without a pnpm script. Recommendation: leave it so. A pnpm
+- **OV-2**: name and shape, `node scripts/kit/sync.mjs` without a pnpm script. Recommendation: leave it so. A pnpm
   script needs `package.json`, a managed file. The word `merge` in a command triggers the role gate.
 - **OV-3 ✅ decided**: protected is what turns out up front not to be writable, with the fixed list as a safety net and a
   reset on a write error (owner, 24 November 2026).

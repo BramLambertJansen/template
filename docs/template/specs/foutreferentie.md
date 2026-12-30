@@ -181,7 +181,7 @@ Files the build touches (all in the template; in the template core changes with 
 - Catalog: `src/web/features/design-system/additional-examples.tsx` (example `ErrorReference` and RouteError with a
   fictitious `ApiError('INTERNAL_ERROR', 500, '<voorbeeld-id>')`; example data only, R-WEB-08).
 - User doc: `docs/design-system-catalogue.md` (line at "RouteError and NotFound" and a line for `ErrorReference`).
-- Checks: `pnpm check:catalogus`, `pnpm gate:fast`, `pnpm ui:check`. Not touched: `check:migrations`, `check:secdef`,
+- Checks: `pnpm check:catalog`, `pnpm gate:fast`, `pnpm ui:check`. Not touched: `check:migrations`, `check:secdef`,
   `test:db`/policies, `test/security/resources.ts` and permission tests per forbidden role (no migration, function, resource or
   permission).
 
@@ -203,7 +203,7 @@ Files the build touches (all in the template; in the template core changes with 
   compares the number of child elements of the container with and without a valid reference condition.
 - Unit (API): AC-16 following the example of `src/core/api/http/hardening.test.ts` (route that throws and unknown route via
   `appWith`/`request`).
-- Catalog and accessibility: AC-17 has a unit test; in addition `pnpm check:catalogus` and `pnpm ui:check` (axe at 375 and 1280 px on `/design-system`) run as process evidence in CI.
+- Catalog and accessibility: AC-17 has a unit test; in addition `pnpm check:catalog` and `pnpm ui:check` (axe at 375 and 1280 px on `/design-system`) run as process evidence in CI.
 - Regression (process evidence, no AC): `pnpm gate:fast` and `git diff --name-status origin/main` without `M` on an existing `*.test.ts(x)`.
 
 ## Open questions

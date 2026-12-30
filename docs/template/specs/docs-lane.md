@@ -33,7 +33,7 @@ n/a — no external service.
 ## Copy the shape of
 
 - `scripts/kit/early-tests.mjs`: `changedPaths()` and the way it starts as a CLI.
-- `scripts/kit/basis.mjs`: `vergelijkingsbasis()`, the comparison base.
+- `scripts/kit/base.mjs`: `comparisonBase()`, the comparison base.
 - `.github/workflows/ci.yml`: the pairs `gate-slow-part` and `gate-slow`, `new-resource-part` and `new-resource`.
 - `test/rails/ci-scan.test.ts`: running a `run` block of the workflow in the cage.
 
@@ -43,9 +43,9 @@ n/a — no external service.
 - The classifier prints one line and writes the same line to the job summary, verbatim:
   - `docs-lane: docs (<n> changed files, all documents)`
   - `docs-lane: full (<reason>)`, with as reason `not a pull request`, `no changed files`,
-    `no base: …` (the message of `basis.mjs`) or `<path> is not a docs-only change`, the first such path.
+    `no base: …` (the message of `base.mjs`) or `<path> is not a docs-only change`, the first such path.
   A path is printed with `JSON.stringify`, so a line break in a file name cannot start a workflow command. Without a message
-  from `basis.mjs` (a first commit) the reason is `no base: the first commit has nothing to compare with`.
+  from `base.mjs` (a first commit) the reason is `no base: the first commit has nothing to compare with`.
 - The summarising jobs `gate-slow` and `image` print in the docs lane `::notice title=<check>::not run: docs-only PR (docs-lane)`.
 - Focus order and keyboard: n/a, no UI.
 
@@ -108,10 +108,10 @@ n/a — no external service.
 
 - Specs `ci-in-delen` (AC-5, AC-6, step 5) and `een-proefkopie` (the row of CI, step 8), `ci-bewijs` (goal), ADR 0057, 0058, 0073, 0076 and
   0096, R-CI-08.
-- Existing tests that fix the old shape of `ci.yml`: `test/rails/ci-in-delen.test.ts`, `test/rails/gate-slow-ci.test.ts`,
+- Existing tests that fix the old shape of `ci.yml`: `test/rails/ci-in-parts.test.ts`, `test/rails/gate-slow-ci.test.ts`,
   `test/rails/early-tests-ci.test.ts` (the list of `needs`), `test/rails/ci-scan.test.ts` (where the job `secrets` ends),
   `test/scripts/github-ruleset.test.ts` (`docs-lane` is not required, `image (build)` is a part).
-- `docs/operations/testuitvoering.md`, `docs/operations/agent-doorloop.md`, the comments in `ci.yml`, a changelog fragment.
+- `docs/operations/running-tests.md`, `docs/operations/agent-walkthrough.md`, the comments in `ci.yml`, a changelog fragment.
 
 ## Out of scope
 

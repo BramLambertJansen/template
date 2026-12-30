@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { globMatch, pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
+import { globMatch, pathLevel } from '../../rails/hooks/lib/path-table.mjs';
 import { readRenameMap } from '../../scripts/kit/rename-map.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
@@ -22,8 +22,8 @@ const map = readRenameMap(ROOT);
 const FILES: [string, string][] =
   'error' in map ? [] : map.entries.filter((e) => e.kind === 'file').map((e) => [e.old, e.new]);
 
-/** The lists of gates.json next to `paden` that give or take rights on a path. */
-const LISTS = ['testpaden', 'zelfladend', 'gegenereerd', 'migraties'] as const;
+/** The lists of gates.json next to `paths` that give or take rights on a path. */
+const LISTS = ['testPaths', 'selfLoading', 'generated', 'migrations'] as const;
 
 function matches(file: string, list: unknown): boolean {
   if (!Array.isArray(list)) throw new Error('gates.json: a path list is missing');

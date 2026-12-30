@@ -24,7 +24,7 @@
     "2026-12-21T10:30:15.6481211Z snapshot-van-ci b64 src/api/db/schema.ts 95 dWxsKCkKICAgIC5kZWZhdWx0KHNxbGBub3coKWApLAp9KTsK",
     "2026-12-21T10:30:15.6481345Z <<< snapshot-van-ci eind src/api/db/schema.ts",
     "2026-12-21T10:30:15.6482040Z ::***::",
-    "2026-12-21T10:30:15.6483041Z ✗ check:snapshot: generated files differ from the migrations → run pnpm db:generate and commit the result (without docker, in a cloud session: pnpm pr:snapshot <nr>, or pnpm db:generate --van-pr <nr>).",
+    "2026-12-21T10:30:15.6483041Z ✗ check:snapshot: generated files differ from the migrations → run pnpm db:generate and commit the result (without docker, in a cloud session: pnpm pr:snapshot <nr>, or pnpm db:generate --from-pr <nr>).",
     "2026-12-21T10:30:15.6494158Z ##[error]Process completed with exit code 1.",
     "2026-12-21T10:30:15.6563959Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
     "2026-12-21T10:30:15.6564072Z with:",

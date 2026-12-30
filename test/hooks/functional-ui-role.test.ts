@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { realTemplateRepository } from '../rails/template-repo-kit';
 
 // CHANGED (template-repo, R-TEST-02: the spec names this file): the template repo comes from `template.repository` in

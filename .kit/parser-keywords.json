@@ -8,12 +8,17 @@
     },
     {
       "literal": "Status:",
-      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "file": "rails/hooks/lib/ac-coverage.mjs",
       "class": "document"
     },
     {
       "literal": "Status:",
       "file": "scripts/kit/g2-copy.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Status:",
+      "file": "scripts/kit/issue-lesson.mjs",
       "class": "document"
     },
     {
@@ -23,7 +28,22 @@
     },
     {
       "literal": "voorstel",
-      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "file": "rails/hooks/lib/ac-coverage.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorstel",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorstel",
+      "file": "rails/hooks/lib/role-gate.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorstel",
+      "file": "rails/hooks/lib/task-authority.mjs",
       "class": "document"
     },
     {
@@ -38,6 +58,11 @@
     },
     {
       "literal": "voorstel",
+      "file": "scripts/kit/facts-text.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorstel",
       "file": "scripts/kit/new-resource.mjs",
       "class": "document"
     },
@@ -48,17 +73,27 @@
     },
     {
       "literal": "goedgekeurd",
-      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "file": "rails/hooks/lib/ac-coverage.mjs",
       "class": "document"
     },
     {
       "literal": "goedgekeurd",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "goedgekeurd",
+      "file": "rails/hooks/lib/role-gate.mjs",
       "class": "document"
     },
     {
       "literal": "goedgekeurd",
       "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "goedgekeurd",
+      "file": "scripts/kit/facts-text.mjs",
       "class": "document"
     },
     {
@@ -83,17 +118,22 @@
     },
     {
       "literal": "gebouwd",
-      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "file": "rails/hooks/lib/ac-coverage.mjs",
       "class": "document"
     },
     {
       "literal": "gebouwd",
-      "file": "scripts/kit/feiten-secties.mjs",
+      "file": "rails/hooks/lib/task-authority.mjs",
       "class": "document"
     },
     {
       "literal": "gebouwd",
       "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gebouwd",
+      "file": "scripts/kit/facts-sections.mjs",
       "class": "document"
     },
     {
@@ -103,7 +143,7 @@
     },
     {
       "literal": "vervallen",
-      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "file": "rails/hooks/lib/ac-coverage.mjs",
       "class": "document"
     },
     {
@@ -113,7 +153,7 @@
     },
     {
       "literal": "vervallen",
-      "file": "scripts/kit/ac-toets.mjs",
+      "file": "scripts/kit/ac-check.mjs",
       "class": "document"
     },
     {
@@ -123,22 +163,17 @@
     },
     {
       "literal": "vervallen",
-      "file": "scripts/kit/feiten-tekst.mjs",
+      "file": "scripts/kit/error-code-status.mjs",
       "class": "document"
     },
     {
       "literal": "vervallen",
-      "file": "scripts/kit/foutcode-status.mjs",
+      "file": "scripts/kit/facts-text.mjs",
       "class": "document"
     },
     {
       "literal": "vervallen",
-      "file": "scripts/kit/normen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "vervallen",
-      "file": "scripts/kit/spec-koppen.mjs",
+      "file": "scripts/kit/spec-headings.mjs",
       "class": "document"
     },
     {
@@ -153,7 +188,7 @@
     },
     {
       "literal": "voorgesteld",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/role-gate.mjs",
       "class": "document"
     },
     {
@@ -163,7 +198,7 @@
     },
     {
       "literal": "voorgesteld",
-      "file": "scripts/kit/zonder-prompt.mjs",
+      "file": "scripts/kit/without-prompt.mjs",
       "class": "document"
     },
     {
@@ -173,7 +208,7 @@
     },
     {
       "literal": "geaccepteerd",
-      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "file": "rails/hooks/lib/ac-coverage.mjs",
       "class": "document"
     },
     {
@@ -183,12 +218,12 @@
     },
     {
       "literal": "geaccepteerd",
-      "file": "scripts/kit/feiten-tekst.mjs",
+      "file": "scripts/kit/facts-text.mjs",
       "class": "document"
     },
     {
       "literal": "geaccepteerd",
-      "file": "scripts/kit/zonder-prompt.mjs",
+      "file": "scripts/kit/without-prompt.mjs",
       "class": "document"
     },
     {
@@ -198,7 +233,7 @@
     },
     {
       "literal": "vervangen door",
-      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "file": "rails/hooks/lib/ac-coverage.mjs",
       "class": "document"
     },
     {
@@ -213,7 +248,7 @@
     },
     {
       "literal": "vervangen door",
-      "file": "scripts/kit/feiten-tekst.mjs",
+      "file": "scripts/kit/facts-text.mjs",
       "class": "document"
     },
     {
@@ -288,27 +323,12 @@
     },
     {
       "literal": "meting",
-      "file": "rails/hooks/lib/meting.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "meting",
       "file": ".claude/hooks/laden.mjs",
       "class": "document"
     },
     {
-      "literal": "meting",
-      "file": ".claude/hooks/meting.mjs",
-      "class": "document"
-    },
-    {
       "literal": "Meting",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "meting",
-      "file": "scripts/kit/meting.mjs",
+      "file": "scripts/kit/lesson.mjs",
       "class": "document"
     },
     {
@@ -318,7 +338,7 @@
     },
     {
       "literal": "fase",
-      "file": "scripts/kit/feiten-secties.mjs",
+      "file": "scripts/kit/facts-sections.mjs",
       "class": "cli"
     },
     {
@@ -342,18 +362,13 @@
       "class": "document"
     },
     {
-      "literal": "## Een tweede schil",
-      "file": "scripts/kit/check-schillen.mjs",
+      "literal": "trede",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "trede",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "bewijs",
-      "file": "scripts/kit/leerpunt.mjs",
+      "file": "scripts/kit/lesson.mjs",
       "class": "github"
     },
     {
@@ -363,22 +378,32 @@
     },
     {
       "literal": "bewijs",
-      "file": "scripts/kit/leerpunt-check.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "bewijs",
-      "file": "scripts/kit/nieuwe-app.mjs",
+      "file": "scripts/kit/lesson.mjs",
       "class": "github"
     },
     {
       "literal": "Onderbouwing",
-      "file": "scripts/kit/leerpunt.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Onderbouwing",
+      "file": "scripts/kit/lesson.mjs",
       "class": "github"
     },
     {
       "literal": "achterhaald:",
-      "file": "scripts/kit/leerpunt.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "achterhaald:",
+      "file": "scripts/kit/lesson-lint.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "achterhaald:",
+      "file": "scripts/kit/lesson.mjs",
       "class": "github"
     },
     {
@@ -403,12 +428,27 @@
     },
     {
       "literal": "--(?:d|mo|cop|l|al|rem|v|con|no-con|me|no-me|po|sh|se|u|e)",
-      "file": "rails/hooks/lib/verse-main.mjs",
+      "file": "rails/hooks/lib/fresh-main.mjs",
       "class": "cli"
     },
     {
       "literal": "--alle",
-      "file": "scripts/kit/feiten.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--alle",
+      "file": "rails/hooks/lib/role-gate.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--alle",
+      "file": "scripts/kit/facts.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--alle",
+      "file": "scripts/kit/reading-path-facts.mjs",
       "class": "cli"
     },
     {
@@ -418,32 +458,42 @@
     },
     {
       "literal": "leerpunt",
-      "file": "scripts/kit/leerpunt-check.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
-      "literal": "!`node scripts/kit/feiten",
-      "file": "scripts/kit/leespad-feiten.mjs",
+      "literal": "leerpunt",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
-      "literal": "!`node scripts\\/kit\\/feiten\\.mjs([^`]*)`",
-      "file": "scripts/kit/leespad-feiten.mjs",
+      "literal": "leerpunt",
+      "file": "scripts/kit/app-lesson.mjs",
       "class": "document"
     },
     {
-      "literal": "--alle",
-      "file": "scripts/kit/leespad-feiten.mjs",
-      "class": "cli"
+      "literal": "leerpunt",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "config"
     },
     {
-      "literal": "`node scripts\\/kit\\/feiten\\.mjs([^`]*)`",
-      "file": "scripts/kit/leespad-feiten.mjs",
+      "literal": "leerpunt",
+      "file": "scripts/kit/issue-lesson.mjs",
       "class": "document"
     },
     {
-      "literal": "docs\\/nieuwe-app\\.md$",
-      "file": "scripts/kit/leespad.mjs",
+      "literal": "leerpunt",
+      "file": "scripts/kit/lesson-check.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "leerpunt",
+      "file": "scripts/kit/lesson.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "leerpunt",
+      "file": "scripts/kit/pr-merge.mjs",
       "class": "document"
     },
     {
@@ -458,7 +508,12 @@
     },
     {
       "literal": "RAILS_ANKER",
-      "file": "rails/hooks/lib/objecten.mjs",
+      "file": "rails/hooks/lib/objects.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "RAILS_ANKER",
+      "file": ".claude/hooks/loader.mjs",
       "class": "document"
     },
     {
@@ -498,32 +553,17 @@
     },
     {
       "literal": "$regels = $xml.GetElementsByTagName('text')",
-      "file": "rails/hooks/lib/melding.mjs",
+      "file": "rails/hooks/lib/notification.mjs",
       "class": "document"
     },
     {
       "literal": "Claude wacht op je",
-      "file": "rails/hooks/lib/melding.mjs",
+      "file": "rails/hooks/lib/notification.mjs",
       "class": "document"
     },
     {
       "literal": "KIT_MELDING",
-      "file": "rails/hooks/lib/melding.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "KIT_MELDING_TITEL/w:KIT_MELDING_TEKST/w",
-      "file": "rails/hooks/lib/melding.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "[void]$regels.Item(0).AppendChild($xml.CreateTextNode($env:KIT_MELDING_TITEL))",
-      "file": "rails/hooks/lib/melding.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "[void]$regels.Item(1).AppendChild($xml.CreateTextNode($env:KIT_MELDING_TEKST))",
-      "file": "rails/hooks/lib/melding.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -533,172 +573,497 @@
     },
     {
       "literal": "METING_DIR",
-      "file": "rails/hooks/lib/meting.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "METING_DIR",
+      "file": "rails/hooks/lib/metrics.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "METING_DIR",
+      "file": "scripts/kit/safeguards.mjs",
       "class": "document"
     },
     {
       "literal": "agent-meting",
-      "file": "rails/hooks/lib/meting.mjs",
+      "file": "rails/hooks/lib/metrics.mjs",
       "class": "document"
     },
     {
       "literal": "altijdVragen",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "altijdVragen",
+      "file": "rails/hooks/lib/path-table.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "altijdVragen",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "altijdVragen",
+      "file": "scripts/kit/merge-door.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "altijdVragen",
+      "file": "scripts/kit/route.mjs",
       "class": "document"
     },
     {
       "literal": "besluit",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "besluit",
+      "file": "rails/hooks/lib/path-table.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "besluit",
+      "file": "rails/hooks/lib/role-gate.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "besluit",
+      "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
     {
       "literal": "besluit-pr",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "besluit-pr",
+      "file": "rails/hooks/lib/path-table.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "besluit-pr",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "besluit-pr",
+      "file": "scripts/kit/merge-door.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "besluit-pr",
+      "file": "scripts/kit/route.mjs",
       "class": "document"
     },
     {
       "literal": "eigenaar",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eigenaar",
+      "file": "rails/hooks/lib/path-table.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eigenaar",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eigenaar",
+      "file": "scripts/kit/facts.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eigenaar",
+      "file": "scripts/kit/pr-preflight.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eigenaar",
+      "file": "scripts/kit/route.mjs",
       "class": "document"
     },
     {
       "literal": "kritiek",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
       "literal": "onderhoud",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "rails/hooks/lib/path-table.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "rails/hooks/lib/role-gate.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "rails/hooks/lib/runner-authority.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "scripts/kit/check-core.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "scripts/kit/check-migrations.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "scripts/kit/lesson-check.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "scripts/kit/merge-door.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "scripts/kit/own-skills.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "scripts/kit/template-release.mjs",
       "class": "document"
     },
     {
       "literal": "paden",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "paden",
+      "file": "rails/hooks/lib/path-table.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "paden",
+      "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
     {
       "literal": "schrijven",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schrijven",
+      "file": "rails/hooks/lib/path-table.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schrijven",
+      "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
     {
       "literal": "toegestaan",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
       "literal": "voorReview",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorReview",
+      "file": "rails/hooks/lib/path-table.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorReview",
+      "file": "scripts/kit/merge-door.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorReview",
+      "file": "scripts/kit/route.mjs",
       "class": "document"
     },
     {
       "literal": "vrij",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vrij",
+      "file": "rails/hooks/lib/path-table.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vrij",
+      "file": "rails/hooks/lib/role-gate.mjs",
       "class": "document"
     },
     {
       "literal": "zonder-origin",
-      "file": "rails/hooks/lib/rolhek-context.mjs",
+      "file": "rails/hooks/lib/role-gate-context.mjs",
       "class": "document"
     },
     {
-      "literal": "\nrolhek: ",
-      "file": "rails/hooks/lib/rolhek-uitvoer.mjs",
+      "literal": "zonder-origin",
+      "file": "rails/hooks/lib/role-gate.mjs",
       "class": "document"
     },
     {
-      "literal": "--alle",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "literal": "--basis",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "cli"
     },
     {
       "literal": "--basis",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/role-gate.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--basis",
+      "file": "scripts/kit/reading-path.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--basis",
+      "file": "scripts/kit/review-package.mjs",
       "class": "cli"
     },
     {
       "literal": "--pr-tabel",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--pr-tabel",
+      "file": "rails/hooks/lib/role-gate.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--pr-tabel",
+      "file": "scripts/kit/metrics.mjs",
       "class": "cli"
     },
     {
       "literal": "--sessie",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "cli"
     },
     {
-      "literal": "besluit",
-      "file": "rails/hooks/lib/rolhek.mjs",
-      "class": "document"
+      "literal": "--sessie",
+      "file": "rails/hooks/lib/role-gate.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--sessie",
+      "file": "scripts/kit/metrics.mjs",
+      "class": "cli"
     },
     {
       "literal": "docs\\/(?:adr|specs)\\/archief\\/",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/role-gate.mjs",
       "class": "document"
     },
     {
       "literal": "gegenereerd",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gegenereerd",
+      "file": "rails/hooks/lib/path-table.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gegenereerd",
+      "file": "rails/hooks/lib/role-gate.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gegenereerd",
+      "file": "scripts/kit/review-package.mjs",
       "class": "document"
     },
     {
       "literal": "herzien",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/role-gate.mjs",
       "class": "document"
     },
     {
       "literal": "hoofdsessie",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
-      "literal": "leerpunt",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "literal": "hoofdsessie",
+      "file": "rails/hooks/lib/path-table.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hoofdsessie",
+      "file": "rails/hooks/lib/replaced-forms.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hoofdsessie",
+      "file": "rails/hooks/lib/role-gate.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hoofdsessie",
+      "file": "rails/hooks/lib/self-loading.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hoofdsessie",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hoofdsessie",
+      "file": "scripts/kit/facts.mjs",
       "class": "document"
     },
     {
       "literal": "migraties",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
-      "literal": "onderhoud",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "literal": "migraties",
+      "file": "rails/hooks/lib/path-table.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "migraties",
+      "file": "rails/hooks/lib/role-gate.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "migraties",
+      "file": "scripts/kit/facts-sections.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "migraties",
+      "file": "scripts/kit/merge-door.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "migraties",
+      "file": "scripts/kit/route.mjs",
       "class": "document"
     },
     {
       "literal": "op",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/fresh-main.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "op",
+      "file": "rails/hooks/lib/role-gate.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "op",
+      "file": "rails/hooks/lib/shell-exact.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "op",
+      "file": "rails/hooks/lib/shell.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "op",
+      "file": "scripts/kit/check-language-names.mjs",
       "class": "document"
     },
     {
       "literal": "schrijfrecht",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schrijfrecht",
+      "file": "rails/hooks/lib/path-table.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schrijfrecht",
+      "file": "rails/hooks/lib/role-gate.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schrijfrecht",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schrijfrecht",
+      "file": "scripts/kit/route.mjs",
       "class": "document"
     },
     {
       "literal": "testpaden",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
-      "literal": "voorstel",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "literal": "testpaden",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
-      "literal": "vrij",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "literal": "testpaden",
+      "file": "rails/hooks/lib/role-gate.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "testpaden",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "testpaden",
+      "file": "scripts/kit/route.mjs",
       "class": "document"
     },
     {
       "literal": "zelfladend",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
-      "literal": "zonder-origin",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "literal": "zelfladend",
+      "file": "rails/hooks/lib/path-table.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zelfladend",
+      "file": "rails/hooks/lib/role-gate.mjs",
       "class": "document"
     },
     {
@@ -712,108 +1077,48 @@
       "class": "document"
     },
     {
-      "literal": "op",
-      "file": "rails/hooks/lib/shell-exact.mjs",
-      "class": "document"
-    },
-    {
       "literal": "elk",
       "file": "rails/hooks/lib/shell.mjs",
       "class": "document"
     },
     {
-      "literal": "op",
-      "file": "rails/hooks/lib/shell.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "gebouwd",
-      "file": "rails/hooks/lib/task-authority.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "voorstel",
-      "file": "rails/hooks/lib/task-authority.mjs",
+      "literal": "naam",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "naam",
-      "file": "rails/hooks/lib/testteller.mjs",
+      "file": "rails/hooks/lib/test-condition.mjs",
       "class": "document"
     },
     {
       "literal": "naam",
-      "file": "rails/hooks/lib/testvoorwaarde.mjs",
+      "file": "rails/hooks/lib/test-counter.mjs",
       "class": "document"
+    },
+    {
+      "literal": "naam",
+      "file": "scripts/kit/check-policies.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "naam",
+      "file": "scripts/kit/measure-design.mjs",
+      "class": "cli"
     },
     {
       "literal": "anders",
-      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "file": "rails/hooks/lib/toolchain-repair.mjs",
       "class": "document"
     },
     {
       "literal": "klopt",
-      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "file": "rails/hooks/lib/toolchain-repair.mjs",
       "class": "document"
     },
     {
       "literal": "toolchain-herstel-",
-      "file": "rails/hooks/lib/toolchain-herstel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "toolchain-herstel.log",
-      "file": "rails/hooks/lib/toolchain-herstel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "werkstraat",
-      "file": "rails/hooks/lib/toolchain-herstel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "op",
-      "file": "rails/hooks/lib/verse-main.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "rood",
-      "file": "scripts/kit/dependency-achterstand.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "rood",
-      "file": "scripts/kit/meting.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "hoofdsessie",
-      "file": "rails/hooks/lib/zelfladend.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "./lib/melding.mjs",
-      "file": "rails/hooks/notification.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "./lib/meting.mjs",
-      "file": "rails/hooks/metrics.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "toolchain-herstel",
-      "file": "rails/hooks/lib/toolchain-herstel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "toolchain-herstel",
-      "file": "rails/hooks/workflow.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "toolchain-herstel",
-      "file": ".claude/hooks/laden.mjs",
+      "file": "rails/hooks/lib/toolchain-repair.mjs",
       "class": "document"
     },
     {
@@ -832,18 +1137,43 @@
       "class": "document"
     },
     {
-      "literal": "werkstraat",
-      "file": ".claude/hooks/werkstraat.mjs",
+      "literal": "toolchain-herstel",
+      "file": "rails/hooks/lib/toolchain-repair.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "toolchain-herstel",
+      "file": "rails/hooks/workflow.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "toolchain-herstel",
+      "file": ".claude/hooks/laden.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "toolchain-herstel",
+      "file": ".claude/hooks/loader.mjs",
       "class": "document"
     },
     {
       "literal": "AC-tekst klopt",
-      "file": "scripts/kit/ac-tekst.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "AC-tekst klopt",
+      "file": "scripts/kit/ac-text.mjs",
       "class": "document"
     },
     {
       "literal": "GEWIJZIGD",
-      "file": "scripts/kit/ac-tekst.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "GEWIJZIGD",
+      "file": "scripts/kit/ac-text.mjs",
       "class": "document"
     },
     {
@@ -872,38 +1202,28 @@
       "class": "document"
     },
     {
-      "literal": "bijhalen",
-      "file": "scripts/kit/bijhalen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "bijhalen: volg ",
-      "file": "scripts/kit/bijhalen.mjs",
-      "class": "document"
-    },
-    {
       "literal": "terug",
-      "file": "scripts/kit/bijhalen.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "volg",
-      "file": "scripts/kit/bijhalen.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "✗ bijhalen: ",
-      "file": "scripts/kit/bijhalen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " en ",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
+      "literal": "terug",
+      "file": "scripts/kit/sync.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "volg",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "volg",
+      "file": "scripts/kit/sync.mjs",
+      "class": "cli"
+    },
+    {
       "literal": " en ",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -918,12 +1238,12 @@
     },
     {
       "literal": " en ",
-      "file": "scripts/kit/spec-koppen.mjs",
+      "file": "scripts/kit/spec-headings.mjs",
       "class": "document"
     },
     {
-      "literal": "onderhoud",
-      "file": "scripts/kit/check-core.mjs",
+      "literal": " en ",
+      "file": "scripts/kit/starter-overlays.mjs",
       "class": "document"
     },
     {
@@ -967,21 +1287,6 @@
       "class": "document"
     },
     {
-      "literal": "altijdVragen",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "besluit",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "besluit-pr",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
       "literal": "docs/adr/archief",
       "file": "scripts/kit/check-docs.mjs",
       "class": "document"
@@ -992,29 +1297,9 @@
       "class": "document"
     },
     {
-      "literal": "docs/gouden-pad.md",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
       "literal": "docs/specs/archief/",
       "file": "scripts/kit/check-docs.mjs",
       "class": "document"
-    },
-    {
-      "literal": "eigenaar",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "hoofdsessie",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "leerpunt",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "config"
     },
     {
       "literal": "niet-kritiek",
@@ -1023,26 +1308,6 @@
     },
     {
       "literal": "niet|mogen",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "onderhoud",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "paden",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "schrijfrecht",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "schrijven",
       "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
@@ -1057,23 +1322,13 @@
       "class": "document"
     },
     {
-      "literal": "testpaden",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
       "literal": "werkmapNegeer",
       "file": "scripts/kit/check-docs.mjs",
       "class": "config"
     },
     {
       "literal": "bestand",
-      "file": "scripts/kit/check-koppelingsvorm.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "onderhoud",
-      "file": "scripts/kit/check-migrations.mjs",
+      "file": "scripts/kit/check-integration-form.mjs",
       "class": "document"
     },
     {
@@ -1083,7 +1338,7 @@
     },
     {
       "literal": "--rollen",
-      "file": "scripts/kit/check-new-resource.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "cli"
     },
     {
@@ -1092,38 +1347,8 @@
       "class": "document"
     },
     {
-      "literal": "naam",
-      "file": "scripts/kit/check-policies.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "testpaden",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "testpaden",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "testpaden",
-      "file": "scripts/kit/route.mjs",
-      "class": "document"
-    },
-    {
       "literal": ".claude/skills/new-screen/SKILL.md",
-      "file": "scripts/kit/check-schillen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "docs/gouden-pad.md",
-      "file": "scripts/kit/check-schillen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "src/web/features/layout/twee-schillen.test.tsx",
-      "file": "scripts/kit/check-schillen.mjs",
+      "file": "scripts/kit/check-shells.mjs",
       "class": "document"
     },
     {
@@ -1142,153 +1367,118 @@
       "class": "document"
     },
     {
-      "literal": "node scripts/kit/codeowners.mjs --schrijf",
-      "file": "scripts/kit/codeowners.mjs",
-      "class": "document"
-    },
-    {
       "literal": ": CI rood (",
-      "file": "scripts/kit/dependency-achterstand.mjs",
+      "file": "scripts/kit/dependency-backlog.mjs",
       "class": "document"
     },
     {
       "literal": "Renovate meldt een fout: ",
-      "file": "scripts/kit/dependency-achterstand.mjs",
+      "file": "scripts/kit/dependency-backlog.mjs",
       "class": "document"
     },
     {
-      "literal": "onderhoud",
+      "literal": "componenten",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
-      "literal": "onderhoud",
-      "file": "rails/hooks/lib/runner-authority.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "onderhoud",
-      "file": "scripts/kit/leerpunt-check.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "onderhoud",
-      "file": "scripts/kit/merge-door.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "onderhoud",
-      "file": "scripts/kit/own-skills.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "onderhoud",
-      "file": "scripts/kit/template-release.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "./catalogus.mjs",
-      "file": "scripts/kit/feiten-secties.mjs",
-      "class": "document"
-    },
-    {
       "literal": "componenten",
-      "file": "scripts/kit/feiten-secties.mjs",
+      "file": "scripts/kit/facts-sections.mjs",
       "class": "cli"
     },
     {
       "literal": "deels",
-      "file": "scripts/kit/feiten-secties.mjs",
+      "file": "scripts/kit/facts-sections.mjs",
       "class": "document"
     },
     {
       "literal": "docs/adr/archief",
-      "file": "scripts/kit/feiten-secties.mjs",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/adr/archief",
+      "file": "scripts/kit/adr-numbers.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/adr/archief",
+      "file": "scripts/kit/facts-sections.mjs",
       "class": "document"
     },
     {
       "literal": "foutcodes",
-      "file": "scripts/kit/feiten-secties.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "foutcodes",
+      "file": "scripts/kit/facts-sections.mjs",
       "class": "cli"
     },
     {
       "literal": "koppelingen",
-      "file": "scripts/kit/feiten-secties.mjs",
-      "class": "cli"
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
     },
     {
-      "literal": "migraties",
-      "file": "scripts/kit/feiten-secties.mjs",
+      "literal": "koppelingen",
+      "file": "scripts/kit/facts-sections.mjs",
       "class": "cli"
     },
     {
       "literal": "permissies",
-      "file": "scripts/kit/feiten-secties.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "permissies",
+      "file": "scripts/kit/facts-sections.mjs",
       "class": "cli"
     },
     {
       "literal": "recepten",
-      "file": "scripts/kit/feiten-secties.mjs",
-      "class": "cli"
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
     },
     {
-      "literal": "componenten",
-      "file": "scripts/tokens.mjs",
-      "class": "document"
+      "literal": "recepten",
+      "file": "scripts/kit/facts-sections.mjs",
+      "class": "cli"
     },
     {
       "literal": "deels ",
-      "file": "scripts/kit/feiten-tekst.mjs",
+      "file": "scripts/kit/facts-text.mjs",
       "class": "document"
     },
     {
-      "literal": "goedgekeurd",
-      "file": "scripts/kit/feiten-tekst.mjs",
+      "literal": "hoofdstuk",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
-      "literal": "laag ",
-      "file": "scripts/tokens.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "voorstel",
-      "file": "scripts/kit/feiten-tekst.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "./feiten-secties.mjs",
-      "file": "scripts/kit/feiten.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "./feiten-tekst.mjs",
-      "file": "scripts/kit/feiten.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "./leespad.mjs",
-      "file": "scripts/kit/feiten.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "./recepten.mjs",
-      "file": "scripts/kit/feiten.mjs",
+      "literal": "hoofdstuk",
+      "file": "scripts/kit/facts.mjs",
       "class": "cli"
     },
     {
       "literal": "hoofdstuk",
-      "file": "scripts/kit/feiten.mjs",
-      "class": "cli"
+      "file": "scripts/kit/reading-path-facts.mjs",
+      "class": "document"
     },
     {
       "literal": "pad",
-      "file": "scripts/kit/feiten.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "pad",
+      "file": "scripts/kit/facts.mjs",
       "class": "cli"
     },
     {
       "literal": "foutcode",
-      "file": "scripts/kit/foutcode-status.mjs",
+      "file": "scripts/kit/error-code-status.mjs",
       "class": "document"
     },
     {
@@ -1302,163 +1492,148 @@
       "class": "cli"
     },
     {
-      "literal": "scripts\\/kit\\/(gate-fast|gate-push|format-check|basis)\\.mjs$",
-      "file": "scripts/kit/gate-push.mjs",
-      "class": "config"
+      "literal": "GATE_WEINIG_GEHEUGEN",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
     },
     {
       "literal": "GATE_WEINIG_GEHEUGEN",
-      "file": "scripts/kit/geheugen.mjs",
+      "file": "scripts/kit/memory.mjs",
       "class": "document"
     },
     {
       "literal": "--proef",
-      "file": "scripts/kit/kooi.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--proef",
+      "file": "scripts/kit/cage.mjs",
       "class": "cli"
     },
     {
       "literal": "--streng",
-      "file": "scripts/kit/kooi.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--streng",
+      "file": "scripts/kit/cage.mjs",
       "class": "cli"
     },
     {
       "literal": "--werkmap",
-      "file": "scripts/kit/kooi.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--werkmap",
+      "file": "scripts/kit/cage.mjs",
       "class": "cli"
     },
     {
       "literal": "/usr/.kooi-proef",
-      "file": "scripts/kit/kooi.mjs",
+      "file": "scripts/kit/cage.mjs",
       "class": "document"
     },
     {
       "literal": "binnen",
-      "file": "scripts/kit/kooi.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "goed",
-      "file": "scripts/kit/kooi.mjs",
+      "file": "scripts/kit/cage.mjs",
       "class": "document"
     },
     {
       "literal": "kooi-proef-",
-      "file": "scripts/kit/kooi.mjs",
+      "file": "scripts/kit/cage.mjs",
       "class": "document"
     },
     {
       "literal": "mise-terugval",
-      "file": "scripts/kit/kooi.mjs",
+      "file": "scripts/kit/cage.mjs",
       "class": "document"
     },
     {
       "literal": "leerpunt-onvolledig",
-      "file": "scripts/kit/leerpunt-check.mjs",
+      "file": "scripts/kit/lesson-check.mjs",
       "class": "document"
     },
     {
       "literal": "leerpunt-zonder-bewijs",
-      "file": "scripts/kit/leerpunt-check.mjs",
+      "file": "scripts/kit/lesson-check.mjs",
       "class": "document"
     },
     {
       "literal": "zonder-bewijs",
-      "file": "scripts/kit/leerpunt-check.mjs",
+      "file": "scripts/kit/lesson-check.mjs",
       "class": "document"
     },
     {
       "literal": "Dit leerpunt volgt het sjabloon niet:",
-      "file": "scripts/kit/leerpunt.mjs",
+      "file": "scripts/kit/lesson.mjs",
       "class": "github"
     },
     {
       "literal": "Gouden pad of generator",
-      "file": "scripts/kit/leerpunt.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Gouden pad of generator",
+      "file": "scripts/kit/lesson.mjs",
       "class": "github"
     },
     {
       "literal": "Overname",
-      "file": "scripts/kit/leerpunt.mjs",
+      "file": "scripts/kit/lesson.mjs",
       "class": "github"
     },
     {
       "literal": "Padregel",
-      "file": "scripts/kit/leerpunt.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Padregel",
+      "file": "scripts/kit/lesson.mjs",
       "class": "github"
     },
     {
       "literal": "Schrappen of vereenvoudigen",
-      "file": "scripts/kit/leerpunt.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Schrappen of vereenvoudigen",
+      "file": "scripts/kit/lesson.mjs",
       "class": "github"
     },
     {
       "literal": "Terugval",
-      "file": "scripts/kit/leerpunt.mjs",
+      "file": "scripts/kit/lesson.mjs",
       "class": "github"
     },
     {
       "literal": "Voorstel voor de plek",
-      "file": "scripts/kit/leerpunt.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Voorstel voor de plek",
+      "file": "scripts/kit/lesson.mjs",
       "class": "github"
     },
     {
       "literal": "onbekende waarde bij ",
-      "file": "scripts/kit/leerpunt.mjs",
+      "file": "scripts/kit/lesson.mjs",
       "class": "github"
     },
     {
-      "literal": "./feiten-tekst.mjs",
-      "file": "scripts/kit/leespad-feiten.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "hoofdstuk",
-      "file": "scripts/kit/leespad-feiten.mjs",
-      "class": "document"
-    },
-    {
       "literal": ", nieuw boven de streefwaarde ",
-      "file": "scripts/kit/leespad.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "--basis",
-      "file": "scripts/kit/leespad.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "./feiten-secties.mjs",
-      "file": "scripts/kit/leespad.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "./leespad-feiten.mjs",
-      "file": "scripts/kit/leespad.mjs",
+      "file": "scripts/kit/reading-path.mjs",
       "class": "document"
     },
     {
       "literal": "basis: ",
-      "file": "scripts/kit/leespad.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "docs/gouden-pad.md",
-      "file": "scripts/kit/leespad.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "altijdVragen",
-      "file": "scripts/kit/merge-door.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "besluit-pr",
-      "file": "scripts/kit/merge-door.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "migraties",
-      "file": "scripts/kit/merge-door.mjs",
+      "file": "scripts/kit/reading-path.mjs",
       "class": "document"
     },
     {
@@ -1467,88 +1642,63 @@
       "class": "document"
     },
     {
-      "literal": "voorReview",
-      "file": "scripts/kit/merge-door.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "schrijfrecht",
-      "file": "scripts/kit/route.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "voorReview",
-      "file": "scripts/kit/route.mjs",
-      "class": "document"
-    },
-    {
       "literal": "eind",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
-      "literal": "naam",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "buiten-repo",
-      "file": "scripts/kit/frictie.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "buiten-repo",
-      "file": "rails/hooks/lib/meting.mjs",
+      "file": "scripts/kit/friction.mjs",
       "class": "document"
     },
     {
       "literal": "    permissievragen per modus",
-      "file": "scripts/kit/meting.mjs",
+      "file": "scripts/kit/metrics.mjs",
       "class": "document"
     },
     {
-      "literal": "--pr-tabel",
-      "file": "scripts/kit/meting.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "--sessie",
-      "file": "scripts/kit/meting.mjs",
-      "class": "cli"
-    },
-    {
       "literal": "CI-rood",
-      "file": "scripts/kit/meting.mjs",
+      "file": "scripts/kit/metrics.mjs",
       "class": "document"
     },
     {
       "literal": "Leespad (bytes)",
-      "file": "scripts/kit/meting.mjs",
+      "file": "scripts/kit/metrics.mjs",
       "class": "document"
     },
     {
       "literal": "METING_GH",
-      "file": "scripts/kit/meting.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "METING_GH",
+      "file": "scripts/kit/metrics.mjs",
       "class": "document"
     },
     {
       "literal": "METING_GH_TIMEOUT_MS",
-      "file": "scripts/kit/meting.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "METING_GH_TIMEOUT_MS",
+      "file": "scripts/kit/metrics.mjs",
       "class": "document"
     },
     {
       "literal": "Subagents per rol",
-      "file": "scripts/kit/meting.mjs",
+      "file": "scripts/kit/metrics.mjs",
       "class": "document"
     },
     {
       "literal": "Weigeringen per rol",
-      "file": "scripts/kit/meting.mjs",
+      "file": "scripts/kit/metrics.mjs",
       "class": "document"
     },
     {
       "literal": "| Kerncijfer | Waarde |",
-      "file": "scripts/kit/meting.mjs",
+      "file": "scripts/kit/metrics.mjs",
       "class": "document"
     },
     {
@@ -1577,73 +1727,38 @@
       "class": "document"
     },
     {
-      "literal": "migratie.sql.tmpl",
-      "file": "scripts/kit/new-resource.mjs",
-      "class": "document"
-    },
-    {
       "literal": "GEEN_RULESET",
-      "file": "scripts/kit/ruleset-controle.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "NIEUWE_APP_BEZETTE_POORTEN",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "NIEUWE_APP_INOTIFY_WATCHES",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "NIEUWE_APP_OS_RELEASE",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "NIEUWE_APP_PID1_COMM",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "NIEUWE_APP_WERKMAP",
-      "file": "scripts/kit/nieuwe-app.mjs",
+      "file": "scripts/kit/ruleset-check.mjs",
       "class": "document"
     },
     {
       "literal": "REGELS",
-      "file": "scripts/kit/ruleset-controle.mjs",
+      "file": "scripts/kit/ruleset-check.mjs",
       "class": "document"
     },
     {
       "literal": "RULESETS_NIET_BESCHIKBAAR",
-      "file": "scripts/kit/ruleset-controle.mjs",
+      "file": "scripts/kit/ruleset-check.mjs",
       "class": "document"
     },
     {
       "literal": "RULESET_NIET_ACTIEF",
-      "file": "scripts/kit/ruleset-controle.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "START-NIEUWE-APP.md",
-      "file": "scripts/kit/nieuwe-app.mjs",
+      "file": "scripts/kit/ruleset-check.mjs",
       "class": "document"
     },
     {
       "literal": "db-bewijs",
-      "file": "scripts/kit/nieuwe-app.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "db-bewijs",
+      "file": "scripts/kit/new-app.mjs",
       "class": "cli"
     },
     {
       "literal": "fout",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "gegevens",
-      "file": "scripts/kit/nieuwe-app.mjs",
+      "file": "scripts/kit/parser-keywords.mjs",
       "class": "document"
     },
     {
@@ -1652,23 +1767,13 @@
       "class": "document"
     },
     {
-      "literal": "nieuwe-app-",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "nieuwe-app-poorten.json",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "pad",
-      "file": "scripts/kit/nieuwe-app.mjs",
+      "literal": "poorten",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "poorten",
-      "file": "scripts/kit/nieuwe-app.mjs",
+      "file": "scripts/kit/new-app.mjs",
       "class": "cli"
     },
     {
@@ -1677,54 +1782,49 @@
       "class": "document"
     },
     {
-      "literal": "uitslag",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
       "literal": "werkmap",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "werkmap",
-      "file": "scripts/kit/pnpm-installeer.mjs",
+      "file": "scripts/kit/pnpm-install.mjs",
       "class": "document"
     },
     {
-      "literal": "zichtbaarheid",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "cli"
+      "literal": "docs/normen-vervallen.md",
+      "file": "scripts/kit/check-language-paths.mjs",
+      "class": "document"
     },
     {
       "literal": "docs/normen-vervallen.md",
-      "file": "scripts/kit/normen.mjs",
+      "file": "scripts/kit/norms.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/normen-vervallen.md",
+      "file": "scripts/kit/old-rids.mjs",
       "class": "document"
     },
     {
       "literal": "geschrapt:",
-      "file": "scripts/kit/normen.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
-      "literal": "ontwerp",
-      "file": "scripts/kit/ontwerp-meten.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "fout",
-      "file": "scripts/kit/parser-keywords.mjs",
+      "literal": "geschrapt:",
+      "file": "scripts/kit/norms.mjs",
       "class": "document"
     },
     {
       "literal": "--modus",
-      "file": "scripts/kit/pnpm-installeer.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "cli"
     },
     {
-      "literal": "leerpunt",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "document"
+      "literal": "--modus",
+      "file": "scripts/kit/pnpm-install.mjs",
+      "class": "cli"
     },
     {
       "literal": "niet-kritiek",
@@ -1743,7 +1843,7 @@
     },
     {
       "literal": "werkmapNegeer",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
@@ -1753,42 +1853,37 @@
     },
     {
       "literal": "basis",
-      "file": "scripts/kit/draai-proef.mjs",
+      "file": "scripts/kit/review-package.mjs",
       "class": "document"
     },
     {
       "literal": "basis",
-      "file": "scripts/kit/reviewpakket.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "docs/operations/recepten.md",
-      "file": "scripts/kit/recepten.mjs",
+      "file": "scripts/kit/run-trial.mjs",
       "class": "document"
     },
     {
       "literal": "idem",
-      "file": "scripts/kit/recepten.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
-      "literal": "--basis",
-      "file": "scripts/kit/reviewpakket.mjs",
+      "literal": "idem",
+      "file": "scripts/kit/recipes.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--sinds",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "cli"
     },
     {
       "literal": "--sinds",
-      "file": "scripts/kit/reviewpakket.mjs",
+      "file": "scripts/kit/review-package.mjs",
       "class": "cli"
     },
     {
-      "literal": "gegenereerd",
-      "file": "scripts/kit/reviewpakket.mjs",
-      "class": "document"
-    },
-    {
       "literal": "sinds",
-      "file": "scripts/kit/reviewpakket.mjs",
+      "file": "scripts/kit/review-package.mjs",
       "class": "document"
     },
     {
@@ -1822,78 +1917,138 @@
       "class": "document"
     },
     {
-      "literal": "<<< snapshot-van-ci eind ",
-      "file": "scripts/kit/snapshot-van-ci.mjs",
-      "class": "document"
-    },
-    {
-      "literal": ">>> snapshot-van-ci begin (\\S+) sha256=([0-9a-f]{64})$",
-      "file": "scripts/kit/snapshot-van-ci.mjs",
+      "literal": "Acceptatiecriteria",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "Acceptatiecriteria",
-      "file": "scripts/kit/spec-koppen.mjs",
+      "file": "scripts/kit/spec-headings.mjs",
       "class": "document"
     },
     {
       "literal": "Buiten scope",
-      "file": "scripts/kit/spec-koppen.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Buiten scope",
+      "file": "scripts/kit/spec-headings.mjs",
       "class": "document"
     },
     {
       "literal": "Datawijzigingen (met grants)",
-      "file": "scripts/kit/spec-koppen.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Datawijzigingen (met grants)",
+      "file": "scripts/kit/spec-headings.mjs",
       "class": "document"
     },
     {
       "literal": "Doel",
-      "file": "scripts/kit/spec-koppen.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Doel",
+      "file": "scripts/kit/spec-headings.mjs",
       "class": "document"
     },
     {
       "literal": "Hergebruik en UX",
-      "file": "scripts/kit/spec-koppen.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Hergebruik en UX",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Hergebruik en UX",
+      "file": "scripts/kit/spec-headings.mjs",
       "class": "document"
     },
     {
       "literal": "Kopieer de vorm van",
-      "file": "scripts/kit/spec-koppen.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Kopieer de vorm van",
+      "file": "scripts/kit/spec-headings.mjs",
       "class": "document"
     },
     {
       "literal": "Koppeling",
-      "file": "scripts/kit/spec-koppen.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Koppeling",
+      "file": "scripts/kit/spec-headings.mjs",
       "class": "document"
     },
     {
       "literal": "Open vragen",
-      "file": "scripts/kit/spec-koppen.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Open vragen",
+      "file": "scripts/kit/spec-headings.mjs",
       "class": "document"
     },
     {
       "literal": "Raakt ook",
-      "file": "scripts/kit/spec-koppen.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Raakt ook",
+      "file": "scripts/kit/spec-headings.mjs",
       "class": "document"
     },
     {
       "literal": "Randgevallen",
-      "file": "scripts/kit/spec-koppen.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Randgevallen",
+      "file": "scripts/kit/spec-headings.mjs",
       "class": "document"
     },
     {
       "literal": "Rollen en wie wat ziet",
-      "file": "scripts/kit/spec-koppen.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Rollen en wie wat ziet",
+      "file": "scripts/kit/spec-headings.mjs",
       "class": "document"
     },
     {
       "literal": "Routes en foutcodes",
-      "file": "scripts/kit/spec-koppen.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Routes en foutcodes",
+      "file": "scripts/kit/spec-headings.mjs",
       "class": "document"
     },
     {
       "literal": "Testplan",
-      "file": "scripts/kit/spec-koppen.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Testplan",
+      "file": "scripts/kit/spec-headings.mjs",
       "class": "document"
     },
     {
@@ -1938,7 +2093,7 @@
     },
     {
       "literal": "INSTELLINGEN_ONLEESBAAR",
-      "file": "scripts/kit/ruleset-controle.mjs",
+      "file": "scripts/kit/ruleset-check.mjs",
       "class": "document"
     },
     {
@@ -1948,32 +2103,27 @@
     },
     {
       "literal": "onbekend",
-      "file": "scripts/kit/meting.mjs",
+      "file": "scripts/kit/metrics.mjs",
       "class": "document"
     },
     {
       "literal": "MERGE_METHODEN",
-      "file": "scripts/kit/ruleset-controle.mjs",
+      "file": "scripts/kit/ruleset-check.mjs",
       "class": "document"
     },
     {
       "literal": "RULESET_ONLEESBAAR",
-      "file": "scripts/kit/ruleset-controle.mjs",
+      "file": "scripts/kit/ruleset-check.mjs",
       "class": "document"
     },
     {
       "literal": "SHA_PINNING_ONBEKEND",
-      "file": "scripts/kit/ruleset-controle.mjs",
+      "file": "scripts/kit/ruleset-check.mjs",
       "class": "document"
     },
     {
       "literal": "WORKFLOW_RECHTEN",
-      "file": "scripts/kit/ruleset-controle.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "goedgekeurd",
-      "file": "rails/hooks/lib/bilingual.mjs",
+      "file": "scripts/kit/ruleset-check.mjs",
       "class": "document"
     },
     {
@@ -1987,38 +2137,8 @@
       "class": "github"
     },
     {
-      "literal": "Hergebruik en UX",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "leerpunt",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "./feiten-secties.mjs",
-      "file": "scripts/kit/leespad-feiten.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "deels",
-      "file": "rails/hooks/lib/ac-dekking.mjs",
-      "class": "document"
-    },
-    {
       "literal": "herzien",
       "file": "rails/hooks/lib/document-state.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "hoofdsessie",
-      "file": "rails/hooks/lib/meting.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "onbekend",
-      "file": "rails/hooks/lib/meting.mjs",
       "class": "document"
     },
     {
@@ -2042,33 +2162,8 @@
       "class": "document"
     },
     {
-      "literal": "./feiten-tekst.mjs",
-      "file": "scripts/kit/feiten-secties.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "deels ",
-      "file": "scripts/kit/feiten-secties.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "onbekend",
-      "file": "scripts/kit/feiten-secties.mjs",
-      "class": "document"
-    },
-    {
       "literal": "opgelost",
-      "file": "scripts/kit/leerpunt-check.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "fout",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "zonder-bewijs",
-      "file": "scripts/kit/leerpunt.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -2082,34 +2177,9 @@
       "class": "document"
     },
     {
-      "literal": "CI-rood",
-      "file": "scripts/kit/meting-trend.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "onbekend",
-      "file": "scripts/kit/meting-trend.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "migraties",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
       "literal": "eigenaar",
       "file": "scripts/kit/pr-merge.mjs",
       "class": "document"
-    },
-    {
-      "literal": "eigenaar",
-      "file": "scripts/kit/pr-preflight.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "./recepten.mjs",
-      "file": "scripts/kit/recept-rolhek.mjs",
-      "class": "cli"
     },
     {
       "literal": "werkmap",
@@ -2118,7 +2188,7 @@
     },
     {
       "literal": ", boven de streefwaarde gegroeid (was ",
-      "file": "scripts/kit/leespad.mjs",
+      "file": "scripts/kit/reading-path.mjs",
       "class": "document"
     },
     {
@@ -2127,28 +2197,8 @@
       "class": "document"
     },
     {
-      "literal": "let op: ",
-      "file": "scripts/kit/leesbudget.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "let op: ",
-      "file": "scripts/kit/leespad.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "let op: ",
-      "file": "scripts/kit/meting-trend.mjs",
-      "class": "document"
-    },
-    {
       "literal": "onbekend.jsonl",
       "file": "scripts/kit/metrics-files.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "voorstel",
-      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -2158,41 +2208,6 @@
     },
     {
       "literal": "(voorbeeld)",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "AC-tekst klopt",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Acceptatiecriteria",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Buiten scope",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Datawijzigingen (met grants)",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Doel",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "GEWIJZIGD",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Hergebruik en UX",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
@@ -2208,46 +2223,6 @@
     },
     {
       "literal": "How (not a norm)",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Kopieer de vorm van",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Koppeling",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Open vragen",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Raakt ook",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Randgevallen",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Rollen en wie wat ziet",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Routes en foutcodes",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Testplan",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
@@ -2268,27 +2243,32 @@
     },
     {
       "literal": "(nog niet gebouwd)",
-      "file": "rails/hooks/lib/ac-dekking.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "(nieuw)",
-      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "file": "rails/hooks/lib/ac-coverage.mjs",
       "class": "document"
     },
     {
       "literal": "(nog niet gebouwd)",
-      "file": "scripts/kit/ac-toets.mjs",
+      "file": "rails/hooks/lib/document-state.mjs",
       "class": "document"
     },
     {
-      "literal": "voorbeeld",
-      "file": "scripts/kit/ac-toets.mjs",
+      "literal": "(nog niet gebouwd)",
+      "file": "scripts/kit/ac-check.mjs",
       "class": "document"
     },
     {
       "literal": "(nog niet gebouwd)",
       "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(nieuw)",
+      "file": "rails/hooks/lib/ac-coverage.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorbeeld",
+      "file": "scripts/kit/ac-check.mjs",
       "class": "document"
     },
     {
@@ -2337,47 +2317,7 @@
       "class": "document"
     },
     {
-      "literal": "stand",
-      "file": "rails/hooks/lib/ac-dekking.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "altijdVragen",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "besluit",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "besluit-pr",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "eigenaar",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "gegenereerd",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "goedkeurders",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "hoofdsessie",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "leerpunt",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
@@ -2387,168 +2327,108 @@
       "class": "document"
     },
     {
-      "literal": "migraties",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "niet-kritiek",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "paden",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "schrijfrecht",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "schrijven",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "voorReview",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "vrij",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "zelfladend",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": ": schrijfrecht",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "gegenereerd",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
       "literal": "goedkeurders",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "hoofdsessie",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "leerpunt",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
       "literal": "mcpLezen",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
-      "literal": "migraties",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "literal": "mcpLezen",
+      "file": "rails/hooks/lib/role-gate.mjs",
       "class": "document"
     },
     {
       "literal": "niet-kritiek",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "schrijfrecht",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
       "literal": "scripts/kit/agent-merge.mjs",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
       "literal": "scripts/kit/check-document-status.mjs",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
       "literal": "scripts/kit/check-roadmap.mjs",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
       "literal": "scripts/kit/diff-guard.mjs",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
       "literal": "scripts/kit/document-status.mjs",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
       "literal": "scripts/kit/functional-ui-status.mjs",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
       "literal": "scripts/kit/gates.mjs",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
       "literal": "scripts/kit/github-evidence.mjs",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
       "literal": "scripts/kit/lane.mjs",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
       "literal": "scripts/kit/pr-merge.mjs",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/pr-merge.mjs",
+      "file": "scripts/kit/floor.mjs",
       "class": "document"
     },
     {
       "literal": "scripts/kit/pr-verify.mjs",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
       "literal": "scripts/kit/roadmap-item.mjs",
-      "file": "rails/hooks/lib/padtabel.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
       "literal": "scripts/kit/status-git.mjs",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "zelfladend",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "mcpLezen",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/path-table.mjs",
       "class": "document"
     },
     {
       "literal": "scripts/kit/**",
-      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "file": "rails/hooks/lib/toolchain-repair.mjs",
       "class": "document"
     },
     {
@@ -2607,71 +2487,6 @@
       "class": "document"
     },
     {
-      "literal": "--alle",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "--basis",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "--pr-tabel",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "--sessie",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "--sinds",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "componenten",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "hoofdstuk",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "koppelingen",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "pad",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "permissies",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "recepten",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "reviewpakket.mjs",
-      "file": "scripts/kit/reviewpakket.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "foutcodes",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "toe",
       "file": "scripts/kit/parser-keywords.mjs",
       "class": "document"
@@ -2702,22 +2517,7 @@
       "class": "cli"
     },
     {
-      "literal": "--modus",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "--proef",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "cli"
-    },
-    {
       "literal": "--schrijf",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "--streng",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "cli"
     },
@@ -2737,34 +2537,9 @@
       "class": "cli"
     },
     {
-      "literal": "db-bewijs",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "gen-volgorde",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
-    },
-    {
-      "literal": "poorten",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "volg",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "--rollen",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "--werkmap",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "cli"
     },
     {
       "literal": "basis",
@@ -2772,18 +2547,8 @@
       "class": "github"
     },
     {
-      "literal": "terug",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "ontwerp-meten.mjs",
-      "file": "scripts/kit/ontwerp-meten.mjs",
-      "class": "document"
-    },
-    {
       "literal": "--zichtbaarheid",
-      "file": "scripts/kit/nieuwe-app.mjs",
+      "file": "scripts/kit/new-app.mjs",
       "class": "cli"
     },
     {
@@ -2792,13 +2557,8 @@
       "class": "cli"
     },
     {
-      "literal": "naam",
-      "file": "scripts/kit/ontwerp-meten.mjs",
-      "class": "cli"
-    },
-    {
       "literal": "uit",
-      "file": "scripts/kit/ontwerp-meten.mjs",
+      "file": "scripts/kit/measure-design.mjs",
       "class": "cli"
     },
     {
@@ -2827,11 +2587,6 @@
       "class": "document"
     },
     {
-      "literal": "Gouden pad of generator",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "Herhaald handwerk",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
@@ -2847,11 +2602,6 @@
       "class": "document"
     },
     {
-      "literal": "Onderbouwing",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "Onduidelijke instructie",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
@@ -2863,16 +2613,6 @@
     },
     {
       "literal": "Overname:",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Padregel",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Schrappen of vereenvoudigen",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
@@ -2897,21 +2637,11 @@
       "class": "document"
     },
     {
-      "literal": "Voorstel voor de plek",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "Wrijving in de werkstraat",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
-      "literal": "achterhaald:",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "duplicaat van",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
@@ -2922,19 +2652,19 @@
       "class": "document"
     },
     {
-      "literal": "trede",
-      "file": "rails/hooks/lib/bilingual.mjs",
+      "literal": "duplicaat van",
+      "file": "scripts/kit/issue-lesson.mjs",
       "class": "document"
     },
     {
       "literal": "duplicaat van",
-      "file": "scripts/kit/leerpunt-check.mjs",
+      "file": "scripts/kit/lesson-check.mjs",
       "class": "document"
     },
     {
-      "literal": "Soort",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
+      "literal": "duplicaat van",
+      "file": "scripts/kit/lesson-lint.mjs",
+      "class": "document"
     },
     {
       "literal": "Soort",
@@ -2942,8 +2672,23 @@
       "class": "github"
     },
     {
+      "literal": "Soort",
+      "file": "scripts/kit/lesson.mjs",
+      "class": "github"
+    },
+    {
       "literal": "opgelost:",
-      "file": "scripts/kit/leerpunt-check.mjs",
+      "file": "scripts/kit/issue-lesson.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "opgelost:",
+      "file": "scripts/kit/lesson-check.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "opgelost:",
+      "file": "scripts/kit/lesson-lint.mjs",
       "class": "document"
     },
     {
@@ -3002,16 +2747,6 @@
       "class": "document"
     },
     {
-      "literal": "geschrapt:",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "idem",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "nooit",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
@@ -3043,78 +2778,78 @@
     },
     {
       "literal": "<commando>",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/role-gate.mjs",
       "class": "document"
     },
     {
       "literal": "Lokaal",
-      "file": "scripts/kit/recepten.mjs",
+      "file": "scripts/kit/recipes.mjs",
       "class": "document"
     },
     {
       "literal": "Taak",
-      "file": "scripts/kit/recepten.mjs",
+      "file": "scripts/kit/recipes.mjs",
       "class": "document"
     },
     {
       "literal": "en",
-      "file": "scripts/kit/zonder-prompt.mjs",
+      "file": "scripts/kit/check-language-names.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "en",
+      "file": "scripts/kit/without-prompt.mjs",
       "class": "document"
     },
     {
       "literal": "rolhek",
-      "file": "scripts/kit/zonder-prompt.mjs",
+      "file": "scripts/kit/without-prompt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "rolhek",
+      "file": ".claude/hooks/laden.mjs",
       "class": "document"
     },
     {
       "literal": "zonder prompt",
-      "file": "scripts/kit/zonder-prompt.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zonder prompt",
+      "file": "scripts/kit/without-prompt.mjs",
       "class": "document"
     },
     {
       "literal": "of",
-      "file": "scripts/kit/zonder-prompt.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "opgelost",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
-      "literal": "zonder prompt",
-      "file": "rails/hooks/lib/bilingual.mjs",
+      "literal": "of",
+      "file": "rails/hooks/lib/test-condition.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "of",
+      "file": "rails/hooks/lib/test-counter.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "of",
+      "file": "scripts/kit/without-prompt.mjs",
       "class": "document"
     },
     {
       "literal": "Een tweede schil",
-      "file": "scripts/kit/check-schillen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "of",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "of",
-      "file": "rails/hooks/lib/testteller.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "of",
-      "file": "rails/hooks/lib/testvoorwaarde.mjs",
+      "file": "scripts/kit/check-shells.mjs",
       "class": "document"
     },
     {
       "literal": "Bevindingen",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "report"
-    },
-    {
-      "literal": "KIT_MELDING",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
     },
     {
       "literal": "**OV-1 ✅ besloten**",
@@ -3132,11 +2867,6 @@
       "class": "document"
     },
     {
-      "literal": "docs/normen-vervallen.md",
-      "file": "scripts/kit/old-rids.mjs",
-      "class": "document"
-    },
-    {
       "literal": "Begin met de feiten",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
@@ -3147,38 +2877,13 @@
       "class": "document"
     },
     {
-      "literal": "GATE_WEINIG_GEHEUGEN",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "METING_DIR",
-      "file": "scripts/kit/bewaking.mjs",
-      "class": "document"
-    },
-    {
       "literal": "Begin met de feiten",
-      "file": "scripts/kit/leespad-feiten.mjs",
+      "file": "scripts/kit/reading-path-facts.mjs",
       "class": "document"
     },
     {
       "literal": "Begin met taakrelevante feiten",
-      "file": "scripts/kit/leespad-feiten.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "METING_DIR",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "METING_GH",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "METING_GH_TIMEOUT_MS",
-      "file": "rails/hooks/lib/bilingual.mjs",
+      "file": "scripts/kit/reading-path-facts.mjs",
       "class": "document"
     },
     {
@@ -3193,22 +2898,12 @@
     },
     {
       "literal": "nieuw",
-      "file": "scripts/kit/ac-toets.mjs",
+      "file": "scripts/kit/ac-check.mjs",
       "class": "document"
     },
     {
-      "literal": "pnpm-installeer.mjs",
-      "file": "scripts/kit/pnpm-installeer.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "usage: node scripts/kit/pnpm-installeer.mjs --modus werkmap|setup [--cloud]",
-      "file": "scripts/kit/pnpm-installeer.mjs",
-      "class": "cli"
-    },
-    {
       "literal": "✗ (.+) (?:not reachable|niet bereikbaar)",
-      "file": "rails/hooks/lib/werkstraat.mjs",
+      "file": "rails/hooks/lib/workflow.mjs",
       "class": "document"
     },
     {
@@ -3222,42 +2917,7 @@
       "class": "document"
     },
     {
-      "literal": "'ac-sjabloon' ruleNames entry",
-      "file": "scripts/kit/starter-overlays.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "'ac-sjabloon',",
-      "file": "scripts/kit/starter-overlays.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "scripts/kit/ontwerp-meten.mjs",
-      "file": "scripts/kit/starter-overlays.mjs",
-      "class": "document"
-    },
-    {
       "literal": " (docs/template/specs/ontwerp-overnemen.md): screenshots",
-      "file": "scripts/kit/starter-overlays.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "// END KIT-ONLY (ac-sjabloon)",
-      "file": "scripts/kit/starter-overlays.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "\n  (`node scripts/kit/feiten.mjs componenten`)",
-      "file": "scripts/kit/starter-overlays.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " (docs/nieuwe-app.md, \\\"Een template-update binnenhalen\\\")",
-      "file": "scripts/kit/starter-overlays.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " (docs/nieuwe-app.md, error table)",
       "file": "scripts/kit/starter-overlays.mjs",
       "class": "document"
     },
@@ -3277,16 +2937,6 @@
       "class": "document"
     },
     {
-      "literal": "    refuseBothNames('kooi.mjs', raw, ['sandboxCageFlags']);\n",
-      "file": "scripts/kit/starter-overlays.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "const argv = dutchFlags('kooi.mjs', raw, ['sandboxCageFlags']);",
-      "file": "scripts/kit/starter-overlays.mjs",
-      "class": "document"
-    },
-    {
       "literal": "Omzeiling: geen",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
@@ -3297,47 +2947,7 @@
       "class": "document"
     },
     {
-      "literal": "All GitHub forms: docs/operations/recepten.md.",
-      "file": "rails/hooks/lib/replaced-forms.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "test/hooks/rolhek-aanvalscorpus.ts",
-      "file": "scripts/kit/floor.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "test/hooks/rolhek-padcorpus.ts",
-      "file": "scripts/kit/floor.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "scripts/kit/pr-merge.mjs",
-      "file": "scripts/kit/floor.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "altijdVragen",
-      "file": "scripts/kit/route.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "besluit-pr",
-      "file": "scripts/kit/route.mjs",
-      "class": "document"
-    },
-    {
       "literal": "decision besluit-pr (",
-      "file": "scripts/kit/route.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "eigenaar",
-      "file": "scripts/kit/route.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "migraties",
       "file": "scripts/kit/route.mjs",
       "class": "document"
     },
@@ -3347,49 +2957,19 @@
       "class": "document"
     },
     {
-      "literal": "hoofdsessie",
-      "file": "rails/hooks/lib/replaced-forms.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "\\`pnpm issue:leerpunt comment <nr> <body-file>\\`",
-      "file": "rails/hooks/lib/replaced-forms.mjs",
-      "class": "report"
-    },
-    {
-      "literal": "\\`pnpm issue:leerpunt create <title-file> <body-file>\\`",
-      "file": "rails/hooks/lib/replaced-forms.mjs",
-      "class": "report"
-    },
-    {
-      "literal": "\\`pnpm issue:leerpunt update <nr> <title-file> <body-file>\\`",
-      "file": "rails/hooks/lib/replaced-forms.mjs",
-      "class": "report"
-    },
-    {
       "literal": "duplicaat van #",
-      "file": "scripts/kit/issue-leerpunt.mjs",
+      "file": "scripts/kit/issue-lesson.mjs",
       "class": "document"
     },
     {
       "literal": "issue:leerpunt",
-      "file": "scripts/kit/issue-leerpunt.mjs",
+      "file": "rails/hooks/lib/role-gate.mjs",
       "class": "report"
-    },
-    {
-      "literal": "leerpunt",
-      "file": "scripts/kit/issue-leerpunt.mjs",
-      "class": "document"
     },
     {
       "literal": "opgelost: ",
-      "file": "scripts/kit/issue-leerpunt.mjs",
+      "file": "scripts/kit/issue-lesson.mjs",
       "class": "document"
-    },
-    {
-      "literal": "issue:leerpunt",
-      "file": "rails/hooks/lib/rolhek.mjs",
-      "class": "report"
     },
     {
       "literal": "VLOER_EIGEN",
@@ -3398,7 +2978,7 @@
     },
     {
       "literal": "werkstraat.mjs",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/role-gate.mjs",
       "class": "document"
     },
     {
@@ -3409,51 +2989,6 @@
     {
       "literal": "tabel",
       "file": "scripts/kit/check-policies.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "issue:leerpunt",
-      "file": "scripts/kit/app-lesson.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "leerpunt",
-      "file": "scripts/kit/app-lesson.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "achterhaald:",
-      "file": "scripts/kit/lesson-lint.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "duplicaat van",
-      "file": "scripts/kit/lesson-lint.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "opgelost:",
-      "file": "scripts/kit/lesson-lint.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "check:catalogus",
-      "file": "scripts/kit/check-new-resource.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "check:catalogus",
-      "file": "scripts/kit/gates.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "en",
-      "file": "scripts/kit/check-language-names.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "op",
-      "file": "scripts/kit/check-language-names.mjs",
       "class": "document"
     },
     {
@@ -3468,12 +3003,12 @@
     },
     {
       "literal": "node scripts\\/kit\\/(?:feiten|facts)\\.mjs$",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/role-gate.mjs",
       "class": "document"
     },
     {
       "literal": "scripts/kit/feiten.mjs",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/role-gate.mjs",
       "class": "document"
     },
     {
@@ -3484,11 +3019,6 @@
     {
       "literal": "norm",
       "file": "scripts/kit/check-language-names.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "docs/normen-vervallen.md",
-      "file": "scripts/kit/check-language-paths.mjs",
       "class": "document"
     },
     {
@@ -3522,16 +3052,6 @@
       "class": "document"
     },
     {
-      "literal": "./lib/meting.mjs",
-      "file": "rails/hooks/role-gate.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "./lib/meting.mjs",
-      "file": "rails/hooks/workflow.mjs",
-      "class": "document"
-    },
-    {
       "literal": ".kit/parser-keywords.json",
       "file": "scripts/kit/rename-paths.mjs",
       "class": "document"
@@ -3539,6 +3059,141 @@
     {
       "literal": ".kit/rename-map.json",
       "file": "scripts/kit/rename-paths.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(modus)",
+      "file": "scripts/kit/facts.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "deels",
+      "file": "rails/hooks/lib/ac-coverage.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "stand",
+      "file": "rails/hooks/lib/ac-coverage.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "buiten-repo",
+      "file": "rails/hooks/lib/metrics.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hoofdsessie",
+      "file": "rails/hooks/lib/metrics.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "rails/hooks/lib/metrics.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "deels ",
+      "file": "scripts/kit/facts-sections.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "scripts/kit/facts-sections.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "bewijs",
+      "file": "scripts/kit/lesson-check.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "opgelost",
+      "file": "scripts/kit/lesson-check.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "fout",
+      "file": "scripts/kit/lesson.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zonder-bewijs",
+      "file": "scripts/kit/lesson.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "CI-rood",
+      "file": "scripts/kit/metrics-trend.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "scripts/kit/metrics-trend.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervallen",
+      "file": "scripts/kit/norms.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "meting",
+      "file": "rails/hooks/lib/metrics.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "meting",
+      "file": "scripts/kit/metrics.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "## Een tweede schil",
+      "file": "scripts/kit/check-shells.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "bewijs",
+      "file": "scripts/kit/new-app.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "leerpunt",
+      "file": "rails/hooks/lib/role-gate.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "rood",
+      "file": "scripts/kit/dependency-backlog.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "rood",
+      "file": "scripts/kit/metrics.mjs",
+      "class": "github"
+    },
+    {
+      "literal": " en ",
+      "file": "rails/hooks/lib/role-gate.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zichtbaarheid",
+      "file": "scripts/kit/new-app.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "let op: ",
+      "file": "scripts/kit/reading-budget.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "let op: ",
+      "file": "scripts/kit/reading-path.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "let op: ",
+      "file": "scripts/kit/metrics-trend.mjs",
       "class": "document"
     }
   ]

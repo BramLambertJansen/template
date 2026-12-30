@@ -8,7 +8,7 @@ import { realMetricsDir } from './tmp-root.ts';
 
 test('retro/AC-8 a refusal of the role gate in a test lands in that directory', () => {
   const session = 'metrics-watch-test';
-  const result = spawnSync('node', ['rails/hooks/rolhek.mjs'], {
+  const result = spawnSync('node', ['rails/hooks/role-gate.mjs'], {
     input: JSON.stringify({
       session_id: session,
       tool_name: 'Bash',

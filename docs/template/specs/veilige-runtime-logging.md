@@ -88,7 +88,7 @@ warnings as well. The error line of a job stays JSON and keeps the SQLSTATE for 
   Test: `src/core/api/http/safe-error-log-cause.test.ts`
 - **veilige-runtime-logging/AC-6** — Given real Postgres and work that catches a failed statement and then returns, when `withUser` commits, then it throws `CommitRolledBackError`, the outcome is `rolledBack` exactly
   once, cleanup registered with `afterRollback` runs and `afterCommit` does not, and the same connection serves the next call. A row written before the failed statement is not there.
-  Test: `test/datapad/transaction-outcomes.int.test.ts`
+  Test: `test/data-path/transaction-outcomes.int.test.ts`
 - **veilige-runtime-logging/AC-7** — The same work in a route gives HTTP 500 with only `{ code: 'INTERNAL_ERROR', requestId }`, and one log line with `errorClass` `CommitRolledBackError`.
   Test: `src/core/api/db/commit-rolled-back.test.ts`
 - **veilige-runtime-logging/AC-8** — When the answer to the commit of the rate-limit count is `ROLLBACK`, then `withUser` throws and does not call the work. When the work itself throws `CommitRolledBackError`,
@@ -109,8 +109,8 @@ and `src/core/api/auth/profile.ts:156`. The last two are critical paths. The war
 Ticket 35 (AC-5 to AC-9), risk work, in the same PR as the migration of spec [rollenregister](rollenregister.md):
 
 - `src/core/api/http/safe-error-log.ts`, `src/core/api/jobs/runner.ts`, `src/core/api/db/with-user.ts`, `src/core/api/db/with-job.ts`, `src/core/api/db/commit.ts`.
-- `docs/framework.md` R-SEC-02 with its copy in `.claude/rules/api.md` (only the SQLSTATE of a cause, nothing else of it); `docs/operations/databasefoutlogging.md` (the same) and
-  `docs/operations/transactie-uitkomsten.md` (the row `rolledBack`: also when Postgres answers COMMIT with ROLLBACK).
+- `docs/framework.md` R-SEC-02 with its copy in `.claude/rules/api.md` (only the SQLSTATE of a cause, nothing else of it); `docs/operations/database-error-logging.md` (the same) and
+  `docs/operations/transaction-outcomes.md` (the row `rolledBack`: also when Postgres answers COMMIT with ROLLBACK).
 - Changelog fragment with "Bij een update": a handler or job that catches a database error and goes on now fails visibly; let the error through instead (R-DB-04).
 - No existing assertion changes: the fake clients in the unit tests answer `commit` without a command, and only `ROLLBACK` counts as a rollback.
 

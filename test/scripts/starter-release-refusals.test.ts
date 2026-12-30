@@ -149,8 +149,8 @@ describe('only the kit releases', () => {
   test('starter-release/AC-6: the anchor names no repository (an app)', () => {
     const kit = newKit();
     const file = '.claude/gates.json';
-    const gates = git(kit.work, ['show', `HEAD:${file}`]).replace(/"onderhoud": \{[^}]*\},/, '');
-    expect(gates).not.toContain('"onderhoud": {');
+    const gates = git(kit.work, ['show', `HEAD:${file}`]).replace(/"maintenance": \{[^}]*\},/, '');
+    expect(gates).not.toContain('"maintenance": {');
     write(kit.work, file, gates);
     const app = commit(kit.work, [file]);
     git(kit.work, ['update-ref', 'refs/remotes/origin/main', app]);

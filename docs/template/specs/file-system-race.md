@@ -33,8 +33,8 @@ n/a — no route.
 
 ## Copy the shape of
 
-- `rails/eslint/klassen-kit.mjs` — a rule as a module of its own, with its block in `eslint.config.js` and its name in `rails.rules`
-- `test/rails/eslint-klassen-kit.test.ts` — `lintText` with the project config; filter on rule id, and here also assert the line and no fatal message
+- `rails/eslint/classes-kit.mjs` — a rule as a module of its own, with its block in `eslint.config.js` and its name in `rails.rules`
+- `test/rails/eslint-classes-kit.test.ts` — `lintText` with the project config; filter on rule id, and here also assert the line and no fatal message
 
 ## Acceptance criteria
 

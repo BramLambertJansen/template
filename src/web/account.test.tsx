@@ -11,7 +11,7 @@ import { createAppRouter } from '#web/lib/router.ts';
 import { accountPaths, accountContracts } from '#shared/account.ts';
 
 // Spec eigen-account: /account with the app's file routes; the API is mocked here (the real flows are in
-// e2e/eigen-account.spec.ts). The profile menu of the app is in src/web/profile-menu.test.tsx.
+// e2e/own-account.spec.ts). The profile menu of the app is in src/web/profile-menu.test.tsx.
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

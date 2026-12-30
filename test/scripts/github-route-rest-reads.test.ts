@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
-import { prsFromGh } from '../../scripts/kit/meting-trend.mjs';
-import { ghRuns } from '../../scripts/kit/meting.mjs';
+import { sessionStart } from '../../rails/hooks/lib/workflow.mjs';
+import { prsFromGh } from '../../scripts/kit/metrics-trend.mjs';
+import { ghRuns } from '../../scripts/kit/metrics.mjs';
 
 // spec github-route/AC-20 (code part): no kit script or hook library starts a `gh` argument list with 'pr' or 'run'; CI runs
 // and the PR of the branch come from `gh api` REST, which also works in a cloud session (GraphQL is refused there).

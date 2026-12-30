@@ -56,33 +56,33 @@ function partnerRoute(rateLimit: RateLimitCategory | null, integration = INTEGRA
 
 describe('partnerstap/AC-5: startup checks of createApp', () => {
   test.each([
-    ['without rateLimit (POST, so schrijven)', null],
-    ["with rateLimit: 'lezen'", 'lezen'],
-    ["with rateLimit: 'schrijven'", 'schrijven'],
+    ['without rateLimit (POST, so write)', null],
+    ["with rateLimit: 'read'", 'read'],
+    ["with rateLimit: 'write'", 'write'],
   ] as const)(
-    "partnerstap/AC-5: a route with a partner step %s: createApp throws with method, path and rateLimit: 'duur'",
+    "partnerstap/AC-5: a route with a partner step %s: createApp throws with method, path and rateLimit: 'expensive'",
     (_, rateLimit) => {
       const start = () => createApp({ routes: [partnerRoute(rateLimit)], integrations });
 
       expect(start).toThrow(PATH);
       expect(start).toThrow('POST');
-      expect(start).toThrow("rateLimit: 'duur'");
+      expect(start).toThrow("rateLimit: 'expensive'");
     },
   );
 
-  test("partnerstap/AC-5: with rateLimit: 'duur' and a registered integration createApp starts", () => {
-    expect(() => createApp({ routes: [partnerRoute('duur')], integrations })).not.toThrow();
+  test("partnerstap/AC-5: with rateLimit: 'expensive' and a registered integration createApp starts", () => {
+    expect(() => createApp({ routes: [partnerRoute('expensive')], integrations })).not.toThrow();
   });
 
   test('partnerstap/AC-5: an integration that is not in the registry gives a startup error with method and path', () => {
-    const start = () => createApp({ routes: [partnerRoute('duur', 'partner-unknown')], integrations });
+    const start = () => createApp({ routes: [partnerRoute('expensive', 'partner-unknown')], integrations });
 
     expect(start).toThrow(PATH);
     expect(start).toThrow('POST');
   });
 
   test('partnerstap/AC-5: without integrations a route with a partner step gives a startup error with method and path', () => {
-    const start = () => createApp({ routes: [partnerRoute('duur')] });
+    const start = () => createApp({ routes: [partnerRoute('expensive')] });
 
     expect(start).toThrow(PATH);
     expect(start).toThrow('POST');

@@ -44,7 +44,7 @@
 //     the count of Dutch units (extractUnits filtered by isDutch, keywords from readParserKeywords(root)) per
 //     directory, over every file tracked at `ref` (default 'HEAD', listed with git ls-tree), minus the EXCEPTIONS. A
 //     directory is the first two path segments, `.` for a file at the root. Only directories with at least one Dutch
-//     unit appear. `base` (default: the merge-base from scripts/kit/basis.mjs) decides what `presentOnBase` entries
+//     unit appear. `base` (default: the merge-base from scripts/kit/base.mjs) decides what `presentOnBase` entries
 //     except. ReadBlob = (ref: string, path: string) => string | null (default: git show <ref>:<path>).
 //   checkLanguage(root: string): Promise<CheckResult>   (docs/template/specs/english-part-tests-retired.md)
 //     the check on new Dutch in the changed files of <merge-base>...HEAD. `findings`, sorted by file: a file with more
@@ -183,7 +183,7 @@ export function keywordRoot(entries: readonly KeywordEntry[]): string {
   return root;
 }
 
-export const GATES_TEMPLATE_MIN = JSON.stringify({ onderhoud: { repository: 'acme/template' } });
+export const GATES_TEMPLATE_MIN = JSON.stringify({ maintenance: { repository: 'acme/template' } });
 export const GATES_APP_MIN = JSON.stringify({ paden: {}, template: { repository: 'acme/template' } });
 
 export interface RepoSpec {

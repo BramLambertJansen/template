@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect } from 'vitest';
-import { maintenanceOf } from '../../rails/hooks/lib/padtabel.mjs';
+import { maintenanceOf } from '../../rails/hooks/lib/path-table.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 export const ROOT = path.join(import.meta.dirname, '../..');
@@ -19,7 +19,7 @@ export const VERSION_FILE = 'src/core/shared/template-version.ts';
 export const CHANGELOG = 'docs/template-changelog.md';
 export const FRAGMENTS = 'docs/template-changelog.d';
 
-/** The message with which `maintenanceOf` (rails/hooks/lib/padtabel.mjs) refuses an invalid shape of `onderhoud`. */
+/** The message with which `maintenanceOf` (rails/hooks/lib/path-table.mjs) refuses an invalid shape of `maintenance`. */
 export function maintenanceMessage(value: unknown): string {
   try {
     maintenanceOf(value);
@@ -158,7 +158,7 @@ export function versionText(version: string): string {
 }
 
 export const GATES_TEMPLATE = JSON.stringify({
-  onderhoud: { repository: REPOSITORY },
+  maintenance: { repository: REPOSITORY },
   template: { repository: REPOSITORY },
 });
 export const GATES_APP = JSON.stringify({ template: { repository: REPOSITORY } });

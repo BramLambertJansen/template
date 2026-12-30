@@ -34,7 +34,7 @@ function contract(path: `/${string}`, permission: 'notes:read' | 'notes:admin') 
     input: z.object({ value: z.unknown() }).strict(),
     output: z.string(),
     permission,
-    rateLimit: 'duur',
+    rateLimit: 'expensive',
   });
 }
 

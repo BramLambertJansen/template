@@ -21,7 +21,7 @@ import { AccountProvider } from './provider.tsx';
 import { useLogout, useMe } from './queries.ts';
 
 // The account module as a component test in core registers it: base roles, default paths, kit texts. Only from tests
-// (dependency-cruiser: testing-alleen-in-tests).
+// (dependency-cruiser: testing-only-in-tests).
 const roles = defineRoles({});
 
 export const accountContracts = createAccountContracts(roles);

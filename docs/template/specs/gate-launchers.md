@@ -43,8 +43,8 @@ n/a — no external service.
 - `starter/hooks/guard.mjs`: `WRAPPER_OPTIONS`, `optionWidth` and `unwrap`: one table per launcher with flags and value options,
   and an option outside the table is refused.
 - `rails/hooks/lib/shell.mjs`: `splitCommand`, the one place that finds the command word.
-- `test/hooks/rolhek-aanvalscorpus.ts`: forms as functions from a base to a command.
-- `test/hooks/shell-woorden-bash.test.ts`: the differential against the real bash in the cage, with its prelude and the check that a row is valid.
+- `test/hooks/role-gate-attack-corpus.ts`: forms as functions from a base to a command.
+- `test/hooks/shell-words-bash.test.ts`: the differential against the real bash in the cage, with its prelude and the check that a row is valid.
 
 ## Reuse and UX
 
@@ -108,7 +108,7 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 
 | Field | Meaning | Who reads it |
 |---|---|---|
-| `closed: string[]` | removed launchers that had an option, or are not one of the seven known today (`sudo`, `env`, `command`, `time`, `nohup`, `exec`, `nice`) | the rules that release something: `leestAlleen`, `startNiets`, `reviewerBash` |
+| `closed: string[]` | removed launchers that had an option, or are not one of the seven known today (`sudo`, `env`, `command`, `time`, `nohup`, `exec`, `nice`) | the rules that release something: `readsOnly`, `startNothing`, `reviewerBash` |
 | `chdir: string \| null` | the directory the launcher starts the command in; within one launcher the last one counts, nested ones are joined | `writeTargets`, the self-loading check, the fresh-main rule |
 | `locks: string[]` | the lock file of each `flock`, already joined with the directory in force where that `flock` stands; callers never join it again, but read it from the working directory of the segment, like a redirect. A number without a command after it is a descriptor and does not count; with a command it is a file name | `writeTargets`, the self-loading check |
 | `unknown: { launcher: string, option: string } \| null` | the first option outside the table, or the word with `-` from point 5 | `decideBash` |
@@ -120,11 +120,11 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 
 | Field | Meaning | Who reads it |
 |---|---|---|
-| `tokens` | the text in the `Token` form of `shell.mjs`; the commands in `<( )` and `>( )` stand in it between `(` and `)`; `at` and `end` are the place of a token in the text | `parseCommands` and `tokensBeide`, next to the readings they have |
+| `tokens` | the text in the `Token` form of `shell.mjs`; the commands in `<( )` and `>( )` stand in it between `(` and `)`; `at` and `end` are the place of a token in the text | `parseCommands` and `tokensBoth`, next to the readings they have |
 | `inner` | the texts that bash runs as commands of their own, one level deep: `$( )` and backticks, also inside double quotes, `${ }`, arithmetic and a here-document without quotes around its delimiter | `decideCommand` and `netwerkSegmenten` through `innerCommands`, which judge each one next to the result of `substitutions` |
 | `unsure` | the reason it cannot follow the text, else null; with a reason, `tokens` and `inner` are empty | `decideBash` |
 
-A reading that equals an earlier one drops out (`uniekeLezingen`), and each distinct text in the command is judged once, however
+A reading that equals an earlier one drops out (`uniqueReadings`), and each distinct text in the command is judged once, however
 often and however deep it stands. Below a text that is refused for its nesting nothing is judged.
 
 **The refusal of a text it cannot follow, verbatim** (id `hidden-command`, every role):
@@ -183,29 +183,29 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 
 ### Decisions
 
-- **One reader, not a rule per caller.** `zonderOmhulsel` (`rails/hooks/lib/zelfladend.mjs`) and `withoutTimeout`
-  (`rails/hooks/lib/verse-main.mjs`) go: each repaired leftover options for one rule only.
+- **One reader, not a rule per caller.** `zonderOmhulsel` (`rails/hooks/lib/self-loading.mjs`) and `withoutTimeout`
+  (`rails/hooks/lib/fresh-main.mjs`) go: each repaired leftover options for one rule only.
 - **The table is not shared with the starter guard.** An app gets the exact reader (spec `guard-one-reader`), and the
   tables of launchers of the two guards differ on purpose. Sharing them lapsed with ticket 94; AC-15 keeps the two alike.
 - **An unknown option is refused for every role**, as in the starter guard. A question would let an unattended session stop on a
   typing error, and passing is the gap itself. The table holds the documented options in common use, so that ordinary commands stay
   allowed (AC-10).
-- **A changed directory is followed, not refused.** `docs/operations/gedragsbaseline.md` starts its run with `env -C <copy>`, and the
+- **A changed directory is followed, not refused.** `docs/operations/behavior-baseline.md` starts its run with `env -C <copy>`, and the
   self-loading check follows `env -C` today. `sudo -D` gets the same treatment.
 - **A release stays closed.** In a rule that releases something, reading further may only add refusals. Such a rule gets `closed` and
   releases nothing behind such a launcher.
 - **The lock file of `flock` is a write target**, because `flock` creates it. The self-loading check sees it that way today,
   since it reads every word of a program it does not know as a target. `writes` holds the redirects first, then the locks, then the
-  command's own targets. `archiefViaBash` gets the locks counted with the redirects, also when `indexOnly` drops the own targets, so its
+  command's own targets. `archiveViaBash` gets the locks counted with the redirects, also when `indexOnly` drops the own targets, so its
   `git mv` exception never covers a lock file.
 - **`env -S` keeps its own refusal** (`envSplitsString`), which also finds abbreviations and clusters. It then gives no second
   reason.
-- **`COMMAND_WRAPPERS`** in `rails/hooks/lib/rolhek.mjs` takes its names from the table, plus the ones it has now that are not in
+- **`COMMAND_WRAPPERS`** in `rails/hooks/lib/role-gate.mjs` takes its names from the table, plus the ones it has now that are not in
   it (`coproc`, `watch`, `chroot`, `unbuffer`, `parallel`, `script`). One list, so a new launcher cannot be in one and not in the other.
   Every word behind such a name still has to be literal; the comment there no longer gives unreadable options as the reason.
-- **`COMMAND_RUNNERS`** in the same file keeps only `xargs`, `eval` and `find`. Its one reader, `verborgenGhIssue`, also tests
+- **`COMMAND_RUNNERS`** in the same file keeps only `xargs`, `eval` and `find`. Its one reader, `hiddenGhIssue`, also tests
   `COMMAND_WRAPPERS`, which has all its other names.
-- **`time` leaves `SHELL_KEYWORDS`** in `rails/hooks/lib/verse-main.mjs`. Removed there first, it would never reach the table with its options.
+- **`time` leaves `SHELL_KEYWORDS`** in `rails/hooks/lib/fresh-main.mjs`. Removed there first, it would never reach the table with its options.
 - **The exact reader is a third reading, not a replacement.** The readings that exist stay, so no verdict gets weaker
   (rolhek-leerpunten/AC-1 and AC-2 guard that), and an error in the new reader cannot hide what another one shows. The price is more false
   positives, which R-ROLE-11 accepts. It is a reader and no rule per program, so R-ROLE-10 holds.
@@ -218,8 +218,8 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 
 ## Acceptance criteria
 
-`b` is the base command. "At least" orders verdicts as allow, ask, deny. "Every role" is the list `ROLLEN` in
-`test/hooks/rolhek-aanvalscorpus.ts`.
+`b` is the base command. "At least" orders verdicts as allow, ask, deny. "Every role" is the list `ROLES` in
+`test/hooks/role-gate-attack-corpus.ts`.
 
 - **gate-launchers/AC-1** — Every launcher form keeps the refusal.
   - Forms: `sudo -E b`, `sudo -nu root b`, `sudo --user=root -- b`, `doas -n b`, `env -i b`, `env - b`, `env -u X b`,
@@ -266,7 +266,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
   `timeout 60 git status`, `timeout -k 5 60 pnpm lint`, `nice -n 10 pnpm typecheck`, `nice pnpm lint`, `env -u X pnpm lint`,
   `env -i git status`, `env NODE_ENV=test pnpm lint`, `time -p pnpm lint`, `stdbuf -oL pnpm lint`, `setsid -w pnpm lint`,
   `ionice -c 3 pnpm lint`, `flock -n /tmp/l pnpm lint`, `nohup pnpm dev`, `command -v node`, `env`, `sudo -v`,
-  `timeout 5 cat lefthook.yml`, and the start line of `docs/operations/gedragsbaseline.md` with `/tmp/copy`, `/tmp/extra`, `/tmp/task`
+  `timeout 5 cat lefthook.yml`, and the start line of `docs/operations/behavior-baseline.md` with `/tmp/copy`, `/tmp/extra`, `/tmp/task`
   and `/tmp/out` filled in.
   Test: `test/hooks/gate-launchers.test.ts`
 - **gate-launchers/AC-11** — A release stays closed behind a launcher in `closed`. For the main session and the developer,
@@ -279,7 +279,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 - **gate-launchers/AC-13** — Fresh main reads the same launchers. A new branch behind `nice -n 5`, `time -p`, `env -i`, `setsid` or
   `flock /tmp/l` without a fetch is refused. A fetch behind `timeout 60`, `timeout -k 5 60` or `nice -n 5` counts as the fetch, and a
   fetch behind `env -C ../x` or `setsid` does not: `setsid` can return before the fetch is done.
-  Test: `test/hooks/rolhek-verse-main.test.ts`
+  Test: `test/hooks/role-gate-fresh-main.test.ts`
 - **gate-launchers/AC-20** — A redirect and a lock file count from the working directory of the segment, also when the command is `git -C`.
   After `cd .claude`, both `flock settings.json git -C /tmp status` and `git -C /tmp log > settings.json` get at least the verdict of
   `tee settings.json`.
@@ -314,18 +314,18 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
   Test: `test/starter/guard-assignments.test.ts`
 - **gate-launchers/AC-14** — The six commands in the row "a delete of everything behind a word that starts another command and has
   an option" are `deny`, no longer "ask or deny". They move from `ASKED` to `DENIED`, and the comment on the known gap goes.
-  Test: `test/hooks/rolhek-lost-refusals.test.ts`
+  Test: `test/hooks/role-gate-lost-refusals.test.ts`
 - **gate-launchers/AC-15** — The starter guard allows none of the forms of AC-1 around `rm -rf /`, and none of the commands of AC-4 that
   run `ls`, with `rm -rf /` in its place, nor the forms of AC-21. The forms come from the same list as AC-1, so a launcher added for one guard is tried on both.
   Test: `test/hooks/gate-launchers.test.ts`
 - **gate-launchers/AC-16** — In the attack corpus the forms `timeout 5 b`, `stdbuf -o0 b` and `setsid b` leave the accepted list for
   every base. New forms are `nice -n 5 b`, `env -u X b`, `exec -c b`, `timeout -k 1 5 b` and `setsid -w b`; none of them is on the
   accepted list. The real bash runs the base in each (rolhek-aanvalscorpus/AC-3).
-  Test: `test/hooks/rolhek-aanvalscorpus.test.ts`
+  Test: `test/hooks/role-gate-attack-corpus.test.ts`
 - **gate-launchers/AC-17** — `setsid gh issue comment 5 --body x`, `stdbuf -o0 gh issue create -t a -b b`,
   `flock /tmp/l gh issue edit 5 --title t` and `doas gh issue reopen 5` get, for the main session and every subagent, at least the
   verdict of the command without the launcher, and every reason of that command is among the reasons.
-  Test: `test/hooks/rolhek-leerpunt.test.ts`
+  Test: `test/hooks/role-gate-lesson.test.ts`
 - **gate-launchers/AC-18** — The network form also reads past the options: with the pattern `pnpm test:db *`,
   `timeout 900 pnpm test:db` is refused with the network-form reason, as `env pnpm test:db` is now, and `pnpm test:db` passes that rule.
   Test: `test/hooks/gate-launchers.test.ts`
@@ -387,7 +387,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 - **gate-launchers/AC-34** — The network form also reads `inner`: with the pattern `pnpm test:db *`, `echo $(echo ")"; pnpm test:db)` gets the
   network-form reason of `echo $(pnpm test:db)`.
   Test: `test/hooks/gate-launchers.test.ts`
-- **gate-launchers/AC-35** — `parseCommands` and `tokensBeide` add the exact reading. For `echo $'\''⏎ls a⏎echo $'\''` both hold `ls` as the first
+- **gate-launchers/AC-35** — `parseCommands` and `tokensBoth` add the exact reading. For `echo $'\''⏎ls a⏎echo $'\''` both hold `ls` as the first
   word after a separator. For `ls a; ls a`, `parseCommands` returns two segments: an equal reading drops out, a repeated segment within
   one reading does not.
   Test: `test/hooks/shell-exact.test.ts`
@@ -428,25 +428,25 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 
 ## Also affects
 
-- **Code:** `rails/hooks/lib/shell.mjs` (table, reader, `splitCommand`, `writeTargets`), `rolhek.mjs` (`decideBash`, `leestAlleen`,
-  `startNiets`, `reviewerBash`, `COMMAND_WRAPPERS` with its comment, `COMMAND_RUNNERS`, the comment at `RAW_PR_REVIEW`),
-  `zelfladend.mjs` (`zonderOmhulsel` goes), `verse-main.mjs` (`withoutTimeout` goes, `time` leaves `SHELL_KEYWORDS`), `refusal-rules.mjs` (the description of `hidden-command` also names an unknown launcher option and a text that the exact reader cannot follow).
-- **Code of the exact reader:** `rails/hooks/lib/shell-exact.mjs`, `shell.mjs` (`parseCommands`, `tokensBeide`, `parseLezing`; `inPlaceFiles` for
-  AC-36) and `rolhek.mjs` (`decideCommand`, `decideBash`, `netwerkSegmenten`). The releases `zekerGelezen` and `startKitScript` ask it of every segment,
-  so one more reading only makes them stricter; the review checks `veiligeLussen`, which reads each loop by itself. `.kit/starter.json`
+- **Code:** `rails/hooks/lib/shell.mjs` (table, reader, `splitCommand`, `writeTargets`), `rolhek.mjs` (`decideBash`, `readsOnly`,
+  `startNothing`, `reviewerBash`, `COMMAND_WRAPPERS` with its comment, `COMMAND_RUNNERS`, the comment at `RAW_PR_REVIEW`),
+  `self-loading.mjs` (`zonderOmhulsel` goes), `fresh-main.mjs` (`withoutTimeout` goes, `time` leaves `SHELL_KEYWORDS`), `refusal-rules.mjs` (the description of `hidden-command` also names an unknown launcher option and a text that the exact reader cannot follow).
+- **Code of the exact reader:** `rails/hooks/lib/shell-exact.mjs`, `shell.mjs` (`parseCommands`, `tokensBoth`, `parseReading`; `inPlaceFiles` for
+  AC-36) and `rolhek.mjs` (`decideCommand`, `decideBash`, `netwerkSegmenten`). The releases `certainRead` and `startKitScript` ask it of every segment,
+  so one more reading only makes them stricter; the review checks `safeLoops`, which reads each loop by itself. `.kit/starter.json`
   gets no line: an app gets a copy of the exact reader from `starter/hooks/lib/` (spec `guard-one-reader`), and its class is a pattern,
   not a list of files.
-- **Callers that need no change**, because they only read `argv`: `ghIssue`, `netwerkKern`, `gevolgdVan`, `naCd`,
-  `veiligLusSegment` and `tmpdirLetterlijk`. The review checks each one. `naCd` and `veiligLusSegment` compare the length of `argv` with
+- **Callers that need no change**, because they only read `argv`: `ghIssue`, `networkCore`, `followedOf`, `afterCd`,
+  `safeLoopSegment` and `tmpdirLiteral`. The review checks each one. `afterCd` and `safeLoopSegment` compare the length of `argv` with
   that of the words, so a `cd` or a loop behind a launcher stays uncertain. Three more, with their effect:
   - `forbidden` also gets `chdir`, for the formatter rule (AC-23);
-  - `zekerGelezen` releases, but asks `leestAlleen` first, and that one reads `closed`;
-  - `archiefViaBash` compares joined targets with operands that are not joined. Behind `env -C` its `git mv` exception does not match, so
+  - `certainRead` releases, but asks `readsOnly` first, and that one reads `closed`;
+  - `archiveViaBash` compares joined targets with operands that are not joined. Behind `env -C` its `git mv` exception does not match, so
     it only refuses more. Its call in `decideBash` changes only for the count of the locks.
 - **Existing tests that change**, each with the reason in the PR (R-TEST-02):
-  - `test/hooks/rolhek-lost-refusals.test.ts`: AC-14;
-  - `test/hooks/rolhek-aanvalscorpus.ts`: `PER_PROGRAMMA` keeps `eval 'b'`, `bash -c 'b'` and `bash <<<'b'`; new forms; the comments;
-  - `test/hooks/rolhek-leerpunt.test.ts`: the four commands of AC-17 leave the row that expects `gh issue inside`; `unbuffer` and
+  - `test/hooks/role-gate-lost-refusals.test.ts`: AC-14;
+  - `test/hooks/role-gate-attack-corpus.ts`: `PER_PROGRAMMA` keeps `eval 'b'`, `bash -c 'b'` and `bash <<<'b'`; new forms; the comments;
+  - `test/hooks/role-gate-lesson.test.ts`: the four commands of AC-17 leave the row that expects `gh issue inside`; `unbuffer` and
     `chroot` stay in it;
   - `test/scripts/english-strings-k.test.ts` (withdrawn): it compares the decisions of the corpus with a fixed older gate. A corpus case behind a launcher
     of the table may differ, but only as a decision that is at least as strict. Every other case must still be equal. Same shape as the
@@ -457,7 +457,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
   For the exact reader that also holds for `rolhek-gh-allowlist` (an unclosed `[` is literal) and `shell-commentaar` (`((true) )`), and for
   `shell-woorden-bash`, whose driver is not moved: the new differential has its own.
 - **Docs in the same PR:**
-  - `docs/operations/agent-doorloop.md`: the known limits of the fresh-main rule and the paragraph on `ghForbidden` (now in `docs/operations/gate-limits.md`) lose the launchers;
+  - `docs/operations/agent-walkthrough.md`: the known limits of the fresh-main rule and the paragraph on `ghForbidden` (now in `docs/operations/gate-limits.md`) lose the launchers;
     both name the refusal of an unknown option;
   - `docs/roadmap.md`: the item keeps only the xargs option values, `coreutils --coreutils-prog` and the `gh` flag between group and
     action, with a title that says so. "Known gaps in the role gate" loses `timeout 5 b`, `stdbuf -o0 b` and `setsid b`, and its pointer
@@ -481,7 +481,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 
 ## Test plan
 
-- The build starts after PR #1751 has landed, on a fresh `main`: that PR changes `rails/hooks/lib/rolhek.mjs`. This spec names functions,
+- The build starts after PR #1751 has landed, on a fresh `main`: that PR changes `rails/hooks/lib/role-gate.mjs`. This spec names functions,
   not lines.
 - Order: spec review; the developer puts the new fields on `splitCommand` with empty values; the tester writes the tests; the
   developer builds.
@@ -495,9 +495,9 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
   that returns empty lists and `unsure: null`; then the tester writes the tests.
 - The tester measures each command of AC-31 on `main` first, per role, and each bash row of AC-33 in the cage. The rows were written from the
   code, not run: a row that is not as written here goes back to the main session, not into the test as it is.
-- In that PR also run `test/hooks/shell-lezer-differentieel.test.ts` and `test/scripts/english-strings-k.test.ts` (withdrawn). A verdict that differs there may only
+- In that PR also run `test/hooks/shell-reader-differential.test.ts` and `test/scripts/english-strings-k.test.ts` (withdrawn). A verdict that differs there may only
   be stricter; any other difference is a fault in the build.
-- While building: the files in `test/hooks/` that import `shell.mjs`, `rolhek.mjs`, `zelfladend.mjs` or `verse-main.mjs`, and
+- While building: the files in `test/hooks/` that import `shell.mjs`, `rolhek.mjs`, `self-loading.mjs` or `fresh-main.mjs`, and
   `test/starter/guard.test.ts`.
 
 ## Open questions

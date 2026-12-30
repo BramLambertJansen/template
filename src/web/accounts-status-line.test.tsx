@@ -12,7 +12,7 @@ import { accountPaths } from '#shared/account.ts';
 
 // typografie-en-layout/AC-9: the status line of the account list via Text; the API is mocked as in routes.test.tsx.
 // The source requirement (no more text-sm/text-muted-foreground in accounts-page.tsx) is in
-// test/ui/typografie-en-layout.test.ts.
+// test/ui/typography-and-layout.test.ts.
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

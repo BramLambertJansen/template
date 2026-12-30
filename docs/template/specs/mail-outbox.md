@@ -306,12 +306,12 @@ n/a — no new external service; only the existing SMTP connection (`createSmtpM
   `p_max_attempts`, or with `ALREADY_ACTIVE`/`NOT_FOUND`, it sets `failed_at` and clears `recipient`; `p_error` outside the list fails
   (23514), tested with a valid claim and with an expired claim (the parameter check comes before the claim check); `p_max_attempts` 0 and
   `p_backoff_seconds` −1 fail (22023), also without a valid claim. Test: `db/tests/mail_outbox.sql`, `test/jobs/mail-claim.int.test.ts`
-- **outbox/AC-11** — Claim/mark functions: class `job`, executable only for `app_jobs`; `app.enqueue_mail` class `client`. Test: `db/tests/functies.sql`
+- **outbox/AC-11** — Claim/mark functions: class `job`, executable only for `app_jobs`; `app.enqueue_mail` class `client`. Test: `db/tests/functions.sql`
 - **outbox/AC-12** — Deleting `better_auth."user"` takes that user's outbox rows with it (cascade). Test: `db/tests/mail_outbox.sql`
 - **outbox/AC-13** — `app.accounts.invitation` is `queued`, `sent` or `failed` according to the newest `core.invitation` row, null for an
   active account and without a row; the view shows nothing to a `user` or an admin without MFA (existing asserts stay green). Test: `db/tests/accounts.sql`
 - **outbox/AC-14** — `pnpm check:secdef`, `pnpm check:snapshot` green; `check-policies` finds every policy by name; the
-  bewaarcatalogus invariant and jobs/AC-3 know the new row. Test: `db/tests/invarianten.sql`, `db/tests/purge_expired.sql`
+  bewaarcatalogus invariant and jobs/AC-3 know the new row. Test: `db/tests/invariants.sql`, `db/tests/purge_expired.sql`
 - **outbox/AC-35** — Replaced claim: row claimed with `attempts` 1, lease artificially expired, claimed again (`attempts` 2). Then
   `app.mark_mail_sent(id, 1)` and `app.mark_mail_failed(id, 1, 'SMTP_ERROR', …)` return `false` and the row stays exactly the same (`sent_at`,
   `failed_at`, `last_error`, `send_after`, `locked_until`, `recipient`); `app.mark_mail_sent(id, 2)` returns `true` and sets `sent_at`. Also
@@ -441,9 +441,9 @@ ADR 0050 point 4 excludes.
 ## Also affects
 
 Protected paths (owner approval separately, per part; this spec does not give that approval):
-- **Part A:** `db/tests/functies.sql` (`app.enqueue_mail` `client`; `app.claim_mail(integer, integer, integer)`, `app.mark_mail_sent(bigint, integer)`,
+- **Part A:** `db/tests/functions.sql` (`app.enqueue_mail` `client`; `app.claim_mail(integer, integer, integer)`, `app.mark_mail_sent(bigint, integer)`,
   `app.mark_mail_failed(bigint, integer, text, integer, integer)` `job`), new `db/tests/mail_outbox.sql`, `db/tests/accounts.sql` (column
-  added: existing test with a reason in the PR), `db/tests/retention.sql` and the bewaarcatalogus invariant in `db/tests/invarianten.sql`
+  added: existing test with a reason in the PR), `db/tests/retention.sql` and the bewaarcatalogus invariant in `db/tests/invariants.sql`
   (jobs/AC-3 "precies de rijen" gets `app.mail_outbox`; existing test, with a reason), and the test of `app.retention_targets()` (jobs/AC-30,
   `db/tests/purge_expired.sql`) that gets `app.mail_outbox` added.
 - **Part B:** `src/core/api/auth/{invitations,reset-password,index}.ts` and new `core-mail.ts`, `mail-outcome.ts` and `mail-outcome.test.ts`;
@@ -456,9 +456,9 @@ Protected paths (owner approval separately, per part; this spec does not give th
   Integration and e2e tests that expect a mail right after inviting (changed behavior, with a reason in the PR). Whoever calls `inviteUser` or
   `reinviteUser` directly (no route, no app transaction, so no row) then calls `sendCoreMail`, preferably via one helper in the
   harnesses: `test/api/account-harness.ts`, `test/security/fixtures.ts`, `e2e/support/rate-limit.ts`, and
-  `test/auth/auth.int.test.ts`, `test/auth/cookie-attributen.int.test.ts`, `test/auth/login-tracking.int.test.ts`,
-  `test/api/accounts.int.test.ts`, `test/api/me.int.test.ts`, `test/api/me-tweestap.int.test.ts`, `test/api/eigen-account.int.test.ts`,
-  `test/api/eigen-account-deel2.int.test.ts`, `test/api/account-blocking.int.test.ts`, `test/api/account-lifecycle.int.test.ts`,
+  `test/auth/auth.int.test.ts`, `test/auth/cookie-attributes.int.test.ts`, `test/auth/login-tracking.int.test.ts`,
+  `test/api/accounts.int.test.ts`, `test/api/me.int.test.ts`, `test/api/me-two-factor.int.test.ts`, `test/api/own-account.int.test.ts`,
+  `test/api/own-account-part2.int.test.ts`, `test/api/account-blocking.int.test.ts`, `test/api/account-lifecycle.int.test.ts`,
   `test/api/rate-limit.int.test.ts`, `test/integrations/partner-step.int.test.ts` (full list at build time:
   `git grep -n -e 'inviteUser(' -e 'reinviteUser(' -- test e2e`). Whoever invites via the route (`test/api/accounts.int.test.ts`,
   `test/api/accounts-audit.int.test.ts`, `test/api/review-transactions.int.test.ts`, `test/api/account-revoke.int.test.ts`,
@@ -622,9 +622,9 @@ SMTP error in the Better Auth log, AC-38, AC-25 tightened) are adjustments by th
 | claim race, lease, backoff, failed, idempotent marking | pgTAP + integration (two connections) | same, `test/jobs/mail-claim.int.test.ts` | AC-8 to AC-10, AC-45 |
 | bounded attempts with slow SMTP; one row per claim, backoff index | integration (fake mailer with delay, short lease) + unit | `test/jobs/mail-lease-race.int.test.ts` (new), `src/core/api/jobs/mail-job.test.ts` (new) | AC-46, AC-47 |
 | marking with a replaced or expired claim: `false`, row unchanged | pgTAP (lease expired by setting `locked_until` in the past, in a rolled-back transaction) | `db/tests/mail_outbox.sql` | AC-35, AC-36 |
-| function catalog | pgTAP | `db/tests/functies.sql` | AC-11 |
+| function catalog | pgTAP | `db/tests/functions.sql` | AC-11 |
 | view column and filter | pgTAP | `db/tests/accounts.sql` | AC-13 |
-| secdef, snapshot, catalog | `pnpm check:secdef`, `pnpm check:snapshot`, `pnpm test:db` | `db/tests/invarianten.sql`, `db/tests/purge_expired.sql` | AC-14 |
+| secdef, snapshot, catalog | `pnpm check:secdef`, `pnpm check:snapshot`, `pnpm test:db` | `db/tests/invariants.sql`, `db/tests/purge_expired.sql` | AC-14 |
 | invite/reinvite via outbox, Mailpit, link valid/invalid | integration (real stack) | `test/api/mail-outbox.int.test.ts` (new) | AC-15, AC-19, AC-21, AC-23, AC-26 |
 | SMTP outage (unreachable SMTP URL), 5 attempts, recovery | integration | same | AC-16, AC-17 |
 | crash after claim, two runners, re-invite during sending | integration | same | AC-18, AC-20, AC-22, AC-34 |

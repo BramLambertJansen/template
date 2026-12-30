@@ -7,22 +7,22 @@ namespace: tokens-per-model
 
 Plan stage B5 and the D10 trial (`docs/plans/backlog/framework-refactor.md`, decision D10; ticket
 `docs/plans/backlog/framework-refactor-tickets/05-tokens-per-model.md`). From 18 December 2026 the consultant runs on
-Sonnet while review and specs stay on Opus. `pnpm meting:tokens` today counts tokens per role and lists only the model
-names of a role (`scripts/kit/meting-tokens.mjs:104`, `:321`), so a role that used two models cannot be split, and the
+Sonnet while review and specs stay on Opus. `pnpm metrics:tokens` today counts tokens per role and lists only the model
+names of a role (`scripts/kit/metrics-tokens.mjs:104`, `:321`), so a role that used two models cannot be split, and the
 trial cannot be measured. Ticket 06 (the `## Retro` heading from script numbers) and ticket 07 (starting measurements)
 build on this split. The baseline protocol also still takes prompts and CI rounds from memory and the PR, while
-`pnpm meting --branch <naam>` counts permission prompts from the session's hook events and CI rounds from `gh run list`
-over the session's time window on that branch (`scripts/kit/meting.mjs:39`, `:55`, `:76`).
+`pnpm metrics --branch <naam>` counts permission prompts from the session's hook events and CI rounds from `gh run list`
+over the session's time window on that branch (`scripts/kit/metrics.mjs:39`, `:55`, `:76`).
 
 ## Goal
 
-`pnpm meting:tokens` reports, per role, one row per model with calls, input plus cache creation, cache read and output,
-and the baseline protocol takes prompts and CI rounds from `pnpm meting --branch`. Since 23 December 2026 it also reports
+`pnpm metrics:tokens` reports, per role, one row per model with calls, input plus cache creation, cache read and output,
+and the baseline protocol takes prompts and CI rounds from `pnpm metrics --branch`. Since 23 December 2026 it also reports
 what those tokens cost at list price, split in input, cache write, cache read and output.
 
 ## Roles and who sees what
 
-Whoever runs `pnpm meting:tokens` (read-only, local transcripts, no network). Built by the `developer` (template
+Whoever runs `pnpm metrics:tokens` (read-only, local transcripts, no network). Built by the `developer` (template
 maintenance mode, `scripts/**` is `voorReview`; named in the PR; the cost part by the main session); the owner merges.
 
 ## Data changes (with grants)
@@ -39,13 +39,13 @@ n/a — no external service; the script reads local files only.
 
 ## Copy the shape of
 
-n/a — no app code, so no path from `docs/gouden-pad.md` applies; the change extends `scripts/kit/meting-tokens.mjs` in its
+n/a — no app code, so no path from `docs/golden-path.md` applies; the change extends `scripts/kit/metrics-tokens.mjs` in its
 own style (`countUsage`, `report`, `render`, `--json`), as `context-mix` did.
 
 ## Reuse and UX
 
 - Components: n/a — command line.
-- Counting: `countUsage` (`scripts/kit/meting-tokens.mjs:88`) adds, next to the role totals, the same four numbers to a
+- Counting: `countUsage` (`scripts/kit/metrics-tokens.mjs:88`) adds, next to the role totals, the same four numbers to a
   per-model entry of that role: calls, input plus cache creation, cache read, output. The model is the `model` of the
   message, or `unknown` when it is missing (`:93`); `<synthetic>` is skipped as today (`:94`). Deduplication per message
   id and the run-wide `seen` set stay as they are, so a repeated id or a copied history adds nothing to any model.
@@ -88,13 +88,13 @@ own style (`countUsage`, `report`, `render`, `--json`), as `context-mix` did.
   - It is an estimate from the transcripts. Calls that Claude Code does not write there (such as the one that makes a
     compaction summary) and the price of web searches are missing, so `total_cost_usd` of Claude Code can be higher. On a subscription it is not the bill.
 - Baseline protocol (`docs/operations/token-baseline.md`, "How it is measured"): the tokens row names the split per role and
-  model; the rounds row takes CI rounds from `pnpm meting --branch <branch>` (`ci-rondes`) and review rounds from
-  `pnpm meting --pr-tabel --branch <branch>`; a new row takes permission prompts from `pnpm meting --branch <branch>`
+  model; the rounds row takes CI rounds from `pnpm metrics --branch <branch>` (`ci-rondes`) and review rounds from
+  `pnpm metrics --pr-tabel --branch <branch>`; a new row takes permission prompts from `pnpm metrics --branch <branch>`
   (`permissievragen`, from the hook events; `ci-rondes` comes from `gh run list` and is `onbekend` without `gh`), run at the
-  end of the session like `meting:tokens`, because the metrics store lives in the container. The verbatim brief names only
-  `meting:tokens` and changes in ticket 02; until then the lead session runs `pnpm meting --branch` after the run, and the
+  end of the session like `metrics:tokens`, because the metrics store lives in the container. The verbatim brief names only
+  `metrics:tokens` and changes in ticket 02; until then the lead session runs `pnpm metrics --branch` after the run, and the
   protocol says so.
-- `HELP` of `scripts/kit/meting-tokens.mjs`: tokens per role and model and their cost at list price, an estimate.
+- `HELP` of `scripts/kit/metrics-tokens.mjs`: tokens per role and model and their cost at list price, an estimate.
 - Focus order and keyboard: n/a — no UI.
 
 ## Acceptance criteria
@@ -107,22 +107,22 @@ Entry points: `collect` on a temporary directory, `report` and `render`.
   exactly the rows `model-a` (2 calls), `model-b` (1 call) and `unknown` (1 call), in that order (not the first-seen order),
   no row for `model-z` or `<synthetic>`, each row with the input plus cache creation, cache read and output of its own
   messages (`a1` counted once, from its first line), and the rows sum to the main role's totals. Test:
-  `test/rails/meting-tokens-model.test.ts`
+  `test/rails/metrics-tokens-model.test.ts`
 - **tokens-per-model/AC-2** — Given a directory with that main transcript, a developer subagent transcript on `model-b` and
   a reviewer subagent transcript with one message on `model-b` and then one on `Model-C` (subagent message ids not used in
   the main transcript, since `seen` is shared over the run), when `collect` and `report` run,
   then the developer's `perModel` holds only its own `model-b` row, the main role's rows are those of AC-1, and the
   reviewer's rows are `Model-C`, then `model-b` (equal calls, code-unit order; first-seen order and `localeCompare` both
-  give the reverse). Test: `test/rails/meting-tokens-model.test.ts`
+  give the reverse). Test: `test/rails/metrics-tokens-model.test.ts`
 - **tokens-per-model/AC-3** — Given the directory of AC-2 with token numbers chosen so that every cell of the per-model
   table differs as rendered (at least 1M for input plus cache creation and cache read, at least 1K for output), when the text output is
   rendered, then after the role table it holds the line `Tokens per model:`, the header of Reuse and UX and exactly the
   expected rows, per role and model in the order of Reuse and UX with the number format of the role table. Test:
-  `test/rails/meting-tokens-model.test.ts`
+  `test/rails/metrics-tokens-model.test.ts`
 - **tokens-per-model/AC-4** — Given the directory of AC-2, when the JSON output is produced, then every role has
   `perModel` directly after `models`, and every row has exactly the keys `model`, `calls`, `inputAndCacheCreation`,
   `cacheRead`, `output`, `cost` in that order. The top-level shape stays pinned by the existing test in
-  `test/rails/meting-tokens.test.ts`, which gains `cost` after `total`. Test: `test/rails/meting-tokens-model.test.ts`
+  `test/rails/metrics-tokens.test.ts`, which gains `cost` after `total`. Test: `test/rails/metrics-tokens-model.test.ts`
 - **tokens-per-model/AC-5** — Given the usage of two real calls of 23 December 2026 (one on Sonnet 5.6, one on Opus 5.6, each
   with a 1-hour cache write), when the cost is computed, then each total equals the `total_cost_usd` Claude Code gave, to 9
   decimals: Sonnet with 4 input, 35,263 write, 63,960 read and 66 output tokens $0.148116, Opus with 4, 34,914, 63,611 and 73
@@ -136,7 +136,7 @@ Entry points: `collect` on a temporary directory, `report` and `render`.
   row and the total line are exactly those of Reuse and UX (`?` for the model without a price, `+ ?` for the partly priced
   ones), the JSON holds the same amounts to 6 decimals, the row without a price has `null` amounts, and a repeated message id
   adds no cost. Without any call: only the header of the table, and `cost $0.00 at list price`. Test:
-  `test/rails/meting-tokens-cost.test.ts`
+  `test/rails/metrics-tokens-cost.test.ts`
 
 ## Edge cases
 
@@ -151,18 +151,18 @@ Entry points: `collect` on a temporary directory, `report` and `render`.
 
 ## Also affects
 
-- `scripts/kit/meting-tokens.mjs` (header comment, `HELP`, `Role` typedef, `newRole`, `countUsage`, `report`, `render`);
-  `test/rails/meting-tokens-model.test.ts` (new file). The tests in `test/rails/meting-tokens-mix.test.ts` stay unchanged and green.
+- `scripts/kit/metrics-tokens.mjs` (header comment, `HELP`, `Role` typedef, `newRole`, `countUsage`, `report`, `render`);
+  `test/rails/metrics-tokens-model.test.ts` (new file). The tests in `test/rails/metrics-tokens-mix.test.ts` stay unchanged and green.
 - Cost (23 December 2026): `scripts/kit/token-prices.mjs` (new; the prices and the cost of one call), `scripts/kit/token-cost.mjs`
-  (new; sums, table and total text, exported `costHeading`, `costTable`, `costText`), `scripts/kit/meting-tokens.mjs`,
+  (new; sums, table and total text, exported `costHeading`, `costTable`, `costText`), `scripts/kit/metrics-tokens.mjs`,
   `scripts/kit/retro.mjs` (spec `retro`, AC-3). `Input+create` stays one column in the token tables (OV-1); only the cost
   splits input from cache write. Existing tests change because the behaviour does: the no-cost assertions of
-  `meting-tokens-model.test.ts` and `retro.test.ts` go, and `retro.test.ts` expects the cost lines; the shape tests of
-  `meting-tokens.test.ts` and of AC-4 gain `cost`; AC-1 and AC-2 compare the token keys only; in AC-3 the cost line follows the
+  `metrics-tokens-model.test.ts` and `retro.test.ts` go, and `retro.test.ts` expects the cost lines; the shape tests of
+  `metrics-tokens.test.ts` and of AC-4 gain `cost`; AC-1 and AC-2 compare the token keys only; in AC-3 the cost line follows the
   token table.
 - `docs/operations/token-baseline.md`, "What can be measured where" and "How it is measured": per-model split, and
-  `pnpm meting --branch` for prompts and CI rounds.
-- `docs/operations/measurements.md`: the list of what `pnpm meting:tokens` shows names the per-model rows.
+  `pnpm metrics --branch` for prompts and CI rounds.
+- `docs/operations/measurements.md`: the list of what `pnpm metrics:tokens` shows names the per-model rows.
 - A changelog fragment in `docs/template-changelog.d/`.
 - `docs/template/specs/github-route.md:244` (github-route/AC-19, not built): it extends `report` and `render` of the same
   script; since 23 December 2026 the top level also holds `cost`, so AC-19 builds on that shape.
@@ -180,7 +180,7 @@ Entry points: `collect` on a temporary directory, `report` and `render`.
 ## Test plan
 
 1. The builder writes the tests of AC-1 to AC-6 first, red before the build, then builds.
-2. Once by hand: `pnpm meting:tokens ~/.claude/projects/-home-user-template` in this cloud session, the per-model table in
+2. Once by hand: `pnpm metrics:tokens ~/.claude/projects/-home-user-template` in this cloud session, the per-model table in
    the PR.
 
 ## Open questions

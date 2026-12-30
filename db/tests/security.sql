@@ -1,5 +1,5 @@
 -- Security invariants C1 to C3 (spec security-suite, security/AC-12): they hold for every table and policy in the
--- catalog, future ones too. Next to db/tests/invarianten.sql (which stays unchanged): here the more broadly detected
+-- catalog, future ones too. Next to db/tests/invariants.sql (which stays unchanged): here the more broadly detected
 -- owner tables (C1), the predicate of the policies (C2) and an allowlist of grants per table and privilege (C3). Every
 -- invariant is a query that returns the violations with the name of the table or policy; the test requires it to be
 -- empty and then proves with deliberate errors that the query catches them and lets the good variant through. The
@@ -26,7 +26,7 @@ create temp table app_grant_allowlist (tabel text not null, rol text not null, r
 -- C1 owner table, detected more broadly. A table in public or app is a candidate when it has a column that references
 -- better_auth."user"(id), or an owner-shaped column (owner_id, user_id, any *_user_id), also without a foreign key.
 -- An owner table is: schema public, column owner_id with a foreign key to better_auth."user"(id) (the pattern of
--- pnpm new:resource, which invarianten.sql enforces). Every other candidate is on the exception list, with a reason.
+-- pnpm new:resource, which invariants.sql enforces). Every other candidate is on the exception list, with a reason.
 -- ---------------------------------------------------------------------------------------------------------------------
 create temp table owner_uitzonderingen (tabel text, reden text);
 insert into owner_uitzonderingen values
@@ -272,7 +272,7 @@ select is(array(select pg_temp.c2_predicaat()), '{}'::text[], 'C2: after cleanin
 -- table or view in public or app is on the allowlist per table and privilege. On an owner table (C1) table-wide select
 -- and delete and column privileges for insert and update are the rule: no need to list that per table; a table-wide
 -- insert or update is a violation, as is any other privilege. The exemption is only for app_authenticated; api_user and
--- auth_service are under the allowlist everywhere. (PUBLIC, TRUNCATE/REFERENCES/TRIGGER, better_auth: invarianten.sql.)
+-- auth_service are under the allowlist everywhere. (PUBLIC, TRUNCATE/REFERENCES/TRIGGER, better_auth: invariants.sql.)
 -- ---------------------------------------------------------------------------------------------------------------------
 create temp table grant_allowlist (tabel text, rol text, recht text, reden text);
 insert into grant_allowlist values

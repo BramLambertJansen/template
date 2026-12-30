@@ -13,8 +13,8 @@ import {
   readResolved,
   stepsFor,
   toCheck,
-} from '../../scripts/kit/leerpunt-check.mjs';
-import { readLessonSection, readTemplate, closingVerdict, checkBody } from '../../scripts/kit/leerpunt.mjs';
+} from '../../scripts/kit/lesson-check.mjs';
+import { readLessonSection, readTemplate, closingVerdict, checkBody } from '../../scripts/kit/lesson.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 // Spec english-conversion-expand, deel H (GitHub text): AC-21 PR body section, AC-22 issue form, owner comments, labels and
@@ -93,7 +93,7 @@ interface IssueForm {
 }
 const FORM = unsafeCast<IssueForm>(json('issue-form.json'), SHAPE);
 const FIELDS = readTemplate(
-  readFileSync(path.resolve(import.meta.dirname, '../../.github/ISSUE_TEMPLATE/leerpunt.yml'), 'utf8'),
+  readFileSync(path.resolve(import.meta.dirname, '../../.github/ISSUE_TEMPLATE/lesson.yml'), 'utf8'),
 );
 
 const english = (dutch: string, pairs: readonly [string, string][]): string =>
@@ -273,9 +273,10 @@ describe('english-conversion-expand/AC-22: the lesson labels', () => {
     expect(isLessonTarget({ number: 7, labels: [{ name: 'lessons' }] })).toBe(false);
   });
 
-  test('english-conversion-expand/AC-22: the check keeps writing the Dutch labels, whatever labels the issue has', () => {
+  test('english-conversion-expand/AC-22: the check writes one name of each label, whatever labels the issue has', () => {
+    // CHANGED (english-conversion-names, rule 5 point 7): the written labels are the English ones now; was the Dutch.
     const steps = stepsFor({ errors: ['x'], verdict: 'zonder-bewijs', reopened: false });
-    expect(steps.map((step) => step.label)).toEqual(['leerpunt-onvolledig', 'leerpunt-zonder-bewijs']);
+    expect(steps.map((step) => step.label)).toEqual(['lesson-incomplete', 'lesson-without-evidence']);
   });
 });
 

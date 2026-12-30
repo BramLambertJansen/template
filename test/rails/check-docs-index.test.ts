@@ -116,7 +116,7 @@ describe('gate-basis/AC-9: a tracked .md file that was deleted with rm', { timeo
       timeout: 100_000,
       env: { ...process.env, GITHUB_ACTIONS: '' },
     });
-    expect(r.stderr).toContain(`✗ check-docs (krimp): ${PATH}\n  ${TEXT}`);
+    expect(r.stderr).toContain(`✗ check-docs (shrink): ${PATH}\n  ${TEXT}`);
     expect(r.stderr).not.toContain('ENOENT');
     expect(r.stderr).not.toContain('    at ');
     expect(r.status).toBe(1);

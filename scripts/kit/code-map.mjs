@@ -2,7 +2,7 @@
 // The code map (docs/template/specs/code-map.md): `node scripts/kit/code-map.mjs [word...] [--all] [--json]` tells where
 // something is in the code, and without a word which areas the app has. Computed from the files at every call, nothing
 // is written. Ships to apps, so it imports only `node:` modules, postgres-tokens.mjs and, for a search, typescript.
-// `feiten.mjs where` calls `codeMap`.
+// `facts.mjs where` calls `codeMap`.
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, realpathSync } from 'node:fs';

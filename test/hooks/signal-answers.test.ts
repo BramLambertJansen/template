@@ -268,7 +268,7 @@ describe('signal-answers/AC-3: the reviewReport pair, glossary row and parser ke
     expect(pairs[4]).toEqual(['Omzeiling: geen', 'Circumvention: none']);
   });
 
-  test('signal-answers/AC-3: the first four pairs keep their position (werkstraat.mjs takes them by position)', () => {
+  test('signal-answers/AC-3: the first four pairs keep their position (workflow.mjs takes them by position)', () => {
     expect(conceptOf('reviewReport').pairs.slice(0, 4)).toEqual([
       ['Bevindingen', 'Findings'],
       ['Runnerbewijs:', 'Runner evidence:'],

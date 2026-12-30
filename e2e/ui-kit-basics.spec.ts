@@ -3,7 +3,7 @@ import { copy } from '../src/web/copy/ui.ts';
 import { coreTexts } from './support/language.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
-import { signIn } from './support/eigen-account.ts';
+import { signIn } from './support/own-account.ts';
 
 // Open a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
 async function openSection(page: Page, label: string): Promise<void> {

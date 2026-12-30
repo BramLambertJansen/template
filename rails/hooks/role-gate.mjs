@@ -7,10 +7,10 @@
 // only the rule id and the key, never the text. The recorder swallows every error and changes no verdict.
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { decide } from './lib/rolhek.mjs';
-import { roleGateContext } from './lib/rolhek-context.mjs';
-import { output } from './lib/rolhek-uitvoer.mjs';
-import { metricsFile, refusalLine } from './lib/meting.mjs';
+import { decide } from './lib/role-gate.mjs';
+import { roleGateContext } from './lib/role-gate-context.mjs';
+import { output } from './lib/role-gate-output.mjs';
+import { metricsFile, refusalLine } from './lib/metrics.mjs';
 import { ruleIdsOf } from './lib/refusal-rules.mjs';
 import { payloadCwd, projectRoot } from './lib/root.mjs';
 
@@ -54,7 +54,7 @@ try {
 } catch (error) {
   if (read.payload !== undefined) recordRefusals(read.payload, ['internal-error']);
   process.stderr.write(
-    `rolhek: internal error, so refused: ${error instanceof Error ? error.message : String(error)}\n`,
+    `role gate: internal error, so refused: ${error instanceof Error ? error.message : String(error)}\n`,
   );
   process.exit(2);
 }

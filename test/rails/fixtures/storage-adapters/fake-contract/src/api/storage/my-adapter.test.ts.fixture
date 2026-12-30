@@ -1,0 +1,6 @@
+import { fileStorageContract } from './fake-contract.ts';
+import { mijnAdapter } from './my-adapter.ts';
+
+// De naam klopt, maar de functie komt niet uit #core/api/storage/testing.ts.
+void mijnAdapter;
+fileStorageContract();

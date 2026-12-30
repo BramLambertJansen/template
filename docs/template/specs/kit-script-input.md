@@ -33,7 +33,7 @@ n/a — no new service or call. The existing `gh` calls keep their arguments.
 
 ## Copy the shape of
 
-- `scripts/kit/github-evidence.mjs` — `SAFE_PATH` and `ZONDER_BIN`: which PATH entries count, and leaving PATH out when none is left
+- `scripts/kit/github-evidence.mjs` — `SAFE_PATH` and `WITHOUT_BIN`: which PATH entries count, and leaving PATH out when none is left
 - `rails/hooks/lib/authority-context.mjs` — `repositoryName`: the forms of an origin and their characters; here read as text, without a URL parser
 - `scripts/kit/kit-names.mjs` — a file name goes through `shown` where the line is made
 - `test/scripts/github-evidence-helpers.test.ts` — two `gh` programs on PATH, and a run that shows which one answers
@@ -62,13 +62,13 @@ Every path below `db/migrations` that `check:migrations` or `check:secdef` print
 
 | File | Lines |
 |---|---|
-| `scripts/kit/check-migrations.mjs` | changed or deleted (`migratieRegels`); name (`migratieRegels`); order (`volgorde`); order without a readable template ref (`volgorde`); order without a readable birth card, and not as on the card (`cardOrderLines`); form (`migratieVormRegels`) |
+| `scripts/kit/check-migrations.mjs` | changed or deleted (`migrationLines`); name (`migrationLines`); order (`volgorde`); order without a readable template ref (`volgorde`); order without a readable birth card, and not as on the card (`cardOrderLines`); form (`migrationFormLines`) |
 | `scripts/kit/migration-safety.mjs` | safety (`migrationSafetyLines`) |
-| `scripts/kit/check-secdef.mjs` | functions (`secdefRegels`); views (`viewRegels`) |
+| `scripts/kit/check-secdef.mjs` | functions (`secdefLines`); views (`viewLines`) |
 
 The lines of `kit-names.mjs` and the closing line already do this. "Version … occurs more than once" holds only digits.
 
-`oneLine(text)`, a new export of `kit-card.mjs`, is for text that is longer or holds more than a path: it writes each control character and U+2028 and U+2029 as `\u{…}` and `##[` as `#\u{23}[`, and changes nothing else; it does not cut. The part after `<path>:<line>: ` of every line of `secdefRegels` and `viewRegels` that holds text from the SQL goes through it: names, `search_path` values and argument lists from the SQL. The other checks print only fixed text there.
+`oneLine(text)`, a new export of `kit-card.mjs`, is for text that is longer or holds more than a path: it writes each control character and U+2028 and U+2029 as `\u{…}` and `##[` as `#\u{23}[`, and changes nothing else; it does not cut. The part after `<path>:<line>: ` of every line of `secdefLines` and `viewLines` that holds text from the SQL goes through it: names, `search_path` values and argument lists from the SQL. The other checks print only fixed text there.
 
 When a check stops on an error, such as a file that cannot be read, its CLI prints to stderr `✗ check:migrations` or `✗ check:secdef`, then `  - <oneLine(message of the error)>`, and exits 1.
 
@@ -95,14 +95,14 @@ When a check stops on an error, such as a file that cannot be read, its CLI prin
 - **kit-script-input/AC-17** — Given AC-14 in an app from the starter with a readable card, once without the migration and once with another value for it, then each line is safe; a named test case for each. Test: `test/rails/migration-file-names.test.ts`
 - **kit-script-input/AC-18** — Given a migration `<strange>.sql` with SQL after the down marker, then the form line is safe and ends with the right line number. Test: `test/rails/migration-file-names.test.ts`
 - **kit-script-input/AC-19** — Given an added migration `<strange>.sql` that breaks a safety rule, then the safety line is safe. Test: `test/rails/migration-file-names.test.ts`
-- **kit-script-input/AC-20** — Given a migration `<strange>.sql` with a `security definer` function, then each line of `secdefRegels` is safe; a named test case for a wrong search path, one outside a create function, no owner and another owner. Test: `test/rails/migration-file-names.test.ts`
-- **kit-script-input/AC-21** — Given a migration `<strange>.sql` with a view that reads with the rights of its owner, then each line of `viewRegels` is safe; a named test case for an error in the view and for the owner. Test: `test/rails/migration-file-names.test.ts`
+- **kit-script-input/AC-20** — Given a migration `<strange>.sql` with a `security definer` function, then each line of `secdefLines` is safe; a named test case for a wrong search path, one outside a create function, no owner and another owner. Test: `test/rails/migration-file-names.test.ts`
+- **kit-script-input/AC-21** — Given a migration `<strange>.sql` with a view that reads with the rights of its owner, then each line of `viewLines` is safe; a named test case for an error in the view and for the owner. Test: `test/rails/migration-file-names.test.ts`
 - **kit-script-input/AC-22** — Given a migration `<strange>.sql` that is a symlink to nothing, when the CLI of `check:migrations` runs, then it exits 1 and prints the heading and one safe line with the error. Test: `test/rails/migration-file-names.test.ts`
 - **kit-script-input/AC-23** — Given the file of AC-22, when the CLI of `check:secdef` runs, then it exits 1 and prints the heading and one safe line with the error. Test: `test/rails/migration-file-names.test.ts`
 - **kit-script-input/AC-24** — Given an ordinary name (the fixed form, path of at most 200 characters), then the lines of AC-12 and AC-14 to AC-21 hold the path unchanged. A regression guard: green before the build too. Test: `test/rails/migration-file-names.test.ts`
 - **kit-script-input/AC-25** — `oneLine` writes a line break, a carriage return, another control character, U+2028 and U+2029 as `\u{…}` and `##[` as `#\u{23}[`, and gives a text of more than 200 characters with `…` and `é` unchanged. Test: `test/rails/migration-file-names.test.ts`
-- **kit-script-input/AC-26** — Given a `security definer` function whose quoted name is `<strange>`, and one whose quoted `search_path` value is `<strange>`, then each line of `secdefRegels` is safe; a named test case for each. Test: `test/rails/migration-file-names.test.ts`
-- **kit-script-input/AC-27** — Given a view whose quoted name is `<strange>` and that reads with the rights of its owner, then each line of `viewRegels` is safe. Test: `test/rails/migration-file-names.test.ts`
+- **kit-script-input/AC-26** — Given a `security definer` function whose quoted name is `<strange>`, and one whose quoted `search_path` value is `<strange>`, then each line of `secdefLines` is safe; a named test case for each. Test: `test/rails/migration-file-names.test.ts`
+- **kit-script-input/AC-27** — Given a view whose quoted name is `<strange>` and that reads with the rights of its owner, then each line of `viewLines` is safe. Test: `test/rails/migration-file-names.test.ts`
 - **kit-script-input/AC-30** — Given AC-14 in an app whose template holds the same file unchanged, then there is no line about it: the comparison uses the real path. Green before the build too. Test: `test/rails/migration-file-names.test.ts`
 - **kit-script-input/AC-28** — Given a migration path of more than 200 characters, then its name line holds the first 200 and `…`, and stays one line. Test: `test/rails/migration-file-names.test.ts`
 - **kit-script-input/AC-29** — Given no `gh` in an ordinary folder of PATH and one in `node_modules/.bin`, when the landing script runs, then it exits 1 with the existing refusal and starts no `gh`. Test: `test/starter/script-programs.test.ts`

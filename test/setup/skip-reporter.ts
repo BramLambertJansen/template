@@ -1,10 +1,10 @@
 import path from 'node:path';
 import type { Reporter, TestModule } from 'vitest/node';
-import { isCi } from './vermogen.ts';
+import { isCi } from './capability.ts';
 
 // Spec tests-naar-vermogen AC-5 and AC-6 (ADR 0088): after every run, counts the skipped and todo tests in the projects unit
 // and web. Locally one warning; in CI every skipped test is red, by name. Listed in vitest.config.ts next to the default
-// reporter. Tested in test/rails/vermogen-reporter.test.ts.
+// reporter. Tested in test/rails/capability-reporter.test.ts.
 const PROJECTS = new Set(['unit', 'web']);
 
 function skipped(modules: readonly TestModule[]): string[] {
@@ -21,10 +21,10 @@ function skipped(modules: readonly TestModule[]): string[] {
 function reasonCage(modules: readonly TestModule[]): string | null {
   for (const module of modules) {
     if (!PROJECTS.has(module.project.name)) continue;
-    const kooi: unknown = Reflect.get(module.project.getProvidedContext(), 'kooi');
-    if (typeof kooi !== 'object' || kooi === null) continue;
-    const message: unknown = Reflect.get(kooi, 'message');
-    if (Reflect.get(kooi, 'kind') === 'start-niet' && typeof message === 'string') return message;
+    const cage: unknown = Reflect.get(module.project.getProvidedContext(), 'cage');
+    if (typeof cage !== 'object' || cage === null) continue;
+    const message: unknown = Reflect.get(cage, 'message');
+    if (Reflect.get(cage, 'kind') === 'no-start' && typeof message === 'string') return message;
   }
   return null;
 }

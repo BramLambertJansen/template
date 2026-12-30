@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
-import { anchor, trustedCommit, trustedText, trustedTextOptional } from './objecten.mjs';
+import { anchor, trustedCommit, trustedText, trustedTextOptional } from './objects.mjs';
 import { canonicalPath, readRegistry } from './task-authority.mjs';
 
 /** @param {string} root @param {string[]} args */
@@ -68,7 +68,7 @@ function workingText(root, file) {
  * origin/main. An anchor that is set but invalid gives null (never a fallback to origin/main, which an agent can bend).
  * `readOptional` (spec app-padtabel) tells absent (`{ afwezig: true }`) from unreadable (throws): in a hook checked with
  * `trustedTextOptional`, outside it by reading the trees on the path (`gitOptional`). Optional in the type: a base
- * object of an older caller or a test stub does not have it (the reader then decides itself, see rolhek-context.mjs
+ * object of an older caller or a test stub does not have it (the reader then decides itself, see role-gate-context.mjs
  * `configuration`).
  * @param {string} root @param {string | undefined} base
  * @returns {{ sha: string, read: (file: string) => string | null, readOptional?: (file: string) => string | { absent: true } } | null}

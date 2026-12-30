@@ -1,9 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
+import { pathLevel } from '../../rails/hooks/lib/path-table.mjs';
 import { CODESPAN, FENCE, closingFence } from '../../scripts/kit/markdown.mjs';
-import { recipeRoleGateViolations } from '../../scripts/kit/recept-rolhek.mjs';
+import { recipeRoleGateViolations } from '../../scripts/kit/recipe-role-gate.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { decide } from '../../starter/hooks/guard.mjs';
@@ -90,7 +90,7 @@ function unknownInApp(text: string, { paths, scripts, templateSkills }: Assemble
   const all = [...spans, ...lines].join('\n');
   const has = (file: string) => paths.some((p) => p === file || p.startsWith(`${file.replace(/\/$/, '')}/`));
   const skill = (name: string) => has(`.claude/skills/${name}/SKILL.md`);
-  const rulebook = [...text.matchAll(/feiten\.mjs|\bR-[A-Z]+-\d+|\bframework (§|chapter)/gi)].map(([found]) => found);
+  const rulebook = [...text.matchAll(/facts\.mjs|\bR-[A-Z]+-\d+|\bframework (§|chapter)/gi)].map(([found]) => found);
   const relative = [...text.matchAll(/\]\((?!https?:)([^)#\s]+)/g)].map((match) =>
     path.posix.join(DIR, match[1] ?? ''),
   );
@@ -132,14 +132,14 @@ describe('deliver: the files of the app', () => {
     if (!inTemplate(ROOT)) return;
 
     const made: Assembled = { paths: ['docs/a.md'], scripts: ['pr:merge'], templateSkills: ['intake'] };
-    const bad = 'See `docs/b.md`, skill `nope`, `intake`, `pnpm meting`, `node scripts/x.mjs` (R-WORK-1, feiten.mjs).';
+    const bad = 'See `docs/b.md`, skill `nope`, `intake`, `pnpm metrics`, `node scripts/x.mjs` (R-WORK-1, facts.mjs).';
     const good = 'See `docs/a.md`, `origin/main`, `docs/<name>.md`, `pnpm pr:merge <nr>`.';
     expect(unknownInApp(bad, made)).toStrictEqual([
       'R-WORK-1',
-      'feiten.mjs',
+      'facts.mjs',
       'docs/b.md',
       'scripts/x.mjs',
-      'pnpm meting',
+      'pnpm metrics',
       'skill nope',
       'skill intake',
     ]);

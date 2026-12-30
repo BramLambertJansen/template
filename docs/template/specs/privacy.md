@@ -37,14 +37,14 @@ other person is not in it (ADR 0051 point 10).
 
 One migration per part; never change a committed migration (R-DB-07).
 
-**Part A — invariant (no schema change).** A new rule in `db/tests/invarianten.sql`: every foreign key to
+**Part A — invariant (no schema change).** A new rule in `db/tests/invariants.sql`: every foreign key to
 `better_auth."user"` has `on delete cascade`, or `on delete set null` on a nullable column (ADR 0051 point 12). Existing hits,
 all `cascade` and therefore green (`db/schema.snapshot.sql:1511`, `:1519`, `:1527`, `:1535`, and the FKs of `public.files` and
 `public.user_roles` further on in that file).
 
 **Part B — `app.export_me()`** (`returns jsonb`, `security definer`, `set search_path = ''`, owner `app_definer`, R-DB-09).
 Reads only rows of `app.current_user_id()`; without an actor `raise exception 'UNAUTHENTICATED'`. Grants: `revoke all … from public`,
-`grant execute … to app_authenticated`. The allowlist of `app_definer` on `better_auth` (ADR 0014, `db/tests/invarianten.sql:35`) grows
+`grant execute … to app_authenticated`. The allowlist of `app_definer` on `better_auth` (ADR 0014, `db/tests/invariants.sql:35`) grows
 with `select` on `session("userId", "createdAt", "userAgent")`. The shape of the result:
 
 ```json
@@ -88,7 +88,7 @@ of the migration ends in 60 to 99 (R-DB-07, spec [kit-names](kit-names.md)); the
 
 1. **Expand (this part):** one new migration makes `app.kit_export_me()`; the API calls it. `app.export_me()` stays as it is, with its grant and test.
 2. **Contract (its own PR, in a later release, OV-10):** a migration drops `app.export_me()`. It removes a function and no data. AC-5, AC-9, AC-25,
-   the row in `db/tests/functies.sql` and `db/tests/export_me.sql` change there, not here.
+   the row in `db/tests/functions.sql` and `db/tests/export_me.sql` change there, not here.
 
 **Part C — `app.delete_account(p_user_id text) returns void`** (`security definer`, `set search_path = ''`, owner `app_definer`).
 Order, all in the caller's transaction (ADR 0051 point 11, R-PRIV-02):
@@ -116,7 +116,7 @@ Order, all in the caller's transaction (ADR 0051 point 11, R-PRIV-02):
 
 Grants: `revoke all … from public`, `grant execute … to app_authenticated`. The allowlist of `app_definer` grows with `delete` on
 `better_auth."user"` and `better_auth.verification` and `select` on `verification("value")` (exactly ADR 0051 Consequences; protected, approval of
-the owner in the build PR). A rule in `db/tests/functies.sql` for both new functions.
+the owner in the build PR). A rule in `db/tests/functions.sql` for both new functions.
 
 ## Routes and error codes
 
@@ -141,7 +141,7 @@ No new error code and no new permission: `OWN_ACCOUNT` and `LAST_ADMIN` (`src/co
   eraser, in the same `tx`.
   No external call; objects in storage disappear via `app.file_deletions` and the job of file storage part C.
 
-Error order: that of the kit (`src/core/api/http/create-app.ts:165`, `docs/gouden-pad.md:66`): CSRF (`CSRF_REJECTED`) → session
+Error order: that of the kit (`src/core/api/http/create-app.ts:165`, `docs/golden-path.md:66`): CSRF (`CSRF_REJECTED`) → session
 (`UNAUTHENTICATED`) → rate limit (`RATE_LIMITED`) → input (`VALIDATION`) → permission (`FORBIDDEN`) → MFA (`MFA_REQUIRED`) →
 database (`FORBIDDEN` when the actor was deleted or lost its admin role while waiting for the lock, `NOT_FOUND`,
 `OWN_ACCOUNT`, `LAST_ADMIN`). `:id` is validated in `withUser`, after the rate limit, before the role check:
@@ -216,7 +216,7 @@ n/a — no external service.
 
 - **privacy/AC-1** — Given a table with a foreign key to `better_auth."user"`, then the invariant reports every reference except
   `on delete cascade` and `on delete set null` on a nullable column: `restrict`, `no action`, `set default` and `set null` on a
-  `not null` column are reported. Test: `db/tests/invarianten.sql`
+  `not null` column are reported. Test: `db/tests/invariants.sql`
 - **privacy/AC-2** — The template `docs/operations/privacyregister.md` exists and names every table for which a migration in
   `db/migrations/` inserts a row into `app.retention`, with period and reason. Test: `test/rails/privacyregister.test.ts`
 
@@ -332,13 +332,13 @@ n/a — no external service.
 ## Also affects
 
 - `check:migrations`, `check:secdef` (two new definer functions), `pnpm check:snapshot`, `pnpm test:db` with
-  `db/tests/invarianten.sql` (allowlist `better_auth` and the new FK rule) and `db/tests/functies.sql`.
+  `db/tests/invariants.sql` (allowlist `better_auth` and the new FK rule) and `db/tests/functions.sql`.
 - Permission test per forbidden role for `DELETE /api/accounts/:id` (AC-13); `test/security/resources.ts` gets no new resource
   (no new table).
 - Rulebook: the build PR of part B puts the access requirement back as R-PRIV-04 (R-PRIV-01 is deleted and not reused), that of part C the grants of `app_definer` back in
   R-DB-14 (R-DOC-10; now in the roadmap under ST-05). R-PRIV-02 already exists and matches part C.
 - Core: `src/core/api/privacy/`, `createApp` and the route kit (`ctx.privacy`); kit component `DownloadJsonButton` with catalog.
-- Docs: usage doc in `docs/gouden-pad.md` (registering an exporter and eraser), runbook line in
+- Docs: usage doc in `docs/golden-path.md` (registering an exporter and eraser), runbook line in
   `docs/operations/privacyregister.md`, changelog fragment (an app gets `privacy` in `createApp`).
 - File storage: `files/AC-28` names `app.delete_account`; with part C that AC is also proven via this route.
 - Second check after the lock (AC-20): a new migration with `create or replace function app.delete_account` (`check:migrations`,
@@ -346,16 +346,16 @@ n/a — no external service.
   `FORBIDDEN` instead of `LAST_ADMIN` (AC-15).
 - **Part D**, ultra (`security definer`, a kit migration, personal data); the owner lands it. No table, policy, permission, route, error code, UI text or
   dependency. No ADR: ADR 0051 point 10 stays as it is, and neither provider, auth model, money nor an integration changes.
-  - Database: the migration, `db/schema.snapshot.sql` (generated), a row `app.kit_export_me()` with class `client` in `db/tests/functies.sql`;
-    `check:migrations`, `check:secdef`, `check:snapshot`. `db/tests/invarianten.sql` and `scripts/kit/kit-names.json` stay (that list never grows).
+  - Database: the migration, `db/schema.snapshot.sql` (generated), a row `app.kit_export_me()` with class `client` in `db/tests/functions.sql`;
+    `check:migrations`, `check:secdef`, `check:snapshot`. `db/tests/invariants.sql` and `scripts/kit/kit-names.json` stay (that list never grows).
   - Code: `exportCore` and `exportOutput` in `src/core/shared/account/contracts.ts`, `createExportRoute` in `src/core/api/account/own-account.ts`,
     `src/api/privacy.ts`, the comment in `src/api/app.ts`. The web needs no change: `loadExport` saves the answer without reading a field.
-  - Docs: R-PRIV-04 in `docs/framework.md`, `.claude/rules/api.md`, `docs/gouden-pad.md` and `starter/docs/gouden-pad.md` ("Own data in the export and
+  - Docs: R-PRIV-04 in `docs/framework.md`, `.claude/rules/api.md`, `docs/golden-path.md` and `starter/docs/golden-path.md` ("Own data in the export and
     on deletion") take `core`, `files` and `app.kit_export_me()`; the box of the remaining contract names in `docs/english-conversion.md` is ticked
     for the export, and a new open box "drop `app.export_me()` (spec privacy, OV-10)" stays until the contract PR.
   - Existing tests that change, names and one row more in two lists, no assertion weaker (R-TEST-02): `test/api/me-export.int.test.ts` and `e2e/me-export.spec.ts` (their schema of
     the answer, `format` `2`, the keys and the values of `actor`; the title of the masking test goes from AC-5 to AC-22), `test/api/files-export.int.test.ts` (key `files` and its fields) and
-    `db/tests/functies.sql` (one row more) and `test/rails/check-secdef.test.ts` (the exact list of definer functions per migration gets `app.kit_export_me`). `src/core/api/privacy/privacy.test.ts` stays: its exporter `bestanden` is a made-up name.
+    `db/tests/functions.sql` (one row more) and `test/rails/check-secdef.test.ts` (the exact list of definer functions per migration gets `app.kit_export_me`). `src/core/api/privacy/privacy.test.ts` stays: its exporter `bestanden` is a made-up name.
   - Update of an app: the migration comes with the kit and is green next to newer migrations of the app, because its name and version are the kit's
     ([kit-migrations](kit-migrations.md)). Changelog fragment with "Bij een update": the old and new names, for whoever reads the file with
     a program; `src/api/privacy.ts` and `test/api/files-export.int.test.ts` are seed (`.kit/starter.json`), so an app keeps `bestanden` until it takes the new names
@@ -378,7 +378,7 @@ n/a — no external service.
 ## Test plan
 
 - Part A: pgTAP with negative fixtures in a transaction (probe table with `restrict` and with `set null` on `not null`), like the
-  retention catalog in `db/tests/invarianten.sql:329`; rail test for the register template.
+  retention catalog in `db/tests/invariants.sql:329`; rail test for the register template.
 - Part B: pgTAP for `app.export_me` (masking, grants), integration tests against the real stack with two users, unit for the
   registration, e2e with axe and a checked download.
 - Part D: risk work (`security definer`, personal data): a separate tester writes AC-21 to AC-29 before the build. Every statement of

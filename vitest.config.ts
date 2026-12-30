@@ -1,7 +1,7 @@
 import { availableParallelism } from 'node:os';
 import { defineConfig } from 'vitest/config';
-import { catalogueIndex } from './scripts/kit/catalogus-index.ts';
-import { tightAndLoaded, vitestWorkers, littleMemory } from './scripts/kit/geheugen.mjs';
+import { catalogueIndex } from './scripts/kit/catalog-index.ts';
+import { tightAndLoaded, vitestWorkers, littleMemory } from './scripts/kit/memory.mjs';
 
 // unit and web run in the sandbox; int only via `pnpm test:db` in the runner (framework §4, Tests; ADR 0044).
 // In the runner the repo is read-only: the cache then goes to RUNNER_CACHE_DIR.
@@ -11,7 +11,7 @@ const gitEnv = './test/setup/git-env.ts';
 // One temporary root directory per test run, removed afterwards (test/setup/tmp-root.ts, lesson #396).
 const tmpRoot = './test/setup/tmp-root.ts';
 // The trial of the cage, once per run for unit and web; int runs in the runner and does not take part (ADR 0088).
-const capability = './test/setup/vermogen.ts';
+const capability = './test/setup/capability.ts';
 // Counts skipped tests in unit and web: locally one warning, in CI red (ADR 0088).
 const skipReporter = './test/setup/skip-reporter.ts';
 

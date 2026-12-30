@@ -9,7 +9,7 @@ import {
   type TestAccount,
 } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
-import { expectPath, signIn } from './support/eigen-account.ts';
+import { expectPath, signIn } from './support/own-account.ts';
 import { coreTexts, profileMenu } from './support/language.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { errorTexts } from '../src/web/copy/errors.ts';

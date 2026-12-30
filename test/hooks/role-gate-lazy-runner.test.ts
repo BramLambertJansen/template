@@ -1,0 +1,126 @@
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { expect, test, vi } from 'vitest';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
+
+type Trusted = boolean | (() => boolean);
+
+function run(payload: unknown, trusted: Trusted, options: { cwdSub?: boolean } = {}) {
+  const root = process.cwd();
+  return decide(payload, {
+    root,
+    cwd: options.cwdSub ? `${root}/src/web` : root,
+    branch: 'feat/example',
+    config: loadConfig(readFileSync('.claude/gates.json', 'utf8')),
+    authority: null,
+    runnerTrusted: trusted,
+    read: () => null,
+    committed: () => false,
+    isDir: () => false,
+  });
+}
+
+function bash(command: string, trusted: Trusted, options: { agentType?: string; cwdSub?: boolean } = {}) {
+  const { agentType = '', ...rest } = options;
+  return run({ tool_name: 'Bash', tool_input: { command }, agent_type: agentType }, trusted, rest);
+}
+
+test.each(['ls', 'git status'])('ordinary Bash %s never calls the runner trust function', (command) => {
+  const trusted = vi.fn(() => true);
+  bash(command, trusted);
+  expect(trusted).not.toHaveBeenCalled();
+});
+
+test.each([
+  ['Edit', { file_path: 'src/web/a.ts', old_string: 'a', new_string: 'b' }],
+  ['Write', { file_path: 'src/web/a.ts', content: 'x' }],
+  ['mcp__github__get_issue', {}],
+])('%s never calls the runner trust function', (tool, input) => {
+  const trusted = vi.fn(() => true);
+  run({ tool_name: tool, tool_input: input, agent_type: '' }, trusted);
+  expect(trusted).not.toHaveBeenCalled();
+});
+
+test('pnpm test:db calls the function exactly once and is then allowed', () => {
+  const trusted = vi.fn(() => true);
+  const result = bash('pnpm test:db', trusted);
+  expect(trusted).toHaveBeenCalledTimes(1);
+  expect(result.allow).toBe(true);
+});
+
+test('pnpm test:db with a function that returns false is not allow', () => {
+  const trusted = vi.fn(() => false);
+  const result = bash('pnpm test:db', trusted);
+  expect(trusted).toHaveBeenCalledTimes(1);
+  expect(result.allow).toBeUndefined();
+});
+
+test('--sta-wijzigingen-toe without an automaticRunner match stays deny and does not call the function', () => {
+  const trusted = vi.fn(() => true);
+  const result = bash('node scripts/kit/iets.mjs --sta-wijzigingen-toe', trusted);
+  expect(result.deny).not.toHaveLength(0);
+  expect(result.allow).toBeUndefined();
+  expect(trusted).not.toHaveBeenCalled();
+});
+
+test('pnpm test:db outside the root does not call the function and is not allow', () => {
+  const trusted = vi.fn(() => true);
+  const result = bash('pnpm test:db', trusted, { agentType: 'developer', cwdSub: true });
+  expect(trusted).not.toHaveBeenCalled();
+  expect(result.allow).toBeUndefined();
+});
+
+test.each(['pnpm test:db', 'pnpm run gate:slow', 'pnpm ui:check', 'pnpm gate:fast', 'ls'])(
+  'function variant gives the same decision as the boolean for %s',
+  (command) => {
+    for (const value of [true, false]) {
+      for (const role of ['', 'developer']) {
+        expect(bash(command, () => value, { agentType: role })).toEqual(bash(command, value, { agentType: role }));
+      }
+    }
+  },
+);
+
+// The real entry script, with a runner-authority whose trustedRunner throws (via a resolve hook): fails closed.
+test('CLI: if the runner function throws, the role gate refuses with exit 2', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'rolhek-runner-throws-'));
+  try {
+    const real = pathToFileURL(path.resolve('rails/hooks/lib/runner-authority.mjs')).href;
+    const stub = path.join(dir, 'runner-stub.mjs');
+    writeFileSync(
+      stub,
+      `export * from ${JSON.stringify(real)};\nexport function trustedRunner() { throw new Error('runner broken'); }\n`,
+    );
+    const hook = path.join(dir, 'hook.mjs');
+    writeFileSync(
+      hook,
+      `import { registerHooks } from 'node:module';
+registerHooks({
+  resolve(specifier, context, next) {
+    const result = next(specifier, context);
+    if (result.url !== ${JSON.stringify(real)} || context.parentURL === ${JSON.stringify(pathToFileURL(stub).href)}) return result;
+    return { ...result, url: ${JSON.stringify(pathToFileURL(stub).href)} };
+  },
+});`,
+    );
+    const root = process.cwd();
+    const result = spawnSync(process.execPath, ['--import', hook, 'rails/hooks/role-gate.mjs'], {
+      input: JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'pnpm test:db' }, cwd: root }),
+      encoding: 'utf8',
+      env: { ...process.env, CLAUDE_PROJECT_DIR: root },
+    });
+    expect([result.status, result.stdout]).toStrictEqual([2, '']);
+    expect(result.stderr).toContain('role gate: internal error, so refused: runner broken');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('an unknown subagent does not call the function for an ordinary Bash', () => {
+  const trusted = vi.fn(() => true);
+  bash('ls', trusted, { agentType: 'unknown-role' });
+  expect(trusted).not.toHaveBeenCalled();
+});

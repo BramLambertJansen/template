@@ -28,7 +28,7 @@ name. Without a database change: "n/a — reason".
 
 For routes: describe per path parameter the shape, the contract schema, the error code and validation before an external
 call. Fix the error order and any preceding steps, with combined error cases as acceptance criteria; see "Path parameters
-and error order" in `docs/gouden-pad.md`. Without routes: "n/a — reason".
+and error order" in `docs/golden-path.md`. Without routes: "n/a — reason".
 
 A new error code goes in a table `| Code | Place | HTTP |`.
 
@@ -42,7 +42,7 @@ authorization, direction, cadence, sensitivity, cost and quotas, source of truth
 
 ## Copy the shape of
 
-Per line an existing path from `docs/gouden-pad.md` (the files feature) and what you take over.
+Per line an existing path from `docs/golden-path.md` (the files feature) and what you take over.
 
 - `src/api/routes/files.ts` — <what you take over>
 

@@ -42,7 +42,7 @@ alter role app_backup set statement_timeout = '30min';
 grant connect on database app to app_backup;
 ```
 
-Owner of nothing, member of no role other than `pg_read_all_data`. `db/tests/rolattributen.sql` gains: of the five
+Owner of nothing, member of no role other than `pg_read_all_data`. `db/tests/role_attributes.sql` gains: of the five
 roles of the template plus `app_backup`, only `app_backup` has `BYPASSRLS` and none of them `superuser`;
 `pg_read_all_data` has exactly one member (`app_backup`) and `pg_write_all_data` none; `app_backup` has a
 `statement_timeout` (R-DB-02; `pg_dump` sets it to 0 itself, so it does not limit the export); according to `has_table_privilege`, `has_schema_privilege` and `has_function_privilege`
@@ -51,7 +51,7 @@ roles of the template plus `app_backup`, only `app_backup` has `BYPASSRLS` and n
 
 The post-restore step is not a database function but an SQL file in the image (`db/backup/after-restore.sql`) that runs
 as `app_migrator`. `app_migrator` owns the tables in `better_auth` and is a member of `app_definer` (the insert policy
-on `app.audit_log`). No privileges are added; R-DB-14 and the allowlist in `db/tests/invarianten.sql` stay the same.
+on `app.audit_log`). No privileges are added; R-DB-14 and the allowlist in `db/tests/invariants.sql` stay the same.
 
 ## Routes and error codes
 
@@ -142,7 +142,7 @@ skip makes the workflow fail, so GitHub mails the owner; the prune job has no SM
    right after those schemas are created, and `pg_restore -L <lijst> --exit-on-error`. That way `app_definer` has its
    privileges on `app` before an object is handed over to it. Then `dbmate up` to the mounted migrations. After that
    the script checks that every `security definer` function and the view `app.accounts` have owner `app_definer`.
-4. `db/tests/invarianten.sql` and `security.sql`: policies, grants and invariants in the restored database are equal.
+4. `db/tests/invariants.sql` and `security.sql`: policies, grants and invariants in the restored database are equal.
    Roles themselves are not in an export; the drill does not test them.
 5. The restore checks of the app: SQL files in `db/restore-checks/*.sql`, each with one row `ok boolean` and a fixed
    `code`. The template ships one: every user with a role has a row in `user_roles`.
@@ -187,11 +187,11 @@ n/a — the app calls no external service ("Roles and who sees what": the app do
 ## Copy the shape of
 
 - `db/init/01-roles.sql` — roles with their settings, outside the migrations.
-- `db/tests/rolattributen.sql` — the test on role attributes that gets one named exception.
+- `db/tests/role_attributes.sql` — the test on role attributes that gets one named exception.
 - `db/migrations/20261021120000_account_lifecycle.sql` — SQL that raises `session_version` and writes an audit entry.
 - `db/docker/Dockerfile` — an image pinned on version and digest; the image `backup` builds on it.
 - `compose.yaml` — a service under its own profile, for the test variant.
-- `docs/operations/eerste-admin.md` — a runbook that someone other than the builder can follow.
+- `docs/operations/first-admin.md` — a runbook that someone other than the builder can follow.
 
 ## Reuse and UX
 
@@ -211,7 +211,7 @@ No screen. Texts for people are in the mails and the runbook.
 - **backup/AC-1** — Given the five roles of the template and `app_backup`, then only `app_backup` has `BYPASSRLS` and
   none of them `superuser`; `pg_read_all_data` has only `app_backup` as member and `pg_write_all_data` none; `app_backup`
   has a `statement_timeout`, according to the privilege functions no write, create or execute privilege from the spec, and
-  even after `set transaction read write` an insert into every table of `public`, `app` and `better_auth` fails with 42501. Test: `db/tests/rolattributen.sql`
+  even after `set transaction read write` an insert into every table of `public`, `app` and `better_auth` fails with 42501. Test: `db/tests/role_attributes.sql`
 - **backup/AC-2** — Given rows in every table of `public`, `app` and `better_auth` on the local stack (with pgTAP), then an
   export as `app_backup` contains every row and no `pgtap`; as `app_migrator` it fails with an error about row security and
   no file is produced. Test: `test/backup/export.int.test.ts` (new)
@@ -279,7 +279,7 @@ No screen. Texts for people are in the mails and the runbook.
 
 ## Also affects
 
-- `db/init/01-roles.sql` and `db/tests/rolattributen.sql` (existing test, new behavior: the tester adapts it, the PR names
+- `db/init/01-roles.sql` and `db/tests/role_attributes.sql` (existing test, new behavior: the tester adapts it, the PR names
   it, R-TEST-02).
 - `docs/framework.md`: R-DB-01 (the role, and the only one with `BYPASSRLS`), R-DB-13 (exception for the post-restore SQL), R-ARCH-05 and
   R-ARCH-10 (new folders), R-PROV-06, R-SEC-06. R-DEPLOY-03 and R-DB-15 remain true. ADR 0039 and 0043 change on the
@@ -287,7 +287,7 @@ No screen. Texts for people are in the mails and the runbook.
 - `compose.yaml` (test variant), `deploy/backup/`, `.github/workflows/backup-prune.yml` and the GitHub environment `backup`:
   gate paths and a setting the owner sets.
 - `test:db`; `gate:fast` gets the validation of `deploy/backup.env` and the check on workflows (AC-11).
-- `docs/nieuwe-app.md` names the production gate; `docs/operations/back-up-en-herstel.md` is new.
+- `docs/new-app.md` names the production gate; `docs/operations/back-up-en-herstel.md` is new.
 - Spec [achtergrondtaken](achtergrondtaken.md): a switch that keeps jobs off at start, for after a restore.
 
 ## Out of scope

@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/role-gate-context.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
-import { CARD, cardRows } from '../../scripts/kit/recepten.mjs';
+import { CARD, cardRows } from '../../scripts/kit/recipes.mjs';
 import { expectAbsent } from '../support/absence.ts';
 import { commit, removeFixtures, repository, REPOSITORY, write } from '../support/github-route-fixture.ts';
 
@@ -61,7 +61,7 @@ function logFallback(): string {
   commit(root, ['scripts/kit/pr-log.mjs']);
   vi.stubEnv('CLAUDE_PROJECT_DIR', root);
   vi.stubEnv('CLAUDE_CODE_REMOTE', 'true');
-  vi.stubEnv('RAILS_ANKER', undefined);
+  vi.stubEnv('RAILS_ANCHOR', undefined);
   vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null');
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   const payload = { tool_name: 'Bash', tool_input: { command: 'pnpm pr:log 12' } };

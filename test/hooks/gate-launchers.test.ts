@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { ruleIdsOf } from '../../rails/hooks/lib/refusal-rules.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { parseCommands, writeTargets } from '../../rails/hooks/lib/shell.mjs';
 import { decide as starterDecide } from '../../starter/hooks/guard.mjs';
-import { realNetworkForms } from './netwerkvormen-kit.ts';
-import { ROLES, type Role } from './rolhek-aanvalscorpus.ts';
+import { realNetworkForms } from './network-forms-kit.ts';
+import { ROLES, type Role } from './role-gate-attack-corpus.ts';
 
 // Spec gate-launchers (docs/template/specs/gate-launchers.md): a command behind a launcher with its own options gets
 // at least the verdict of the command without it. Every command here is data for `decide`; nothing is executed.
@@ -267,7 +267,7 @@ describe('gate-launchers/AC-9 the lock file of flock is a write target', () => {
 
 // ---------- AC-10: ordinary commands ----------
 
-/** The start line of docs/operations/gedragsbaseline.md, filled in. */
+/** The start line of docs/operations/behavior-baseline.md, filled in. */
 const BASELINE_LINE =
   'env -C /tmp/copy claude -p --output-format stream-json --verbose --max-budget-usd 2 --permission-mode acceptEdits ' +
   '--setting-sources project --strict-mcp-config --disallowedTools "Bash(git push *)" "Bash(gh *)" "Bash(curl *)" ' +

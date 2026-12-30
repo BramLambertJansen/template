@@ -27,7 +27,7 @@ const POINTS: readonly (readonly [point: string, words: string])[] = [
   // CHANGED (english-conversion-names, rule 5 point 7): the read of the kit names both labels.
   ['4, the read of the kit', 'search/issues?q=repo:<kit>+is:issue+label:lesson,leerpunt+<word>'],
   ['5, which lesson', 'earlier: #<nr>'],
-  ['6, the form create', 'pnpm issue:leerpunt create .pr-text/<title> .pr-text/<body> --opens-app=no'],
+  ['6, the form create', 'pnpm issue:lesson create .pr-text/<title> .pr-text/<body> --opens-app=no'],
   ['6, the form comment', 'comment <nr> .pr-text/<body> --opens-app=no'],
   ['6, the form update', 'update <nr> .pr-text/<title> .pr-text/<body> --opens-app=no'],
   ['7, a skill', 'In practice:'],
@@ -75,7 +75,7 @@ describe('lessons.md of the app', () => {
 
   test('app-lessons/AC-32: it has at most 620 words and never says that the app has no command', () => {
     const value = lessons();
-    expect(value).toContain('pnpm issue:leerpunt');
+    expect(value).toContain('pnpm issue:lesson');
     expect(value.split(' ').length).toBeLessThanOrEqual(620);
     expectAbsent(value, /\b(no|not a|without a) command\b/i, {
       recognizes: ['the app has no command to file it', 'there is no command'],
@@ -161,7 +161,7 @@ describe('the other texts of the app', () => {
   test('app-lessons/AC-35: repo.md keeps "Issues" for the app and sends a lesson through the command', () => {
     const issues = section('starter/.claude/repo.md', 'Issues');
     expect(issues).toContain('issues of this app');
-    expect(issues).toMatch(/lesson for the kit goes only through `pnpm issue:leerpunt`/);
+    expect(issues).toMatch(/lesson for the kit goes only through `pnpm issue:lesson`/);
   });
 
   test('app-lessons/AC-35: the form of an extension proposes what helps every app', () => {

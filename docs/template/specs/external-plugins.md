@@ -54,7 +54,7 @@ n/a — the app calls no external service; the plugins are tools of the session.
 | `supermatt`, `mattpocock-skills`, `backend-design`, `pr-review-toolkit`, `code-simplifier`, `reverse-engineering`, `frontend-design`, `prompt-design`, `claude-code-setup` (a row each) | off | Fixed load of every session |
 | `agentic-council` | off | Replaced by the skill `council` |
 | `skill-creator` | off | Ticket 87 does not use it |
-| `typescript-lsp` | off | Needs the package `typescript-language-server`, not added; `feiten.mjs where` helps with finding; look again at the move to TypeScript 7 |
+| `typescript-lsp` | off | Needs the package `typescript-language-server`, not added; `facts.mjs where` helps with finding; look again at the move to TypeScript 7 |
 | `hookify` | not taken | Hooks on every tool call, prompt and Stop; mistakes are recorded through lessons and checks |
 | `security-guidance` | not taken | An extra model review after every turn and commit; installs a large Python SDK |
 | Trail of Bits | not taken | CC-BY-SA carries over to derived skills; candidate for the one-off audits (D38) |

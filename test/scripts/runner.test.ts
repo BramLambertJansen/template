@@ -44,8 +44,8 @@ function run(suite: string, hangs: number, red: string[] = []) {
   writeFileSync(path.join(dir, 'hangs'), String(hangs));
   writeFileSync(path.join(dir, 'log'), '');
   writeFileSync(path.join(dir, 'rood'), red.map((service) => `${service}\n`).join(''));
-  // --sta-wijzigingen-toe: the test is about the pull, not about the HEAD check (and a worktree can be dirty).
-  const result = spawnSync('bash', [script, suite, '--sta-wijzigingen-toe'], {
+  // --allow-changes: the test is about the pull, not about the HEAD check (and a worktree can be dirty).
+  const result = spawnSync('bash', [script, suite, '--allow-changes'], {
     encoding: 'utf8',
     cwd: dir,
     env: { HOME: dir, TMPDIR: tmpdir(), PATH: `${dir}:/usr/bin:/bin`, STUB_DIR: dir },

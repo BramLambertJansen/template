@@ -19,7 +19,7 @@ import {
   type Endpoints,
 } from './helpers/gh-stub.ts';
 
-// The command line of scripts/kit/ruleset-controle.mjs (spec docs/template/specs/old-app-route-removed.md, PR 2,
+// The command line of scripts/kit/ruleset-check.mjs (spec docs/template/specs/old-app-route-removed.md, PR 2,
 // AC-8 to AC-11), written before the build. A temporary repo with a copy of scripts/kit, its own `origin` and
 // `.claude/decisions.json`; the script runs from the root of that repo. `gh` is the stub per endpoint of
 // test/scripts/helpers/gh-stub.ts on a PATH that holds only it and git. Nothing goes to GitHub.
@@ -33,17 +33,17 @@ const WORKFLOW_PATH = `repos/${REPO}/actions/permissions/workflow`;
 const ACTIONS_PATH = `repos/${REPO}/actions/permissions`;
 
 const RULESET_GREEN = `✓ ruleset: ruleset main of ${REPO} equal to scripts/github-ruleset.sh`;
-const SETTINGS_GREEN = `✓ settings: repo settings of ${REPO} equal to docs/app-naslag.md`;
+const SETTINGS_GREEN = `✓ settings: repo settings of ${REPO} equal to docs/app-reference.md`;
 const NO_GITHUB = '✗ ruleset-controle: origin is no GitHub repository';
 const NO_CHECKS = '✗ ruleset-controle: .claude/decisions.json: requiredChecks is missing or empty';
-const USAGE = 'Usage: node scripts/kit/ruleset-controle.mjs';
+const USAGE = 'Usage: node scripts/kit/ruleset-check.mjs';
 
-// The spec names docs/app-naslag.md for the repairs that named docs/nieuwe-app.md, not the place in that page.
-const PAGE = String.raw`\(docs/app-naslag\.md(, [^)]+)?\)`;
+// The spec names docs/app-reference.md for the repairs that named docs/new-app.md, not the place in that page.
+const PAGE = String.raw`\(docs/app-reference\.md(, [^)]+)?\)`;
 const RERUN = `the owner runs scripts/github-ruleset.sh ${REPO} again `;
 const READ_REPAIR =
   'check that gh is installed, gh auth status and your admin access to the repo, then run again; if it persists, ask the owner';
-const SETTING_REPAIR = 'the owner sets it on GitHub (docs/app-naslag.md, "Ruleset and repo settings")';
+const SETTING_REPAIR = 'the owner sets it on GitHub (docs/app-reference.md, "Ruleset and repo settings")';
 const SHA_REPAIR = 'Settings → Actions → General → Require actions to be pinned to a full-length commit SHA';
 
 const dirs: string[] = [];
@@ -117,7 +117,7 @@ interface Run {
 }
 
 function run(fx: Fixture, args: string[] = [], cwd = fx.repo): Run {
-  const r = spawnSync(process.execPath, [path.join(fx.repo, 'scripts/kit/ruleset-controle.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [path.join(fx.repo, 'scripts/kit/ruleset-check.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
     timeout: 30_000,
@@ -428,7 +428,7 @@ describe('old-app-route-removed/AC-9: every finding is reported with its repair'
 
     expectFindings(r, c.findings);
     expect(r.lines.filter((line) => line.startsWith('✓'))).toStrictEqual(c.green);
-    expect(r.output).not.toContain('docs/nieuwe-app.md');
+    expect(r.output).not.toContain('docs/new-app.md');
   });
 
   test('old-app-route-removed/AC-9 a failing ruleset list does not stop the check of the settings', () => {

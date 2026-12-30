@@ -3,13 +3,13 @@
 // from .env.example when it is missing, the stack (Postgres + Mailpit) via compose, migrations, then Hono (API) and
 // Vite (web) side by side; stops both when one stops. The port check comes before the copy: if .env.local is missing,
 // all five default ports must be free (also Postgres and Mailpit: the stack of another app keeps running after its
-// pnpm dev). If one is taken, .env.local stays absent, so that `node scripts/kit/nieuwe-app.mjs poorten --env` can
+// pnpm dev). If one is taken, .env.local stays absent, so that `node scripts/kit/new-app.mjs ports --env` can
 // choose another set instead of taking over the occupied ports (spec nieuwe-app-script).
 import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { guardDatabase } from './db/database-guard.mjs';
-import { DEFAULT_PORTS, isFree, testBind } from './poorten.mjs';
+import { DEFAULT_PORTS, isFree, testBind } from './ports.mjs';
 
 const ENV_FILE = '.env.local';
 
@@ -52,7 +52,7 @@ async function requireFreePorts() {
     const number = port(text, key, fallback);
     if (await isFree(number, testBind())) continue;
     console.error(
-      `✗ port ${String(number)} (${key}) is in use\n  → stop the other pnpm dev, or choose ports with node scripts/kit/nieuwe-app.mjs poorten`,
+      `✗ port ${String(number)} (${key}) is in use\n  → stop the other pnpm dev, or choose ports with node scripts/kit/new-app.mjs ports`,
     );
     process.exit(1);
   }
@@ -60,7 +60,7 @@ async function requireFreePorts() {
 
 /**
  * Without .env.local the copy of .env.example would fix the default ports of Postgres and Mailpit. If one is taken
- * (the stack of another app), stop before the copy: `poorten --env` takes over an existing .env.local and then
+ * (the stack of another app), stop before the copy: `ports --env` takes over an existing .env.local and then
  * shifts nothing any more.
  */
 async function requireFreeStackPorts() {
@@ -71,7 +71,7 @@ async function requireFreeStackPorts() {
   ])) {
     if (await isFree(number, testBind())) continue;
     console.error(
-      `✗ port ${String(number)} (${key}) is in use and .env.local is missing\n  → choose a free set with node scripts/kit/nieuwe-app.mjs poorten --env`,
+      `✗ port ${String(number)} (${key}) is in use and .env.local is missing\n  → choose a free set with node scripts/kit/new-app.mjs ports --env`,
     );
     process.exit(1);
   }
@@ -110,7 +110,7 @@ if (!existsSync(ENV_FILE)) {
 step(
   'docker',
   ['compose', '--env-file', ENV_FILE, 'up', '-d', '--build', '--wait'],
-  'docker compose --env-file .env.local logs postgres; see docs/nieuwe-app.md, problem table',
+  'docker compose --env-file .env.local logs postgres; see docs/new-app.md, problem table',
 );
 step('scripts/db-migrate.sh', [ENV_FILE, 'up'], 'read the dbmate error above; never change a committed migration');
 step(process.execPath, [`--env-file=${ENV_FILE}`, 'scripts/seed.mjs'], 'read the seed error above (scripts/seed.mjs)');

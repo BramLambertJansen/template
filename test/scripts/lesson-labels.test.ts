@@ -8,7 +8,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { isLessonTarget, judgeClosing, maintenanceRepo, toCheck } from '../../scripts/kit/leerpunt-check.mjs';
+import { isLessonTarget, judgeClosing, maintenanceRepo, toCheck } from '../../scripts/kit/lesson-check.mjs';
 import { LIST, prepareApp, routesFor, issue as kitIssue, run, text, type App } from '../support/app-lesson-app.ts';
 import { BODY as APP_BODY, bodyOf, SECTIONS, TITLE as APP_TITLE, withValue } from '../support/app-lesson-form.ts';
 import { commit, git, removeFixtures, REPOSITORY, write } from '../support/github-route-fixture.ts';
@@ -21,11 +21,11 @@ const ROOT = process.cwd();
 const GATES_TEXT = readFileSync('.claude/gates.json', 'utf8');
 const gates = z.object({
   template: z.object({ repository: z.string() }),
-  leerpunt: z.object({ accounts: z.array(z.object({ id: z.number(), login: z.string() })).min(1) }),
+  lesson: z.object({ accounts: z.array(z.object({ id: z.number(), login: z.string() })).min(1) }),
 });
-const { template, leerpunt } = gates.parse(JSON.parse(GATES_TEXT));
+const { template, lesson } = gates.parse(JSON.parse(GATES_TEXT));
 const TEMPLATE = template.repository;
-const OWNER = leerpunt.accounts[0]?.id ?? 0;
+const OWNER = lesson.accounts[0]?.id ?? 0;
 const MAINTENANCE = maintenanceRepo(GATES_TEXT) ?? '';
 const LABELS = ['leerpunt', 'lesson'] as const;
 const COMPANIONS = {
@@ -91,7 +91,7 @@ describe('english-conversion-names/AC-9: the pure decisions of the check', () =>
       expect(isLessonTarget({ labels: [{ name: label }] }), label).toBe(true);
       expect(isLessonTarget({ labels: [{ name: label }], pull_request: { url: 'u' } }), label).toBe(false);
       const comments = [{ body: 'duplicate of #3', association: 'OWNER', id: OWNER }];
-      const source = { prs: [], comments, reason: 'duplicate', accounts: leerpunt.accounts };
+      const source = { prs: [], comments, reason: 'duplicate', accounts: lesson.accounts };
       const verdict = await judgeClosing(5, source, () => Promise.resolve({ labels: [{ name: label }] }));
       expect(verdict, label).toBe('duplicaat');
     }
@@ -163,7 +163,7 @@ function check({ labels, comments = [], body = VALID_BODY, closed = false, actio
   writeFileSync(event, JSON.stringify({ action: action ?? (closed ? 'closed' : 'opened'), issue }));
   const result = spawnSync(
     process.execPath,
-    ['--import', pathToFileURL(path.join(dir, 'stub.mjs')).href, path.join(ROOT, 'scripts/kit/leerpunt-check.mjs')],
+    ['--import', pathToFileURL(path.join(dir, 'stub.mjs')).href, path.join(ROOT, 'scripts/kit/lesson-check.mjs')],
     {
       encoding: 'utf8',
       timeout: 60_000,
@@ -355,7 +355,7 @@ describe('english-conversion-names/AC-9: the lesson command of the template', ()
   function comment(label: string) {
     const fixture = scriptFixture();
     write(fixture.root, 'body.txt', VALID_BODY);
-    const form = '.github/ISSUE_TEMPLATE/leerpunt.yml';
+    const form = '.github/ISSUE_TEMPLATE/lesson.yml';
     write(fixture.root, form, readFileSync(form, 'utf8'));
     git(fixture.root, ['update-ref', 'refs/remotes/origin/main', commit(fixture.root, [form])]);
     const issue = {
@@ -370,7 +370,7 @@ describe('english-conversion-names/AC-9: the lesson command of the template', ()
     };
     const result = spawnSync(
       process.execPath,
-      [path.join(ROOT, 'scripts/kit/issue-leerpunt.mjs'), 'comment', '5', 'body.txt'],
+      [path.join(ROOT, 'scripts/kit/issue-lesson.mjs'), 'comment', '5', 'body.txt'],
       { cwd: fixture.root, env: scriptEnv(fixture), encoding: 'utf8', timeout: 60_000 },
     );
     return { status: result.status, stderr: result.stderr, calls: ghCalls(fixture).map((call) => call.method) };

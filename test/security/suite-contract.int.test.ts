@@ -22,9 +22,9 @@ import {
   type Resources,
   type Players,
   type Sender,
-} from './controles.ts';
-import { pgCode, rowsOf } from './hulp.ts';
-import { OWNER_ROUTES, labelsOf, openOwnerProbe, type OwnerProbe } from './probe-eigenaar.ts';
+} from './checks.ts';
+import { pgCode, rowsOf } from './helpers.ts';
+import { OWNER_ROUTES, labelsOf, openOwnerProbe, type OwnerProbe } from './probe-owner.ts';
 import { resources, resourcesOutsideProbe, type ResourceRow } from './resources.ts';
 
 // The suite follows the contract of the resource (spec suite-volgt-contract, AC-5 to AC-8 and AC-10): the list check reads
@@ -105,9 +105,9 @@ const checksModule = z.object({
 });
 
 async function reportOf(players: Players, list: Resources): Promise<Report> {
-  const parsed = checksModule.safeParse(await import('./controles.ts'));
-  expect(parsed.success, 'test/security/controles.ts exports tableOwnerReport(players, resources)').toBe(true);
-  if (!parsed.success) throw new Error('test/security/controles.ts does not export tableOwnerReport');
+  const parsed = checksModule.safeParse(await import('./checks.ts'));
+  expect(parsed.success, 'test/security/checks.ts exports tableOwnerReport(players, resources)').toBe(true);
+  if (!parsed.success) throw new Error('test/security/checks.ts does not export tableOwnerReport');
   const raw = await parsed.data.tableOwnerReport(players, list);
   const report = reportSchema.safeParse(raw);
   expect(report.success, `tableOwnerReport gave an unexpected shape: ${JSON.stringify(raw)}`).toBe(true);
@@ -570,7 +570,7 @@ describe('suitecontract/AC-8: an owner table without UPDATE privilege', { timeou
     // Every call gets its own transaction: they all create rows with the same sample (unique index owner_id, label).
     const report = await withProbe(preparation, (ep) => reportOf(ep.players, list));
     const problems = await withProbe(preparation, async (ep) => {
-      const { tableOwnerProblems } = await import('./controles.ts');
+      const { tableOwnerProblems } = await import('./checks.ts');
       return tableOwnerProblems(ep.players, list);
     });
 
@@ -581,7 +581,7 @@ describe('suitecontract/AC-8: an owner table without UPDATE privilege', { timeou
   test('suitecontract/AC-8: tableOwnerProblems gives the same (empty) problems as the report without UPDATE privilege', async () => {
     const report = await withProbe([NO_UPDATE_RIGHT], (ep) => reportOf(ep.players, resources));
     const problems = await withProbe([NO_UPDATE_RIGHT], async (ep) => {
-      const { tableOwnerProblems } = await import('./controles.ts');
+      const { tableOwnerProblems } = await import('./checks.ts');
       return tableOwnerProblems(ep.players, resources);
     });
 
@@ -603,9 +603,9 @@ const probeModule = z.object({ openGeneratorProbe: z.custom<() => Promise<Genera
 const GEN_TABLE = 'public.security_probes_gen';
 
 async function withGeneratorProbe<T>(work: (gp: GeneratorProbe) => Promise<T>): Promise<T> {
-  const parsed = probeModule.safeParse(await import('./probe-eigenaar.ts'));
-  expect(parsed.success, 'test/security/probe-eigenaar.ts exports openGeneratorProbe()').toBe(true);
-  if (!parsed.success) throw new Error('test/security/probe-eigenaar.ts does not export openGeneratorProbe');
+  const parsed = probeModule.safeParse(await import('./probe-owner.ts'));
+  expect(parsed.success, 'test/security/probe-owner.ts exports openGeneratorProbe()').toBe(true);
+  if (!parsed.success) throw new Error('test/security/probe-owner.ts does not export openGeneratorProbe');
   const gp = await parsed.data.openGeneratorProbe();
   try {
     return await work(gp);

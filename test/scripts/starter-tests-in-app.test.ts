@@ -124,7 +124,7 @@ test('starter-release/AC-25: the condition is false in an app and true in the ki
   writeFileSync(path.join(app, '.claude/gates.json'), '{ "paden": {} }\n');
   expect(inTemplate(app)).toBe(false);
   // A copy with the key, not this repository: an app keeps this file too.
-  writeFileSync(path.join(app, '.claude/gates.json'), '{ "paden": {}, "onderhoud": { "repository": "a/b" } }\n');
+  writeFileSync(path.join(app, '.claude/gates.json'), '{ "paden": {}, "maintenance": { "repository": "a/b" } }\n');
   expect(inTemplate(app)).toBe(true);
   rmSync(app, { recursive: true, force: true });
 });
