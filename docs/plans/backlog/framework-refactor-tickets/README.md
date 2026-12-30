@@ -4,12 +4,12 @@ One file per ticket, numbered in dependency order (blockers first). The source i
 (§3 decisions, §4 order of work); that file wins on conflict. Made on 19 December 2026 with the `to-tickets` pattern
 (Matt Pocock, MIT) and approved by the owner.
 
-Work the frontier: any ticket whose blockers are all done. "Owner lands" marks an owner path (R-REPO-01, D25).
+The plan is closed (30 December 2026), so there is no next ticket to pick up. "Owner lands" marks an owner path (R-REPO-01, D25).
 The status column gives the frontier; in a finished ticket a box may still be unticked.
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
 work is filed as an issue (D37). Order now (D52): F1, F3 (except 91) and G are done; 25 and the security scan (D55) are done too, so the plan is closed (30 December 2026). What waits for a later moment stands in
-#1958, #1959 and #1960. F2 is done and the trial build (42) has run. 28 and 71 are done. No ticket waits for a measurement round: there are none any more. 36 is done. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
+#1958, #1959, #1960 and #1975. F2 is done and the trial build (42) has run. 28 and 71 are done. No ticket waits for a measurement round: there are none any more. 36 is done. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
 stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74 to 90 are done; 91 waits for a second project.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
