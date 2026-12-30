@@ -4,7 +4,8 @@ kind: changed
 
 - The skill `design` takes the place of the old design skill (spec `docs/template/specs/design-skill.md`): it reads a
   sketch, a design, a house style or a wish back, builds from what the app has and says per part whether it is reused,
-  adapted or new. Taking over colours and fonts is its sheet `adopt.md`.
+  adapted or new. Taking over colours and fonts is its sheet `adopt.md`. The skill `intake` loads it for every new
+  screen or part, and the list of the skill `plan` keeps its table of parts.
 
 ### When updating
 

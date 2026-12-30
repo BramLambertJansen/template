@@ -13,11 +13,11 @@ A request to build, change or sharpen something. Not: a question, research, revi
 
 ## Route first
 
-Pick a provisional route ("Routes"); it only sets how much you ask. lite: ask only when something that matters is missing.
+Pick a provisional route ("Routes"); it only sets how much you ask. lite: ask only if something that matters is missing.
 
 ## Facts and questions
 
-- Never ask what repo, ticket or docs can answer ("Facts").
+- Look up, never ask what repo, ticket or docs can answer ("Facts").
 - A new screen or part, also a bare wish: load the skill `design` now; show its read-back and parts with the card or list.
 - More than one PR, or the goal stays unclear: first offer only the skill `council` in one line with its price, and wait; its questions join the first round. Never unattended.
 - Ask only decisions that change what is built, in plain words, through the question prompt, each with a recommendation and the smallest option (nothing, reuse, later).
@@ -46,7 +46,7 @@ Done criteria: <what someone can check>
 Assumptions: <what you filled in>
 ```
 
-- An assumption the user could disagree with is a question first; if you may not ask: in `Watch` (lite: `What`).
+- An assumption the user may disagree with is a question first; if you may not ask: in `Watch` (lite: `What`).
 - Only the instruction asked: return this block and stop, no card.
 
 ## Plan card
