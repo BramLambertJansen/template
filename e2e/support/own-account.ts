@@ -3,8 +3,9 @@ import { expect, type Browser, type Page } from '@playwright/test';
 import { mailTextSets } from '../../src/core/api/mail/texts.ts';
 import { accountPaths } from '../../src/shared/account.ts';
 import { APP_LANGUAGE } from '../../src/shared/app.ts';
+import type { Role } from '../../src/shared/roles.ts';
 import { copy } from '../../src/web/copy/ui.ts';
-import { clientIpHeaders, PASSWORD, freshTotpFor, type TestAccount } from './accounts.ts';
+import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor, type TestAccount } from './accounts.ts';
 import { scanAxe } from './axe.ts';
 
 // Helpers for the e2e tests of spec eigen-account. Every browser context gets its own IP (Better Auth rate limit per
@@ -37,6 +38,13 @@ export async function signIn(page: Page, account: TestAccount, password = PASSWO
     await page.getByRole('button', { name: copy.totp.submit, exact: true }).click();
   }
   await expect(page).not.toHaveURL((url) => url.pathname === accountPaths.login);
+}
+
+// A new account with this role and a second step, signed in with both: so it works whatever the role demands.
+export async function signInAs(page: Page, role: Role): Promise<TestAccount> {
+  const account = await createAccount(role, { totp: true });
+  await signIn(page, account);
+  return account;
 }
 
 // A second device: its own context (own cookies and IP), signed in.
