@@ -106,7 +106,7 @@ for spec `guard-shrink` they gain `guard files touched` after that.
   branch of the package, whatever the range; detail `<rule> <role> <key>` in frictie's order (an empty key as
   `(no key)`), not re-sorted. When `storageDir` gives null, a missing directory or one with only events without a session id (retro/AC-7) the line is
   `- refused then retried: unknown (no measurement data)`; on a detached HEAD
-  `- refused then retried: unknown (detached HEAD)`. A fixture `METING_DIR` with one refusal and a passed retry on the
+  `- refused then retried: unknown (detached HEAD)`. A fixture `METRICS_DIR` with one refusal and a passed retry on the
   branch gives 1. Test: `test/scripts/signals.test.ts`
 - **signals/AC-10** — `tests after code`, over the commits of the range (definition above): `yes (code <sha7>, first test <sha7>)`
   when the first commit that changes a code file is strictly older than the first commit that changes a test file; `no`

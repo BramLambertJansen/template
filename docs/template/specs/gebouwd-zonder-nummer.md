@@ -183,13 +183,13 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 - **gebouwd-zonder-nummer/AC-4** — Withdrawn by ADR 0104 (an AC without a test is not built, no violation, AC-16).
   Was: a built spec with an AC without a test is red.
 - **gebouwd-zonder-nummer/AC-5** — Given a spec with an AC without a test file whose text, directly after the dash,
-  starts with `Vervallen door ADR <nummer>`, when `coverageOfSpec` reads it, then that AC is not in `levend` if an ADR
+  starts with `Withdrawn by ADR <number>`, when `coverageOfSpec` reads it, then that AC is not in `living` if an ADR
   with that number exists in the ADR folder next to the spec folder (`docs/template/adr/` for `docs/template/specs/`, `docs/adr/` for
-  `docs/specs/`) and has the status `geaccepteerd`. Still live: an unknown number; an ADR with status `voorgesteld`,
-  `vervallen` or `vervangen door NNNN`; "Vervallen door ADR" elsewhere in the text than directly after the dash.
+  `docs/specs/`) and has the status `accepted`. Still live: an unknown number; an ADR with status `proposed`,
+  `withdrawn` or `superseded by NNNN`; "Withdrawn by ADR" elsewhere in the text than directly after the dash.
   Test: `test/rails/ac-coverage.test.ts`
 - **gebouwd-zonder-nummer/AC-6** — Given a spec with at least one built AC and a non-existent repo path between
-  backticks, directly followed by whitespace with at most one line break and then `(vervallen)`, `(nieuw)` or `(voorbeeld)`,
+  backticks, directly followed by whitespace with at most one line break and then `(withdrawn)`, `(new)` or `(example)`,
   when `check:docs` runs, then the dead-path check gives no message. With another word in between, or a blank line
   in between, it does. Test: `test/rails/ac-coverage.test.ts`
 - **gebouwd-zonder-nummer/AC-7** — Withdrawn by ADR 0104 (the role gate refuses `status: gebouwd` to every role, AC-20). Was:
@@ -309,8 +309,8 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   `'- **x/AC-3** — Text without a path.'`), the AC is not in `gebouwd` but is in `named`; an AC that no test file names is in
   neither. A path that is on disk but not in the file list of the tree does not count.
   Test: `test/rails/ac-coverage.test.ts`
-- **gebouwd-zonder-nummer/AC-32** — A `Test:` or `Toets:` field counts for AC-31 when its path has the valid form of ac-toets/AC-1 and no
-  marker or `(new)`/`(nieuw)` follows it; a path followed by `(withdrawn)`/`(vervallen)` or `(example)`/`(voorbeeld)`, a
+- **gebouwd-zonder-nummer/AC-32** — A `Test:` field counts for AC-31 when its path has the valid form of ac-toets/AC-1 and no
+  marker or `(new)` follows it; a path followed by `(withdrawn)` or `(example)`, a
   placeholder, a command and a bare directory do not count. An AC without any path of the valid form in its fields is built when
   any test file names the id, as before AC-31. An AC that has such paths, all of them marked withdrawn or example, is not in
   `gebouwd`, whatever another test file names; it stays in `named`. If the same id stands in two items, the fields of both count. Only the path directly after its

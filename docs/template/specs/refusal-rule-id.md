@@ -68,14 +68,14 @@ n/a — no routes.
   file of the session (`bestand(payload, env)` of `rails/hooks/lib/metrics.mjs`) one JSON line per deny reason with exactly
   the fields `t`, `e` (`"Refusal"`), `s`, `b`, `a`, `k` (the same key as `sleutel` of the metrics hook) and `r` (the rule
   id); never the reason text, command arguments beyond the key, or file content. An ask, allow or context-only verdict
-  writes nothing; without a storage directory nothing is written. Tests set `METING_DIR` to a temporary directory. Test:
+  writes nothing; without a storage directory nothing is written. Tests set `METRICS_DIR` to a temporary directory. Test:
   `test/hooks/refusal-rule-id.test.ts`
 - **refusal-rule-id/AC-5** — The recorder never throws (its own try/catch). A record that cannot be written (directory
   not writable, path is a file) changes nothing: exit code, stdout and stderr are the same as with a writable directory,
   for deny, ask, allow, context-only and an internal error. Test: `test/hooks/refusal-rule-id.test.ts`
 - **refusal-rule-id/AC-6** — When the role gate fails internally after reading a valid payload (trigger: a temporary git
   repo without `.claude/gates.json` in the trusted base, so `roleGateContext` throws), it still exits 2 with the same
-  `rolhek: internal error, so refused: …` message and records one line with `r` = `internal-error` in `METING_DIR`.
+  `role gate: internal error, so refused: …` message and records one line with `r` = `internal-error` in `METRICS_DIR`.
   Test: `test/hooks/refusal-rule-id.test.ts`
 - **refusal-rule-id/AC-7** — Changed by spec schaduwmodus-weg (no `Schaduw` record any more): `parse` in
   `scripts/kit/metrics.mjs` skips a `Refusal` line, and the help text says so. A `Refusal` line changes no number of `pnpm metrics` (prompts, refusals, turns, owner messages, pushes, lead

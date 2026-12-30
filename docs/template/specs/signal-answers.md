@@ -226,7 +226,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   Fixtures in a temporary folder: no folder, a folder without a head package, two head packages with different times
   (the newer), and a directory named as the only head package (`undefined`). Test: `test/hooks/signal-answers.test.ts`
 - **signal-answers/AC-13** — The real hook, run as `node rails/hooks/workflow.mjs subagent-stop` on a temporary git
-  repository with a package of its head in `.reviewpakket/` and `METING_DIR` set to a temporary folder (as
+  repository with a package of its head in `.reviewpakket/` and `METRICS_DIR` set to a temporary folder (as
   `test/hooks/workflow-script.test.ts` runs it), blocks a reviewer report that leaves a non-zero line unanswered with
   the reason of AC-5 and writes one `Signals` metrics line with `p` 1 to the session file; a report that answers every
   line is not blocked on signals. Test: `test/hooks/workflow-signal-answers-script.test.ts`
@@ -293,7 +293,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 | `Circumvention: none` for `unknown (no measurement data)` | `pnpm pr:merge` treats it as "not measured"; the SubagentStop gate still counts it as an answer (AC-15) | n/a |
 | "not measured" for a measured count or `unknown (detached HEAD)` | reason (a): not an answer (AC-15) | n/a |
 | Owner-path document (`isDocument`, so not `docs/operations/`), "not measured" in the description | refused with only the reason of the path check: the owner lands it (AC-17) | n/a |
-| Hooks run but there is no metrics directory (`METING_DIR` and `METRICS_DIR` both set) | the SubagentStop gate still blocks a report with "not measured" (AC-5): unset one of the two and make the package again | n/a |
+| Hooks run but there is no metrics directory (outside a git repository) | the SubagentStop gate still blocks a report with "not measured" (AC-5): set `METRICS_DIR` and make the package again | n/a |
 | A symlink, executable file or submodule named `docs/x.md` | counts as a document here: the file list of GitHub has no modes; accepted (ADR 0123) | n/a |
 
 ## Also affects
@@ -322,7 +322,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 ## Test plan
 
 Unit tests with fake `deps` and a fake GitHub API per endpoint, a temporary metrics directory for AC-8. A test that runs
-the real hook (`test/hooks/workflow-script.test.ts` shape) sets `METING_DIR` to a temporary directory. No test reads
+the real hook (`test/hooks/workflow-script.test.ts` shape) sets `METRICS_DIR` to a temporary directory. No test reads
 source code with a regex (R-CODE-01). AC-15 to AC-18 get new test files; `landVerdict` runs on a fake API
 with the endpoints of `test/scripts/pr-merge-owner-path.test.ts` (new) plus `body`, the reviews and `.kit/floor.json`, with the paging of
 `test/scripts/pr-merge-signals.test.ts`.

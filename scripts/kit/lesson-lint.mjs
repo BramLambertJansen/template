@@ -31,7 +31,7 @@ export const LESSON_FORM = {
   rationale: ['Metrics', 'Takeover', 'Fallback'],
 };
 
-/** The words by which the kit reads a comment as a closing, both languages (app-lessons/AC-15). @type {readonly string[]} */
+/** The words by which the kit reads a comment as a closing (app-lessons/AC-15). @type {readonly string[]} */
 export const CLOSING_WORDS = ['outdated:', 'duplicate of', 'resolved:'];
 
 /**

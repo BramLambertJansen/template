@@ -3,6 +3,8 @@
 Dutch → English terms for the conversion of [ADR 0116](template/adr/0116-english-as-repository-language.md). The list is
 permanent: it is the bridge to the Dutch history (issues, PRs, commits, `docs/roadmap-archief.md`). It
 only grows; a term never gets a second translation (P4). This file is a fixed exception of the language check.
+A Dutch word, key, option or label in code font in a finished spec or ADR stands for the English form in this list; no
+script reads the Dutch form any more (spec `english-conversion-contract`).
 
 Spelling: American English, for example *color*, *behavior*, *catalog*; decided 2026-12-08. This also changes the English
 of a frozen row where it was spelled British (not a second translation, P4). The PR template heading `Behaviour` stays

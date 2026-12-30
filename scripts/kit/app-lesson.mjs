@@ -345,7 +345,7 @@ function labelledLessons(of) {
 }
 
 /**
- * Every open lesson of the kit, one list per label: GitHub reads `labels=a,b` as both. An issue with both comes twice.
+ * Every open lesson of the kit.
  * @param {string} kit
  */
 const openLessons = (kit) => labelledLessons({ kit, label: LABEL });

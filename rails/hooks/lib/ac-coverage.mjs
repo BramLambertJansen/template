@@ -1,6 +1,6 @@
 // The AC coverage of specs (ADR 0104, spec gebouwd-zonder-nummer): whether a spec is built follows from the tree. An AC is
 // built when a test file from its own `Test:` field (without a valid path there: any test file, AC-31, AC-32) names
-// `<namespace>/AC-n` or `<specnaam>/AC-n` as a whole word; an `approved` spec is built when every live own AC is,
+// `<namespace>/AC-n` or `<spec name>/AC-n` as a whole word; an `approved` spec is built when every live own AC is,
 // otherwise partly (OV-9: without a live AC `not`). Pure: no fs, no git and nothing from scripts/kit, so that the role
 // gate loads this without a git layer (the git layer is in scripts/kit/ac-coverage.mjs).
 import path from 'node:path';
@@ -186,7 +186,7 @@ export function stateOf(owner, ids, living) {
  */
 function coverageWith({ file, text }, tree, index) {
   const { name, namespace, own } = specNames(file, text);
-  // An own AC is a list item `- **<naam of namespace>/AC-n**`; another prefix is a cross-reference.
+  // An own AC is a list item `- **<name or namespace>/AC-n**`; another prefix is a cross-reference.
   const ownAcs = [...acIds(text).all].flatMap((id) => {
     const [before = '', ac = ''] = id.split('/');
     return own.has(before) ? [ac] : [];

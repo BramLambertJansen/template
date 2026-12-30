@@ -95,8 +95,8 @@ running for one more round.
   `TYPE_LAADFOUT`, `TEKSTTREDEN` or `TEKSTPADEN`, and `readLessonSection` returns per line only `{ nummer }`. Test:
   `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn)
 - **leerpunt-bewijs-weg/AC-4** — Given a closed lesson, when `leerpunt-check` judges it, then it behaves as before:
-  a merged PR with a line for that number in `## Leerpunt` or `## Lesson` counts as `bewijs` for every evidence form (test
-  path, `no test:`, `metrics:`, `baseline:`, `no baseline:`, in both languages); a line without `step …; evidence …`, or
+  a merged PR with a line for that number in `## Lesson` counts as evidence for every evidence form (test
+  path, `no test:`, `metrics:`, `baseline:`, `no baseline:`); a line without `step …; evidence …`, or
   after the next `## ` heading, does not count, and a `### ` block does not end the section; a GraphQL response with
   `errors` or without the asked data throws instead of counting as "no PR". Test: `test/scripts/lesson-check.test.ts`
 - **leerpunt-bewijs-weg/AC-5** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Changed by retro/AC-14: `evidence <test path>` is only in the PR template, no longer in step 8. The rest stays: Given R-WORK-13 in `docs/framework.md`, step 8 of `.claude/skills/opleveren/SKILL.md` (withdrawn) and

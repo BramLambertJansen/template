@@ -63,7 +63,7 @@ n/a — no external service.
   `Regel` now also pass on `a` and `tc`; `a` is free text and goes only into Maps and `object()`, like the other keys;
   `tc` is valid on the reading side only as an integer ≥ 0 (old or hand-made metrics files). The counts per role
   come next to `refusalsPerKey`.
-- `test/rails/metrics-overview.test.ts` — fixtures as `.jsonl` in a temporary `METING_DIR`, checked with `toMatchObject`.
+- `test/rails/metrics-overview.test.ts` — fixtures as `.jsonl` in a temporary `METRICS_DIR`, checked with `toMatchObject`.
 - `test/hooks/agents.test.ts` — read the front matter of all agents and skills with `readdirSync`; since #850 also `yamlErrors()`.
 - `scripts/kit/reading-path.mjs` — `baseOf`: the base as `git merge-base origin/main HEAD`, git via `execFileSync` without a shell.
 

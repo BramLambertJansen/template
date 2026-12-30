@@ -115,7 +115,7 @@ describe('agent-samenvoegen/AC-13 facts.mjs path: mode', () => {
     const out = factsPath('src/web/x.tsx', { merge: 'always' });
 
     expect(out.status).toBe(1);
-    expect(out.stderr).toContain('.claude/gates.json: unknown value "always" for "merge"');
+    expect(out.stderr).toBe('.claude/gates.json: unknown value "always" for "merge"\n');
     expect(out.stdout).toBe('');
   });
 

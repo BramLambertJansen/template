@@ -20,7 +20,7 @@ back, and a lesson step (Cleanup step 8 of `opleveren`) of about 20 lines instea
 ## Roles and who sees what
 
 n/a — a local kit script for the main session and the owner; no app users. It reads the metrics files under
-`<git common dir>/agent-meting` (or `METING_DIR`) and the Claude Code transcripts, and writes nothing. The only external
+`<git common dir>/agent-meting` (or `METRICS_DIR`) and the Claude Code transcripts, and writes nothing. The only external
 call is the existing `gh run list` of `pnpm metrics`, made inside `scripts/kit/metrics.mjs`.
 
 `scripts/kit/signal-search.mjs` (AC-11 to AC-13): main session and developer; the reviewer's read list keeps refusing it. It only
@@ -135,18 +135,17 @@ Criteria.
   starts with `-` is a usage error), otherwise the current branch (`branch(repoRoot(cwd))` of
   `rails/hooks/lib/metrics.mjs`); `--transcripts <dir>` picks the transcript directory with the same value rule, otherwise
   `defaultDirectory(repoRoot(cwd) ?? cwd)` of `metrics-tokens.mjs`; the metrics directory is `storageDir(cwd, env)` (so
-  `METING_DIR` works; null gives zero sessions and exit 0); the CI rounds use `ghRuns(process.env)` (so `METING_GH`
-  works). A metrics variable set under both its Dutch and English name exits 1 with the error of `envErrors`, as
-  `pnpm metrics` does. `--help` prints a short explanation: what each number is; that whole branch sessions count (also
+  `METRICS_DIR` works; null gives zero sessions and exit 0); the CI rounds use `ghRuns(process.env)` (so `METRICS_GH`
+  works). `--help` prints a short explanation: what each number is; that whole branch sessions count (also
   work before the branch and on other branches); that a session started in another checkout has its transcripts under
   another project directory and then adds no tokens; that the refusals are role-gate refusals and candidates only
   candidates; that the block goes under `## Retro` in the PR description; and that every `[fill in]` is replaced by hand. An unknown option, or `--branch` or
-  `--transcripts` without a valid value, exits 1 with one line on stderr. A run in a child process with `METING_DIR`,
-  `--transcripts` and a fake `METING_GH` prints the block of AC-3. A static test on the source of `retro.mjs` and `retro-skills.mjs` finds no
+  `--transcripts` without a valid value, exits 1 with one line on stderr. A run in a child process with `METRICS_DIR`,
+  `--transcripts` and a fake `METRICS_GH` prints the block of AC-3. A static test on the source of `retro.mjs` and `retro-skills.mjs` finds no
   import of `node:child_process`, `node:net`, `node:http`, `node:https` or `node:dns` and no `fetch(`. Test:
   `test/scripts/retro.test.ts`
-- **retro/AC-5** — `scripts/kit/metrics.mjs` runs its command only as the entry point (`import.meta.main`; both the
-  `dutchArgs()` call and `main` move under the guard), so importing it prints nothing and calls no `gh`: a child process that only imports it, with a fake `METING_GH` that writes a log
+- **retro/AC-5** — `scripts/kit/metrics.mjs` runs its command only as the entry point (`import.meta.main`; `main`
+  moves under the guard), so importing it prints nothing and calls no `gh`: a child process that only imports it, with a fake `METRICS_GH` that writes a log
   file, prints nothing and leaves no log file. Its existing tests stay unchanged and green. Test:
   `test/scripts/retro.test.ts`
 - **retro/AC-6** — Changed by deliver/AC-9: the step after green in `.claude/skills/deliver/pull-request.md` names
@@ -162,7 +161,7 @@ Criteria.
   review package then gives `unknown (no measurement data)` (signals/AC-9). Test: `test/scripts/retro.test.ts`,
   `test/scripts/metrics-files.test.ts`
 - **retro/AC-8** — A test run leaves the real metrics directory alone. The global setup `test/setup/tmp-root.ts` points
-  `METING_DIR` into the temporary directory of the run (and removes `METRICS_DIR`), so a hook that a test starts writes
+  `METRICS_DIR` into the temporary directory of the run, so a hook that a test starts writes
   there. Its teardown fails the run and names the files when a file in `<git common dir>/agent-meting` whose name is no
   session UUID is new or has grown; the files of live sessions may grow during a run. Known limit: a test that writes under
   a UUID is not seen, and a write from another worktree without this setup, or from a hook called by hand, during the run
@@ -210,7 +209,7 @@ The form, the signals and the lesson step (ticket 69). **risk**: the tester writ
   scripts/kit/signal-search.mjs *` and `node scripts/kit/retro.mjs *`; neither is in `allow`, and no broader `node` pattern exists. `decide` with those patterns and the gates of
   the repository: (a) the main session gets no refusal and no question for the search with `R-SEC-09`, `kit-script`, `"git push origin"`, `pr+merge`, `pr+review`, `issue+leerpunt` and
   `"scripts/kit/retro.mjs empty table"`, nor for `retro.mjs --branch feat/x`; (b) `"gh pr merge"`, `"gh pr+merge"`, `"gh pr review"`, `"pnpm pr:merge"` and `pr:log` as name stay refused, which is why the names
-  of (a) exist; (c) either command in a pipe, a chain or with a variable before it (`METING_GH=x node …`) is refused as a network form; (d) `node scripts/kit/facts.mjs gates | head -3` is not touched; (e) the reviewer is refused both. The
+  of (a) exist; (c) either command in a pipe, a chain or with a variable before it (`METRICS_GH=x node …`) is refused as a network form; (d) `node scripts/kit/facts.mjs gates | head -3` is not touched; (e) the reviewer is refused both. The
   search is outside the anchor check, also on a branch that changes `scripts/`: it only reads and takes both repository names from `origin/main`. Its source uses only `GET` and imports only `node:` modules and
   relative paths under `scripts/` or `rails/`. Test: `test/hooks/signal-search-gate.test.ts`, `test/scripts/signal-search.test.ts`, `test/rails/claude-sandbox-workflow.test.ts`
 - **retro/AC-14** (risk) — Changed by deliver/AC-9: `.claude/skills/deliver/lessons.md` holds the lesson step of Reuse and UX verbatim, at most 24 lines, and the skill the other rules listed there; the closing sentence is the last line of `cleanup.md`. It keeps every decision and safeguard, each with its own

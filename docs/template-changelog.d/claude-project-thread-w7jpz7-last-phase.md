@@ -18,8 +18,9 @@ kind: changed
 - Does your app have `.claude/gates.app.json`? Change it in the same update, or its checks stop: `paden` is `paths`,
   `schrijven` is `write`, `besluit` is `decision`; the values `voorReview`, `altijdVragen`, `eigenaar` and `besluit-pr`
   are `beforeReview`, `alwaysAsk`, `owner` and `decision-pr`. A row for a free path has no `write`.
-- In your own specs a Dutch heading, `Toets:` and `(nieuw)` count as missing: write the English ones of
-  `scripts/kit/templates/spec.md.tmpl`, `Test:` and `(new)`.
+- In your own specs a Dutch heading, `Toets:`, `(nieuw)`, `(voorbeeld)`, `(vervallen)` and `Vervallen door ADR` count as missing: write
+  the English headings of `scripts/kit/templates/spec.md.tmpl`, `Test:`, `(new)`, `(example)`, `(withdrawn)` and
+  `Withdrawn by ADR`. Change `sjabloon:` to `template:`: a spec that keeps the old key loses its heading check in silence.
 - Change `status: built` to `status: approved` in your own specs, and an old Dutch status word to `proposed`, `approved`,
   `accepted` or `withdrawn`.
 - Start your Claude Code sessions again after the update: a running session still has the old hooks.

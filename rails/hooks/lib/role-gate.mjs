@@ -242,7 +242,7 @@ const KIT_SCRIPTS = [
  * @param {{ name: string, source: string, subagent: string, form: string, trusted?: 'merge' | 'kit', args?: string,
  *   card?: string, wayOut?: KitScript['wayOut'], word?: string, baseName?: string, document?: boolean }} script `word`
  *   and `baseName`: the script word and the file name without `.mjs`, `pr:<name>` and `pr-<name>` when left out;
- *   `document`: `<basisnaam>.md` names a document, not the script.
+ *   `document`: `<base name>.md` names a document, not the script.
  * @returns {KitScript}
  */
 function kitScript(script) {

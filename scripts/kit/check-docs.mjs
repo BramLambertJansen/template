@@ -209,7 +209,6 @@ export async function docsViolations(root = '.') {
     ...linkViolations(root, files, read),
     ...statusViolations(files, read, coverage),
     ...lapsedInTemplateViolations(files, read),
-    ...statusFormViolations(files, read),
     ...mirrorViolations(files, read, app),
     ...(files.includes('.claude/gates.json') ? pathsViolations(read('.claude/gates.json')) : []),
     ...(files.includes('.claude/gates.json') ? appViolations(read('.claude/gates.json'), app) : []),
@@ -1033,27 +1032,6 @@ function adrLinkTargets(file, target) {
       /^docs\/adr\/\d{4}-[^/]+\.md$/.test(filePath) ? [filePath.replace(ADR_MAP, ARCHIVE)] : [],
     ),
   ];
-}
-
-/**
- * ADR 0080 and 0095: a status line in `docs/specs/` or `docs/template/specs/` no longer has `; validated: <sha>`; the
- * form is `status: built`, and an existing `# #<PR>` is a comment.
- * @param {readonly string[]} files @param {(file: string) => string} read
- * @returns {Violation[]}
- */
-function statusFormViolations(files, read) {
-  const specs = files.filter((file) => /^docs\/(?:template\/)?specs\/[^/]+\.md$/.test(file));
-  return specs.flatMap((file) => {
-    const sha = /^status: built # #(\d+); validated: (\S+)/m.exec(read(file));
-    return sha === null
-      ? []
-      : [
-          {
-            key: `docs:${file}:validated`,
-            message: `${file}: status line with validated: ${sha[2] ?? ''}; write status: built # #${sha[1] ?? ''} (ADR 0080)`,
-          },
-        ];
-  });
 }
 
 const TEMPLATE_ADR_MAP = 'docs/template/adr/';

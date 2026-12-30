@@ -1345,7 +1345,7 @@ function maximaPerWord(readings) {
 /**
  * Differential guard of the reader (spec rolhek-leerpunten/AC-2, AC-3): per key every first word that the new readings
  * see less often than the old, as maximum over the readings. When the key is missing in `new`, every word is a
- * finding with `nieuw: undefined`.
+ * finding with `new: undefined`.
  * @param {ReadonlyMap<string, readonly (readonly string[])[]>} old
  * @param {ReadonlyMap<string, readonly (readonly string[])[]>} fresh
  * @returns {{ key: string, word: string, old: number, fresh: number | undefined }[]}

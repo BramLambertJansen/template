@@ -202,6 +202,9 @@ and `markdown-units.mjs` keep their names. Only exports with a reader stay.
 | `docs/english-conversion.md` | deleted; its open lines (database track, `app.export_me()`, the names in `beheeroverzichten`) go to issue #1383 first |
 | ADR 0116, 0132, 0135 | one `Revised:` line each: 0116 the phase is done, the plan and the rename map are gone (it calls the map a permanent bridge; git holds it), 0132 rule 3, 0135 the tool is gone. No new ADR: 0116 decided this phase |
 
+A finished spec that says a script reads both languages, or an old environment name, says what is read now. Another Dutch
+word in code font there stands for the English form in `docs/glossary.md`; that list says so at the top.
+
 A reference to a deleted document names what applies now, or goes. Only history (ADRs, `docs/plans/`, the changelog and its
 fragments) keeps the old name, as text without a link.
 

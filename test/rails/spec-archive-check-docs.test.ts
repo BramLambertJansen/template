@@ -138,19 +138,15 @@ describe('specarchief-en-bouwvorm/AC-7: rule 6 counts only the loss of a built A
   });
 });
 
-describe('specarchief-en-bouwvorm/AC-11: check-docs refuses the old form with a SHA in docs/specs/', () => {
-  test('specarchief-en-bouwvorm/AC-11 built # #N; validated: <sha> in docs/specs/: red with the message', async () => {
-    const list = await messages({ 'docs/specs/a.md': spec(`built # #130; validated: ${SHA}`) });
-    expect(list.filter((message) => message.startsWith('docs/specs/a.md: status line with validated: '))).toHaveLength(
-      1,
-    );
-    expect(list.join('\n')).toMatch(
-      /^docs\/specs\/a\.md: status line with validated: .+; write status: built # #.+ \(ADR 0080\)$/m,
-    );
-  });
-
-  test('specarchief-en-bouwvorm/AC-11 built # #N without a SHA: no message about validated', async () => {
-    const list = await messages({ 'docs/specs/a.md': spec('built # #130') });
-    expect(list.filter((message) => message.includes('validated'))).toStrictEqual([]);
-  });
+describe('specarchief-en-bouwvorm/AC-11: check-docs refuses a status line with the retired word, with or without a SHA', () => {
+  test.each([`built # #130; validated: ${SHA}`, 'built # #130'])(
+    'specarchief-en-bouwvorm/AC-11 %s: red',
+    async (status) => {
+      const list = await messages({ 'docs/specs/a.md': spec(status) });
+      expect(
+        list.filter((message) => message.startsWith('docs/specs/a.md') && message.includes('status')),
+      ).toHaveLength(1);
+      expect(list.join('\n')).not.toContain('write status: built');
+    },
+  );
 });

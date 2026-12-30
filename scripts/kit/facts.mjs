@@ -71,7 +71,7 @@ async function pathLine(rel) {
     console.error('Usage: node scripts/kit/facts.mjs path <path>');
     process.exit(1);
   }
-  const { APP_FILE, pathLevel } = await import('../../rails/hooks/lib/path-table.mjs');
+  const { pathLevel } = await import('../../rails/hooks/lib/path-table.mjs');
   /** @type {ReturnType<typeof pathLevel>} */
   let level;
   /** @type {string[]} */
@@ -89,7 +89,7 @@ async function pathLine(rel) {
     merge = mergedBy(rel, table).replace('main-session', 'main session');
   } catch (error) {
     const text = error instanceof Error ? error.message : String(error);
-    console.error(text.startsWith(APP_FILE) ? text : `.claude/gates.json: ${text}`);
+    console.error(/^\.claude\/gates(?:\.app)?\.json: /.test(text) ? text : `.claude/gates.json: ${text}`);
     process.exit(1);
   }
   /** @param {string[]} globs */
