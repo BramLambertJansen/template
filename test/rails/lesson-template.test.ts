@@ -69,7 +69,7 @@ const KINDS = [
 // CHANGED (leerlus/AC-1): AC text holds, its "Reuse and UX" moved with the form; the steps are English (ADR 0116); was 'Gouden pad of generator' and 'Padregel'.
 const LADDER = ['Type', 'Check', 'Golden path or generator', 'Skill', 'Path rule', 'AGENTS.md'];
 // Spec leerlus-herzien AC-1 (ADR 0081): the place for removing or simplifying is before the six steps.
-// CHANGED (leerlus-herzien/AC-1): the place is English (ADR 0116); was 'Schrappen of vereenvoudigen'.
+// CHANGED (leerlus-herzien/AC-1, AC text holds): the place is English (ADR 0116); was 'Schrappen of vereenvoudigen'.
 const SPOTS = ['Remove or simplify', ...LADDER];
 
 // Order, type, label and explanation literally from "Reuse and UX" of the spec.
@@ -307,7 +307,7 @@ describe('leerlus-bewijs/AC-9 and AC-10 presorting, metrics and status', () => {
     expect(text).toContain('`lesson-without-evidence`');
   });
 
-  // CHANGED (gebouwd-zonder-nummer/AC-27, ADR 0104): `status: gebouwd` is converted to `approved`; the comment
+  // CHANGED (gebouwd-zonder-nummer/AC-27, ADR 0104, AC text holds): `status: gebouwd` is converted to `approved`; the comment
   // # #538 stays.
   test('leerlus-bewijs/AC-10: spec leerlus is approved and the protocol counts picked up with closing evidence or outdated', () => {
     // The spec names #312; document-status demands the number of the build PR (ADR 0062), so #538.
@@ -315,7 +315,7 @@ describe('leerlus-bewijs/AC-9 and AC-10 presorting, metrics and status', () => {
     // comment # #538 stays. Was /^status: goedgekeurd # #538$/m.
     expect(read('docs/template/specs/leerlus.md')).toMatch(/^status: approved # #538$/m);
     const protocol = read('docs/operations/st-09-field-trial.md').replace(/\s+/g, ' ');
-    // CHANGED (english-conversion-docs/AC-17): English key words; was the Dutch form of the same words.
+    // CHANGED (english-conversion-docs/AC-17, AC text holds): English key words; was the Dutch form of the same words.
     expect(protocol).toMatch(/lessons picked up \(closed with closing evidence or as outdated/);
   });
 });

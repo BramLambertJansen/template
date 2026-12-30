@@ -22,7 +22,7 @@ function step8(text: string): string {
 }
 
 const step = step8(skill);
-// CHANGED (gedragsbaseline/AC-7): the PR template and step 8 are English (ADR 0116); was the
+// CHANGED (gedragsbaseline/AC-7, AC text holds): the PR template and step 8 are English (ADR 0116); was the
 // same line form with the Dutch words trede, bewijs, zonder, met and Padregel, as at the base eb57d97.
 // CHANGED (ADR 0107, revision 2026-12-23): free counts; was 'without <a>/3, with 3/3'.
 const LINE_BASELINE =

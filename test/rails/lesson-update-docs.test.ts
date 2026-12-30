@@ -57,7 +57,7 @@ describe('leerlus-bewijs/AC-14 deliver lesson step: align, update and close', ()
     expect(step.slice(Math.max(0, search - 300), search)).toMatch(/before filing/i);
   });
 
-  // CHANGED (leerlus-bewijs/AC-14): the PR section heading is English (ADR 0116); was
+  // CHANGED (leerlus-bewijs/AC-14, AC text holds): the PR section heading is English (ADR 0116); was
   // '## Lesson'.
   test.each(['fixed', 'partly', 'same lesson again', 'Closes #', '## Lesson'])(
     'leerlus-bewijs/AC-14: names the outcome per touched lesson (%s)',
@@ -78,7 +78,7 @@ describe('leerlus-bewijs/AC-14 deliver lesson step: align, update and close', ()
     const step1 = PULL_REQUEST.slice(start, end);
     expect(step1).toMatch(/before opening the PR/i);
     expect(step1).toContain('Closes #<nr>');
-    // CHANGED (leerlus-bewijs/AC-14): the PR section heading is English (part Z); was '## Lesson'.
+    // CHANGED (leerlus-bewijs/AC-14, AC text holds): the PR section heading is English (part Z); was '## Lesson'.
     expect(step1).toContain('## Lesson');
   });
 
@@ -215,7 +215,7 @@ describe('leerlus-bewijs/AC-18 deliver lesson step: resolved on main, with a ref
   });
 
   test('leerlus-bewijs/AC-18: not planned, outdated and reopening stay with the owner', () => {
-    // CHANGED (english-conversion-rulebook/AC-18): English key words; was /achterhaald/, /heropen/ and /owner/.
+    // CHANGED (english-conversion-rulebook/AC-18, AC text holds): English key words; was /achterhaald/, /heropen/ and /owner/.
     expect(step).toMatch(/Not planned, outdated, reopening and other labels are for the owner/);
   });
 

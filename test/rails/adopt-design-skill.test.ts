@@ -97,7 +97,7 @@ describe('ontwerp-overnemen/AC-5: mapping template and paths', () => {
   test('ontwerp-overnemen/AC-5: the template has the six headings in order', () => {
     const headings = [...template.matchAll(/^## .+$/gm)].map((match) => match[0].trim());
 
-    // CHANGED (ontwerp-overnemen/AC-5): the template headings are English (ADR 0116); was the
+    // CHANGED (ontwerp-overnemen/AC-5, AC text holds): the template headings are English (ADR 0116); was the
     // six Dutch headings of the base eb57d97 in the same order ('## Tokens' unchanged).
     expect(headings).toStrictEqual([
       '## Source',

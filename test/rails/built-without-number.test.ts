@@ -300,7 +300,7 @@ describe('gebouwd-zonder-nummer/AC-12: check:docs is green without the spec gebo
     expect(line).toMatch(form); // CHANGED (english-conversion-docs/AC-15, AC text holds)
   });
 
-  // CHANGED (english-conversion-docs/AC-15): the form is red on another opening and on a line
+  // CHANGED (english-conversion-docs/AC-15, AC text holds): the form is red on another opening and on a line
   // without ` Was: `, so the translated row still pins the AC-5 form.
   test('gebouwd-zonder-nummer/AC-12: the withdrawal form refuses another opening and a line without Was:', () => {
     const lines = [
@@ -351,7 +351,7 @@ describe('gebouwd-zonder-nummer/AC-27: the notice vergeten-gebouwd, rule 18 and 
   test('gebouwd-zonder-nummer/AC-27: no file in docs/template/specs/ has a status line that starts with status: built', () => {
     const files = filesUnder('docs/template/specs').filter((file) => file.endsWith('.md'));
     expect(files.length, 'the spec directory was read').toBeGreaterThan(50);
-    // CHANGED (english-conversion-docs/AC-3): case-sensitive: spec front matter is lowercase
+    // CHANGED (english-conversion-docs/AC-3, AC text holds): case-sensitive: spec front matter is lowercase
     const statusBuilt = /^status: built/m;
     // CHANGED (english-conversion-docs/AC-3): the pattern is proven once on the samples first (the empty text has no hit);
     // a failure then lists every offending file by its path. AC text holds.

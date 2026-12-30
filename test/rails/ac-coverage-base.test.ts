@@ -424,7 +424,7 @@ describe('AC-26: without a merge-base with origin/main only the tree rules check
     await green(r, (key) => isAcKey(key) || isStatusKey(key) || isMarkKey(key));
   });
 
-  // CHANGED (gate-basis/AC-5): without a base no "note" message any more; docs:norms:no-base is red, locally
+  // CHANGED (gate-basis/AC-5, AC text holds): without a base no "note" message any more; docs:norms:no-base is red, locally
   // and in CI.
   test('gebouwd-zonder-nummer/AC-26: docsMessages holds no "note: no merge-base" message any more', async () => {
     const r = await repo({ base: RED_HEAD, withoutBase: true });

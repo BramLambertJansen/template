@@ -58,7 +58,7 @@ describe('review-checklists', () => {
     },
   );
 
-  // CHANGED (english-conversion-rulebook/AC-14): the reviewer instruction is English, so the term is "risk class".
+  // CHANGED (english-conversion-rulebook/AC-14, AC text holds): the reviewer instruction is English, so the term is "risk class".
   test('review-checklists AC-3 english-conversion-rulebook/AC-14: reviewer.md refers to the doc, names risk class and stays ≤ 3900 bytes', () => {
     const reviewer = readFileSync(REVIEWER, 'utf8');
     expect(reviewer).toContain('docs/operations/review-checklists.md');

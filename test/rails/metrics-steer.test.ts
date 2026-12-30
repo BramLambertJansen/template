@@ -51,7 +51,7 @@ describe('meting-stuurt/AC-3: workflow, skill and role gate', () => {
 
   test('meting-stuurt/AC-3 deliver puts the "note" lines of pnpm reading-path in the PR description', () => {
     const skill = read('.claude/skills/deliver/pull-request.md');
-    // CHANGED (english-conversion-rulebook/AC-18): the skill headings and step 8 are English; was '## CI-lus tot groen',
+    // CHANGED (english-conversion-rulebook/AC-18, AC text holds): the skill headings and step 8 are English; was '## CI-lus tot groen',
     // '## Mergen', /`pnpm metrics --trend` en `pnpm reading-path`/ and /"note"-regel[^]*PR-beschrijving/.
     // CHANGED (meting-stuurt/AC-3 as changed by deliver/AC-9, R-TEST-02): the step "The description" of pull-request.md; the skill
     // has no `allowed-tools`, so that assertion is gone. The commands run in "Together in one response".

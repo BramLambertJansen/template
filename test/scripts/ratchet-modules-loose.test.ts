@@ -48,7 +48,7 @@ describe('importing by the ratchet', () => {
     ['conflictmarkers', ['markerLines', 'conflictMarkerViolations']],
     ['depcruise', ['dependencyViolations']],
     ['suppressions', ['suppressionViolations', 'suppressionMessages', 'suppressionsFromGit']],
-    // CHANGED (gate-basis/AC-5): `acToetsMeldingen` is withdrawn (no "note" lines without a base); new: the module
+    // CHANGED (gate-basis/AC-5, AC text holds): `acToetsMeldingen` is withdrawn (no "note" lines without a base); new: the module
     // base.mjs.
     ['ac-check', ['acItems', 'validCheck', 'acChecksFromGit']],
     ['base', ['comparisonBase']],

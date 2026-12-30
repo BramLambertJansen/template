@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 // Spec leerlus-herzien AC-6 (ADR 0081): the signal and the form in the skill and the PR template.
 // On structure (R-TEST-02): place, headings and their order and the line form that scripts/kit/lesson.mjs reads; no
 // whole sentences.
-// CHANGED (leerlus-herzien/AC-6): the place is English in skill and PR template (ADR 0116);
+// CHANGED (leerlus-herzien/AC-6, AC text holds): the place is English in skill and PR template (ADR 0116);
 // was 'Remove or simplify'.
 const SPOT = 'Remove or simplify';
 const skill = readFileSync('.claude/skills/deliver/lessons.md', 'utf8');
@@ -34,7 +34,7 @@ describe('leerlus-herzien/AC-6 signal and form', () => {
     // CHANGED (retro/AC-14): step 8 names both halves of the signal; the three parts stand in the form.
     expect(step.replace(/\s+/g, ' ')).toContain('cost much without catching anything');
     expect(step.replace(/\s+/g, ' ')).toContain('much shorter or faster with equal behaviour');
-    // CHANGED (leerlus-herzien/AC-6): the rationale parts are English (part Z); was ['Metrics:', 'Takeover:', 'Fallback:'].
+    // CHANGED (leerlus-herzien/AC-6, AC text holds): the rationale parts are English (part Z); was ['Metrics:', 'Takeover:', 'Fallback:'].
     for (const part of ['Metrics:', 'Takeover:', 'Fallback:']) expect(form).toContain(part);
   });
 

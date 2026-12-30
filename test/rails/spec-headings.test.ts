@@ -477,7 +477,7 @@ describe('spec-koppen: AC-5 the templates', () => {
     }
   });
 
-  // CHANGED (english-conversion-rulebook/AC-14): the shared loop is split per file; the agent instruction is English
+  // CHANGED (english-conversion-rulebook/AC-14, AC text holds): the shared loop is split per file; the agent instruction is English
   // ("n/a — reason" and English absence assertions beside the Dutch ones).
   test('spec-koppen/AC-5 english-conversion-rulebook/AC-14: architect.md names "n/a — reason", says "omit" only as "never omit" and has no "leave ... out"', () => {
     const content = read('.claude/agents/architect.md');

@@ -37,7 +37,7 @@ describe('subagents', () => {
     );
   });
 
-  // CHANGED (english-conversion-rulebook/AC-14): the agent instructions are English; step 1 starts with the facts.
+  // CHANGED (english-conversion-rulebook/AC-14, AC text holds): the agent instructions are English; step 1 starts with the facts.
   test.each(Object.entries(ROLES))(
     'english-conversion-rulebook/AC-14 %s: name, model %s, maxTurns and "start with the facts"',
     (role, model) => {

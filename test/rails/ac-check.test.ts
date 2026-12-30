@@ -163,7 +163,7 @@ describe('ac-toets: against the merge-base', { timeout: 60_000 }, () => {
     expect(keys(dir)).toEqual([`docs:ac-check:${SPEC}:10:AC-1`]);
   });
 
-  // CHANGED (gate-basis/AC-5): without a base ac-toets is red, locally and in CI, with the key docs:ac-check:no-base
+  // CHANGED (gate-basis/AC-5, AC text holds): without a base ac-toets is red, locally and in CI, with the key docs:ac-check:no-base
   // and the text from gate-basis (Reuse and UX) after `ac-check: `; there is no "note" message and no inCi argument
   // any more.
   test('ac-toets/AC-5: without a base ac-toets is red, locally and in CI, and with a readable base it is not', () => {

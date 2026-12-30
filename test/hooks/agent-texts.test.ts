@@ -49,7 +49,7 @@ const hasLine = (text: string, parts: readonly string[]): boolean =>
   text.split('\n').some((line) => parts.every((part) => line.includes(part)));
 
 describe('rolhek-leerpunten/AC-11 developer.md: tests and implementation go together in one commit', () => {
-  // CHANGED (english-conversion-rulebook/AC-14): the developer instruction is English.
+  // CHANGED (english-conversion-rulebook/AC-14, AC text holds): the developer instruction is English.
   test('rolhek-leerpunten/AC-11 english-conversion-rulebook/AC-14 a line names rolhek-leerpunten/AC-11 and one commit', () => {
     expect(hasLine(read('developer'), ['rolhek-leerpunten/AC-11', 'one commit'])).toBe(true);
   });

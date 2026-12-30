@@ -366,7 +366,7 @@ describe('route and spec point to the list query helpers (lijstpagina/AC-23)', (
     expect(content('src/api/routes/kit-probe-notities.ts')).not.toContain('escape `%`, `_` en `\\` in `q`');
   });
 
-  // CHANGED (lijstpagina/AC-23): the spec skeleton is English since part Y (K2, K5);
+  // CHANGED (lijstpagina/AC-23, AC text holds): the spec skeleton is English since part Y (K2, K5);
   // the pinned sentence is the translated form of the same span. The AC quotes the Dutch sentence, so its text follows.
   test('the generated spec keeps the sentence "In `q`, `%`, `_` and `\\` are escaped" and names containsPattern with it, and decodeListCursor with the cursor', async () => {
     const root = temporary('new-resource-lijst-ac23-');

@@ -20,7 +20,7 @@ function section(text: string, heading: string): string {
 describe('gebouwd-zonder-nummer/AC-14: reviewer and PR template', () => {
   const reviewer = readFileSync('.claude/agents/reviewer.md', 'utf8');
 
-  // CHANGED (english-conversion-rulebook/AC-14): the reviewer instruction is English; heading and key word English,
+  // CHANGED (english-conversion-rulebook/AC-14, AC text holds): the reviewer instruction is English; heading and key word English,
   // with an English absence assertion beside the Dutch one.
   test('gebouwd-zonder-nummer/AC-14 english-conversion-rulebook/AC-14 the spec review mode applies to every spec in the PR', () => {
     const mode = section(reviewer, '## Spec review mode');
@@ -32,7 +32,7 @@ describe('gebouwd-zonder-nummer/AC-14: reviewer and PR template', () => {
     });
   });
 
-  // CHANGED (english-conversion-rulebook/AC-14): the reviewer instruction is English.
+  // CHANGED (english-conversion-rulebook/AC-14, AC text holds): the reviewer instruction is English.
   // CHANGED (ADR 0126, ticket 65): critical work is no longer a kind of work, the reviewer judges whether the work is on a
   // path of R-WORK-05.
   test('gebouwd-zonder-nummer/AC-14 english-conversion-rulebook/AC-14 the spec review mode asks for a verdict on a path of R-WORK-05', () => {
@@ -43,7 +43,7 @@ describe('gebouwd-zonder-nummer/AC-14: reviewer and PR template', () => {
     const template = readFileSync('.github/pull_request_template.md', 'utf8');
     // CHANGED (spec guard-shrink): the three opening lines stand above the first heading; was the first non-empty line.
     const first = template.split('\n').find((line) => line.startsWith('## '));
-    // CHANGED (gebouwd-zonder-nummer/AC-14): the first heading is English (ADR 0116); was '## In gewone taal'.
+    // CHANGED (gebouwd-zonder-nummer/AC-14, AC text holds): the first heading is English (ADR 0116); was '## In gewone taal'.
     expect(first).toBe('## In plain words');
     const headings = template.split('\n').filter((line) => line.startsWith('## '));
     // CHANGED (spec pr-text, R-TEST-02): a short part to read stands above Spec; was only In plain words and Spec.

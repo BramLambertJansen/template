@@ -245,7 +245,7 @@ describe('vereiste-checks/AC-2: facts.mjs gates', () => {
   });
 });
 
-// CHANGED (english-conversion-rulebook/AC-12): docs/dod.md is English; the heading matcher stays a heading matcher
+// CHANGED (english-conversion-rulebook/AC-12, AC text holds): docs/dod.md is English; the heading matcher stays a heading matcher
 // on `## Always`, and the sentence assertions became key words per point (spec english-conversion-rulebook, D14).
 describe('vereiste-checks/AC-3: docs/dod.md first point under Always', () => {
   function firstPoint(dod: string): string {

@@ -295,7 +295,7 @@ describe('leesbudget/AC-3: leespad counts §8 and shows measurements', { timeout
     expect(field(data, 'scenarios', 'review', 'bytes')).toBe(Buffer.byteLength(EXPECTED_8));
   });
 
-  // CHANGED (meting-stuurt/AC-1, ADR 0070 point 1): "note" comes only from the difference with the base; without a
+  // CHANGED (meting-stuurt/AC-1, ADR 0070 point 1, AC text holds): "note" comes only from the difference with the base; without a
   // base the threshold is shown without "note". The case with a base is in test/rails/metrics-steer-reading-path.test.ts.
   test('leesbudget/AC-3 CLI text: target and thresholds; above the threshold without a base no "note"', () => {
     const r = node(repo({ 'docs/golden-path.md': text(89 * KB) }), ['scripts/kit/reading-path.mjs']);
@@ -372,7 +372,7 @@ describe('leesbudget/AC-3: measurements against target values', () => {
     expect(field(out, 'operations', 'count')).toBe(1);
   });
 
-  // CHANGED (meting-stuurt/AC-1): without a base "N erboven" instead of "note".
+  // CHANGED (meting-stuurt/AC-1, AC text holds): without a base "N erboven" instead of "note".
   test('leesbudget/AC-3 CLI: measurements with the count above it, bounded output, exit 0 and never a violation', () => {
     const r = node(repo(measurementFixture()), ['scripts/kit/reading-path.mjs']);
     expect(r.status).toBe(0);
@@ -422,7 +422,7 @@ describe('leesbudget/AC-5: growth test', { timeout: 60_000 }, () => {
     expect(keys.filter((k) => /:(budget|lines|anchor):/.test(k))).toStrictEqual([]);
   });
 
-  // CHANGED (meting-stuurt/AC-1): "note" comes from the difference with the base, so the growth now stands against a
+  // CHANGED (meting-stuurt/AC-1, AC text holds): "note" comes from the difference with the base, so the growth now stands against a
   // base (an empty commit as origin/main) instead of only in the worktree.
   test('leesbudget/AC-5 leespad: "note" for chapter, rulebook, spec and ADR against the base; exit 0', () => {
     const r = node(repo(GROWTH), ['scripts/kit/reading-path.mjs', '--json']);
@@ -604,7 +604,7 @@ describe(
       expect(node(dir, ['scripts/kit/ratchet.mjs']).status).toBe(1);
     });
 
-    // CHANGED (gate-basis/AC-5): without origin/main the shrink check is red, locally and in CI; no "note" notice any
+    // CHANGED (gate-basis/AC-5, AC text holds): without origin/main the shrink check is red, locally and in CI; no "note" notice any
     // more.
     test('leesbudget/AC-6 without origin/main: red with docs:norms:geen-basis, no let-op notice', () => {
       const dir = repo({ 'docs/framework.md': BOOK(10_000) });

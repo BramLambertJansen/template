@@ -19,7 +19,7 @@ function section(text: string, heading: string): string {
   return rest.slice(0, end === -1 ? rest.length : end).join('\n');
 }
 
-// CHANGED (english-conversion-rulebook/AC-14): the reviewer instruction is English; the headings are
+// CHANGED (english-conversion-rulebook/AC-14, AC text holds): the reviewer instruction is English; the headings are
 // "## Spec review mode" and "## UX mode", the checklist terms English.
 const modeUx = section(reviewer, '## UX mode');
 const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(reviewer)?.[1] ?? '';
