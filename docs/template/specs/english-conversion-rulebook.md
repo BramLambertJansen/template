@@ -403,7 +403,7 @@ Deel F — skills except `opleveren`
   the `spec` skill's own test (split off in deel E) holds `n/a — reason`, and its absence assertions get English
   equivalents ("omit" except "never omit", "leave … out") with English `recognizes` and `allows` samples beside the
   Dutch ones; the AC-together point of the `spec` skill holds `#1081` and the English key words `exception` and `id of
-  that AC`; and `new-screen` still quotes "Een tweede schil" with `docs/golden-path.md` (proved by `pnpm check:shells`,
+  that AC`; and `new-screen` quotes "A second shell" with `docs/golden-path.md` (proved by `pnpm check:shells`,
   `scripts/kit/check-shells.mjs`, in `gate:fast`; lesson #1181 dropped the duplicate test). Each changed key-word
   assertion is red on the Dutch base, each English absence assertion red on its `recognizes` samples. Test: `test/rails/adopt-design-skill.test.ts`,
   `test/rails/security-review-skill.test.ts`, `test/rails/spec-headings.test.ts`,

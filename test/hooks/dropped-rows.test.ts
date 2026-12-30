@@ -346,6 +346,25 @@ function fakeGit(files: Files, broken?: 'ls-tree' | 'show'): Git {
 
 const worktree = (files: Files): string => tree({ '.claude/settings.json': '{}', ...files });
 
+describe('rolhek-leerpunten/AC-14 a row whose field and texts became English in this change', () => {
+  const adr = (title: string, status: string, body: string) => `# 0001 — ${title}\n\nStatus: ${status}\n\n## ${body}\n`;
+  const before = { command: 'rm x', onderhoud: true, files: { a: adr('Titel', 'vervallen', 'Besluit\n\nIets.') } };
+  const now = { command: 'rm x', maintenance: true, files: { a: adr('Title', 'withdrawn', 'Decision\n\nText.') } };
+
+  test('rolhek-leerpunten/AC-14: is the same row', () => {
+    expect(vanishedRows({ PATH_CORPUS: [before] }, { PATH_CORPUS: [now] }, [])).toStrictEqual([]);
+  });
+
+  test.each([
+    { name: 'without the maintenance mode', row: { ...now, maintenance: undefined } },
+    { name: 'with another status', row: { ...now, files: { a: adr('Title', 'accepted', 'Decision\n\nText.') } } },
+  ])('rolhek-leerpunten/AC-14: $name it is a dropped row', ({ row }) => {
+    expect(vanishedRows({ PATH_CORPUS: [before] }, { PATH_CORPUS: [row] }, [])).toStrictEqual([
+      gone('rm x', 'PATH_CORPUS'),
+    ]);
+  });
+});
+
 describe('rolhek-leerpunten/AC-17 the base file read', () => {
   test('rolhek-leerpunten/AC-17: a file on the base gives its text', () => {
     expect(baseFile(SHA, 'a/b.json', fakeGit({ 'a/b.json': '[]\n' }))).toStrictEqual({ text: '[]\n', cause: null });

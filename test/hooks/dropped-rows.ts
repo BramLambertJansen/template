@@ -10,6 +10,22 @@ import ts from 'typescript';
 import { z } from 'zod';
 import type { ComparisonBase } from '../../scripts/kit/base.mjs';
 
+/**
+ * The field and the texts that this change turns into English in the rows of a corpus. Only the base reads through this
+ * list, so a renamed row is no dropped one and a dropped one stays red. It goes in the first change after it is on main.
+ */
+const FORMER_ROW_TEXTS = [
+  ['"onderhoud":', '"maintenance":'],
+  ['— Titel\\n', '— Title\\n'],
+  ['Status: vervallen\\n', 'Status: withdrawn\\n'],
+  ['Status: geaccepteerd\\n', 'Status: accepted\\n'],
+  ['## Besluit\\n\\nIets.', '## Decision\\n\\nText.'],
+] as const;
+
+/** The text of a base row with the names of this change. */
+const withNewTexts = (identity: string): string =>
+  FORMER_ROW_TEXTS.reduce((text, [old, next]) => text.replaceAll(old, next), identity);
+
 /** Ends every finding: how the owner approves a drop. */
 export const HINT: string =
   'one line per dropped row in test/hooks/dropped-rows.json, landed by the owner (spec rolhek-leerpunten/AC-13)';
@@ -125,7 +141,8 @@ function droppedPerText(corpus: string, base: readonly unknown[], now: readonly 
   const left = now.map((row) => readRow(corpus, row).identity);
   const dropped = new Map<string, number>();
   for (const { text, identity } of base.map((row) => readRow(corpus, row))) {
-    const found = left.indexOf(identity);
+    const same = left.indexOf(identity);
+    const found = same === -1 ? left.indexOf(withNewTexts(identity)) : same;
     if (found === -1) dropped.set(text, (dropped.get(text) ?? 0) + 1);
     else left.splice(found, 1);
   }

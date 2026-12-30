@@ -145,7 +145,7 @@ context in use (`42% context`). In a local session 100 % is the point where Clau
 ## Branch switches in a sandbox
 
 A clean worktree does not prove that a branch switch can be carried out. The Claude Code sandbox, for example, cannot write
-`.claude/skills/` ([sandbox boundary](../ENVIRONMENT.md#grens-van-de-sandbox)). A `git switch` or
+`.claude/skills/` ([sandbox boundary](../ENVIRONMENT.md#limits-of-the-sandbox)). A `git switch` or
 fast-forward can break off on that halfway, after other files or the index have already changed (lesson #338). Or
 git reports `unable to unlink old '.claude/agents/…': Read-only file system`, switches anyway and leaves the file at the old
 version; the pre-push then refuses the push before the checks and names the file (`scripts/kit/push-old-files.mjs`, lesson #895).

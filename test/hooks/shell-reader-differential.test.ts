@@ -71,6 +71,10 @@ function fn(module: unknown, name: string): unknown {
   return typeof module === 'object' && module !== null ? Reflect.get(module, name) : undefined;
 }
 
+/** An origin/main from before the last English names reads the maintenance mode under this name; goes once it is on main. */
+const withFormerName = (ctx: Context): Context =>
+  ctx.maintenance === undefined ? ctx : Object.assign({ onderhoud: ctx.maintenance }, ctx);
+
 interface OldResult {
   readonly readers: Readers | null;
   /** The message of the failing expect: `draai git fetch origin` on a git error, otherwise the error of the old lib. */
@@ -114,7 +118,7 @@ async function loadOld(): Promise<OldResult> {
     return {
       readers: {
         config: unsafeCast<LoadConfig>(c, 'same signature on origin/main')(git(['show', `origin/main:${GATES}`])),
-        decide: unsafeCast<Decide>(d, 'same signature on origin/main'),
+        decide: (payload, ctx) => unsafeCast<Decide>(d, 'same signature on origin/main')(payload, withFormerName(ctx)),
         parseCommands: unsafeCast<ParseCommands>(p, 'same signature on origin/main'),
         heredocsBoth: unsafeCast<HeredocsBoth>(h, 'same signature on origin/main'),
       },

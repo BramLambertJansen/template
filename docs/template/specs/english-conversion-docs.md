@@ -131,7 +131,7 @@ Design decisions:
     `rails/hooks/lib/toolchain-repair.mjs:397`, `scripts/cloud-setup.sh:46`, `:212`,
     `scripts/kit/pnpm-install.mjs:180-181`), "Opzetten" (`scripts/cloud-environment.sh:2`), "Terugval"
     (`scripts/cloud-setup.sh:136`, `:145`);
-  - `docs/golden-path.md`: "Een tweede schil" (`scripts/kit/check-shells.mjs:12`), "Padparameters en foutvolgorde"
+  - `docs/golden-path.md`: "A second shell" (`scripts/kit/check-shells.mjs:12`), "Path parameters and error order"
     (`scripts/kit/templates/spec.md.tmpl:58`).
   Exception found by deel U: the code comment in `src/shared/roles.ts` cites "Een rol toevoegen of weghalen"; AC-22 needs
   that section in English, so deel U points the comment at the English heading (a comment is no printed message). The
