@@ -77,6 +77,7 @@ function AccordionItem({
   );
 }
 
+/** @purpose Shows and hides parts of a page under clickable headings. Also: collapsible, expandable, disclosure, faq, fold, expand. */
 export function Accordion({
   items,
   mode = 'single',

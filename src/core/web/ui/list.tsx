@@ -4,6 +4,7 @@ export interface ListProps {
   readonly children: ReactNode;
   readonly 'aria-label'?: string;
 }
+/** @purpose Vertical list of items with dividers between them. Also: rows, collection, records without columns, feed. */
 export function List({ children, ...props }: ListProps) {
   return (
     <ul {...props} className="flex min-w-0 flex-col divide-y rounded-lg border">
@@ -17,6 +18,7 @@ export interface ListItemProps {
   readonly leading?: ReactNode;
   readonly actions?: ReactNode;
 }
+/** @purpose One entry of a list with a title, description, icon and buttons. Also: row, record line. */
 export function ListItem({ title, description, leading, actions }: ListItemProps) {
   return (
     <li className="flex min-w-0 flex-wrap items-center gap-3 p-4">

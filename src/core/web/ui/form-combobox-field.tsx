@@ -15,6 +15,7 @@ export type FormComboboxFieldProps<Input extends FieldValues, Output> = Combobox
   readonly emptyText?: string;
 };
 
+/** @purpose Searchable choice inside a validated form, picked by typing. Also: form autocomplete, typeahead field, lookup. */
 export function FormComboboxField<Input extends FieldValues, Output>(props: FormComboboxFieldProps<Input, Output>) {
   const { form, name, label, options, description, disabled, placeholder, emptyText } = props;
   const { field, fieldState } = useController({ control: form.control, name });

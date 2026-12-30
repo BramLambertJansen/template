@@ -14,6 +14,7 @@ export const inputFileButton =
   'items-center py-1 file:me-3 file:cursor-pointer file:rounded-control file:border-none file:bg-secondary ' +
   'file:px-control-x file:py-1 file:text-sm file:font-medium file:text-secondary-foreground';
 
+/** @purpose One line box for typing text, a number, an email or a file. Also: text field, textbox, upload, search field. */
 export function Input({ className, type = 'text', ...props }: ComponentProps<'input'>) {
   return (
     <input type={type} className={cn(inputBase, type === 'file' ? inputFileButton : undefined, className)} {...props} />

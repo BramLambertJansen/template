@@ -4,6 +4,8 @@ import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { coverage } from './catalog-graph.ts';
 import { barrelExports, hiddenKitNames, isUiFile, kitExports, relativeFile, uiSource } from './catalog-source.ts';
+import { keysOf } from './code-map.mjs';
+import { purposeReport } from './component-search.mjs';
 
 /** @param {string} [root] */
 export function components(root = '.', source = uiSource(root)) {
@@ -84,7 +86,8 @@ function hookErrors(source, shown) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const source = uiSource();
-  const errors = catalogueErrors('.', source);
+  const purpose = purposeReport(source, keysOf);
+  const errors = [...catalogueErrors('.', source), ...purpose.errors];
   if (errors.length > 0) {
     console.error(`✗ check:catalog\n${errors.map((error) => `  - ${error}`).join('\n')}`);
     process.exit(1);
@@ -92,4 +95,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   console.info(
     `✓ check:catalog: ${String(components('.', source).length)} UI components with reachable examples and variants`,
   );
+  if (purpose.note !== null) console.info(purpose.note);
 }

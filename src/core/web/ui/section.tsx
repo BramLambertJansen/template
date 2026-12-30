@@ -17,6 +17,7 @@ interface SectionProps {
 
 // A section with an h2 as title and accessible name (role region), for example per part of the catalogue.
 // Id via useId: a title with spaces ("Form, Field en Input") as id is read by aria-labelledby as multiple ids.
+/** @purpose Part of a page under its own heading, optionally framed. Also: group, region, block, chapter. */
 export function Section({ title, children, landmark = true, id: targetId, description, framed = false }: SectionProps) {
   const id = useId();
   return (

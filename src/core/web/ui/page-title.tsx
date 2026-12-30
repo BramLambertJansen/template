@@ -12,6 +12,7 @@ interface PageTitleProps {
   readonly preview?: boolean;
 }
 
+/** @purpose The only main heading of a screen, also set as the browser tab name. Also: h1, document title, headline. */
 export function PageTitle({ title, className, documentTitle = true, preview = false }: PageTitleProps) {
   useDocumentTitle(documentTitle && !preview ? title : null);
   const Heading = preview ? 'h3' : 'h1';

@@ -18,6 +18,7 @@ interface TopbarProps {
 
 // Profile menu on the right (spec accountbeheer: a button with initials, accessible name "Profielmenu" plus the
 // initials, so the visible text is in the name; WCAG 2.5.3, axe label-content-name-mismatch).
+/** @purpose Bar at the top of every screen with the profile menu. Also: header, app bar, account menu, user menu. */
 export function Topbar({ userName, menuItems, start, actions }: TopbarProps) {
   const letters = initials(userName);
   const uiTexts = useUiTexts();

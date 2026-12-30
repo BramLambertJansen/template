@@ -11,6 +11,7 @@ interface FormRadioGroupFieldProps<Input extends FieldValues, Output> {
   readonly disabled?: boolean;
 }
 
+/** @purpose Radio buttons inside a validated form, for a single answer. Also: form single choice field, option list. */
 export function FormRadioGroupField<Input extends FieldValues, Output>(props: FormRadioGroupFieldProps<Input, Output>) {
   const { form, name, label, options, description, disabled } = props;
   const { field, fieldState } = useController({ control: form.control, name });

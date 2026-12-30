@@ -9,7 +9,7 @@ Read [`.claude/repo.md`](../../repo.md), the repo file, first, together with you
 
 A new page or interaction is at least full work, also with a small diff: first the brief or the spec (skill `spec`), reviewed and without an open blocking finding.
 
-Look up the components and permissions that exist ("Facts" in the repo file), and the contracts in `src/shared/contracts/index.ts`. Build nothing beside the components; if none fits, stop and propose a variant (skill `new-component`). A new resource starts with `pnpm new:resource <name> --roles <roles>` (main session only): queries, a list screen, the route and the menu item. Then, or for a single screen, steps 8 to 11 of `docs/golden-path.md`, in this order:
+Search a component for each part of the screen, on what it must do, and look up the permissions that exist ("Facts" in the repo file), and the contracts in `src/shared/contracts/index.ts`. Build nothing beside the components; if none fits, stop and propose a variant (skill `new-component`). A new resource starts with `pnpm new:resource <name> --roles <roles>` (main session only): queries, a list screen, the route and the menu item. Then, or for a single screen, steps 8 to 11 of `docs/golden-path.md`, in this order:
 
 1. **Queries** in `src/web/features/<resource>/queries.ts`: key factory, hooks, mutations that invalidate. `useQuery` and `useMutation` only there, data only through `src/web/lib/api.ts`.
    - **One request per list.** No query hook in a row or card: what a row shows comes with the list. Missing there: add it to the contract (skill `new-route`); when it asks another permission than the list does: stop and ask.

@@ -2,6 +2,7 @@ import { useFormState, type FieldPath, type FieldValues, type UseFormReturn } fr
 import { useEffect, useRef } from 'react';
 import { Button } from './button.tsx';
 
+/** @purpose Says that a form has unsaved edits and offers to throw them away. Also: dirty, discard, reset, revert, undo. */
 export function FormChanges<Input extends FieldValues, Output>({
   form,
   message,

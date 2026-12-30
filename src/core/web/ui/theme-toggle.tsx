@@ -6,6 +6,7 @@ import { useUiTexts } from './ui-language.tsx';
 
 // Switch between light and dark theme (in the top bar via the shell, and on /design-system). A toggle button: the name
 // stays "Donker thema", aria-pressed says whether it is on; the icon shows what you get on click.
+/** @purpose Switches between the light and dark appearance. Also: dark mode, night mode, colour scheme. */
 export function ThemeToggle() {
   const [dark, setDark] = useState(() => currentTheme() === 'dark');
   const uiTexts = useUiTexts();

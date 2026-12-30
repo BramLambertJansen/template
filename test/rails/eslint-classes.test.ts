@@ -14,12 +14,12 @@ async function classesMessages(filePath: string, code: string): Promise<string[]
 }
 
 describe('rails/classes', () => {
-  // klassenrail/AC-10: the message points to the component list and framework §7.
-  test('klassenrail/AC-10: message names the components facts command and framework §7', async () => {
+  // klassenrail/AC-10: the message points to the component search and framework §7.
+  test('klassenrail/AC-10: message names the component search and framework §7', async () => {
     const messages = await classesMessages('src/web/features/x.tsx', 'export const x = <div className="text-sm" />;');
 
     expect(messages).toHaveLength(1);
-    expect(messages[0]).toContain('node scripts/kit/facts.mjs components');
+    expect(messages[0]).toContain('node scripts/kit/code-map.mjs --components <words>');
     expect(messages[0]).toContain('framework §7');
   });
 
@@ -29,7 +29,7 @@ describe('rails/classes', () => {
     expect(messages).toStrictEqual([
       'In features/ and routes/ only layout classes as a plain string (flex, grid, gap, padding, width); colour, ' +
         'typography, border, shadow, arbitrary values, `!`, `dark:` and `style` come from components. Use `Text`, ' +
-        "`Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/facts.mjs components`). If " +
+        "`Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/code-map.mjs --components <words>`). If " +
         'none fits, propose a variant (framework §7).',
     ]);
   });

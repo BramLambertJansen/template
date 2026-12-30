@@ -113,6 +113,7 @@ function retainsData<Data>(query: AsyncViewProps<Data>['query']): boolean {
 }
 
 // Loading, error, empty and data in one place (framework §5): features never read isLoading or isError themselves.
+/** @purpose Handles loading, failed, empty and loaded states of a query. Also: spinner, fetch, retry, pending, request. */
 export function AsyncView<Data>({ query, isEmpty, emptyText, emptyContent, refresh, children }: AsyncViewProps<Data>) {
   const errorText = useErrorText();
   const uiTexts = useUiTexts();

@@ -10,6 +10,7 @@ export interface EditableSectionProps {
   readonly children: ReactNode;
 }
 
+/** @purpose Block that shows a summary and turns into a form after choosing edit. Also: inline editing, settings panel, change details. */
 export function EditableSection({ title, editing, editLabel, onEdit, summary, children }: EditableSectionProps) {
   const headingId = useId();
   const heading = useRef<HTMLHeadingElement>(null);

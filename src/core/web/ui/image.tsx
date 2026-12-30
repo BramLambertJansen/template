@@ -25,6 +25,7 @@ export interface ImageProps {
 
 // A single image with a fixed aspect ratio (spec ui-weergave-basis); the error pattern follows Gallery: after an error
 // the fallback with text in the same ratio, a new src tries again, no retry loop.
+/** @purpose Shows one picture in a fixed shape, with a fallback when it fails to load. Also: photo, thumbnail, cover, media. */
 export function Image({ src, alt, unavailableText, ratio = 'video', decorative = false, className }: ImageProps) {
   assert(decorative ? alt === '' : alt.trim() !== '', 'Image needs a non-empty alt, or an empty alt when decorative');
   const [failedSource, setFailedSource] = useState<string | null>(null);

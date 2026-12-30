@@ -47,6 +47,7 @@ interface FormProps<Input extends FieldValues, Output> {
   readonly children: ReactNode;
 }
 
+/** @purpose Wraps fields with a submit button, validation and server errors. Also: save, create or edit a record, data entry. */
 export function Form<Input extends FieldValues, Output>(props: FormProps<Input, Output>) {
   const { form, onSubmit, submitLabel, fieldForCode, secondaryAction, errorSummary, children } = props;
   const errorText = useErrorText();
@@ -128,6 +129,7 @@ interface FormFieldProps<Input extends FieldValues, Output> {
 
 // Label above the field, help text and error below it (Field), linked via aria-describedby. The child is usually
 // <Input {...field} />.
+/** @purpose Connects a text control to a validated form, with label and error. Also: input row, controlled field. */
 export function FormField<Input extends FieldValues, Output>(props: FormFieldProps<Input, Output>) {
   const { form, name, label, description, children } = props;
   const { field, fieldState } = useController({ control: form.control, name });

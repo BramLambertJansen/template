@@ -7,6 +7,7 @@ export interface FormErrorSummaryOptions<Input extends FieldValues> {
   readonly fields: readonly { readonly name: FieldPath<Input>; readonly label: string }[];
 }
 
+/** @purpose Lists all mistakes of a form above it, with a jump to each field. Also: validation errors, error list. */
 export function FormErrorSummary<Input extends FieldValues, Output>({
   form,
   title,

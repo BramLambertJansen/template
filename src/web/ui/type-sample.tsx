@@ -18,6 +18,7 @@ export interface TypeSampleProps {
   readonly family?: 'sans' | 'mono';
 }
 
+/** @purpose Shows text in one size and weight of the theme as a sample. Also: font, typography, design system catalogue. */
 export function TypeSample({ size = 'base', weight = 'normal', family = 'sans' }: TypeSampleProps) {
   const text = family === 'mono' ? `Code ${size}` : `Text ${size} · ${weight}`;
   return <p className={cn(typeSampleVariants({ size, weight, family }))}>{text}</p>;

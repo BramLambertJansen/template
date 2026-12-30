@@ -488,7 +488,7 @@ const railConfigs = [
     ['**/*.test.{ts,tsx}'],
     'In features/ and routes/ only layout classes as a plain string (flex, grid, gap, padding, width); colour, ' +
       'typography, border, shadow, arbitrary values, `!`, `dark:` and `style` come from components. Use `Text`, ' +
-      "`Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/facts.mjs components`). If " +
+      "`Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/code-map.mjs --components <words>`). If " +
       'none fits, propose a variant (framework §7).',
     [
       "JSXAttribute[name.name='className'][value.type!='Literal']",

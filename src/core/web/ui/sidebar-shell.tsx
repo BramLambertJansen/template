@@ -9,6 +9,7 @@ import { Topbar } from './topbar.tsx';
 // matchMedia (framework §7). Skip link, focus, offline notice and printing come from ShellFrame; toasts from
 // ToastProvider. Without nav items no nav, menu button or sheet; the column stays, so the layout matches the one with
 // items.
+/** @purpose App layout with the navigation in a column on the left and the content beside it. Also: page layout, shell, sidebar. */
 export function SidebarShell({ nav, userName, menuItems, topbarActions, routeKey, buildInfo, children }: ShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const hasNav = nav.length > 0;

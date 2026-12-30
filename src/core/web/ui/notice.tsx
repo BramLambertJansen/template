@@ -18,6 +18,7 @@ export const noticeVariants = cva('rounded-notice border-notice px-3 py-2 text-s
   defaultVariants: { tone: 'info' },
 });
 
+/** @purpose Shows a message inline about what went right or wrong. Also: alert, banner, callout, warning, info box. */
 export function Notice({
   tone = 'info',
   children,

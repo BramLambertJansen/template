@@ -8,6 +8,8 @@ export interface UiComponent {
   readonly variants: Readonly<Record<string, readonly string[]>>;
   readonly symbol: ts.Symbol;
   readonly declaration: ts.Declaration;
+  /** The top-level declaration it stands in: that of the parent for a part such as `Table.Row`. */
+  readonly top: ts.Declaration;
 }
 
 export interface UiSource {
@@ -107,13 +109,15 @@ function exportedNames(
   }
 }
 
-export function uiSource(directory = '.'): UiSource {
+/** `all`: also every other file of the frontend, for the component search, so that a screen without a route counts. */
+export function uiSource(directory = '.', { all = false } = {}): UiSource {
   const root = path.resolve(directory);
   const rootNames = [
     'src/core/web/ui',
     'src/web/ui',
     'src/web/features/design-system',
     'src/web/features/layout',
+    ...(all ? ['src/web', 'src/core/web'] : []),
   ].flatMap((directory) =>
     ts.sys.readDirectory(path.join(root, directory), ['.ts', '.tsx'], ['**/*.test.*', '**/*.gen.ts']),
   );
@@ -152,7 +156,8 @@ function compilerOptions(root: string): ts.CompilerOptions {
   };
 }
 
-function discover({
+/** The components that a file declares at its top level, exported or not, with their parts. */
+export function discover({
   root,
   checker,
   file,
@@ -171,7 +176,8 @@ function discover({
     for (const declaration of declarations) {
       const candidate = componentCandidate(declaration, { checker, file });
       if (candidate === undefined) continue;
-      result.push(...componentTree(candidate, { root, checker, file, isPublic: exports.has(candidate.symbol) }));
+      const isPublic = exports.has(candidate.symbol);
+      result.push(...componentTree(candidate, { root, checker, file, isPublic, top: candidate.node }));
     }
   }
   return result;
@@ -191,6 +197,7 @@ function componentTree(
     checker: ts.TypeChecker;
     file: ts.SourceFile;
     isPublic: boolean;
+    top: ts.Declaration;
     ancestors?: ReadonlySet<ts.Symbol>;
   },
 ): UiComponent[] {
@@ -213,6 +220,7 @@ function componentTree(
           variants: variants({ root: context.root, checker: context.checker, declaration: node, type }),
           symbol,
           declaration: node,
+          top: context.top,
         },
       ]
     : [];

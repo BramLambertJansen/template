@@ -40,6 +40,9 @@ n/a — no external service.
 
 **Module.** `scripts/kit/code-map.mjs` imports `node:` modules, `./postgres-tokens.mjs` (already ships) and, only for
 a search, `typescript` through a dynamic import. The limits are exported constants. `facts.mjs` calls its functions.
+With `--components` it answers from `./component-search.mjs`, also loaded through a dynamic import
+([component-search](component-search.md)); the usage line of an unknown option is
+`Usage: node scripts/kit/code-map.mjs [--components] [word...] [--all] [--json]`.
 
 **Files.** `git ls-files -co --exclude-standard -z` from the root of the repo around the working directory, without duplicates.
 A listed file that is gone is skipped. Every file counts by path; text is read only of `.ts`, `.tsx`, `.mjs`, `.js`, `.md` and
@@ -166,7 +169,7 @@ toolchain check, refuses an unknown option like the standalone script (usage lin
 
 ## Out of scope
 
-Graphify (tried and not adopted, `docs/plans/backlog/graphify-run.md`), embeddings or semantic search, synonyms and translation, a call graph or users per name, a cache or index
+Graphify (tried and not adopted, `docs/plans/backlog/graphify-run.md`), embeddings or semantic search, synonyms and translation (a component names its other words in its own `@purpose` line, [component-search](component-search.md)), a call graph or users per name, a cache or index
 file, a hook that forces use, and running the command as reviewer in an app.
 
 ## Test plan

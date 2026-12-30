@@ -17,6 +17,7 @@ const badgeVariants = cva('inline-flex items-center rounded-badge px-2 py-1 text
 
 export type StatusBadgeProps = ComponentProps<'span'> & VariantProps<typeof badgeVariants>;
 
+/** @purpose Small coloured pill that shows the status of an item. Also: tag, chip, label, state, record flag. */
 export function StatusBadge({ tone, className, ...props }: StatusBadgeProps) {
   return <span className={cn(badgeVariants({ tone }), className)} {...props} />;
 }

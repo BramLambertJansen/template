@@ -14,6 +14,7 @@ export type ButtonProps = ComponentProps<'button'> &
     readonly busyLabel?: string;
   };
 
+/** @purpose Starts an action on click, with a waiting state while it runs. Also: submit, save, call to action, cta, loading, busy. */
 export function Button({
   className,
   variant,

@@ -42,6 +42,7 @@
     "scripts/kit/check-policies.mjs",
     "scripts/kit/check-secdef.mjs",
     "scripts/kit/code-map.mjs",
+    "scripts/kit/component-search.mjs",
     "scripts/kit/commit-msg.mjs",
     "scripts/kit/flags.mjs",
     "scripts/kit/read-gates.mjs",

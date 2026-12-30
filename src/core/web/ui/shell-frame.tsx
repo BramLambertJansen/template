@@ -22,6 +22,7 @@ const MAIN_ID = 'inhoud';
 const ShellSessionContext = createContext<RefObject<boolean> | null>(null);
 const InsideFrameContext = createContext(false);
 
+/** @purpose Remembers whether a first screen was shown, so focus moves on later ones. Also: route focus, app root wrapper. */
 export function ShellSessionProvider({ children }: { readonly children: ReactNode }) {
   const shown = useRef(false);
   return <ShellSessionContext.Provider value={shown}>{children}</ShellSessionContext.Provider>;
@@ -177,6 +178,7 @@ interface ShellFrameProps {
   readonly children: ReactNode;
 }
 
+/** @purpose Base under every layout: skip link, main landmark, focus on route change. Also: page frame, custom shell, accessibility. */
 export function ShellFrame({ header, nav, aside, className, routeKey, buildInfo, children }: ShellFrameProps) {
   const mainRef = useRef<HTMLElement>(null);
   // Order matters: first read whether a screen was already shown, then mark that this frame is now shown.

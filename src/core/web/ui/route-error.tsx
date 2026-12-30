@@ -17,6 +17,7 @@ function useContainer(preview: boolean): 'div' | 'main' {
 
 // ErrorBoundary of every route (framework §5, via defaultErrorComponent of the router). Shows only a text for the
 // error code, never the error itself. No permission: the fixed text from the spec, without "opnieuw proberen".
+/** @purpose Fallback screen when a page crashes or is not allowed. Also: error boundary, forbidden, failure, retry. */
 export function RouteError({ error, reset, preview = false }: ErrorComponentProps & { readonly preview?: boolean }) {
   const errorText = useErrorText();
   const router = useRouter();
@@ -55,6 +56,7 @@ export function RouteError({ error, reset, preview = false }: ErrorComponentProp
   );
 }
 
+/** @purpose Screen for an address that leads nowhere. Also: 404, missing page, unknown url. */
 export function NotFound({ preview = false }: { readonly preview?: boolean; readonly isNotFound?: boolean }) {
   const Container = useContainer(preview);
   const uiTexts = useUiTexts();

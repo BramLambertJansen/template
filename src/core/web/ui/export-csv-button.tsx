@@ -21,6 +21,7 @@ function csvFilename(filename: string): string {
   return name.toLowerCase().endsWith('.csv') ? name : `${name}.csv`;
 }
 
+/** @purpose Saves the rows of a list as a CSV file for Excel. Also: download, export, spreadsheet. */
 export function ExportCsvButton<Row>({
   rows,
   columns,

@@ -35,6 +35,7 @@ export interface AvatarProps {
 }
 
 // Profile photo or initials (spec ui-weergave-basis). After a load error the initials; a new src tries again.
+/** @purpose Round profile picture of someone, or the initials without one. Also: user photo, person, profile image, member. */
 export function Avatar({ name, src, size = 'md', decorative = false, className }: AvatarProps) {
   assert(decorative || name.trim() !== '', 'Avatar needs a non-empty name unless decorative');
   const [failedSource, setFailedSource] = useState<string | null>(null);

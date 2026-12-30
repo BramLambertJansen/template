@@ -4,7 +4,9 @@ The admin page `/design-system` is the toolbox of the app: the same UI kit as th
 theme ([spec designsystem-toolbox](template/specs/designsystem-toolbox.md)). At the top is the **Component index**:
 search by name or variant, with the search parameter `q`. The list of all components (internal parts too, with tab,
 variants and a Show button) is collapsed and opens as soon as you search. Source path and import name are not on the
-page; you look them up with `node scripts/kit/facts.mjs components` ([ADR 0048](template/adr/0048-ui-catalogus.md)).
+page; you look them up with the component search, on what a component must do:
+`node scripts/kit/code-map.mjs --components <words>` ([component-search](template/specs/component-search.md),
+[ADR 0048](template/adr/0048-ui-catalogus.md)). Without a word it lists every component that a screen can import; `node scripts/kit/facts.mjs components` also has the internal parts.
 
 Below the index are the examples, spread over tabs. The search parameter `vak` opens the matching tab. On
 `/design-system?vak=schillen`, for example, you compare navigation in a sidebar and in the top bar. To add such a layout
@@ -67,6 +69,10 @@ actual validation and error handling.
 ## Extending and checking
 
 For a new UI part, the source index, barrel export and a reachable example remain mandatory (ADR 0048).
+Directly above its declaration it has one line that the component search reads:
+`/** @purpose <what it is for>. Also: <other words>. */`, in English, at most 160 characters, with at least three words
+that are not in the name. `check:catalog` refuses a kit component without a good line and names an own one in a note
+(`scripts/kit/component-search.mjs:206`).
 
 An **own component of an app** goes in `src/web/ui/`, with its export in [index.ts](../src/web/ui/index.ts) and one entry
 in [examples.tsx](../src/web/features/app-examples/examples.tsx): the component names, the `id` of its Section, one

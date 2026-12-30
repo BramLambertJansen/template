@@ -4,7 +4,7 @@ The reviewer walks this list for every screen that the diff changes. Read UX scr
 
 1. Hierarchy: one main heading, clear primary action.
 2. Rhythm: only scale spacings, equal for equal relations.
-3. Consistency: same purpose, same component as existing screens.
+3. Consistency: same purpose, same component as existing screens. A new component: read its `@purpose` line and those of its neighbors (Grep in `src/web/ui` and `src/core/web/ui`). Is the line right, and could a neighbor have done it? Does another screen in `src/web/features` have the same (Grep)?
 4. States: empty, loading, error visible (`AsyncView`).
 5. Touch targets ≥ 44 px.
 6. Focus: visible ring, logical order.

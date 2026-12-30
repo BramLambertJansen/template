@@ -5,6 +5,7 @@ export type CheckboxProps = Omit<ComponentProps<'input'>, 'type' | 'value' | 'de
   readonly label: ReactNode;
 };
 
+/** @purpose A single tick box with its label for a yes or no. Also: toggle, check, agree, opt in, boolean. */
 export function Checkbox({ id, label, className, ...props }: CheckboxProps) {
   const generatedId = useId();
   const controlId = id ?? generatedId;

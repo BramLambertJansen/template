@@ -110,6 +110,7 @@ function DataTableHeading<Row>({ table }: { readonly table: DataTableProps<Row> 
   );
 }
 
+/** @purpose Lists records in columns with sorting, row selection, row actions and loading more. Also: grid, overview, pagination. */
 export function DataTable<Row>(props: DataTableProps<Row>) {
   const uiTexts = useUiTexts();
   const ids = props.rows.map(props.getRowId);

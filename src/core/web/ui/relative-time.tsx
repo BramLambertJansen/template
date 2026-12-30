@@ -8,6 +8,7 @@ export interface RelativeTimeProps {
 
 // Static at render (spec relatieve-tijd): no timer or live refresh. The full date is in the tooltip and, because
 // `title` is not accessible, as hidden text for screen readers. It inherits colour and typography from the parent.
+/** @purpose Says how much time passed since or until a moment, with the full date on hover. Also: time ago, timestamp, age. */
 export function RelativeTime({ iso, now = new Date() }: RelativeTimeProps) {
   const format = useFormat();
   const full = format.dateTime(iso);

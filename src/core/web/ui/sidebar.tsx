@@ -20,6 +20,7 @@ export function visibleNavItems<Permission extends string>(
   return items.filter((item) => can(actor, item.permission));
 }
 
+/** @purpose Lists the main menu links of the app in a column. Also: navigation, side menu, nav, drawer. */
 export function Sidebar({ items }: { readonly items: readonly NavItem<string>[] }) {
   const uiTexts = useUiTexts();
   return (

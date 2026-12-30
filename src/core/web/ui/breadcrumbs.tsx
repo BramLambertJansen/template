@@ -14,6 +14,7 @@ export interface BreadcrumbsProps {
   readonly label?: string;
 }
 
+/** @purpose Shows where this page sits, with links back up the hierarchy. Also: breadcrumb trail, path, parent pages, go back. */
 export function Breadcrumbs({ items, currentPage, label }: BreadcrumbsProps) {
   const uiTexts = useUiTexts();
   return (

@@ -49,6 +49,7 @@ function GalleryImage({
   );
 }
 
+/** @purpose Shows pictures as a grid of thumbnails that can be opened larger. Also: images, photos, lightbox, media. */
 export function Gallery({ label, items, preview, unavailableText, emptyContent }: GalleryProps) {
   const ids = items.map((item) => item.id);
   assert(ids.every((id) => id !== '') && new Set(ids).size === ids.length, 'Gallery needs unique non-empty ids');
