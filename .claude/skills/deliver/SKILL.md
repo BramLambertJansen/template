@@ -21,10 +21,10 @@ Read [`.claude/repo.md`](../../repo.md), the repo file, first, together with you
    A conflict: the skill `merge-conflicts`. Then wait again.
 5. Any commit after the review, also when `main` was brought in: the reviewer looks at the difference first.
 6. Green: update the PR text once.
-7. A new or changed screen: first show the owner the overview picture of each ("Pictures of a screen" in `docs/golden-path.md`). Then see who lands ("Landing" in the repo file). The main session lands only after reading [`landing.md`](landing.md); otherwise tell the owner and wait.
+7. New or changed screen: first show the owner its overview picture (`docs/golden-path.md`). See who lands ("Landing" in the repo file). The main session lands only after reading [`landing.md`](landing.md); otherwise tell the owner and wait.
 8. After the landing, whoever did it: [`cleanup.md`](cleanup.md).
 
-Calls that do not need each other's result go together in one response.
+Independent calls go together in one response.
 
 ## Green
 

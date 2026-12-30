@@ -149,11 +149,11 @@ After one of the last three no entry is judged.
 
 Every call writes to `<output folder of Playwright>/screens/<name>/`: `375-light.png`, `375-dark.png`, `1280-light.png`, `1280-dark.png` and `overview.png`. In the runner that is `.runner-output/test-results/screens/`. In the table the name is the address without its first `/`, every other character than a letter, digit or `-` as `_`, and `index` for `/`.
 
-The overview is one picture: phone light, phone dark, computer light, computer dark, side by side, with name, width and theme above each. The phones at full size, the computers at half. Longer than 2400 px is cut, and the label says so. A page in the same browser puts it together, so no package is needed. The pictures are also there when a fault is found.
+The overview is one picture: phone light, phone dark, computer light, computer dark, side by side, with name, width and theme above each. The phones at full size, the computers at half. Longer than 2400 px is cut, and the label says so. What lies further down inside a part that scrolls by itself, such as a long dialog, is not in the picture. Two addresses that differ only in other characters share a folder, and the later one stays. A page in the same browser puts it together, so no package is needed. The pictures are also there when a fault is found.
 
 **From CI.** One step in the job of `ui:check`, here and in the starter, only when it is green (a red job uploads all of `.runner-output/` already): upload `.runner-output/test-results/screens/` as `screens-<n>`, 7 days, with `if-no-files-found: error` and `include-hidden-files: true`, because the folder starts with a dot. Here that holds for the second half only, the other half gets `ignore`; when the screens ever move to the first half, the second turns red and says so. The pictures show test data only; no entry uses real data.
 
-The main session downloads that artifact with `gh api` and shows the overviews to the owner. A cloud session on the default network cannot: it refuses the storage of GitHub (tried on 30 December 2026: 403 on `*.blob.core.windows.net`). It then gives the owner the link of the artifact and says so, and works around nothing; the owner may allow that storage in the environment (`docs/ENVIRONMENT.md` says which).
+The main session downloads that artifact (the commands are in `docs/operations/recipes.md`) and shows the overviews to the owner. A cloud session on the default network cannot: it refuses the storage of GitHub (tried on 30 December 2026: 403 on `*.blob.core.windows.net`). It then gives the owner the link of the artifact and says so, and works around nothing; the owner may allow that storage in the environment (`docs/ENVIRONMENT.md` says which).
 
 ### What it replaces and what stays
 
@@ -187,7 +187,7 @@ One rule changes, R-WEB-07, in `docs/framework.md` §5 and, word for word, in `.
 | `.claude/skills/new-screen/SKILL.md`, step 5 | **E2E**: an entry in `e2e/screens.ts`; a test in `e2e/` per acceptance criterion; `checkScreen(name, shows)` for an empty state, an error or an open dialog where it matters. The sentence on `uxScreenshot` goes |
 | `.claude/skills/adopt-design/SKILL.md`, step 8 | the `reviewer` looks at the overview picture of each changed screen, instead of the screenshots of `uxScreenshot`, next to the mapping document |
 | `starter/.claude/rules/web.md`, line 22 | R-WEB-07 as the derivation gives it: the text above without its number and without the brackets at the end |
-| `.claude/skills/deliver/SKILL.md`, step 7 | A new or changed screen: first show the owner the overview picture of each ("Pictures of a screen" in `docs/golden-path.md`) |
+| `.claude/skills/deliver/SKILL.md`, step 7 | New or changed screen: first show the owner its overview picture (`docs/golden-path.md`). The sentence under the list becomes shorter, because the skill was at its limit of 800 words |
 | `.claude/review/ux.md`, line 3 | Read the overview picture of each screen (375 and 1280 px, light and dark), and after it the existing sentence for when there is none. Does its entry in `e2e/screens.ts` show real data? Is a state without a check that matters? |
 | `.claude/agents/tester.md`, point 3, and the starter's | `checkScreen` instead of `scanAxe` at 375 and 1280 px |
 | `docs/golden-path.md` and `starter/docs/golden-path.md`, step 11 and "A second shell" | the entry and `checkScreen`; a new section "Pictures of a screen": where they are after a local run, how to fetch them after CI, and the link for the owner when the network refuses |
