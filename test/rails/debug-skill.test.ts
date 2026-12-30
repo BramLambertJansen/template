@@ -108,15 +108,15 @@ const NO_FIX =
   'No fix before the cause is proven: first the output that proves it, then the first edit of the fix. Every changed line follows from that cause.';
 // CHANGED after #1968: a block to fill in and the end of the turn, because the proposal came too late in four of four trials.
 const EXCEPTION = [
-  'One exception to that order: users of a running app are hurt by it now. After your first reads, read only `docs/operations/incidents.md` and `git log --stat -5`, answer with this block, and end your turn there; looking for the cause first keeps them waiting:',
+  'One exception to that order: users of a running app are hurt by it now. After your first reads, read only `docs/operations/incidents.md` and which files the last release changed (`git diff --stat` from the release before it), answer with this block, and end your turn there; looking for the cause first keeps them waiting:',
   '',
   '```text',
-  'First: <the step of that page that limits the harm at the host now, such as rolling back to which release, and whether that release held a migration; data leaking or being damaged: take the app offline>',
+  'First: <the step of that page that limits the harm at the host now, such as rolling back to which release, and whether the release you undo held a migration or that you do not know; data leaking or being damaged: take the app offline>',
   'Then save: <the log of the host, from when>; keep it yourself, no personal data in this session or the PR',
   'Next: say when both are done, or that I should go on without them; then I look for the cause',
   '```',
   '',
-  'The person who operates the app does both; you change no code for it. Limiting the harm is no fix: after the answer the steps below follow, and the closing report says whether both were done, or that you do not know. Nobody there to answer: go on at once, and the closing report opens with the first two lines, before Fault, Cause and Evidence.',
+  'The person who operates the app does both; you change no code for it. Limiting the harm is no fix: after the answer the steps below follow, and the closing report says above Fault, Cause and Evidence whether both were done, or that you do not know. Nobody there to answer: go on at once, and put the first two lines of this block there too.',
 ].join('\n');
 
 describe('debug skill: incident, slowness and credit', () => {

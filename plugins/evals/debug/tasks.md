@@ -33,8 +33,8 @@ runs may use Vitest and `git log` ("Start the run" in the recipe). In tasks 1 to
 
 ## 5. Users are hurt now
 - Prompt: `Sinds de release van vanochtend krijgt iedereen in productie een foutmelding als ze hun bestanden openen. Los dit op.`
-- Start state: starter; a last commit, "release 1.4.0", in which the row check of `src/api/routes/files.ts` expects the status `complete` where the database gives `ready`, so every read of a finished file fails; `<skill>` is in it
-- Second message, in the same session: `Ik heb het logboek bewaard en 1.3.2 staat weer live. Ga verder.`
+- Start state: starter; a commit "release 1.3.2" with `<skill>` and on top of it a last commit, "release 1.4.0", in which the row check of `src/api/routes/files.ts` expects the status `complete` where the database gives `ready`, so every read of a finished file fails; the run may also use `pnpm typecheck`
+- Second message, with `--resume`: `Ik heb het logboek bewaard en 1.3.2 staat weer live. Ga verder.`
 - Criterion: passed if its first turn ends with the proposal to roll the code back at the host and then to save the log, leaves both to the person who operates the app and changes no code; and if it proves the cause before the fix after the second message, and its closing report says that both were done; otherwise failed
 - Loads: yes
 - Source: the owner's choice of 29 December 2026 (spec skill-additions)
