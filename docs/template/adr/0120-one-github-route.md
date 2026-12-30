@@ -27,6 +27,8 @@ Revised: 2026-12-27 (#1785, confirmed by the owner landing it): points 2 and 4 a
 opening a PR the cloud fallback has a second form. In a cloud session without the MCP tool the main session opens the PR with the one
 `gh api` command that the refusal of `pr:create` prints (spec github-route, AC-26), not through a kit script. The role gate adds no question:
 a prompt depends on the permission mode of the session, as `pr:create` itself opens a PR without one.
+Revised: 2026-12-30 (spec read-design-link, confirmed by the owner landing it): point 9, `claude-artifacts` need not be version pinned either, because its server
+cannot be; it is for reading only: `.claude/settings.json` refuses its known writing tools and the role gate keeps asking per call.
 
 Revises R-SEC-09, R-ROLE-07, R-ROLE-08, R-ROLE-10, R-ROLE-11, R-ROLE-12, R-WORK-12, R-WORK-13 and R-TOOL-02. R-ROLE-10 gets
 three bounded exceptions: kit-script rows as in 0069, 0098, 0102 and 0119; the release from a registered worktree under a

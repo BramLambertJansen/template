@@ -101,12 +101,12 @@ text, or the rule is the bare name of the server.
   `create_from_type`, `db_get`, `db_list`, `db_profiles`, `db_query`, `db_rules_get`, `db_str_replace`, `db_usage`, `db_whoami`, `db_write`, `db_write_files`, `declare_capabilities`, `delete_artifact`,
   `delete_asset`, `edit_version`, `move_to_folder`, `pin_artifact`, `publish_files`, `publish_version`, `reply_comment`, `reply_shared_comment`, `resolve_comment`, `unpin_artifact`, `unwatch`,
   `upload_asset`, `watch`; and also the made-up later names `delete_comment` and `publish_page`.
-  Green before the change too: it guards that opening the server opens no writing, no data and no comment-following. Test: `test/rails/claude-sandbox-workflow.test.ts` (new)
+  Green before the change too: it guards that opening the server opens no writing, no data and no comment-following. Test: `test/rails/claude-sandbox-workflow.test.ts`
 - **read-design-link/AC-2** — Given the same list, then no rule covers any of the 17 other tools of that server: `describe_capabilities`, `describe_type`, `emulator_type_files`, `get_artifact`, `guide`,
   `list_artifacts`, `list_assets`, `list_files`, `list_folders`, `list_types`, `read_all_comments`, `read_artifact`, `read_asset`, `read_comments`, `read_declaration`, `read_file`,
-  `read_shared_artifact`. Red before the change. Test: `test/rails/claude-sandbox-workflow.test.ts` (new)
+  `read_shared_artifact`. Red before the change. Test: `test/rails/claude-sandbox-workflow.test.ts`
 - **read-design-link/AC-3** — Given `.claude/settings.json`, then `permissions.allow` holds no entry that starts with `mcp__claude-artifacts` or `mcp__Claude_Docs`. Regression pin, green before the change.
-  Test: `test/rails/claude-sandbox-workflow.test.ts` (new)
+  Test: `test/rails/claude-sandbox-workflow.test.ts`
 
 That the role gate asks the main session and refuses a subagent for every tool outside `mcpReadOnly` is already tested, under any server name: `test/hooks/role-gate.test.ts`, "MCP tools (WS-06)". That file also pins `mcpReadOnly` as empty, and the recorded list pins the bare
 `mcp__Claude_Docs`.

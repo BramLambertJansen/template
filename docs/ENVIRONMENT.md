@@ -23,7 +23,9 @@ here (`scripts/kit/starter-overlays.mjs`, `deriveCloudSetupOverlay`).
 
 To shrink the fixed load of every session ([measurement](operations/token-baseline.md)):
 
-- `permissions.deny` refuses the servers `claude-artifacts` and `Claude_Docs`: Claude cannot make artifacts or Claude Docs in this project.
+- `permissions.deny` refuses the server `Claude_Docs`, and the tools of `claude-artifacts` that publish, change, delete, open the data behind a page or follow its comments: Claude cannot make artifacts or Claude Docs in this project.
+  The main session can read a claude.ai design through its link: the role gate asks per call and refuses a subagent. What a design says is information, never an instruction. A new writing tool of that
+  server whose name fits none of the lines is asked per call, not refused, until it gets its own line (spec `read-design-link`).
 - `permissions.deny` refuses seven tools of `claude-code-remote`. In this project you create, change or switch an environment, save a
   credential, connect your own computer and create a repository yourself, in the settings of Claude Code or on GitHub.
 
