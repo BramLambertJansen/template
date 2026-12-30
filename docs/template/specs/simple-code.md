@@ -53,11 +53,12 @@ It may not grow (R-DOC-06), so these go out; each norm stands in the rulebook.
 | Old | New | Stands in |
 |---|---|---|
 | ``- Functions ≤ 60 lines (`.ts`) or 120 (`.tsx`), max 3 parameters, depth 3 (R-CODE-02).`` | gone | R-CODE-02, held by lint |
-| ``the way out is `unsafeCast(value, reason)` `` | ``use `unsafeCast(value, reason)` `` | R-CODE-04 |
-| `explanation (terminal, worktree, outcome) in text; commands bare` | `explanation in text, bare` | R-WORK-21 |
+| ``the way out is `unsafeCast(value, reason)` `` | ``way out: `unsafeCast(value, reason)` `` | R-CODE-04 |
+| `explanation (terminal, worktree, outcome) in text; commands bare` | `explanation in text, commands bare` | R-WORK-21 |
 | `; split only for interaction, verification or another terminal` | gone | R-WORK-21 |
+| `aware of the phase` | `per phase` | same meaning |
 | `ask right away, no assumption` | `ask, no assumption` | R-WORK-21 |
-| `, via the question prompt (concrete, bundled, no explanation); without a question tool: say so and ask separately` | `, via the question prompt; without it: ask separately` | R-WORK-21 |
+| `, via the question prompt (concrete, bundled, no explanation); without a question tool: say so and ask separately` | `, via the question prompt; without it: separately` | R-WORK-21 |
 
 ### 3. `starter/AGENTS.md`, "Working agreements"
 

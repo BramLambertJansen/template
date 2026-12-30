@@ -30,7 +30,7 @@ If a rule conflicts with the task: stop and ask, circumvent or weaken nothing (R
 - Never `SET ROLE` or `set_config(…, false)`; `set_config`/`current_setting` only in `src/core/api/db` (R-CODE-08). No provider functions like `auth.uid()` (R-PROV-02).
 
 **Types and code**
-- No `x as T`, `any`, `@ts-ignore` or `eslint-disable`; use `unsafeCast(value, reason)` (R-CODE-04).
+- No `x as T`, `any`, `@ts-ignore` or `eslint-disable`; way out: `unsafeCast(value, reason)` (R-CODE-04).
 - Amounts in whole cents (`Cents`), time `timestamptz`/ISO string, limits only from `limits.ts` (R-CODE-07).
 - No needless code (R-CODE-14): only what the task asks or needs; no fallback for what cannot happen, no obvious comment, no helper for one use (except readability, planned reuse); remove only your own unneeded temporary files. Checks for security, rights and money stay.
 
@@ -50,11 +50,11 @@ If a rule conflicts with the task: stop and ask, circumvent or weaken nothing (R
 ## Working agreements
 
 - Load the skill `intake` before the first edit of every request to build or change something, also a small fix or an unattended run; main session only (a subagent skips it). It ends with a plan card; full and ultra wait for a yes; a complete unattended assignment is that yes, on full also the user's request for a ready ticket or issue, nothing left to choose, as that skill checks it (R-WORK-02).
-- Commands for the user: explanation in text, bare in one block, one per line, values filled in, no numbers or prompt characters (R-WORK-21).
-- Decision missing: ask, no assumption (R-WORK-20), via the question prompt; without it: ask separately; no confirmation for permitted work, except the yes on the plan card (R-WORK-21).
+- Commands for the user: explanation in text, commands bare in one block, one per line, values filled in, no numbers or prompt characters (R-WORK-21).
+- Decision missing: ask, no assumption (R-WORK-20), via the question prompt; without it: separately; no confirmation for permitted work, except the yes on the plan card (R-WORK-21).
 - Behavior, API, configuration or conventions changed: the doc goes in the same PR, briefly with `file:line` (R-WORK-15).
 - New feature/page/interaction, migration or route: full a brief (main session, skill `spec`), ultra (every permission) a spec (architect), after its review build in the same PR; a separate tester only on ultra; a path of R-WORK-05: the owner approves the PR, in an app first a decision PR (R-WORK-04, R-WORK-05, R-WORK-07).
-- Route: lite (limited fix, main session builds), full, or ultra (risk work, safeguards); in doubt the higher (R-WORK-03, R-WORK-04). Follow `docs/dod.md` aware of the phase; deliver only with existing checks passing (or owner approval), report what is missing (R-WORK-22).
+- Route: lite (limited fix, main session builds), full, or ultra (risk work, safeguards); in doubt the higher (R-WORK-03, R-WORK-04). Follow `docs/dod.md` per phase; deliver only with existing checks passing (or owner approval), report what is missing (R-WORK-22).
 - Reply in the user's language. Everything written to git or GitHub, or printed by code, is English (R-CODE-10; UI text: `APP_LANGUAGE`). New point of work, rail or ADR only with a trigger, else ask the owner (R-PRIN-08). A rule demonstrably makes work worse or slower: report rule, cost, proposal; follow it until the owner decides (R-PRIN-12).
 - Start with task-relevant facts (`node scripts/kit/facts.mjs gates specs phase`; `components` only for UI; `recipes` for git, gh and CI; `where <word>` for where something is in the code); the rulebook per affected chapter: `facts.mjs chapter <n>` (R-WORK-01, R-DOC-05).
 - Hooks in `.claude/` work only in Claude Code; elsewhere CI, the GitHub ruleset and the owner merge are the boundary. Claim no setting you cannot read (R-WORK-23).
