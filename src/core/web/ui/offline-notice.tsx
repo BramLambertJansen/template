@@ -47,7 +47,7 @@ function useConnection(): Connection {
 // Non-blocking notice that the network is gone and, briefly, that it is back. Announced politely via role="status", no
 // Tab stop, does not move the focus; hidden when printing. Every shell already renders it (ShellFrame); place it
 // yourself only on a screen without a shell.
-/** @purpose Warns that the internet connection dropped, and says when it is back. Also: offline, network lost, disconnected. */
+/** @purpose Warns that the internet connection dropped, and says when it is back; every shell has it already. Also: offline, network lost, disconnected. */
 export function OfflineNotice() {
   const connection = useConnection();
   const uiTexts = useUiTexts();

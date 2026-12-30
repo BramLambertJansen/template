@@ -6,7 +6,7 @@ search by name or variant, with the search parameter `q`. The list of all compon
 variants and a Show button) is collapsed and opens as soon as you search. Source path and import name are not on the
 page; you look them up with the component search, on what a component must do:
 `node scripts/kit/code-map.mjs --components <words>` ([component-search](template/specs/component-search.md),
-[ADR 0048](template/adr/0048-ui-catalogus.md)). Without a word it lists every component by name.
+[ADR 0048](template/adr/0048-ui-catalogus.md)). Without a word it lists every component that a screen can import; `node scripts/kit/facts.mjs components` also has the internal parts.
 
 Below the index are the examples, spread over tabs. The search parameter `vak` opens the matching tab. On
 `/design-system?vak=schillen`, for example, you compare navigation in a sidebar and in the top bar. To add such a layout

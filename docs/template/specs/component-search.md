@@ -243,6 +243,7 @@ The two screen skills, `.claude/review/` and the repo file reach an app through 
 | A component in a screen with a name that says nothing (`Row`) | not found by what it does; the price of name only | exit 0 or 1 |
 | Used only through `import('…')` that names no component (a computed path, a default export) | says `used nowhere`, and a page loaded that way stands under `in a screen`; reason why this is a report and no refusal | exit 0 |
 | No `src/web/ui/kit.ts` | the search cannot tell what the framework has: stderr `✗ src/web/ui/kit.ts is missing: the components of the framework cannot be found` | exit 1 |
+| A symlink or a file git ignores in `src/web` or `src/core/web` | read, as `typecheck` and `check:catalog` do; only names, lines and variants of components are printed | exit 0 |
 | Words in another language | nothing found; the message asks for English | exit 1 |
 | The answer to a search that found only weak hits | the agent reads the lines and asks again with other words (`new-component`, step 1) | exit 0 |
 
@@ -252,7 +253,7 @@ The two screen skills, `.claude/review/` and the repo file reach an app through 
 
 ## Also affects
 
-- `.kit/starter.json`: `files` gets `scripts/kit/component-search.mjs` and `test/scripts/component-search.test.ts`; `classes` already covers them. The other new tests stay in the template.
+- `.kit/starter.json`: `files` gets `scripts/kit/component-search.mjs`; `classes` already covers it. The new tests stay in the template: they take almost a minute, an app does not change this module, and AC-17 proves it in an assembled starter.
 - Specs: [code-map](code-map.md) ("Module", the usage line, a reference under "Out of scope" for its synonyms) and [klassenrail](klassenrail.md) (the quoted message).
 - Docs: `docs/design-system-catalogue.md` (how to look up a component; the line under "Extending and checking"), step 9 of `docs/golden-path.md` and `starter/docs/golden-path.md` (search first; an own component has its line), the header of `scripts/kit/code-map.mjs`.
 - Existing tests that change, because this spec changes the text: `test/rails/eslint-classes.test.ts` (the message), `test/scripts/code-map.test.ts` where it quotes the usage line. Lines of skills quoted in `test/rails/build-screen-skills.test.ts` are checked first.

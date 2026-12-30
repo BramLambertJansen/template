@@ -105,7 +105,6 @@
     "test/scripts/check-image-inputs.test.ts",
     "test/scripts/check-image-version.test.ts",
     "test/scripts/code-map.test.ts",
-    "test/scripts/component-search.test.ts",
     "test/scripts/commit-msg.test.ts",
     "test/scripts/database-guard.test.ts",
     "test/scripts/db-migrate.test.ts",

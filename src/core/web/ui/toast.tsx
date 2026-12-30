@@ -149,7 +149,7 @@ function useCountdowns(remove: (id: number) => void) {
   return { start, dismiss, prune, hold, release };
 }
 
-/** @purpose Shows short floating messages that report a result and vanish. Also: snackbar, popup notification, saved, feedback. */
+/** @purpose Shows short floating messages about a result; a screen calls useToast for one. Also: snackbar, popup notification, saved, feedback. */
 export function ToastProvider({ children }: { readonly children: ReactNode }) {
   const [toasts, setToasts] = useState<readonly ToastItem[]>([]);
   const nextId = useRef(0);

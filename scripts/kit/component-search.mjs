@@ -69,14 +69,18 @@ function purposeFault(name, purpose, keysOf) {
 // The index
 
 /**
- * The components of a file that it declares itself: `export default Imported` belongs to the other file.
+ * The components of a file that it declares itself, each once: `export default Imported` belongs to the other file, and
+ * `export default Declared` names one that is there already.
  * @param {UiSource} source @param {import('typescript').SourceFile} file
  */
 function declaredIn({ root, checker }, file) {
+  const seen = new Set();
   return discover({ root, checker, file }).flatMap((component) => {
     const symbol = canonical(checker, component.symbol);
     const elsewhere = symbol?.declarations?.every((node) => node.getSourceFile() !== file);
-    return symbol === undefined || elsewhere === true ? [] : [{ component, symbol }];
+    if (symbol === undefined || elsewhere === true || seen.has(symbol)) return [];
+    seen.add(symbol);
+    return [{ component, symbol }];
   });
 }
 

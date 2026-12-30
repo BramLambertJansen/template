@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // The component search (docs/template/specs/component-search.md): `code-map.mjs --components` in a small app in a
-// temporary git repo. Ships to apps, so it reads no component of the repo that it runs in.
+// temporary git repo; it reads no component of the repo that it runs in.
 vi.setConfig({ testTimeout: 60_000 });
 const SCRIPTS = path.join(import.meta.dirname, '../../scripts/kit');
 const SCRIPT = path.join(SCRIPTS, 'code-map.mjs');
@@ -757,6 +757,9 @@ describe('component search: what counts as in a screen', () => {
     ].join('');
     dir = app({
       'src/web/features/orders/order-page.tsx': page,
+      // Exported apart from its declaration: one component, under its own name.
+      'src/web/features/orders/row-card.tsx':
+        'const RowCard = () => <div />;\nexport default RowCard;\nexport { RowCard };\n',
       'src/web/features/orders/order-page.test.tsx': component('InTest'),
       // No root pattern drops a test helper, and the route imports the test: only the filter keeps them out.
       'src/web/features/orders/orders.test-helper.tsx': component('InHelper'),
@@ -771,9 +774,9 @@ describe('component search: what counts as in a screen', () => {
     });
   });
 
-  test('component-search/AC-21: exactly the exported and the not exported component', async () => {
+  test('component-search/AC-21: exactly the exported and the not exported components, each once', async () => {
     const answer = await answered(dir);
-    expect(lines(answer)).toContain('In a screen (2): Hidden, Visible');
+    expect(lines(answer)).toContain('In a screen (3): Hidden, RowCard, Visible');
   });
 });
 
