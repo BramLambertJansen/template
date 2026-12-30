@@ -1,6 +1,6 @@
 ---
 name: debug
-description: Find and prove the cause of a fault before fixing it. Use for a red CI job, a failing or wavering test, an error or a wrong result, also when the fix looks obvious. Not for something that works as meant and has to change.
+description: Find and prove the cause of a fault before fixing it. Use for a red CI job, a failing or wavering test, an error, a wrong result or something slow, also when the fix looks obvious. Not for something that works as meant and has to change.
 ---
 
 # Debug
@@ -9,6 +9,8 @@ Read [`.claude/repo.md`](../../repo.md), the repo file, first, together with you
 
 No fix before the cause is proven: first the output that proves it, then the first edit of the fix. Every changed line follows from that cause.
 
+One exception to that order: users of a running app are hurt by it now. Then first limit the harm and keep the evidence, as `docs/operations/incidents.md` says. You propose the step; the person who operates the app takes it, and you change no code for it. Limiting the harm is no fix: the steps below follow after it.
+
 ## 1. Reproduce
 
 Find one command that shows this fault, not one that looks like it, and run it before you form an opinion. Make it small: one test file or one call. Keep secrets out of what you show.
@@ -16,6 +18,7 @@ Find one command that shows this fault, not one that looks like it, and run it b
 - **Red CI job.** Read the cause of the job first ("Red CI" in the repo file), never a whole log. Then run that one check here on the same commit. Green here? The difference is the lead: versions, `main` brought in, order, time, a clean checkout.
 - **Wavering test.** Repeat it until it fails and write down how often: 3 of 200. Raise that number with load, order or a fixed clock. A retry, a longer wait or a skip hides the fault and is no fix.
 - **Wrong result.** Write down what came out, what should have come out and where that is laid down (spec, test, docs). Laid down nowhere: that is a decision, ask it.
+- **Slow.** Measure before you change anything: the same call with the same amount of data, several times, and write the numbers down. Find which part takes the time. After the fix, measure the same way. The test of step 4 counts something fixed, such as the number of queries, not seconds.
 - **It does not show.** Then fix nothing: report what you tried and what you need.
 
 ## 2. Narrow down
@@ -50,4 +53,4 @@ Take the fix out and look for another cause, not a variant of the same one; name
 
 ## Sources
 
-`supermatt`, `mattpocock-skills`. Licences: `plugins/THIRD-PARTY-NOTICES.md`.
+`supermatt`, `mattpocock-skills`, `backend-design`. Licences: `plugins/THIRD-PARTY-NOTICES.md`.

@@ -85,6 +85,8 @@ One proposal is one request: load `intake` first. Then read the run or PR where 
 
 Change the sentence that failed before you add one, and take out what the change makes needless. No longer than before unless you can say why.
 
+Before you shorten a text, list every rule in it. Afterwards the PR says per rule where it stands now, or that it is gone and why. A rule that guards the work itself (step 3) or a safety rule goes only by a decision of the owner, which the PR names.
+
 ## 6. Try it
 
 Follow `docs/operations/behavior-baseline.md`: the failure itself becomes a task in `plugins/evals/<skill or agent>/tasks.md`, in place of an invented one (a skill on `ownSkills`: see "Landing a skill yourself" there). It fails on the old text and passes on the new one, and you name both runs, also when someone else has to do them. How many runs: "Proving a text fix for a lesson" there. One good run on the old text proves nothing; after three the text stays as it is and the owner decides on the lesson. Then run the other tasks that the change touches. No task or criterion gets easier to make a text pass.

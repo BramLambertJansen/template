@@ -71,3 +71,25 @@ test('the skill spec of the template puts the limits of the role gate before the
   const rule = /^ {3}- an AC that refuses something [^\n]*$/m.exec(readFileSync(SKILL, 'utf8'))?.[0] ?? '';
   expect(rule).toContain('For the role gate R-ROLE-10 and R-ROLE-11 go first');
 });
+
+test('skill-additions/AC-6: in step 6 of the skill spec of the template the line on a hook in queries.ts stands directly under the one on stubs, and equals the line in the starter skill', () => {
+  const read = (file: string) => readFileSync(path.join(import.meta.dirname, '../..', file), 'utf8');
+  const step = /^6\. Closing check[\s\S]*?(?=^7\. )/m.exec(read('.claude/skills/spec/SKILL.md'))?.[0] ?? '';
+  const lines = step.split('\n');
+  const stubs = lines.findIndex((line) => line.startsWith('   - after spec review, the developer stubs new modules'));
+  const under = lines[stubs + 1] ?? '';
+  const starter = read('starter/.claude/skills/spec/SKILL.md')
+    .split('\n')
+    .filter((line) => line.includes('hook in `queries.ts`'));
+  const bound = /^```text\n( {3}- a new or changed hook[^\n]*)\n```$/m.exec(
+    read('docs/template/specs/skill-additions.md'),
+  )?.[1];
+
+  expect(stubs).toBeGreaterThanOrEqual(0);
+  expect(starter).toHaveLength(1);
+  expect(bound).toBe(starter[0]);
+  expect(under).toContain('a new or changed hook in `queries.ts` (query or mutation)');
+  expect(under).toContain('the spec gives its name, input and result under "Reuse and UX"');
+  expect(under).toContain('the tester and the developer both build on it');
+  expect(under).toBe(starter[0]);
+});

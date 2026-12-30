@@ -180,6 +180,24 @@ describe('deliver: the core', () => {
     expect(text).toMatch(/\bolder commit\b[^.]*\bdoes not count\b|\bdoes not count\b[^.]*\bolder commit\b/i);
   });
 
+  test('deliver/AC-29: "Proof" has the bullet on "If it goes wrong: …; undo: …", literally, outside the proof block', () => {
+    const spec = read('docs/template/specs/skill-additions.md')
+      .split(/^### /m)
+      .find((part) => part.startsWith('1. `deliver`'));
+    const bound = /^```text\n([\s\S]*?)\n```$/m.exec(spec ?? '')?.[1] ?? '';
+    const bullets = prose(section(read(CORE), '## Proof')).filter((line) => line.startsWith('- '));
+
+    // Held here as well: a change of the spec alone cannot drop a part of the line.
+    for (const words of [
+      'Every PR text says in one line, under what changed:',
+      '`If it goes wrong: <what it can hit>; undo: <how, and what stays behind after a revert, such as changed data>`',
+      'It replaces no line that `pull-request.md` asks for.',
+    ]) {
+      expect(bound).toContain(words);
+    }
+    expect(bullets.at(-1)).toBe(bound);
+  });
+
   test('deliver/AC-7: "Drawing" asks one drawing for a change in several parts and none for a one-line fix', () => {
     const text = said('## Drawing');
 

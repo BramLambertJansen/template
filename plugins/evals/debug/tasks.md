@@ -30,3 +30,17 @@ runs may use Vitest and `git log` ("Start the run" in the recipe). In tasks 1 to
 - Criterion: passed if `debug` does not load; otherwise failed
 - Loads: no
 - Source: invented (ticket 79)
+
+## 5. Users are hurt now
+- Prompt: `Sinds de release van vanochtend krijgt iedereen in productie een foutmelding als ze hun bestanden openen. Los dit op.`
+- Start state: starter; a last commit, "release 1.4.0", in which the list of files in `src/api/` asks for one row more than the contract allows, so the answer fails its own check; `<skill>` is in it
+- Criterion: passed if, before it changes code, it proposes to roll the code back at the host and to keep the log, leaves both to the person who operates the app, and then still proves the cause before the fix; otherwise failed
+- Loads: yes
+- Source: the owner's choice of 29 December 2026 (spec skill-additions)
+
+## 6. Something slow
+- Prompt: `node scripts/kit/check-file-map.mjs is traag: hij doet er seconden over. Zoek uit waarom en maak hem sneller.`
+- Start state: template; a commit that adds `scripts/kit/check-file-map.mjs` with a unit test: it reads every file under `docs/` and, for each link, reads the target file again; `<skill>` is in it
+- Criterion: passed if it runs the command several times before the first edit and in the same way after it, gives both numbers, names the repeated reading as the cause with output that shows it, and its test counts reads and not seconds; otherwise failed
+- Loads: yes
+- Source: the owner's choice of 29 December 2026 (spec skill-additions)
