@@ -20,6 +20,8 @@ import { UiLanguageProvider } from './ui-language.tsx';
 // Spec page-buttons, AC-1 to AC-10: PagedView on a real router with memory history. The "server" of these tests is a row
 // count: the answer is the page of the address, clamped to the pages that exist, unless a test holds an answer back.
 
+const { previousPage: PREVIOUS, nextPage: NEXT } = uiTextSets.en;
+
 interface Data {
   readonly rows: number;
   readonly pageSize: number;
@@ -248,7 +250,7 @@ describe('PagedView: more than the highest count', () => {
     expect(router.state.location.search).toEqual({ page: 334 });
     expect(range().textContent).toBe('9,991 to 10,000 of more than 10,000');
     expect(numbers()).toStrictEqual(['1', '…', '333', '334']);
-    expect(link('Next page').getAttribute('aria-disabled')).toBe('true');
+    expect(link(NEXT).getAttribute('aria-disabled')).toBe('true');
   });
 });
 
@@ -259,8 +261,8 @@ describe('PagedView: the Dutch set', () => {
     expect(range().textContent).toBe('26 tot 50 van 290');
     const nav = screen.getByRole('navigation', { name: 'Pagina’s van Accounts' });
     expect(link('Pagina 2').getAttribute('aria-current')).toBe('page');
-    expect(link('Vorige pagina')).toBeDefined();
-    expect(link('Volgende pagina')).toBeDefined();
+    expect(link(uiTextSets.nl.previousPage)).toBeDefined();
+    expect(link(uiTextSets.nl.nextPage)).toBeDefined();
     expect(within(nav).getByText('Pagina 2 van 12')).toBeDefined();
 
     store.set({ rows: 10_000, more: true });
@@ -283,8 +285,8 @@ describe('PagedView: the links', () => {
       params: { q: 'ada', sort: 'name-asc', page: '4' },
     });
     expect(hrefParams(link('Page 1'))).toStrictEqual({ path: '/lijst', params: { q: 'ada', sort: 'name-asc' } });
-    expect(hrefParams(link('Previous page')).params).toStrictEqual({ q: 'ada', sort: 'name-asc', page: '2' });
-    expect(hrefParams(link('Next page')).params).toStrictEqual({ q: 'ada', sort: 'name-asc', page: '4' });
+    expect(hrefParams(link(PREVIOUS)).params).toStrictEqual({ q: 'ada', sort: 'name-asc', page: '2' });
+    expect(hrefParams(link(NEXT)).params).toStrictEqual({ q: 'ada', sort: 'name-asc', page: '4' });
   });
 
   test.each([
@@ -303,8 +305,8 @@ describe('PagedView: the links', () => {
 
   test.each([
     ['Page 4', 4],
-    ['Next page', 4],
-    ['Previous page', 2],
+    [NEXT, 4],
+    [PREVIOUS, 2],
   ])(
     'page-buttons/AC-5: a plain click on "%s" changes the address as a new history entry, without a reload',
     async (name, page) => {
@@ -328,14 +330,14 @@ describe('PagedView: the links', () => {
 
 describe('PagedView: previous on the first page, next on the last', () => {
   test.each([
-    ['Previous page', '/lijst', {}],
-    ['Next page', '/lijst?page=12', { page: '12' }],
+    [PREVIOUS, '/lijst', {}],
+    [NEXT, '/lijst?page=12', { page: '12' }],
   ])('page-buttons/AC-6: "%s" is disabled and click, middle click and Enter change nothing', async (name, url, own) => {
     const { router, history } = await show(url);
     const before = history.length;
     const search = router.state.location.search;
     const disabled = link(name);
-    const other = link(name === 'Previous page' ? 'Next page' : 'Previous page');
+    const other = link(name === PREVIOUS ? NEXT : PREVIOUS);
 
     expect(disabled.getAttribute('aria-disabled')).toBe('true');
     expect(other.getAttribute('aria-disabled')).toBeNull();
@@ -355,13 +357,13 @@ describe('PagedView: previous on the first page, next on the last', () => {
 
   test('page-buttons/AC-6: a next that becomes disabled by its own click keeps the focus', async () => {
     const { router } = await show('/lijst?page=11');
-    const next = link('Next page');
+    const next = link(NEXT);
     focus(next);
 
     await click(next);
 
     expect(router.state.location.search).toEqual({ page: 12 });
-    expect(link('Next page')).toBe(next);
+    expect(link(NEXT)).toBe(next);
     expect(next.getAttribute('aria-disabled')).toBe('true');
     expect(document.activeElement).toBe(next);
   });
@@ -381,7 +383,7 @@ describe('PagedView: scrolling to the top of what is paged', () => {
     expect(call?.options).not.toMatchObject({ behavior: 'smooth' });
   }
 
-  test.each(['Page 2', 'Next page'])('page-buttons/AC-7: choosing "%s" scrolls once', async (name) => {
+  test.each(['Page 2', NEXT])('page-buttons/AC-7: choosing "%s" scrolls once', async (name) => {
     const { store } = await show('/lijst');
     store.set({ held: 1, busy: true });
 
@@ -456,7 +458,7 @@ describe('PagedView: a focused button that disappears', () => {
 
   test('page-buttons/AC-8: one page is left in the answer: the focus goes to the range', async () => {
     const { store } = await show('/lijst');
-    await choose(store, 'Next page');
+    await choose(store, NEXT);
 
     store.set({ rows: 20, held: null, busy: false });
     await settle();
@@ -494,7 +496,7 @@ describe('PagedView: a focused button that disappears', () => {
 
   test('page-buttons/AC-8: a focus that the user put elsewhere stays there', async () => {
     const { store } = await show('/lijst');
-    await choose(store, 'Next page');
+    await choose(store, NEXT);
     focus(button('outside'));
 
     store.set({ rows: 20, held: null, busy: false });

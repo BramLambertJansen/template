@@ -12,6 +12,7 @@ import { Profiler } from 'react';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { defineTableSearch, tablePageSchema, tableTotal } from '../../shared/table-search.ts';
+import { uiTextSets } from '../copy/ui.ts';
 import { AsyncView } from '../ui/async-view.tsx';
 import { Button } from '../ui/button.tsx';
 import { PagedView } from '../ui/paged-view.tsx';
@@ -209,7 +210,7 @@ describe('useTablePage: a page that came back', () => {
     await click(screen.getByRole('button', { name: 'go to page 2' }));
 
     // The client of the app tries a server error twice more, after 1 and 2 seconds.
-    await screen.findByRole('button', { name: 'Try again' }, { timeout: 10_000 });
+    await screen.findByRole('button', { name: uiTextSets.en.retry }, { timeout: 10_000 });
     await settle();
     expect(screen.getByRole('alert')).toBeDefined();
     expect(rows()).toStrictEqual([]);
@@ -322,9 +323,9 @@ describe('useTablePage: two clicks on next before the answer', () => {
     const before = history.length;
     server.state.hold = true;
 
-    await click(link('Next page'));
+    await click(link(uiTextSets.en.nextPage));
     expect(range()).toBe('Loading…');
-    await click(link('Next page'));
+    await click(link(uiTextSets.en.nextPage));
     expect(pagesAsked(server)).toStrictEqual([1, 2]);
 
     await server.pending[0]?.answer();
