@@ -11,7 +11,7 @@ The extension follows [the approved spec](template/specs/ui-kit-basics.md). Impo
   DataTable sets the DOM property itself for 'alles selecteren' (`src/core/web/ui/data-table.tsx:71`).
 - `RadioGroup` gets `label`, `value`, `options` and `onValueChange`. Native radios take care of selection and keyboard
   operation. `description` and `error` are linked to every option. The ref points to the first option that is not
-  disabled.
+  disabled. The options follow each other without a gap, each at least 44 px high (`src/core/web/ui/radio-group.tsx:38`).
 - Inside `Form`, use the existing `useZodForm`. `FormField` binds string fields, including Textarea;
   `FormCheckboxField` binds exclusively boolean fields and `FormRadioGroupField` exclusively string fields.
   Pass suitable default values. A missing or unsuitable default causes an assertion, not a silent empty value.

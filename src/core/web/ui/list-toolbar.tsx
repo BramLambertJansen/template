@@ -21,6 +21,8 @@ export interface ListToolbarProps {
   readonly searchLabel: string;
   readonly showActiveFilters?: boolean;
   readonly searchHint?: string | undefined;
+  // What is wrong with the search term, below the field.
+  readonly searchError?: string | undefined;
   readonly query: string;
   readonly onQueryChange: (q: string) => void;
   readonly filters?: readonly ListToolbarFilter[];
@@ -83,6 +85,27 @@ function useDebouncedQuery(query: string, onQueryChange: (q: string) => void) {
   return { value, change, reset };
 }
 
+// The ids of the hint and the error that Field puts below the search field.
+function describedByIds(id: string, { searchHint, searchError }: ListToolbarProps): string | undefined {
+  const ids = [searchHint === undefined ? null : `${id}-hulp`, searchError === undefined ? null : `${id}-fout`];
+  return ids.filter((part) => part !== null).join(' ') || undefined;
+}
+
+// From md the parts of the toolbar start at one height; an invisible line in place of a label brings the button to the
+// height of the fields.
+function clearButton(label: string, onClick: () => void): ReactElement {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span aria-hidden="true" className="invisible hidden text-base font-semibold md:block">
+        {'\u00a0'}
+      </span>
+      <Button variant="secondary" onClick={onClick}>
+        {label}
+      </Button>
+    </div>
+  );
+}
+
 // Layout block for list pages (spec lijstpagina): search field, filters, sorting and "Filters wissen"; stacked at 375
 // px.
 /** @purpose Bar above a list to search, filter, order and reset it. Also: search box, sorting, clear filters. */
@@ -107,16 +130,18 @@ export function ListToolbar(props: ListToolbarProps): ReactElement {
   };
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end">
+      {/* At the top, not the bottom: a hint or error below the search field does not move the fields beside it. */}
+      <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start">
         <div className="md:min-w-64 md:flex-1">
-          <Field id={searchId} label={props.searchLabel} description={props.searchHint}>
+          <Field id={searchId} label={props.searchLabel} description={props.searchHint} error={props.searchError}>
             <Input
               ref={searchRef}
               id={searchId}
               type="search"
               maxLength={MAX_SEARCH_LENGTH}
               value={value}
-              aria-describedby={props.searchHint === undefined ? undefined : `${searchId}-hulp`}
+              aria-invalid={props.searchError === undefined ? undefined : true}
+              aria-describedby={describedByIds(searchId, props)}
               onChange={(event) => {
                 change(event.target.value);
               }}
@@ -157,11 +182,7 @@ export function ListToolbar(props: ListToolbarProps): ReactElement {
             }}
           />
         </Field>
-        {active ? (
-          <Button variant="secondary" onClick={clear}>
-            {uiTexts.clearFilters}
-          </Button>
-        ) : null}
+        {active ? clearButton(uiTexts.clearFilters, clear) : null}
       </div>
       {props.showActiveFilters === true ? (
         <ul aria-label={uiTexts.activeFilters} className="flex flex-wrap gap-2">

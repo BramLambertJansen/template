@@ -12,6 +12,8 @@ export const uiTextsEn = {
   mainNavigation: 'Main navigation',
   more: 'More',
   openMenu: 'Open menu',
+  // Spec schillen: the name of the app, a link to the start screen (the visible name leads the accessible one, WCAG 2.5.3).
+  homeLink: (name: string) => `${name}, to the start screen`,
   // Spec schillen, part C: the button that makes the side menu narrow, and wide again.
   collapseMenu: 'Collapse menu',
   expandMenu: 'Expand menu',

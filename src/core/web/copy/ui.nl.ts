@@ -12,6 +12,7 @@ export const uiTextsNl = {
   mainMenu: 'Hoofdmenu',
   mainNavigation: 'Hoofdnavigatie',
   more: 'Meer',
+  homeLink: (name: string) => `${name}, naar het beginscherm`,
   collapseMenu: 'Menu inklappen',
   expandMenu: 'Menu uitklappen',
   openMenu: 'Menu openen',

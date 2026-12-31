@@ -54,6 +54,9 @@ const asPrimary = (element: unknown) => {
   Reflect.set(Object(element), 'className', classes.replace('bg-transparent', 'bg-primary'));
 };
 
+// The name stands in every menu of the shell; this is the one on screen.
+const shownName = (page: Page) => page.getByText(APP_NAME, { exact: true }).filter({ visible: true });
+
 // The name stands on one line and covers no item of the menu.
 async function nameFits(page: Page, shell: Shell): Promise<void> {
   const own = await box(page.getByText(LONG_NAME));
@@ -105,7 +108,7 @@ test('schillen/AC-30: groups, counters and a long name fit in both menus', async
         await page.keyboard.press('Escape');
       }
       expect(await overflow(page), `${shell}, ${mode}`).toBeLessThanOrEqual(0);
-      await page.getByText(APP_NAME, { exact: true }).evaluate(rename, LONG_NAME);
+      await shownName(page).evaluate(rename, LONG_NAME);
       expect(await overflow(page), `${shell}, ${mode}, long name`).toBeLessThanOrEqual(0);
       await nameFits(page, shell);
     }
@@ -119,7 +122,7 @@ test('schillen/AC-30: groups, counters and a long name fit in both menus: no lab
 }) => {
   await signInAsAdmin(page);
   await open(page, 'topbalk');
-  const name = page.getByText(APP_NAME, { exact: true });
+  const name = shownName(page);
   const labels = menu(page, 'topbalk').locator('a > span.truncate');
   const noLabelCut = async (context: string) => {
     await expect(labels).toHaveCount(5);
@@ -144,7 +147,8 @@ test('schillen/AC-30: groups, counters and a long name fit in both menus: no lab
 
   // Items that need more room than there is: they are cut, and the tile keeps its place before them.
   for (let index = 0; index < 5; index += 1) await labels.nth(index).evaluate(rename, LONG_NAME);
-  const tile = await box(page.locator('header [data-app-name] > [aria-hidden]'));
+  // The first child: the name beside the tile is hidden from screen readers too, the link says it itself.
+  const tile = await box(page.locator('header [data-app-name] > [aria-hidden]:first-child'));
   const first = await box(menu(page, 'topbalk').getByRole('link').first());
   expect(tile.width).toBeGreaterThanOrEqual(44);
   expect(tile.x + tile.width).toBeLessThanOrEqual(first.x);

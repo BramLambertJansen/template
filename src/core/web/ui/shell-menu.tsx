@@ -1,16 +1,18 @@
+import { useRouter } from '@tanstack/react-router';
 import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from './button.tsx';
 import { cn } from './cn.ts';
 import { Dialog } from './dialog.tsx';
+import { followInternalLink } from './internal-link.ts';
 import { navTipBubble, navTipHandlers, type NavTip } from './nav-item.tsx';
 import { Sidebar, type NavItem } from './sidebar.tsx';
 import type { UiTexts } from '../copy/ui.ts';
 import { useUiTexts } from './ui-language.tsx';
 
 // Shared by SidebarShell and TopbarShell (spec schillen): the menu button in the bar and the sheet with all items it
-// opens. Plain functions, not components: the shells are the components in the catalogue. The two private components
-// below exist only to read the texts of the provider.
+// opens, and the name of the app. Plain functions, not components: the shells are the components in the catalogue. The
+// private components below exist only to read the texts of the provider and the router.
 
 function MenuButton({ onOpen, className }: { readonly onOpen: () => void; readonly className: string }) {
   const uiTexts = useUiTexts();
@@ -66,18 +68,30 @@ export function shellCollapseButton({ collapsed, onToggle, texts, tip }: Collaps
 }
 
 interface AppNameParts {
+  // Where the name leads: the start screen of the app.
+  readonly href: string;
   // Classes of the whole, of the tile with the first letter, and of the name beside it.
   readonly whole?: string;
   readonly tile?: string;
   readonly text?: string | undefined;
 }
 
-// The name of the app (spec schillen, part C): at the top of the side menu and at the start of the top bar. Text, no link
-// and no heading.
-export function shellAppName(name: string | undefined, { whole, tile, text }: AppNameParts = {}): ReactNode {
-  if (name === undefined) return null;
+function AppName({ name, href, whole, tile, text }: AppNameParts & { readonly name: string }) {
+  const router = useRouter();
+  const uiTexts = useUiTexts();
   return (
-    <div data-app-name="" className={cn('flex min-w-0 items-center gap-3', whole)}>
+    <a
+      data-app-name=""
+      href={href}
+      onClick={(event) => {
+        followInternalLink(event, undefined, () => void router.navigate({ href }));
+      }}
+      className={cn(
+        'relative flex min-h-control min-w-control items-center gap-3 rounded-control focus-visible:outline-none ' +
+          'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+        whole,
+      )}
+    >
       <span
         aria-hidden="true"
         className={cn(
@@ -87,13 +101,25 @@ export function shellAppName(name: string | undefined, { whole, tile, text }: Ap
       >
         {Array.from(name)[0]}
       </span>
-      <span className={cn('truncate text-lg font-semibold', text)}>{name}</span>
-    </div>
+      {/* The accessible name stands here and not in aria-label: with one, axe wants the letter of the tile in it too. */}
+      <span aria-hidden="true" className={cn('truncate text-lg font-semibold', text)}>
+        {name}
+      </span>
+      <span className="sr-only">{uiTexts.homeLink(name)}</span>
+    </a>
   );
+}
+
+// The name of the app (spec schillen, part C): in the column, the narrow bar, the top bar and the sheet. A link to the
+// start screen, no heading and no menu item.
+export function shellAppName(name: string | undefined, parts: AppNameParts): ReactNode {
+  return name === undefined ? null : <AppName name={name} {...parts} />;
 }
 
 interface MenuSheetOptions {
   readonly nav: readonly NavItem<string>[];
+  readonly appName: string | undefined;
+  readonly homeHref: string;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
 }
@@ -104,7 +130,7 @@ export function shellMenuSheet(options: MenuSheetOptions): ReactNode {
   return <MenuSheet {...options} />;
 }
 
-function MenuSheet({ nav, open, onOpenChange }: MenuSheetOptions) {
+function MenuSheet({ nav, appName, homeHref, open, onOpenChange }: MenuSheetOptions) {
   const uiTexts = useUiTexts();
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={uiTexts.mainMenu} closeLabel={uiTexts.close} variant="sheet">
@@ -113,6 +139,9 @@ function MenuSheet({ nav, open, onOpenChange }: MenuSheetOptions) {
           onOpenChange(false);
         }}
       >
+        {appName === undefined ? null : (
+          <div className="flex px-3 pt-3">{shellAppName(appName, { href: homeHref })}</div>
+        )}
         <Sidebar items={nav} />
       </div>
     </Dialog>

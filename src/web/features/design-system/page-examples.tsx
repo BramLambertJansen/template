@@ -167,6 +167,27 @@ function ListToolbarExample() {
   );
 }
 
+// A search term that is too short: type one letter to see the error below the field.
+function ListToolbarErrorExample() {
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState('newest');
+  return (
+    <ListToolbar
+      searchLabel="Find"
+      query={query}
+      onQueryChange={setQuery}
+      searchError={query.trim().length === 1 ? 'Type at least 2 letters.' : undefined}
+      sortLabel="Order"
+      sort={sort}
+      sortOptions={EXAMPLE_SORTS}
+      onSortChange={setSort}
+      onClear={() => {
+        setQuery('');
+      }}
+    />
+  );
+}
+
 function DialogExample() {
   const [open, setOpen] = useState(false);
   return (
@@ -421,6 +442,7 @@ export function ListToolbarSection() {
   return (
     <Section id="example-toolbar" title="ListToolbar" description="Search, filter and sort above a list." framed>
       <ListToolbarExample />
+      <ListToolbarErrorExample />
     </Section>
   );
 }
