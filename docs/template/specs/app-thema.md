@@ -280,12 +280,13 @@ the default look; the owner lands it). Only the press of a text button changes i
 - **Warning**, once a color was chosen, for the mode the page is in and computed again on a switch: when that text is below 4.5 at
   rest or on hover, or `--primary` is below 4.5 as a link on `--background`, `--card`, `--popover`, `--secondary` or the hover
   of a table row (`bg-row-hover`). Neither text color always reaches 4.5: `#707070` on white gives 4.0 and 4.2. Copying stays possible.
+  A value in another form than `oklch(L C H)` is not judged, so it gives no warning; the contrast tests refuse that form.
 - **The lines** hold only what was chosen, in this order: `:root` with the light pair, `--radius` and `--density-space`;
   `:root, [data-app-theme]` with `--button-background-image: none`, exactly when a color was chosen, because many colors
   cannot carry the gradient; `[data-theme='dark']` with the dark pair, only when a dark color was chosen. Empty blocks are left
   out. In a theme `x` the first two are one block `[data-app-theme='x']`, and dark is
   `[data-app-theme='x'][data-theme='dark'], [data-theme='dark'] [data-app-theme='x']`.
-- **Which theme**: the choice of the picker, else the theme on `<html>`, else none. Another theme clears the choices; light and
+- **Which theme**: the choice of the picker, else the theme on `<html>`, else none. Another theme in either place clears the choices; light and
   dark keep them. A light color on `:root` also counts in dark mode, as in `theme.css` today; in a theme with a dark block of
   its own that block wins, in the preview as after pasting.
 - **The table "Componenttokens"** shows values of `<html>`, so it must follow: the section sends an event on `document` after
@@ -478,7 +479,7 @@ the default look; the owner lands it). Only the press of a text button changes i
 - **app-thema/AC-57** — Given lines for no theme and for a theme, inserted in a `theme.css` text of the test itself at the place the
   instruction names, then `resolveTokens` and `themeBlocks` of the tests read exactly the chosen values, light and dark. Test: `test/ui/contrast-adjuster.test.ts`
 - **app-thema/AC-58** — Given nothing chosen, then "Nothing chosen yet." stands there without lines field and copy button, there is no
-  sheet, and without CSS the color field has `#000000`; given another theme in the picker after a choice, then the same. Test: `src/web/features/design-system/look-adjuster.test.tsx`
+  sheet, and without CSS the color field has `#000000`; given another theme in the picker or on `<html>` after a choice, then the same. Test: `src/web/features/design-system/look-adjuster.test.tsx`
 - **app-thema/AC-59** — Given no theme and another rounding, then the value of `--card-radius` in the table "Componenttokens" follows. Test: `e2e/app-theme.spec.ts`
 - **app-thema/AC-60** — Given `--density-space: 0.5rem`, then the bar of a `Meter` is 28 px high. Test: `e2e/app-theme.spec.ts`
 - **app-thema/AC-61** — Given a light color that is readable in light mode and not in dark mode, then the warning comes on the switch to dark and

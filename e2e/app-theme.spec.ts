@@ -362,11 +362,12 @@ test('app-thema/AC-53: a choice changes nothing outside the page and is gone on 
   await page.goBack();
   await expect(section(page)).toBeVisible();
 
-  // Not `style`: the top bar writes its own height there.
+  // Of `style` only the names: a menu on top writes its own height there.
   const outside = async () => ({
     html: await page.evaluate<string>(
       "[...document.documentElement.attributes].filter((a) => a.name !== 'style').map((a) => a.name + '=' + a.value).join()",
     ),
+    styles: await page.evaluate<string[]>('[...document.documentElement.style]'),
     storage: await page.evaluate<string>('JSON.stringify(Object.entries(localStorage).sort())'),
     address: page.url(),
   });
@@ -375,8 +376,6 @@ test('app-thema/AC-53: a choice changes nothing outside the page and is gone on 
   await expect(linesField(page)).toBeVisible();
   expect(await sheetCount(page)).toBe(usual.sheets + 1);
   expect(await outside()).toStrictEqual(before);
-  // The only inline style on <html> is that height.
-  expect(await page.evaluate<string[]>('[...document.documentElement.style]')).toStrictEqual(['--shell-scroll-top']);
 
   const nothing = section(page).getByText(NOTHING, { exact: true });
   await home.click();
@@ -403,13 +402,15 @@ test('app-thema/AC-54: the copy button puts exactly the shown lines on the clipb
   await expectCopied(page);
 });
 
-// Which of these has the focus after each Tab, from the first; other focusable things between them do not count.
+// Which of these has the focus after each Tab, from what stands before the first; other focusable things between them do
+// not count.
 async function tabOrder(page: Page, parts: readonly (readonly [string, Locator])[]): Promise<string[]> {
   const found: string[] = [];
   await parts[0]?.[1].focus();
+  await page.keyboard.press('Shift+Tab');
   for (let press = 0; press < parts.length + 3; press += 1) {
-    for (const [name, locator] of parts) if (await locator.evaluate(isFocused)) found.push(name);
     await page.keyboard.press('Tab');
+    for (const [name, locator] of parts) if (await locator.evaluate(isFocused)) found.push(name);
   }
   return [...new Set(found)];
 }

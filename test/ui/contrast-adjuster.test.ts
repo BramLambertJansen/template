@@ -150,7 +150,9 @@ describe('app-thema/AC-47: the color and the text on it', () => {
     expect(decided.length).toBeGreaterThan(0);
     for (const hex of decided) {
       expect(textOn(oklchOf(hex), dark), hex).toBe(expectedText(oklchOf(hex), dark));
-      expect(textOn(oklchOf(hex), {}), hex).toBe(expectedText(oklchOf(hex), {}));
+      for (const unread of [{}, { background: '' }, { background: 'black' }]) {
+        expect(textOn(oklchOf(hex), unread), hex).toBe(expectedText(oklchOf(hex), {}));
+      }
     }
   });
 });
@@ -192,17 +194,31 @@ describe('app-thema/AC-49: the warning', () => {
     expect(verdicts(hardToRead)).toStrictEqual([false, true]);
   });
 
-  test('app-thema/AC-49: the text at rest and the text on hover each give the warning', () => {
-    // At rest: white on white, without any surface.
+  // Dark accents in small steps: the verdict turns at 45 %, and at another lightness with one percent more or less.
+  test('app-thema/AC-49: the hover of a table row counts with its own share', () => {
+    const accents = Array.from({ length: 21 }, (_, step) => `oklch(${String(step / 100)} 0 0)`);
+    const verdicts = (judge: typeof hardToRead) =>
+      accents.map((accent) => judge(BLACK_TEXT, WHITE_TEXT, { ...WHITE_ALL, accent }));
+    expect(new Set(verdicts(expectedHard)).size).toBe(2);
+    expect(verdicts(hardToRead)).toStrictEqual(verdicts(expectedHard));
+  });
+
+  test('app-thema/AC-49: the text at rest gives the warning', () => {
+    // White on white, without any surface.
     expect(hardToRead(WHITE_TEXT, WHITE_TEXT, {})).toBe(true);
     expect(hardToRead(BLACK_TEXT, WHITE_TEXT, {})).toBe(false);
-    // Only on hover: a grey that passes at rest and as a link, and not at 90 % over white.
-    const grey = oklchOf('#747474');
-    const under: Surfaces = { background: WHITE_TEXT };
-    expect([contrast(WHITE_TEXT, grey) >= 4.5, expectedHard(grey, WHITE_TEXT, under)]).toStrictEqual([true, true]);
-    expect(hardToRead(grey, WHITE_TEXT, under)).toBe(true);
-    expect(hardToRead(grey, WHITE_TEXT, {})).toBe(false);
   });
+
+  test.each(['background', 'card', 'popover'])(
+    'app-thema/AC-49: the text on hover over %s alone gives the warning',
+    (name) => {
+      // A grey that passes at rest and as a link, and not at 90 % over white.
+      const grey = oklchOf('#747474');
+      const under: Surfaces = { [name]: WHITE_TEXT };
+      expect([contrast(WHITE_TEXT, grey) >= 4.5, expectedHard(grey, WHITE_TEXT, under)]).toStrictEqual([true, true]);
+      expect([under, {}].map((given) => hardToRead(grey, WHITE_TEXT, given))).toStrictEqual([true, false]);
+    },
+  );
 
   test('app-thema/AC-49: both hovers have the shares of button-recipe.ts and index.css', () => {
     expect(source('core/web/ui/button-recipe.ts')).toContain(`hover:bg-primary/${String(HOVER)} `);

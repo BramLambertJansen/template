@@ -1,5 +1,5 @@
 import { uiTexts } from '#core/web/copy/ui.ts';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { defineThemes } from '#core/web/lib/theme.ts';
 import { LookAdjuster } from './look-adjuster.tsx';
@@ -108,6 +108,14 @@ describe('app-thema/AC-58: nothing chosen', () => {
     expectSheetIsTheLines();
     view.rerender(<LookAdjuster themes={themes} picked="probe" />);
     expectNothingChosen();
+  });
+
+  test('app-thema/AC-58: another theme on <html> after a choice gives the same, also with one in the picker', async () => {
+    render(<LookAdjuster themes={themes} picked="probe" />);
+    pickOption('Rounding', 3);
+    expectSheetIsTheLines();
+    document.documentElement.dataset['appTheme'] = 'probe';
+    await waitFor(expectNothingChosen);
   });
 });
 

@@ -244,6 +244,6 @@ export function LookAdjuster({
   const onDocument = useSyncExternalStore(watchHtml, themeOnDocument);
   const name = picked ?? onDocument;
   const theme = name !== null && Object.hasOwn(themes, name) ? name : null;
-  // Keyed: another theme starts with nothing chosen.
-  return <Adjust key={theme ?? ''} theme={theme} />;
+  // Keyed: another theme, here or on <html> (a scope inherits from it), starts with nothing chosen.
+  return <Adjust key={`${onDocument ?? ''} ${theme ?? ''}`} theme={theme} />;
 }
