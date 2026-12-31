@@ -18,11 +18,14 @@ vi.mock('../app-examples/examples.tsx', () => ({
 }));
 
 vi.mock('#web/ui/component-metadata.ts', () => ({
-  components: [{ name: 'Meter', source: 'src/web/ui/meter.tsx', public: true, importNames: ['Meter'], variants: {} }],
+  components: [
+    { name: 'Dipstick', source: 'src/web/ui/dipstick.tsx', public: true, importNames: ['Dipstick'], variants: {} },
+  ],
 }));
 
+// A name the kit does not have: the search shows the kit example first when both have the name.
 const METER: AppExample = {
-  names: ['Meter'],
+  names: ['Dipstick'],
   id: 'own-meter',
   text: 'A custom meter.',
   content: (
@@ -113,8 +116,8 @@ test('kit-app-parts/AC-39: an example gives the last tab Eigen onderdelen; an em
 
 test('kit-app-parts/AC-84: Toon opens the tab eigen with focus on the section; empty, ?vak=eigen is the first tab', async () => {
   const router = await openPage('/', [METER]);
-  fireEvent.change(screen.getByLabelText('Search components'), { target: { value: 'Meter' } });
-  const button = screen.queryByRole('button', { name: 'Show Meter' });
+  fireEvent.change(screen.getByLabelText('Search components'), { target: { value: 'Dipstick' } });
+  const button = screen.queryByRole('button', { name: 'Show Dipstick' });
 
   expect(button).toBeTruthy();
   if (button !== null) fireEvent.click(button);
