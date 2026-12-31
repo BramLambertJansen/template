@@ -170,7 +170,7 @@ test.describe('app-thema: the sheet at 375 px', () => {
 
   test('app-thema/AC-28: --dialog-border-width leaves the sheet unchanged', async ({ page }) => {
     await openActions(page);
-    await page.getByRole('button', { name: coreTexts.openMenu, exact: true }).click();
+    await page.getByLabel(coreTexts.openMenu, { exact: true }).click();
     const sheet = page.getByRole('dialog', { name: coreTexts.mainMenu });
     const before = await borders(sheet);
     for (const width of ['3px', '0px']) {
