@@ -90,8 +90,8 @@ tablePage(tx, {
 - **One `from` and one `where`.** They go into the rows and into the count, by the helper. There is no second place to give a condition, and no option for a count of one's own. A join that drops or doubles rows stands in `from`, so it counts too.
 - **One statement**, so rows and total come from the same moment and it costs one round trip (R-ARCH-06):
   - the count: `count(*)` over `select 1 from <from> where <where> limit 10001`;
-  - the rows, inside: `<from>` and `<where>` in the order, with as limit the number `least(page * limit, 10000)`, filled in as a value, so that the planner knows it. One level above, each row gets its number in that same order (`row_number()`): numbered below the limit, page 1 without a matching index would sort every row that matches;
-  - the rows, outside: ordered again on that number, with the offset and the limit of the page. SQL promises no order of an inner query to the outer one;
+  - the rows, inside: `<from>` and `<where>` in the order, with as limit the number `least(page * limit, 10000)`, filled in as a value, so that the planner knows it. One level above, each row gets its number in that same order (`row_number()`): numbered below the limit, page 1 without a matching index would sort every row that matches. The number follows the order in which that subquery gives its rows. SQL does not promise that, PostgreSQL does it: the limit keeps it a subquery of its own, and nothing between it and the numbering joins, groups or sorts. Ordering a second time costs up to 0.8 ms on a page near the last row;
+  - the rows, outside: ordered again on that number, with the offset and the limit of the page, because the join with the count stands in between;
   - the offset follows from the count, in the statement itself: the page asked for, or the last page that exists.
 - No rows means that nothing matches: page 1, `{ count: 0, more: false }`.
 - The last page stops at row 10,000, also when `limit` does not divide 10,000.
@@ -132,7 +132,7 @@ New file `test/security/table-checks.ts`, called by `ownerApiProblems` in `test/
 - its output has the `total` of the kit;
 - its output has `items` beside a `total`, and its input has a `page`, `cursor` or `limit`.
 
-Such a route must have `page` and `total`, both of the kit, and must be classified as `owner` with action `list`, or as `admin`. Any other class is a problem ("Choices"). A `GET` with a `page`, `cursor` or `limit` in its input whose answer cannot be read (a union, a nullable or a transformed object) is a problem too: it could hide a total. Every other route is left alone: an invoice with its own `total` in cents, an order with its lines as `items` beside a `total`, a `page` that means something else, a change with a field `limit`, or a `GET` that answers a bare array. For `admin` the proof of who sees what is the pgTAP test of its view or policy, as today; rows and total cannot differ there, as only `tablePage` makes the two.
+Such a route must have `page` and `total`, both of the kit, and must be classified as `owner` with action `list`, or as `admin`. Any other class is a problem ("Choices"). A `GET` with a `page`, `cursor` or `limit` in its input whose answer cannot be read (a union, a nullable or a transformed object, or an object that lets unknown fields through) is a problem too: it could hide a total. Every other route is left alone: an invoice with its own `total` in cents, an order with its lines as `items` beside a `total`, a `page` that means something else, a change with a field `limit`, or a `GET` that answers a bare array. For `admin` the proof of who sees what is the pgTAP test of its view or policy, as today; rows and total cannot differ there, as only `tablePage` makes the two.
 
 **The table check.** With A and B, two different rows each, and `limit: 1`. A walk asks page 1, 2, … until the answer gives another page than asked, or no items; it does not trust the total to stop, and has the ceiling of today (`MAX_PAGES`). On every walk: each page has at most one row, no row comes twice, the total is the same on every page, `more` is false, and `total.count` equals the number of rows of the walk. Then:
 
@@ -176,7 +176,7 @@ R-LAYER-06 gets, after `readIntegrationSwitch()` from integration-switch.ts, "an
 | A table that the suite takes for something else | the kind follows from the contract, and what fits no kind is red; AC-20 to AC-22 |
 | Somebody makes `items` or `total` by hand with `unsafeCast` | on a list of an owner the walk sees a wrong total; on an admin route the reviewer sees the `unsafeCast` with its reason |
 
-Not covered, on a route that is no list of an owner: a count under another name; `items` beside a handmade `total` without `page`, `cursor` or `limit` in the input; a paged list whose rows have another name than `items`. The suite cannot tell what a number means. On every route: that a sort order gives the order its name promises; that is for the tests of the app.
+Not covered, on a route that is no list of an owner: a count under another name; `items` beside a handmade `total` without `page`, `cursor` or `limit` in the input; a paged list whose rows have another name than `items`; a paged `POST` whose answer cannot be read. The suite cannot tell what a number means. On every route: that a sort order gives the order its name promises; that is for the tests of the app.
 
 ## Choices
 
