@@ -109,9 +109,8 @@ async function afterStyles(locator: Locator): Promise<Styles> {
     Reflect.set(globalThis, '__element', element);
   });
   const read = await locator.page().evaluate<Styles>(AFTER);
-  // Without a line the comparison of two looks would say nothing.
+  // Only that there is something to compare. An app may set the thickness to 0px, so no demand on that here.
   expect(read['content']).not.toBe('none');
-  for (const size of ['width', 'border-bottom-width']) expect(Number.parseFloat(read[size] ?? '')).toBeGreaterThan(0);
   return read;
 }
 

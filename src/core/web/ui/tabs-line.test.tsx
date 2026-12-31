@@ -35,6 +35,15 @@ test('tabs-and-row-actions/AC-12: when the chosen tab goes, data-forward follows
   expect(forward()).toBe('false');
 });
 
+test('tabs-and-row-actions/AC-12: when tabs come in front of the chosen one, data-forward follows from its place now', () => {
+  const added = ['x', 'y', 'z'].map((id) => ({ id, label: id, content: id }));
+  const { rerender } = render(<Tabs label="Example" items={items} defaultValue="second" />);
+
+  rerender(<Tabs label="Example" items={[...added, ...items]} defaultValue="second" />);
+  choose('z');
+  expect(forward()).toBe('false');
+});
+
 test('tabs-and-row-actions/AC-12: a value that the parent changes sets the direction too', () => {
   const view = (value: string) => <Tabs label="Example" items={items} value={value} onValueChange={() => undefined} />;
   const { rerender } = render(view('second'));

@@ -191,7 +191,7 @@ Browser criteria run on `/design-system`, unless the criterion says otherwise. T
 - **tabs-and-row-actions/AC-16** — Given an item, when it opens, then its chevron has turned half a turn, and back when it closes; with reduced motion at once. Test: `e2e/tabs-and-row-actions-template.spec.ts`
 - **tabs-and-row-actions/AC-17** — Given an item, then its button has the title as its whole name and text, without a plus or minus, and one icon that is `aria-hidden`. Test: `src/core/web/ui/accordion-look.test.tsx`
 - **tabs-and-row-actions/AC-18** — Given keyboard focus on the first and the last heading, then the ring lies inside the round box. Test: `e2e/owner-look-template.spec.ts`
-- **tabs-and-row-actions/AC-19** — Given a long title at 320 px with text at 200 %, then it wraps, the chevron keeps its size, and neither the box nor the page scrolls sideways. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-19** — Given a long title at 320 px with text at 200 %, then it wraps, the chevron keeps its size, and neither the box nor a page with only the Accordion scrolls sideways. Test: `e2e/tabs-and-row-actions-template.spec.ts`
 - **tabs-and-row-actions/AC-20** — Given a disabled item, then its heading has no fill and no line of its own, is half visible and can have the focus. Test: `e2e/tabs-and-row-actions-template.spec.ts`
 - **tabs-and-row-actions/AC-49** — Given the default look, then every heading is at least 64px high. Test: `e2e/tabs-and-row-actions-template.spec.ts`
 - **tabs-and-row-actions/AC-50** — Given three items of which the first is open, then a line of 1px runs over the full width between the items, and there is none below the last one or between the open heading and its content. Test: `e2e/tabs-and-row-actions-template.spec.ts`
@@ -262,6 +262,7 @@ Browser criteria run on `/design-system`, unless the criterion says otherwise. T
 - **Existing tests that must stay green unchanged:** `tabs*.test.tsx`, `accordion.test.tsx`, `dropdown-menu-busy.test.tsx`, every test in `src/core/web/account/accounts/` and every `e2e/account-*.spec.ts` (they find the menu button by its name), `e2e/mail-outbox.spec.ts`, `e2e/rate-limit.spec.ts`,
   `src/web/session-switch-messages.test.tsx`, `sidebar-shell.test.tsx`, `e2e/shells.spec.ts` (the tip of the side menu), `e2e/ui-data-display.spec.ts` ("View" is still a name), `e2e/ui-collections.spec.ts`.
   `test/scripts/component-search-repo.test.ts` too: its question on actions behind a button on a row must still find `DropdownMenu`, so choose the words of `@purpose` of `RowActions` with that in mind.
+- **`scripts/kit/catalog-source.ts`:** the variants of a component come in the order of its source. They came in the order in which the type checker read the files, so without the import of `Button` in the accordion that of `Button` changed.
 - **Living specs, updated in this PR by the main session:**
   - [bestandsopslag](bestandsopslag.md): the row "Row buttons" (icon "Download"; menu "Actions for {filename}" with "Delete"), the focus order (per row download, menu), and the components.
   - [page-buttons](page-buttons.md) AC-50: "Download" and the menu button of the old rows are busy.

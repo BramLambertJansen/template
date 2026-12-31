@@ -73,11 +73,13 @@ function useTabs(props: TabsProps) {
 // The line under the chosen tab (utility tabs-line) slides with the edge in the direction of travel first; CSS cannot
 // know that direction. Set while rendering, so it is there in the same commit as the new choice.
 function useForward(items: readonly TabItem[], chosen: string | undefined): boolean {
-  const place = items.findIndex((item) => item.id === chosen);
-  // Its place too: the tab that was chosen can be gone by now.
+  const placeOf = (id: string | undefined) => items.findIndex((item) => item.id === id);
+  const place = placeOf(chosen);
   const [last, setLast] = useState({ chosen, place, forward: true });
   if (chosen === last.chosen) return last.forward;
-  const next = { chosen, place, forward: place > last.place };
+  // The tab that was chosen can be gone by now: then the place it had.
+  const from = placeOf(last.chosen);
+  const next = { chosen, place, forward: place > (from === -1 ? last.place : from) };
   setLast(next);
   return next.forward;
 }
