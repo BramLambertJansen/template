@@ -536,7 +536,7 @@ src/core/web/ui/shell-menu.tsx: ghost
 src/core/web/ui/shell-menu.tsx: uses cn
 src/core/web/ui/shell-menu.tsx: w-full [&_svg]:size-5
 src/core/web/ui/shell-menu.tsx: uses collapsed
-src/core/web/ui/shell-menu.tsx: px-0
+src/core/web/ui/shell-menu.tsx: px-0 motion-safe:active:scale-none
 src/core/web/ui/shell-menu.tsx: justify-start gap-3 px-4
 src/core/web/ui/shell-menu.tsx: uses collapsed
 src/core/web/ui/shell-menu.tsx: sr-only
@@ -734,7 +734,7 @@ src/core/web/ui/topbar-shell.tsx: shrink-0 px-4 text-sm font-medium data-[active
 src/core/web/ui/topbar-shell.tsx: data-[active=true]:text-primary-foreground forced-colors:data-[active=true]:border-2
 src/core/web/ui/topbar-shell.tsx: @container flex min-w-control flex-1 items-center gap-3
 src/core/web/ui/topbar-shell.tsx: shrink-0 @3xl:hidden
-src/core/web/ui/topbar-shell.tsx: whole = shrink-100
+src/core/web/ui/topbar-shell.tsx: whole = shrink-100 @3xl:min-w-control
 src/core/web/ui/topbar-shell.tsx: tile = hidden @3xl:flex
 src/core/web/ui/topbar-shell.tsx: text = max-w-48 @3xl:@max-4xl:sr-only
 src/core/web/ui/topbar-shell.tsx: header = relative z-sticky gap-3 bg-background p-3 md:tall:sticky md:tall:top-0 md:tall:after:pointer-events-none

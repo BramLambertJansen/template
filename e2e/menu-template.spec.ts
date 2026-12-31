@@ -141,6 +141,13 @@ test('schillen/AC-30: groups, counters and a long name fit in both menus: no lab
   await noLabelCut('1024');
   // Out of sight here, still there for a screen reader.
   await expect.poll(async () => (await box(name)).width).toBeLessThanOrEqual(1);
+
+  // Items that need more room than there is: they are cut, and the tile keeps its place before them.
+  for (let index = 0; index < 5; index += 1) await labels.nth(index).evaluate(rename, LONG_NAME);
+  const tile = await box(page.locator('header [data-app-name] > [aria-hidden]'));
+  const first = await box(menu(page, 'topbalk').getByRole('link').first());
+  expect(tile.width).toBeGreaterThanOrEqual(44);
+  expect(tile.x + tile.width).toBeLessThanOrEqual(first.x);
 });
 
 test('schillen/AC-30: groups, counters and a long name fit in both menus: a primary action keeps its background', async ({

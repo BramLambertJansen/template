@@ -43,7 +43,11 @@ export function shellCollapseButton({ collapsed, onToggle, texts, tip }: Collaps
     <div className="px-3 pt-1">
       <Button
         variant="ghost"
-        className={cn('w-full [&_svg]:size-5', collapsed ? 'px-0' : 'justify-start gap-3 px-4')}
+        // Collapsed it does not shrink on a press: a scaled button would move the fixed tip inside it.
+        className={cn(
+          'w-full [&_svg]:size-5',
+          collapsed ? 'px-0 motion-safe:active:scale-none' : 'justify-start gap-3 px-4',
+        )}
         aria-expanded={!collapsed}
         {...(tip === undefined ? {} : navTipHandlers(tip, COLLAPSE_TIP))}
         onClick={() => {

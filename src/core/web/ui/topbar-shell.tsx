@@ -101,7 +101,11 @@ function barStart(props: Pick<ShellProps, 'nav' | 'appName'>, onOpen: () => void
     <div className="@container flex min-w-control flex-1 items-center gap-3">
       {hasNav ? shellMenuButton(onOpen, 'shrink-0 @3xl:hidden') : null}
       {/* The name gives way before the labels of the items; where it would cut them anyway, the tile stands alone. */}
-      {shellAppName(appName, { whole: 'shrink-100', tile: 'hidden @3xl:flex', text: 'max-w-48 @3xl:@max-4xl:sr-only' })}
+      {shellAppName(appName, {
+        whole: 'shrink-100 @3xl:min-w-control',
+        tile: 'hidden @3xl:flex',
+        text: 'max-w-48 @3xl:@max-4xl:sr-only',
+      })}
       {hasNav ? <TopbarNav items={nav} /> : null}
     </div>
   );
