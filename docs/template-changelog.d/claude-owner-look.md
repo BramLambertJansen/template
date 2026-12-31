@@ -15,6 +15,7 @@ kind: changed
   dialog; menus and the Combobox popup, dialog padding and backdrop, field labels and titles changed.
 - `--success` and `--warning` are slightly darker in light, so that they stay readable on the grey page.
 - `/design-system` shows with each component what it is for, and its search finds words of that line.
+- `TableCell` has `wrap` for a cell with a sentence. Screens without a menu use the page color behind their card.
 - With large text on a phone, long words in headings and button labels break, and the top bar wraps to a second line.
 
 ### When updating

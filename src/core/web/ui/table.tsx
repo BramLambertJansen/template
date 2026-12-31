@@ -55,11 +55,16 @@ export function TableHead({ className, ...props }: ComponentProps<'th'>) {
   );
 }
 
+// `wrap` is for a sentence: it breaks over lines instead of pushing the next columns out of view.
 /** @purpose One value in a row and column of a table. Also: td, field. */
-export function TableCell({ className, ...props }: ComponentProps<'td'>) {
+export function TableCell({ className, wrap = false, ...props }: ComponentProps<'td'> & { readonly wrap?: boolean }) {
   return (
     <td
-      className={cn('h-table-row px-3 py-table-cell-y align-middle whitespace-nowrap first:ps-6 last:pe-6', className)}
+      className={cn(
+        'h-table-row px-3 py-table-cell-y align-middle first:ps-6 last:pe-6',
+        wrap ? 'min-w-64' : 'whitespace-nowrap',
+        className,
+      )}
       {...props}
     />
   );

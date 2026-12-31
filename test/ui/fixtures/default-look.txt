@@ -118,8 +118,8 @@ src/core/web/ui/centered-card.tsx: div
 src/core/web/ui/centered-card.tsx: uses inside
 src/core/web/ui/centered-card.tsx: flex items-center justify-center
 src/core/web/ui/centered-card.tsx: uses preview
-src/core/web/ui/centered-card.tsx: flex items-center justify-center bg-muted p-4
-src/core/web/ui/centered-card.tsx: flex min-h-dvh items-center justify-center bg-muted p-4
+src/core/web/ui/centered-card.tsx: flex items-center justify-center bg-background p-4
+src/core/web/ui/centered-card.tsx: flex min-h-dvh items-center justify-center bg-background p-4
 src/core/web/ui/centered-card.tsx: w-full max-w-sm
 src/core/web/ui/centered-card.tsx: text-2xl font-semibold tracking-title
 src/core/web/ui/checkbox.tsx
@@ -578,8 +578,12 @@ src/core/web/ui/table.tsx: uses className
 src/core/web/ui/table.tsx: uses cn
 src/core/web/ui/table.tsx: h-13 px-3 text-left align-middle font-semibold whitespace-nowrap text-table-header first:ps-6 last:pe-6
 src/core/web/ui/table.tsx: uses className
+src/core/web/ui/table.tsx: wrap = false
 src/core/web/ui/table.tsx: uses cn
-src/core/web/ui/table.tsx: h-table-row px-3 py-table-cell-y align-middle whitespace-nowrap first:ps-6 last:pe-6
+src/core/web/ui/table.tsx: h-table-row px-3 py-table-cell-y align-middle first:ps-6 last:pe-6
+src/core/web/ui/table.tsx: uses wrap
+src/core/web/ui/table.tsx: min-w-64
+src/core/web/ui/table.tsx: whitespace-nowrap
 src/core/web/ui/table.tsx: uses className
 src/core/web/ui/tabs.tsx
 src/core/web/ui/tabs.tsx: tabIndex = -1

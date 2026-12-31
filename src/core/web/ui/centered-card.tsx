@@ -25,8 +25,8 @@ export function CenteredCard({ title, description, children, preview = false }: 
         inside
           ? 'flex items-center justify-center'
           : preview
-            ? 'flex items-center justify-center bg-muted p-4'
-            : 'flex min-h-dvh items-center justify-center bg-muted p-4'
+            ? 'flex items-center justify-center bg-background p-4'
+            : 'flex min-h-dvh items-center justify-center bg-background p-4'
       }
     >
       <Card className="w-full max-w-sm">

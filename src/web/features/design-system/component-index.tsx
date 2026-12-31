@@ -98,7 +98,7 @@ function IndexTable({
             <TableRow key={`${item.source}:${item.name}`}>
               <TableCell>{item.name}</TableCell>
               <TableCell>{target === undefined ? '—' : sectionLabel(target.section)}</TableCell>
-              <TableCell>{item.purpose ?? '—'}</TableCell>
+              <TableCell wrap>{item.purpose ?? '—'}</TableCell>
               <TableCell>
                 {Object.entries(item.variants)
                   .map(([name, values]) => `${name}: ${values.join(', ')}`)
