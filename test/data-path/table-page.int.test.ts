@@ -22,14 +22,18 @@ const rows = pgTable(TABLE, {
   rank: integer('rank'),
   kind: text('kind').notNull(),
   grp: text('grp').notNull(),
+  // The names the helper's own total could have (spec table-pages): an app may have columns so called.
+  count: integer('count').notNull(),
+  page: integer('page').notNull(),
 });
 const kinds = pgTable(KINDS, { id: uuid('id').primaryKey(), grp: text('grp').notNull() });
 
 const STATEMENTS = [
   ...templateStatements(TABLE),
   `alter table public.${TABLE} add column label text not null default '', add column rank integer,
-    add column kind text not null default 'x', add column grp text not null default 'in'`,
-  `grant insert (id, label, rank, kind, grp) on public.${TABLE} to app_authenticated`,
+    add column kind text not null default 'x', add column grp text not null default 'in',
+    add column count integer not null default 0, add column page integer not null default 0`,
+  `grant insert (id, label, rank, kind, grp, count, page) on public.${TABLE} to app_authenticated`,
   ...templateStatements(KINDS),
   `alter table public.${KINDS} add column grp text not null`,
   `grant insert (grp) on public.${KINDS} to app_authenticated`,
@@ -187,6 +191,67 @@ describe('table-pages/AC-6: every row once, in the order asked, the key last', {
 
     expect(pages).toStrictEqual([[3, 2], [1]]);
   });
+});
+
+// Every page number asked of rows 1 to 3, two per page, with the fields `count` (10 x n) and `page` (100 x n).
+async function namedPages(probe: Probe, source: 'table' | 'subquery') {
+  for (const n of [1, 2, 3]) {
+    await inTx(probe, (tx) =>
+      tx.execute(sql`insert into ${sql.identifier(TABLE)} (id, rank, count, page)
+        values (${idOf(n)}::uuid, ${n}, ${10 * n}, ${100 * n})`),
+    );
+  }
+  const answers = [];
+  for (const page of [1, 2, 10_000]) {
+    answers.push(
+      await inTx(probe, (tx) => {
+        const columns = { id: rows.id, rank: rows.rank, count: rows.count, page: rows.page };
+        // In the subquery the two are expressions under those names, which a query names without a table.
+        const sub = tx
+          .select({
+            id: rows.id,
+            rank: rows.rank,
+            count: sql<number>`${rows.count}`.as('count'),
+            page: sql<number>`${rows.page}`.as('page'),
+          })
+          .from(rows)
+          .as('named');
+        const { id, rank, count, page: named } = source === 'table' ? columns : sub;
+        return tablePage(tx, {
+          input: { sort: 'up', page, limit: 2 },
+          from: source === 'table' ? rows : sub,
+          select: { count, page: named },
+          where: [],
+          orderBy: { up: [{ by: rank, direction: 'asc' }] },
+          key: id,
+          item: (row) => ({ count: row.count, page: row.page }),
+        });
+      }),
+    );
+  }
+  return answers;
+}
+
+describe('table-pages/AC-6: selected fields named count and page', { timeout: LONG }, () => {
+  test.each(['table', 'subquery'] as const)(
+    'table-pages/AC-6: of a %s, the rows keep their values and the answer its own page and total',
+    async (source) => {
+      const answers = await withTables((probe) => namedPages(probe, source));
+      const total = { count: 3, more: false };
+      const first = {
+        items: [
+          { count: 10, page: 100 },
+          { count: 20, page: 200 },
+        ],
+        page: 1,
+        pageSize: 2,
+        total,
+      };
+      const second = { items: [{ count: 30, page: 300 }], page: 2, pageSize: 2, total };
+
+      expect(answers).toStrictEqual([first, second, second]);
+    },
+  );
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
