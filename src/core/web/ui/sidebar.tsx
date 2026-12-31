@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import type { CanActor } from '../../shared/can.ts';
 import { cn } from './cn.ts';
 import { sideItem, type NavItem, type NavTip, type TipCause } from './nav-item.tsx';
@@ -24,7 +24,7 @@ function byGroup(items: readonly NavItem<string>[]) {
 }
 
 interface TipState {
-  readonly href: string;
+  readonly id: string;
   readonly item: Element;
   readonly hover: boolean;
   readonly focus: boolean;
@@ -42,10 +42,10 @@ function placeOf(item: Element) {
 // without moving the focus; scrolling hides a tip of the pointer, a tip of the focus moves with its item.
 function useNavTip(): NavTip {
   const [tip, setTip] = useState<TipState | null>(null);
-  const show = (href: string, item: Element, by: TipCause) => {
+  const show = (id: string, item: Element, by: TipCause) => {
     setTip((now) => {
       const same = now?.item === item ? now : { hover: false, focus: false };
-      return { ...same, [by]: true, href, item, ...placeOf(item) };
+      return { ...same, [by]: true, id, item, ...placeOf(item) };
     });
   };
   const leave = (by: TipCause) => {
@@ -81,36 +81,45 @@ interface SidebarProps {
   // Icons only, with the name as a tip (the collapsed column of SidebarShell).
   readonly collapsed?: boolean;
   readonly className?: string;
+  // What stands below the list and shares its tip (the collapse button of SidebarShell).
+  readonly below?: (tip: NavTip | undefined) => ReactNode;
 }
 
 /** @purpose Lists the main menu links of the app in a column. Also: navigation, side menu, nav, drawer. */
-export function Sidebar({ items, collapsed = false, className }: SidebarProps) {
+export function Sidebar({ items, collapsed = false, className, below }: SidebarProps) {
   const uiTexts = useUiTexts();
   const headingId = useId();
   const navTip = useNavTip();
   const tip = collapsed ? navTip : undefined;
   const { loose, groups } = byGroup(items);
   return (
-    <nav aria-label={uiTexts.mainMenu} className={cn('flex flex-col gap-shell-nav p-3 print:hidden', className)}>
-      {loose.map((item) => sideItem(item, tip))}
-      {groups.map((group, index) => (
-        <div
-          key={group.name}
-          role="group"
-          aria-labelledby={`${headingId}${String(index)}`}
-          className="flex flex-col gap-shell-nav"
-        >
-          {/* Collapsed, a line stands where the heading was; the heading stays for screen readers. */}
-          {collapsed ? <div aria-hidden="true" className="mx-2 my-2 border-t" /> : null}
+    <>
+      {/* relative: the sr-only texts are absolute and would else make the column around a scrolling list scroll. */}
+      <nav
+        aria-label={uiTexts.mainMenu}
+        className={cn('relative flex flex-col gap-shell-nav p-3 print:hidden', className)}
+      >
+        {loose.map((item) => sideItem(item, tip))}
+        {groups.map((group, index) => (
           <div
-            id={`${headingId}${String(index)}`}
-            className={collapsed ? 'sr-only' : 'px-4 pt-4 pb-1 text-sm text-muted-foreground'}
+            key={group.name}
+            role="group"
+            aria-labelledby={`${headingId}${String(index)}`}
+            className="flex flex-col gap-shell-nav"
           >
-            {group.name}
+            {/* Collapsed, a line stands where the heading was; the heading stays for screen readers. */}
+            {collapsed ? <div aria-hidden="true" className="mx-2 my-2 border-t" /> : null}
+            <div
+              id={`${headingId}${String(index)}`}
+              className={collapsed ? 'sr-only' : 'px-4 pt-4 pb-1 text-sm text-muted-foreground'}
+            >
+              {group.name}
+            </div>
+            {group.items.map((item) => sideItem(item, tip))}
           </div>
-          {group.items.map((item) => sideItem(item, tip))}
-        </div>
-      ))}
-    </nav>
+        ))}
+      </nav>
+      {below?.(tip)}
+    </>
   );
 }

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Button } from './button.tsx';
 import { cn } from './cn.ts';
 import { Dialog } from './dialog.tsx';
+import { navTipBubble, navTipHandlers, type NavTip } from './nav-item.tsx';
 import { Sidebar, type NavItem } from './sidebar.tsx';
 import type { UiTexts } from '../copy/ui.ts';
 import { useUiTexts } from './ui-language.tsx';
@@ -28,38 +29,51 @@ interface CollapseState {
   readonly collapsed: boolean;
   readonly onToggle: () => void;
   readonly texts: Pick<UiTexts, 'collapseMenu' | 'expandMenu'>;
+  // The tip of the collapsed column, as the items have.
+  readonly tip: NavTip | undefined;
 }
 
+const COLLAPSE_TIP = 'collapse-menu';
+
 // One button for both states, so the focus stays on it.
-export function shellCollapseButton({ collapsed, onToggle, texts }: CollapseState): ReactNode {
+export function shellCollapseButton({ collapsed, onToggle, texts, tip }: CollapseState): ReactNode {
   const Icon = collapsed ? PanelLeftOpen : PanelLeftClose;
+  const label = collapsed ? texts.expandMenu : texts.collapseMenu;
   return (
     <div className="px-3 pt-1">
       <Button
         variant="ghost"
         className={cn('w-full [&_svg]:size-5', collapsed ? 'px-0' : 'justify-start gap-3 px-4')}
         aria-expanded={!collapsed}
-        onClick={onToggle}
+        {...(tip === undefined ? {} : navTipHandlers(tip, COLLAPSE_TIP))}
+        onClick={() => {
+          // A tip of the collapsed column does not come back with the next collapse.
+          tip?.leave('hover');
+          tip?.leave('focus');
+          onToggle();
+        }}
       >
         <Icon aria-hidden="true" />
-        <span className={collapsed ? 'sr-only' : undefined}>{collapsed ? texts.expandMenu : texts.collapseMenu}</span>
+        <span className={collapsed ? 'sr-only' : undefined}>{label}</span>
+        {tip === undefined ? null : navTipBubble(tip, COLLAPSE_TIP, label)}
       </Button>
     </div>
   );
 }
 
 interface AppNameParts {
-  // Classes of the tile with the first letter, and of the name beside it.
+  // Classes of the whole, of the tile with the first letter, and of the name beside it.
+  readonly whole?: string;
   readonly tile?: string;
   readonly text?: string | undefined;
 }
 
 // The name of the app (spec schillen, part C): at the top of the side menu and at the start of the top bar. Text, no link
 // and no heading.
-export function shellAppName(name: string | undefined, { tile, text }: AppNameParts = {}): ReactNode {
+export function shellAppName(name: string | undefined, { whole, tile, text }: AppNameParts = {}): ReactNode {
   if (name === undefined) return null;
   return (
-    <div data-app-name="" className="flex min-w-0 items-center gap-3">
+    <div data-app-name="" className={cn('flex min-w-0 items-center gap-3', whole)}>
       <span
         aria-hidden="true"
         className={cn(

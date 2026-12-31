@@ -10,7 +10,7 @@ import { useUiTexts } from './ui-language.tsx';
 
 // The bar: above the content on a narrow screen, from md the bottom of the column, with actions and profile menu in one
 // row, or under each other once the column is collapsed.
-const BOTTOM = 'gap-2 border-shell-b bg-background px-3 md:border-b-0 md:bg-transparent md:py-3';
+const BOTTOM = 'gap-2 border-shell-b bg-background px-3 md:shrink-0 md:border-b-0 md:bg-transparent md:py-3';
 const BAR_LOOK = {
   expanded: { header: BOTTOM, end: 'gap-1 md:ms-0 md:w-full md:flex-wrap md:justify-end' },
   collapsed: { header: BOTTOM, end: 'gap-1 md:ms-0 md:w-full md:flex-col md:justify-center' },
@@ -36,10 +36,12 @@ function column({ nav, appName, collapsed, onToggle, texts }: ColumnProps) {
         </div>
       )}
       {nav.length === 0 ? null : (
-        <>
-          <Sidebar items={nav} collapsed={collapsed} className="tall:min-h-0 tall:flex-1 tall:overflow-y-auto" />
-          {shellCollapseButton({ collapsed, onToggle, texts })}
-        </>
+        <Sidebar
+          items={nav}
+          collapsed={collapsed}
+          className="tall:min-h-0 tall:flex-1 tall:overflow-y-auto"
+          below={(tip) => shellCollapseButton({ collapsed, onToggle, texts, tip })}
+        />
       )}
     </aside>
   );

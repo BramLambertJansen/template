@@ -219,7 +219,7 @@ n/a — no external service.
 - **Collapse**: a button in the column, "Collapse menu" with `aria-expanded`; collapsed it is called "Expand menu". The choice is stored in this
   browser (`localStorage`, key `menu-collapsed`, next to the shell in `src/core/web/ui/`, shape of `src/core/web/lib/theme.ts`) and holds without storage until the page
   reloads. It is a preference like dark mode, so not in the URL. Collapsed, an item shows its icon, or the first letter of its name without
-  one; the name stays the accessible name and shows as a tip on hover and on keyboard focus. The tip stays while the pointer is on it,
+  one; the name stays the accessible name and shows as a tip on hover and on keyboard focus, and so does "Expand menu" at its button. The tip stays while the pointer is on it,
   Escape hides it without moving the focus. Scrolling hides a tip of the pointer; a tip of the focus moves along with its item. Its place is computed
   from the item (a computed `style`, which the rail and the CSP allow). `topbarActions` are hidden while collapsed, because an app may
   put a wide button there; the profile menu stays. Without items there is no collapse button and the column is never collapsed. The sheet on a narrow
@@ -228,8 +228,10 @@ n/a — no external service.
   window at least 40rem high; a focused element never ends up behind it (`scroll-padding`, which follows the real height of the bar). The page color stands opaque behind the
   whole height of the bar and fades only below it, so the app name keeps its contrast. The items stand on a slightly
   see-through surface: at most so see-through that text on it reaches 4.5 on any color behind it; opaque where the browser cannot blur,
-  when the user asks for less transparency, and in high contrast mode.
+  when the user asks for less transparency, and in high contrast mode. Actions and profile menu stand together on one pill of that surface, so
+  each button keeps the background the app gave it.
 - **App name**: optional prop `appName` in `ShellProps`: at the top of the side menu, at the start of the top bar. Text, no link and no heading. `AppLayout` passes `APP_NAME`.
+  In the top bar the name gives way before the labels of the items; where the bar shows its items but is narrower than 56rem, only the tile with the first letter shows and the name stays for screen readers.
 - **Current page**: the pair of the primary button in both menus. The counter on the icon of a collapsed item uses the
   warning pair, because white on the orange of the design reaches only 3.9.
 - **Narrow screen**: unchanged, the menu button with the sheet, now with groups and counters. The bottom menu is piece 13.

@@ -75,7 +75,8 @@ function useScrollRoomForBar() {
   const bar = useRef<HTMLElement>(null);
   useEffect(() => {
     const header = bar.current;
-    // A test without layout (jsdom) has no ResizeObserver.
+    // jsdom has no ResizeObserver and the web tests have no kit setup file that could stub it: without this guard an
+    // app's own test that renders this shell breaks after an update.
     if (header === null || typeof ResizeObserver === 'undefined') return;
     const root = document.documentElement;
     const observer = new ResizeObserver(() => {
@@ -99,20 +100,22 @@ function barStart(props: Pick<ShellProps, 'nav' | 'appName'>, onOpen: () => void
   return (
     <div className="@container flex min-w-control flex-1 items-center gap-3">
       {hasNav ? shellMenuButton(onOpen, 'shrink-0 @3xl:hidden') : null}
-      {shellAppName(appName, { tile: 'hidden @3xl:flex', text: 'max-w-48' })}
+      {/* The name gives way before the labels of the items; where it would cut them anyway, the tile stands alone. */}
+      {shellAppName(appName, { whole: 'shrink-100', tile: 'hidden @3xl:flex', text: 'max-w-48 @3xl:@max-4xl:sr-only' })}
       {hasNav ? <TopbarNav items={nav} /> : null}
     </div>
   );
 }
 
 // The bar stays in view from md in a window at least 40rem high. Behind it the page colour is opaque and fades below it,
-// so text never runs between the items; actions and profile menu stand on the surface of the items, each round.
+// so text never runs between the items; actions and profile menu stand together on one pill of the same surface, which
+// leaves the background of each button as the app chose it.
 const BAR_LOOK = {
   header:
     'relative z-sticky gap-3 bg-background p-3 md:tall:sticky md:tall:top-0 md:tall:after:pointer-events-none ' +
     'md:tall:after:absolute md:tall:after:inset-x-0 md:tall:after:top-full md:tall:after:h-6 ' +
     'md:tall:after:bg-linear-to-b md:tall:after:from-background md:tall:after:to-transparent',
-  end: 'gap-2 *:rounded-button *:glass',
+  end: 'gap-1 rounded-button p-1.5 glass',
 };
 
 // Shell with a top bar (spec schillen): no sidebar; from a bar width of 48rem the items sit horizontally in the bar, on

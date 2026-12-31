@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { APP_NAME } from '../src/shared/app.ts';
+import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 import { coreTexts } from './support/language.ts';
@@ -40,6 +41,18 @@ const rename = (element: unknown, text: string) => {
   Reflect.set(Object(element), 'textContent', text);
 };
 const overflow = (page: Page) => page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth');
+const cutOff = (element: unknown) =>
+  Number(Reflect.get(Object(element), 'scrollWidth')) - Number(Reflect.get(Object(element), 'clientWidth'));
+const tooHigh = (element: unknown) =>
+  Number(Reflect.get(Object(element), 'scrollHeight')) - Number(Reflect.get(Object(element), 'clientHeight'));
+const hide = (element: unknown) => {
+  Reflect.set(Object(element), 'hidden', true);
+};
+// The example action is a ghost button; a primary one has this background instead.
+const asPrimary = (element: unknown) => {
+  const classes = String(Reflect.get(Object(element), 'className'));
+  Reflect.set(Object(element), 'className', classes.replace('bg-transparent', 'bg-primary'));
+};
 
 // The name stands on one line and covers no item of the menu.
 async function nameFits(page: Page, shell: Shell): Promise<void> {
@@ -98,6 +111,70 @@ test('schillen/AC-30: groups, counters and a long name fit in both menus', async
     }
   }
   await collapsedColumnFits(page);
+});
+
+// With five items, "More" and an app with only the theme switch at the end, the bar shows its items from about 960 px.
+test('schillen/AC-30: groups, counters and a long name fit in both menus: no label is cut on a medium width', async ({
+  page,
+}) => {
+  await signInAsAdmin(page);
+  await open(page, 'topbalk');
+  const name = page.getByText(APP_NAME, { exact: true });
+  const labels = menu(page, 'topbalk').locator('a > span.truncate');
+  const noLabelCut = async (context: string) => {
+    await expect(labels).toHaveCount(5);
+    for (let index = 0; index < 5; index += 1) {
+      await expect
+        .poll(() => labels.nth(index).evaluate(cutOff), `${context}, ${String(index)}`)
+        .toBeLessThanOrEqual(0);
+    }
+  };
+  // With a wide button at the end there is still room for the name; a long one gives way before the labels do.
+  expect((await box(name)).width).toBeGreaterThan(20);
+  await noLabelCut('1280');
+  await name.evaluate(rename, LONG_NAME);
+  await noLabelCut('1280, long name');
+
+  await page.reload();
+  await page.getByRole('link', { name: copy.shells.normalNavigation }).evaluate(hide);
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await noLabelCut('1024');
+  // Out of sight here, still there for a screen reader.
+  await expect.poll(async () => (await box(name)).width).toBeLessThanOrEqual(1);
+});
+
+test('schillen/AC-30: groups, counters and a long name fit in both menus: a primary action keeps its background', async ({
+  page,
+}) => {
+  await signInAsAdmin(page);
+  await open(page, 'topbalk');
+  // An app puts its own buttons at the end of the bar; this one gets the colour of a primary button.
+  const action = page.getByRole('link', { name: copy.shells.normalNavigation });
+  await action.evaluate(asPrimary);
+  const primary = await page.evaluate<string>(
+    "getComputedStyle(document.querySelector('header a[aria-current=page]')).backgroundColor",
+  );
+  await expect(action).toHaveCSS('background-color', primary);
+});
+
+// Rows twice as high, so the list is longer than the window and ends below it.
+const TALL_ROWS = ':root, [data-app-theme] { --density-control: 6rem; }';
+
+test('schillen/AC-24: collapsed the column is 72 px and the content gets the space: only the list scrolls', async ({
+  page,
+}) => {
+  await page.route('**/__e2e__/tall-rows.css', (route) => route.fulfill({ body: TALL_ROWS, contentType: 'text/css' }));
+  await signInAsAdmin(page);
+  await page.setViewportSize({ width: 1280, height: 660 });
+  await open(page, 'sidebar');
+  await page.addStyleTag({ url: '/__e2e__/tall-rows.css' });
+  const column = page.locator('xpath=//div[aside and header]');
+  const lastCounter = menu(page, 'sidebar').locator('[data-nav-counter]').last();
+  for (const state of ['wide', 'collapsed']) {
+    if (state === 'collapsed') await page.getByRole('button', { name: coreTexts.collapseMenu }).click();
+    expect((await box(lastCounter)).y, `${state}: a counter below the window`).toBeGreaterThan(660);
+    await expect.poll(() => column.evaluate(tooHigh), `${state}: the column does not scroll`).toBe(0);
+  }
 });
 
 // An opaque colour is written without an alpha part.

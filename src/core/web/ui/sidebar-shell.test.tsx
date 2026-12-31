@@ -95,6 +95,31 @@ describe('schillen/AC-23: the collapse button keeps names, focus and choice', ()
   });
 });
 
+describe('schillen/AC-25: the name of a collapsed item shows on hover and focus', () => {
+  test('schillen/AC-25: the name of a collapsed item shows on hover and focus: also that of the button that expands', () => {
+    show(SidebarShell, NAV);
+    fireEvent.pointerEnter(collapse());
+    expect(document.querySelector('[data-nav-tip]')).toBeNull();
+    fireEvent.click(collapse());
+
+    fireEvent.pointerEnter(expand());
+    const tip = expand().querySelector('[data-nav-tip]');
+    expect(tip?.textContent).toBe(uiTexts.expandMenu);
+    expect(tip?.getAttribute('aria-hidden')).toBe('true');
+    fireEvent.pointerLeave(expand());
+    expect(document.querySelector('[data-nav-tip]')).toBeNull();
+
+    // One tip for the whole column: the item takes it over, and expanding drops it.
+    fireEvent.pointerEnter(expand());
+    fireEvent.pointerEnter(within(menu()).getByRole('link', { name: 'Home' }));
+    expect(document.querySelectorAll('[data-nav-tip]')).toHaveLength(1);
+    fireEvent.pointerEnter(expand());
+    fireEvent.click(expand());
+    fireEvent.click(collapse());
+    expect(document.querySelector('[data-nav-tip]')).toBeNull();
+  });
+});
+
 describe('schillen/AC-29: without name, group and counter nothing empty shows', () => {
   test.each([
     ['SidebarShell', SidebarShell],
