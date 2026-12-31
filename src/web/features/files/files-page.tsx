@@ -1,6 +1,7 @@
 import { useSearch } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
+import { useSameUser } from '#core/web/account/queries.ts';
 import { filesSearch, type fileItem } from '#shared/contracts/files.ts';
 import { copy } from '#web/copy/ui.ts';
 import {
@@ -31,27 +32,35 @@ function useColumns(): readonly DataTableColumn<FileItem>[] {
   ];
 }
 
-function RowActions({ file, onDelete }: { readonly file: FileItem; readonly onDelete: (file: FileItem) => void }) {
-  const download = useDownloadFile();
+function RowActions({
+  file,
+  busy,
+  onDelete,
+}: {
+  readonly file: FileItem;
+  readonly busy: boolean;
+  readonly onDelete: (file: FileItem) => void;
+}) {
   const toast = useToast();
   const errorText = useErrorText();
+  const download = useDownloadFile();
+  const sameUser = useSameUser();
+  // mutateAsync, as the callbacks of mutate() are not called once the row has left the page. The message is only for
+  // the user who started the download (another tab may sign in meanwhile).
+  const start = () => {
+    const stillSignedIn = sameUser();
+    download.mutateAsync(file.id).catch((error: unknown) => {
+      if (stillSignedIn()) toast.error(errorText(error));
+    });
+  };
   return (
     <Inline gap="sm">
-      <Button
-        variant="ghost"
-        busy={download.isPending}
-        onClick={() => {
-          download.mutate(file.id, {
-            onError: (error) => {
-              toast.error(errorText(error));
-            },
-          });
-        }}
-      >
+      <Button variant="ghost" busy={busy || download.isPending} onClick={start}>
         {copy.files.download}
       </Button>
       <Button
         variant="ghost"
+        busy={busy}
         onClick={() => {
           onDelete(file);
         }}
@@ -164,7 +173,7 @@ export function FilesPage() {
                 getRowId={(file) => file.id}
                 columns={columns}
                 actionsLabel={copy.files.actions}
-                rowActions={(file) => <RowActions file={file} onDelete={setDeleting} />}
+                rowActions={(file) => <RowActions file={file} busy={files.isPlaceholderData} onDelete={setDeleting} />}
                 busy={files.isPlaceholderData}
               />
             </div>

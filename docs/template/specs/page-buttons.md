@@ -15,7 +15,7 @@ Route: **ultra** (it changes how account and file rows are fetched and counted).
 |---|---|---|---|
 | 1 | the page buttons, and new tables from the generator | 1 to 5 | AC-1 to AC-21, AC-40 to AC-45 |
 | 2 | the account list, API and page | 6 | AC-22 to AC-33, AC-46 to AC-48 |
-| 3 | the file list, API and page | 7 | AC-34 to AC-39 |
+| 3 | the file list, API and page | 7 | AC-34 to AC-39, AC-49, AC-50 |
 
 ## Roles and who sees what
 
@@ -230,6 +230,8 @@ The spec skeletons and both golden paths (`docs/golden-path.md`, `starter/docs/g
 - **Query** `useFiles(page)`: `useQuery` with `useTablePage`, `api.call('GET /files', { page })`; `fileKeys.list` gets the page. Only the page goes along: the screen has no search field, so `?q=` in the address must not hide files without saying so.
 - **Page**: `validateSearch: filesSearch.web` on `src/web/routes/_app/bestanden.tsx`, `PagedView` around the `DataTable`. `copy.files.more` and `copy.files.loadingMore` go.
 - After deleting, the focus goes to the table, or to the empty state, as today (`useDeleteFile` waits for the new page).
+- While a chosen page loads, the buttons in the rows are busy. A download that fails gives its message also when its row has left the page.
+- After an upload the user stays on the page; the new file is on page 1, as with inviting an account (design 6).
 
 ## Choices
 
@@ -365,6 +367,8 @@ PR 3, the file list:
 - **page-buttons/AC-37** — Given 26 files, when the user goes to page 2 and deletes the only file there, then the first 25 show, `page` is out of the address, there are no page buttons and the focus is on the table. Test: `e2e/files.spec.ts`
 - **page-buttons/AC-38** — Given `/bestanden?q=x&page=2`, then the screen asks page 2 without `q`. Test: `src/web/features/files/files-page.test.tsx`
 - **page-buttons/AC-39** — Given one file that is deleted, then the empty state shows and has the focus. Test: `src/web/features/files/files-page.test.tsx`
+- **page-buttons/AC-49** — Given a download that is still running, when the user goes to page 2 and the download then fails, then its message shows; when another user signed in meanwhile, no message shows. Test: `src/web/features/files/files-page.test.tsx`
+- **page-buttons/AC-50** — Given page 2 that is loading, then "Download" and "Delete" in the old rows are busy, not disabled, and a click on them does nothing; when page 2 is there, they work. Test: `src/web/features/files/files-page.test.tsx`
 
 ## Edge cases
 
@@ -451,7 +455,7 @@ Per PR: the developer first adds the new modules with their final signatures and
 |---|---|---|---|
 | 1 | `paged-view.tsx` (new), `table-page.ts` (new), `list-search.ts`, `table-search.ts` (type), `ui.en.ts`, `ui.nl.ts`, `kit.ts`, the catalogue example (new) with its registration and route, seven templates and the starter copy of one, five docs | unit AC-1 to AC-11, AC-18 to AC-20 and AC-40 to AC-44, int AC-21, e2e AC-12 to AC-17 and AC-45 | 500 lines of code, 850 of tests |
 | 2 | `contracts.ts`, `accounts.ts`, `queries.ts`, `accounts-page.tsx`, `account.en.ts`, `account.nl.ts` | int AC-22 to AC-25, unit AC-28 to AC-32 and AC-46 to AC-48, e2e AC-26, AC-27, AC-33 | 200 lines of code, 800 of tests, mostly changed answers |
-| 3 | `contracts/files.ts`, `routes/files.ts`, `queries.ts`, `files-page.tsx`, `bestanden.tsx`, `src/web/copy/ui.en.ts`, `ui.nl.ts`, two golden paths | int AC-34 to AC-36, unit AC-38 and AC-39, e2e AC-37 | 120 lines of code, 300 of tests |
+| 3 | `contracts/files.ts`, `routes/files.ts`, `queries.ts`, `files-page.tsx`, `bestanden.tsx`, `src/web/copy/ui.en.ts`, `ui.nl.ts`, two golden paths | int AC-34 to AC-36, unit AC-38, AC-39, AC-49 and AC-50, e2e AC-37 | 120 lines of code, 300 of tests |
 
 - `(new)` behind an existing test file means that its test does not name the criterion yet.
 - Unchanged and green in every PR, as proof that "Load more" still works: `src/core/web/ui/data-table*.test.tsx`, `src/core/shared/list-search*.test.ts`, `src/core/shared/cursor-budget.test.ts`, `src/core/api/route/list-query.test.ts`, `src/core/web/lib/list-search.test.tsx`, `test/security/suite-contract.int.test.ts`, `e2e/csv-export.spec.ts`, `e2e/ui-data-display.spec.ts`.

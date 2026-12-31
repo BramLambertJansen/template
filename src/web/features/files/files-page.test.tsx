@@ -2,8 +2,8 @@ import { uiTexts } from '#core/web/copy/ui.ts';
 import { copy } from '#web/copy/ui.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { createQueryClient } from '#core/web/lib/query.ts';
 import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
@@ -27,9 +27,14 @@ afterAll(() => {
   if (original === undefined) Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
   else Object.defineProperty(HTMLDialogElement.prototype, 'showModal', original);
 });
+// jsdom has no scrollIntoView, which a chosen page calls.
+beforeEach(() => {
+  Element.prototype.scrollIntoView = () => undefined;
+});
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
 });
 
 const file = (id: string, filename: string) => ({
@@ -49,15 +54,33 @@ function reply(status: number, body: unknown): Promise<Response> {
 const answer = (items: readonly unknown[], page = 1, count = items.length) =>
   reply(200, { items, page, pageSize: 25, total: { count, more: false } });
 
-// deleteWorks: a DELETE takes that file away; without it a DELETE fails with a server error.
-function show({ address = '/bestanden', files = [A, B], deleteWorks = false } = {}) {
+// deleteWorks: a DELETE takes that file away; without it a DELETE fails with a server error. hold: there are two pages,
+// and page 2 and a download wait until release() is called with that part of their address.
+function show({ address = '/bestanden', files = [A, B], deleteWorks = false, hold = false } = {}) {
   const calls: string[] = [];
+  const held = new Map<string, (response: Promise<Response>) => void>();
+  const release = async (part: 'page=2' | '/download', response: Promise<Response>) => {
+    await waitFor(() => {
+      expect([...held.keys()]).toContain(part);
+    });
+    await act(async () => {
+      held.get(part)?.(response);
+      await response;
+    });
+  };
   let left = files;
+  let me = { id: 'u1', name: 'Anna Vaughan', email: 'a@x.test', role: 'user' };
   vi.stubGlobal('fetch', (input: string, init: RequestInit = {}) => {
     const method = init.method ?? 'GET';
     calls.push(`${method} ${input}`);
-    if (input.endsWith('/api/me'))
-      return reply(200, { id: 'u1', name: 'Anna Vaughan', email: 'a@x.test', role: 'user' });
+    if (hold) {
+      const part = ['page=2', '/download'].find((text) => input.includes(text));
+      // Only the first request waits: a failed download asks the list again.
+      if (part !== undefined && held.has(part)) return answer([B], 2, 26);
+      if (part !== undefined) return new Promise<Response>((resolve) => held.set(part, resolve));
+      if (input.startsWith('/api/files')) return answer(left, 1, 26);
+    }
+    if (input.endsWith('/api/me')) return reply(200, me);
     if (method === 'DELETE') {
       if (!deleteWorks) return reply(500, { code: 'INTERNAL_ERROR', requestId: 'req-del' });
       left = left.filter((item) => !input.endsWith(item.id));
@@ -79,7 +102,12 @@ function show({ address = '/bestanden', files = [A, B], deleteWorks = false } = 
       </QueryClientProvider>
     </ErrorTextsProvider>,
   );
-  return { calls, history };
+  const switchUser = async () => {
+    me = { ...me, id: 'u2', name: 'Bert' };
+    await act(() => queryClient.refetchQueries({ queryKey: ['me'], exact: true }));
+    await screen.findByRole('button', { name: uiTexts.profileMenuLabel('B') });
+  };
+  return { calls, history, release, switchUser };
 }
 
 async function rowOf(name: string) {
@@ -126,4 +154,48 @@ test('page-buttons/AC-39: after deleting the only file the empty state shows and
     expect(document.activeElement).toBe(empty.closest('[tabindex="-1"]'));
   });
   expect(screen.queryByRole('table')).toBeNull();
+});
+
+test('page-buttons/AC-49: a download that fails after its row left the page still gives a message', async () => {
+  const { release } = show({ files: [A], hold: true });
+  fireEvent.click((await rowOf('quote.pdf')).getByRole('button', { name: copy.files.download }));
+  fireEvent.click(screen.getByRole('link', { name: uiTexts.nextPage }));
+  await release('page=2', answer([B], 2, 26));
+  await rowOf('invoice.pdf');
+  expect(screen.queryByText('quote.pdf')).toBeNull();
+
+  await release('/download', reply(503, { code: 'STORAGE_UNAVAILABLE', requestId: 'req-dl' }));
+
+  expect(await screen.findByText(errorTexts.STORAGE_UNAVAILABLE)).toBeTruthy();
+});
+
+test('page-buttons/AC-49: a download that fails after another user signed in gives no message', async () => {
+  const { release, switchUser } = show({ files: [A], hold: true });
+  fireEvent.click((await rowOf('quote.pdf')).getByRole('button', { name: copy.files.download }));
+  await switchUser();
+
+  await release('/download', reply(503, { code: 'STORAGE_UNAVAILABLE', requestId: 'req-dl' }));
+  await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+
+  expect(screen.queryByText(errorTexts.STORAGE_UNAVAILABLE)).toBeNull();
+});
+
+test('page-buttons/AC-50: while a chosen page loads the buttons in the rows are busy, and work again after it', async () => {
+  const { calls, release } = show({ files: [A], hold: true });
+  const row = await rowOf('quote.pdf');
+  const buttons = [copy.files.download, copy.files.delete].map((name) => row.getByRole('button', { name }));
+  fireEvent.click(screen.getByRole('link', { name: uiTexts.nextPage }));
+
+  await waitFor(() => {
+    expect(buttons.map((button) => button.getAttribute('aria-disabled'))).toStrictEqual(['true', 'true']);
+  });
+  // Busy, not disabled: a disabled button would lose the focus.
+  expect(buttons.map((button) => button.hasAttribute('disabled'))).toStrictEqual([false, false]);
+  for (const button of buttons) fireEvent.click(button);
+  expect(screen.queryByRole('alertdialog')).toBeNull();
+  expect(calls.filter((call) => call.includes('/download'))).toStrictEqual([]);
+
+  await release('page=2', answer([B], 2, 26));
+  const after = (await rowOf('invoice.pdf')).getByRole('button', { name: copy.files.download });
+  expect(after.getAttribute('aria-disabled')).toBeNull();
 });
