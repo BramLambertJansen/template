@@ -48,6 +48,8 @@ the real navigation and top bar; providers are demonstrated through their visibl
   after Cancel and opening again it is gone.
 - **Failed background refresh:** Refresh and then Let refreshing fail; the content stays with a notice above
   it, and Try again starts the refresh again.
+- **PagedView:** 30 local rows, 4 per page, the page in the address. "Show as blocks" switches between table and
+  cards; ticked rows are counted over all pages; "Export this page" writes the rows shown.
 - **Failed next page:** Load more fails the first time; the rows stay and Try again fetches the rest.
 - **AsyncView:** choose Result, Loading, Error with retry or Empty: default text. Loading stays; Try again recovers from the local error. Every new choice of Error with retry starts with an error again.
   Empty: default text shows the default text; the other EmptyState example demonstrates custom empty content with a

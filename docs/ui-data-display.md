@@ -30,10 +30,42 @@ resets on filtering. `rowActions` with `actionsLabel` stays a separate column; m
 `loadMore` receives hasMore/loading/onLoadMore/label/loadingLabel; the parent manages cursor/data and loading state.
 A list with "Meer laden" is always `DataTable` with `loadMore` inside `AsyncView` with `refresh`, with rows via
 `uniqueById` (`docs/golden-path.md`, step 9; spec `resource-generator`).
-No page numbers or totals are made up. Set loading as soon as loading starts, to block repeated actions.
+A "Load more" list makes up no page numbers or totals. A table with pages uses `PagedView` (below). Set loading as soon
+as loading starts, to block repeated actions.
 The existing named Table region scrolls internally on mobile and stays reachable with the keyboard.
 
 The exact props and how they fit together are in [DataTableProps](../src/core/web/ui/data-table.tsx).
+
+## PagedView
+
+Spec [page-buttons](template/specs/page-buttons.md). `PagedView` goes around a table, or around the same rows as blocks
+(a data gallery), and shows below it the range ("1 to 25 of 180") and the page numbers
+(`src/core/web/ui/paged-view.tsx`). Example: the PagedView section on `/design-system`
+(`src/web/features/design-system/paged-view-example.tsx`).
+
+- Props: `label` (what is paged), `result` (`page`, `pageSize` and `total` of the table answer), `busy`
+  (`query.isPlaceholderData`) and the content as children. The query is
+  `useQuery(useTablePage({ search, queryKey, fetchPage }))` in `queries.ts` (`src/core/web/lib/table-page.ts`).
+- The page is in the address (`setPage` of `useListSearch`); another search, filter or sort order drops it. A page that
+  no longer exists gets the address of the page that came.
+- Ticked rows: the screen holds `selectedIds` above `PagedView`, so they stay when the user pages; select-all touches
+  only the visible page, and the screen gives `BulkActions` its count.
+- Export: `ExportCsvButton` writes only the rows it gets. With pages give `data.items` and a `label` that says so, such
+  as "Export this page".
+- One paged table per screen: the address has one `page`.
+
+What an app changes, each in one place outside `src/core`:
+
+| What | Where |
+|---|---|
+| Shape, border, shadow, weight and colors | the `--button-*` values and colors in `src/web/styles/theme.css`; they change all buttons together |
+| The texts, for example "1–25 of 180" | a set made with `overrideTexts` in `src/web/copy`, which `src/web/main.tsx` passes on |
+| Rows per page of an own table | `src/shared/limits.ts`, one value per table |
+| Other page buttons on its own screens | an own component in `src/web/ui` |
+
+An own component uses the same answer, `useTablePage` and `setPage`, and does itself what `PagedView` does: correct the
+address of a page that no longer exists, scroll to the top after a choice, keep the focus when a button disappears, and
+speak the range.
 
 ## CSV export
 

@@ -190,7 +190,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   the same values sent directly to `/api/accounts` give `VALIDATION`. Test: `e2e/list-page.spec.ts`
 - **lijstpagina/AC-7** — Given a cursor that belongs to `newest`, when someone sends it to the API with `sort=name-asc`, then `VALIDATION`.
   Test: `test/api/accounts-english-sorts.int.test.ts`
-- **lijstpagina/AC-8** — Given `pnpm new:resource notities`, then the generated list has search and sorting in the search params, everything compiles and `check:new-resource` passes.
+- **lijstpagina/AC-8** — Given `pnpm new:resource notities`, then the generated list has search, sorting and page in the search params, everything compiles and `check:new-resource` passes.
   Test: `test/rails/new-resource-list.test.ts`
 - **lijstpagina/AC-9** — Given a name of `MAX_NAME_LENGTH` characters made of the worst characters (U+0001, `"`, `\`, a character of 3 UTF-8 bytes, a
   surrogate pair, a lone surrogate) and an id of `MAX_ID_LENGTH` characters, when the list makes a cursor from it for `name-asc` or `name-desc`, then
@@ -212,7 +212,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 - **lijstpagina/AC-15** — Given `search.encodeCursor(sort, parts)` with a different number of parts than declared, then an `AssertionError`; with the
   right number the outcome equals `encodeCursor([sort, ...parts])`.
   Test: `src/core/shared/list-search-cursor-keys.test.ts`
-- **lijstpagina/AC-16** — Given `pnpm new:resource notities`, then the contract declares `cursorKeys` for every sorting and `check:new-resource` passes.
+- **lijstpagina/AC-16** — Given `pnpm new:resource notities`, then the contract uses `defineTableSearch` and has no `cursorKeys`, and `check:new-resource` passes.
   Test: `test/rails/contract-template-cursor-keys.test.ts`
 - **lijstpagina/AC-17** — Given `containsPattern`, then `abc` → `%abc%`, `50%_a\b` → `%50\%\_a\\b%`, `''` → `%%`,
   `MAX_SEARCH_LENGTH` times `\` → a text of `2 * MAX_SEARCH_LENGTH + 2` characters that begins and ends with `%`, with only `\\` pairs in between, and
@@ -266,10 +266,9 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   - the unit test `src/core/api/account/accounts-cursor.test.ts`, which requires `rejects.toEqual(new AppError('VALIDATION'))`.
   Test: `src/core/api/account/accounts-list-query.test.ts`
 - **lijstpagina/AC-23** — Given `pnpm new:resource notities`:
-  - the generated `src/api/routes/notities.ts` names `decodeListCursor`, `containsPattern` and `#core/api/route/list-query.ts`, and no longer contains the sentence
-    "escape `%`, `_` en `\` in `q`" (the form from `scripts/kit/templates/route.ts.tmpl`, line 14);
-  - the generated spec keeps the sentence "In `q`, `%`, `_` and `\` are escaped" and names `containsPattern` with it, and with the cursor
-    `decodeListCursor`;
+  - the generated `src/api/routes/notities.ts` names `tablePage`, `containsPattern` and `#core/api/route/list-query.ts`, and no longer contains the sentence
+    "escape `%`, `_` en `\` in `q`";
+  - the generated spec keeps the sentence "In `q`, `%`, `_` and `\` are escaped" and names `containsPattern` with it;
   - `check:new-resource` passes. Test: `test/rails/new-resource-list.test.ts`
 - **lijstpagina/AC-24** — Given accounts with the ASCII names "<p> Bravo", "<p> Alfa" and "<p> Charlie" (`<p>` a unique prefix per test) and an
   admin with MFA, when they call `GET /api/accounts` with `q=<p>` and `sort=name-asc`, then they are in `items` in the order Alfa, Bravo, Charlie, and with `sort=name-desc`
