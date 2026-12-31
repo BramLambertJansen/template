@@ -113,44 +113,58 @@ function checkCursorKeys(sorts: Options, cursorKeys: unknown): ReadonlyMap<strin
   return parts;
 }
 
-// The `limit` field of the API schema, or nothing without `pageSize`. An invalid `pageSize` throws when the contract loads.
-export function limitShape(pageSize: unknown): { limit?: z.ZodDefault<z.ZodCoercedNumber> } {
-  if (pageSize === undefined) return {};
+// The `limit` field of the API schema. An invalid `pageSize` throws when the contract loads; `caller` names who refused.
+export function limitField(pageSize: unknown, caller: string): z.ZodDefault<z.ZodCoercedNumber> {
   if (typeof pageSize !== 'number' || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
     const got = typeof pageSize === 'number' ? String(pageSize) : `a ${typeof pageSize}`;
     throw new Error(
-      `defineListSearch: pageSize must be an integer from 1 to MAX_PAGE_SIZE (${String(MAX_PAGE_SIZE)}), got ${got}`,
+      `${caller}: pageSize must be an integer from 1 to MAX_PAGE_SIZE (${String(MAX_PAGE_SIZE)}), got ${got}`,
     );
   }
-  return { limit: z.coerce.number().int().min(1).max(pageSize).default(pageSize) };
+  return z.coerce.number().int().min(1).max(pageSize).default(pageSize);
+}
+
+// What a list and a table share: the fields `q`, the filters and `sort`, for the API and for the URL. A filter named
+// like a fixed field throws when the contract loads.
+export function searchShapes(
+  caller: string,
+  { sorts, filters }: Pick<ListSearchConfig, 'sorts' | 'filters'>,
+  reservedKeys: readonly string[],
+) {
+  const filterEntries = Object.entries(filters);
+  const reserved = filterEntries.find(([key]) => reservedKeys.includes(key));
+  if (reserved) throw new Error(`${caller}: filter '${reserved[0]}' clashes with a fixed field`);
+  return {
+    api: {
+      q: query.optional(),
+      ...Object.fromEntries(filterEntries.map(([key, values]) => [key, z.enum(values).optional()])),
+      sort: z.enum(sorts).default(sorts[0]),
+    },
+    web: {
+      q: webQuery.optional().catch(undefined),
+      ...Object.fromEntries(
+        filterEntries.map(([key, values]) => [key, z.preprocess(webValue, z.enum(values)).optional().catch(undefined)]),
+      ),
+      sort: z.preprocess(webValue, z.enum(sorts)).catch(sorts[0]),
+    },
+  };
 }
 
 export function defineListSearch<const Config extends ListSearchConfig>(
   config: CheckedConfig<Config>,
 ): ListSearch<Config> {
   const defaultSort = config.sorts[0];
-  const filterEntries = Object.entries(config.filters);
-  const reserved = filterEntries.find(([key]) => RESERVED_KEYS.includes(key));
-  if (reserved) throw new Error(`defineListSearch: filter '${reserved[0]}' clashes with a fixed field`);
+  const shapes = searchShapes('defineListSearch', config, RESERVED_KEYS);
   const keyParts = checkCursorKeys(config.sorts, config.cursorKeys);
   const apiShape = {
-    q: query.optional(),
-    ...Object.fromEntries(filterEntries.map(([key, values]) => [key, z.enum(values).optional()])),
-    sort: z.enum(config.sorts).default(defaultSort),
+    ...shapes.api,
     cursor: z.string().max(MAX_CURSOR_LENGTH).optional(),
-    ...limitShape(config.pageSize),
-  };
-  const webShape = {
-    q: webQuery.optional().catch(undefined),
-    ...Object.fromEntries(
-      filterEntries.map(([key, values]) => [key, z.preprocess(webValue, z.enum(values)).optional().catch(undefined)]),
-    ),
-    sort: z.preprocess(webValue, z.enum(config.sorts)).catch(defaultSort),
+    ...(config.pageSize === undefined ? {} : { limit: limitField(config.pageSize, 'defineListSearch') }),
   };
   // `overwrite` keeps it a `ZodObject`; it removes the empty `q` (undefined after the transform) from the output.
   const api = z.object(apiShape).strict().overwrite(withoutUndefined);
   const web = z
-    .object(webShape)
+    .object(shapes.web)
     .transform((values) =>
       withoutUndefined({ ...values, sort: values.sort === defaultSort ? undefined : values.sort }),
     );

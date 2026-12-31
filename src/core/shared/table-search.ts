@@ -1,5 +1,13 @@
 import { z } from 'zod';
-import type { EnumOf, FilterValues, Options } from './list-search.ts';
+import { MAX_TABLE_ROWS } from './limits.ts';
+import {
+  limitField,
+  searchShapes,
+  withoutUndefined,
+  type EnumOf,
+  type FilterValues,
+  type Options,
+} from './list-search.ts';
 import { unsafeCast } from './unsafe-cast.ts';
 
 // Search and answer schemas of a table (spec table-pages): a page by number with a total, beside `defineListSearch`.
@@ -11,8 +19,11 @@ export interface TableSearchConfig {
 }
 
 // The `page` of the API input and the `total` of the answer: one schema object each, by which a table is recognised.
-export const tablePageParam = z.coerce.number().default(1);
-export const tableTotal = z.object({ count: z.number(), more: z.boolean() }).strict().brand<'TableTotal', 'inout'>();
+export const tablePageParam = z.coerce.number().int().min(1).max(MAX_TABLE_ROWS).default(1);
+export const tableTotal = z
+  .object({ count: z.number().int().min(0).max(MAX_TABLE_ROWS), more: z.boolean() })
+  .strict()
+  .brand<'TableTotal', 'inout'>();
 
 type ApiShape<Config extends TableSearchConfig> = {
   readonly q: z.ZodOptional<z.ZodString>;
@@ -35,11 +46,27 @@ export interface TableSearch<Config extends TableSearchConfig> {
   readonly pageSize: number;
 }
 
+const RESERVED_KEYS = ['q', 'sort', 'cursor', 'limit', 'page'];
+
 export function defineTableSearch<const Config extends TableSearchConfig>(config: Config): TableSearch<Config> {
+  const defaultSort = config.sorts[0];
+  const shapes = searchShapes('defineTableSearch', config, RESERVED_KEYS);
+  const limit = limitField(config.pageSize, 'defineTableSearch');
+  const api = z
+    .object({ ...shapes.api, page: tablePageParam, limit })
+    .strict()
+    .overwrite(withoutUndefined);
+  const web = z.object({ ...shapes.web, page: tablePageParam.catch(1) }).transform((values) =>
+    withoutUndefined({
+      ...values,
+      sort: values.sort === defaultSort ? undefined : values.sort,
+      page: values.page === 1 ? undefined : values.page,
+    }),
+  );
   return {
-    api: unsafeCast(z.object({}).strict(), 'skeleton without fields'),
-    web: unsafeCast(z.object({}), 'skeleton without fields'),
-    defaultSort: config.sorts[0],
+    api: unsafeCast(api, 'the schema is built from the config; the type describes the same schema'),
+    web: unsafeCast(web, 'the schema is built from the config; the types follow that config'),
+    defaultSort,
     pageSize: config.pageSize,
   };
 }

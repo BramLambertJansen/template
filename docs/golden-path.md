@@ -323,6 +323,10 @@ layout component is invisible to it and it reports that as an error; give the ro
    GET and DELETE fields only `z.string()`, `z.enum()`, string `z.literal()`, `z.coerce.number()` or `z.stringbool()`
    (also behind optional/default, in a union or as the input of a pipe), and the first path segment is never `health`,
    `ready`, `auth`, `dev`, a parameter or `*`; otherwise `defineContract` or `createApp` throws (spec `route-valkuilen`).
+   A list has one of two shapes (R-CODE-09). With "Load more": `defineListSearch` and `pageSchema`, `{ items, nextCursor }`.
+   A table or data gallery has page numbers: `defineTableSearch({ sorts, filters, pageSize })`
+   (`src/core/shared/table-search.ts:51`) and `tablePageSchema(row)` (`src/core/shared/table-search.ts:74`),
+   `{ items, page, pageSize, total }` (spec [table-pages](template/specs/table-pages.md)).
 6. **Integration tests** before the handler: cover disallowed roles, beheer without MFA, invalid input and ACs
    (`test/api/accounts.int.test.ts`, `beginTestDb`, `asUser`).
    The test kit is the default: one transaction that rolls back, with a session made by the test. A route test that needs two requests at the same moment, a real sign-in or session, or rows that are committed uses real accounts: `createSecurityFixtures` in `test/security/fixtures.ts`, shape `test/api/files.int.test.ts`. What it commits stays, so it judges only rows of its own accounts. A test of a background job has another shape: "Adding a background job".
@@ -335,6 +339,13 @@ layout component is invisible to it and it reports that as an error; give the ro
    and `containsPattern` for `q` (`ilike`) from `#core/api/route/list-query.ts`. The `lijstquery` rule rejects copies.
    A timestamp in the cursor uses `listCursorTimestamp` from `#core/shared/cursor.ts`: `z.iso.datetime()` lets through
    values that Postgres refuses.
+   A table route returns the result of `tablePage(tx, { input, from, select, where, orderBy, key, item })`
+   (`src/core/api/db/table-page.ts:96`, import from `#core/api/db/table-page.ts`) unchanged. All conditions, search and
+   filters included, go in the one list `where`; a join goes in a subquery in `from`. `item` gives the shape of one row:
+   a row that may not show is left out by a condition, never afterwards. Search and filter only on what the answer shows
+   this role, otherwise the total tells about the rest. `key` is the primary key of the table (a unique column of a view
+   or subquery), and a computed column in `select` needs `.as('name')`. A large table needs per sort order an index in
+   that order, for example `(owner_id, created_at desc, id desc)`.
 8. **Queries** (key factory with the search in the key, hooks, `placeholderData`, mutations that invalidate): `src/web/features/files/queries.ts`.
 9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`, in the language of the app and by its word list (`src/web/copy/word-list-en.test.ts` or `word-list.test.ts`). Search first for each part of the screen, on what it must do:
    `node scripts/kit/code-map.mjs --components <words>`. An own component has its `/** @purpose … */` line above it, is
@@ -348,7 +359,8 @@ layout component is invisible to it and it reports that as an error; give the ro
    A list that loads more is always `DataTable` with `loadMore`, inside `AsyncView` with `refresh`, so that a failed next
    page leaves the loaded rows in place (shape: `src/web/features/files/files-page.tsx`, template `scripts/kit/templates/page.tsx.tmpl`;
    spec [resource-generator](template/specs/resource-generator.md)). The rows go through `uniqueById`, because `DataTable` rejects duplicate ids. A plain
-   `Table` only for a fixed table without pagination or load button.
+   `Table` only for a fixed table without pagination or load button. A table or data gallery asks for page numbers, not
+   "Load more" (steps 5 and 7); `useListSearch` does not know the page yet.
 10. **Route** with guard: `src/web/routes/_app/bestanden.tsx` (a screen of the account module has a thin route file instead:
     `src/web/routes/_app/admin/accounts.tsx`, spec [account-module](template/specs/account-module.md)); menu item per role in `src/web/lib/nav.ts`;
     `src/web/lib/nav-guard.test.tsx` requires per role that a visible item leads to a route that the guard lets through.
