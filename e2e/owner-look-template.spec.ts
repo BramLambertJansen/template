@@ -1,0 +1,216 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { clientIpHeaders, createAccount } from './support/accounts.ts';
+import { openSection, readStyles, region } from './support/app-theme.ts';
+import { scanAxe } from './support/axe.ts';
+import { coreTexts } from './support/language.ts';
+import { signIn } from './support/own-account.ts';
+
+// The owner's look (design track, piece 7), with the theme of the template: like app-theme-template.spec.ts this spec
+// stays out of the starter, so an app with its own look does not run it.
+
+const PROPS = [
+  'font-family',
+  'box-shadow',
+  'background-image',
+  'background-color',
+  'border-top-color',
+  'border-top-width',
+  'border-bottom-width',
+  'color',
+  'opacity',
+  'scale',
+  'width',
+  'height',
+] as const;
+
+const look = (locator: Locator) => locator.evaluate(readStyles, PROPS);
+
+async function open(page: Page, section: string) {
+  await signIn(page, await createAccount('admin', { totp: true }));
+  await openSection({ page, variant: 'standard', mode: 'light' }, section);
+}
+
+const button = (page: Page, name: string) => region(page, 'Button').getByRole('button', { name, exact: true });
+const VARIANTS = ['primary', 'secondary', 'outline', 'ghost', 'destructive'];
+
+// A state on the real element: the recipe styles the attribute, whoever set it.
+const set = (locator: Locator, attribute: 'disabled' | 'aria-disabled', on: boolean) =>
+  locator.evaluate(
+    (element, [name, value]) => {
+      const node: unknown = element;
+      if (typeof node !== 'object' || node === null) return;
+      const method: unknown = Reflect.get(node, value ? 'setAttribute' : 'removeAttribute');
+      if (typeof method === 'function') Reflect.apply(method, node, value ? [name, 'true'] : [name]);
+    },
+    [attribute, on] as const,
+  );
+
+// Onto the element with the keyboard, so :focus-visible applies.
+async function keyboardFocus(page: Page, locator: Locator) {
+  await locator.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(locator).toBeFocused();
+}
+
+test.beforeEach(async ({ context }) => {
+  await context.setExtraHTTPHeaders(clientIpHeaders());
+});
+
+test('body and h1 compute to Figtree, which the app serves itself', async ({ page }) => {
+  const fonts: string[] = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'font') fonts.push(new URL(request.url()).origin);
+  });
+  await open(page, 'acties');
+  for (const element of [page.locator('body'), page.getByRole('heading', { level: 1 })])
+    await expect(element).toHaveCSS('font-family', /^"?Figtree Variable"?,/);
+  await page.evaluate('document.fonts.ready');
+  expect(await page.evaluate("[...document.fonts].some((f) => f.status === 'loaded')")).toBe(true);
+  expect(fonts.length).toBeGreaterThan(0);
+  expect(new Set(fonts)).toStrictEqual(new Set([new URL(page.url()).origin]));
+});
+
+test('only the primary button has a shadow and a highlight', async ({ page }) => {
+  await open(page, 'acties');
+  for (const variant of VARIANTS) {
+    const measured = await look(button(page, variant));
+    const primary = variant === 'primary';
+    expect([variant, measured['box-shadow'] !== 'none'], variant).toStrictEqual([variant, primary]);
+    expect([variant, measured['background-image'] !== 'none'], variant).toStrictEqual([variant, primary]);
+  }
+  await scanAxe(page);
+});
+
+test('a button shrinks slightly on press, unless the user asks for less motion', async ({ page }) => {
+  await open(page, 'acties');
+  const primary = button(page, 'primary');
+  for (const [motion, scale] of [
+    ['no-preference', '0.96'],
+    ['reduce', 'none'],
+  ] as const) {
+    await page.emulateMedia({ reducedMotion: motion });
+    await primary.hover();
+    await page.mouse.down();
+    await expect(primary).toHaveCSS('scale', scale);
+    await page.mouse.up();
+  }
+});
+
+for (const state of ['disabled', 'aria-disabled'] as const) {
+  test(`a ${state} button differs from every variant without lowered opacity, and does not change on hover or press`, async ({
+    page,
+  }) => {
+    await open(page, 'acties');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const flat: string[] = [];
+    for (const variant of VARIANTS) {
+      const element = button(page, variant);
+      await page.mouse.move(0, 0);
+      const rest = await look(element);
+      await set(element, state, true);
+      await expect(element).toHaveCSS('background-image', 'none');
+      // The colors have a transition.
+      await expect(element).not.toHaveCSS('color', rest['color'] ?? '');
+      await page.waitForTimeout(300);
+      const off = await look(element);
+      expect(off['opacity'], variant).toBe('1');
+      expect([off['width'], off['height']], variant).toStrictEqual([rest['width'], rest['height']]);
+      expect(off['box-shadow'], variant).toContain('inset');
+      flat.push([off['background-color'], off['color'], off['box-shadow']].join(' '));
+      const box = await element.boundingBox();
+      if (box === null) throw new Error('button has no box');
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(300);
+      expect(await look(element), variant).toStrictEqual(off);
+      await page.mouse.up();
+      await set(element, state, false);
+    }
+    expect(new Set(flat).size).toBe(1);
+  });
+}
+
+test('the focus ring of a busy button is as visible as that of any button', async ({ page }) => {
+  await open(page, 'acties');
+  const secondary = button(page, 'secondary');
+  await keyboardFocus(page, secondary);
+  // Ring offset and ring: the two spreads of the box shadow.
+  const spreads = async () => {
+    const shadow = (await look(secondary))['box-shadow'] ?? '';
+    return ['0px 0px 0px 2px', '0px 0px 0px 4px'].filter((spread) => shadow.includes(spread));
+  };
+  await expect.poll(spreads).toHaveLength(2);
+  await set(secondary, 'aria-disabled', true);
+  await expect.poll(spreads).toHaveLength(2);
+});
+
+test('in high contrast mode card, dialog, toast and notice have a border and the selected tab is recognisable', async ({
+  page,
+}) => {
+  await open(page, 'acties');
+  await page.emulateMedia({ forcedColors: 'active' });
+  const tabs = page.getByRole('tablist', { name: 'Components by kind' });
+  await expect(tabs.getByRole('tab', { selected: true })).toHaveCSS('border-bottom-width', '3px');
+  await expect(tabs.getByRole('tab', { selected: false }).first()).toHaveCSS('border-bottom-width', '0px');
+
+  await region(page, 'Dialog').getByRole('button', { name: 'Open dialog', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Invite account' })).toHaveCSS('border-top-width', '1px');
+  await page.keyboard.press('Escape');
+
+  await openSection({ page, variant: 'standard', mode: 'light' }, 'meldingen');
+  const notice = region(page, 'Notice').getByText('Changes saved.', { exact: true });
+  await expect(notice).toHaveCSS('border-top-width', '1px');
+  await region(page, 'Toast').getByRole('button', { name: 'Show success toast', exact: true }).click();
+  const toast = page.getByRole('status').filter({ hasText: /^Change saved\.$/ });
+  await expect(toast).toHaveCSS('border-top-width', '1px');
+
+  await openSection({ page, variant: 'standard', mode: 'light' }, 'gegevens');
+  const card = region(page, 'Card').getByRole('heading', { name: 'Card title', exact: true }).locator('xpath=../..');
+  await expect(card).toHaveCSS('border-top-width', '1px');
+});
+
+test('a box inside a card surface has a 1px border and no shadow, and a table there keeps its focus ring', async ({
+  page,
+}) => {
+  await open(page, 'gegevens');
+  const table = page.getByRole('region', { name: 'Example table', exact: true });
+  // The examples stand in framed sections, which are surfaces themselves.
+  const outer = table.locator("xpath=ancestor::*[contains(concat(' ', @class, ' '), ' surface ')][last()]");
+  await expect(outer).not.toHaveCSS('box-shadow', 'none');
+  await expect(outer).toHaveCSS('border-top-width', '0px');
+  await expect(table).toHaveCSS('box-shadow', 'none');
+  await expect(table).toHaveCSS('border-top-width', '1px');
+  await keyboardFocus(page, table);
+  await expect(table).not.toHaveCSS('box-shadow', 'none');
+});
+
+test('the focus ring of the first and last trigger of an accordion stays inside its round box', async ({ page }) => {
+  await open(page, 'gegevens');
+  const triggers = region(page, 'Accordion').locator('button[aria-controls]');
+  for (const trigger of [triggers.first(), triggers.last()]) {
+    const box = await trigger.locator('xpath=ancestor::div[contains(@class, "surface")][1]').boundingBox();
+    const inner = await trigger.boundingBox();
+    if (box === null || inner === null) throw new Error('no box');
+    // The ring reaches 4px outside the trigger.
+    expect(inner.x - box.x).toBeGreaterThanOrEqual(4);
+    expect(box.x + box.width - (inner.x + inner.width)).toBeGreaterThanOrEqual(4);
+  }
+});
+
+test('one long word in an h1 breaks at 320 px with text at 200 %', async ({ page }) => {
+  await open(page, 'acties');
+  const text = await page.context().newCDPSession(page);
+  await text.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
+  await page.setViewportSize({ width: 320, height: 900 });
+  const heading = page.getByRole('heading', { level: 1, name: /.+/ });
+  await expect(heading).toBeVisible();
+  await heading.evaluate((element) => {
+    Reflect.set(element, 'textContent', 'Arbeidsongeschiktheidsverzekering');
+  });
+  const overflow = () =>
+    page.evaluate<number>('document.documentElement.scrollWidth - document.documentElement.clientWidth');
+  await expect.poll(overflow).toBe(0);
+  // By label: the catalogue has an example button with the same text.
+  await expect(page.getByLabel(coreTexts.openMenu, { exact: true })).toBeVisible();
+});

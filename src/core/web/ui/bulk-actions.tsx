@@ -24,7 +24,10 @@ export function BulkActions({
 }: BulkActionsProps) {
   assert(Number.isSafeInteger(selectedCount) && selectedCount >= 0, 'BulkActions needs a non-negative integer count');
   return (
-    <div className="flex flex-col gap-3 rounded-md border p-4" aria-busy={busy}>
+    <div
+      className="surface flex flex-col gap-3 rounded-card border-card-width bg-card p-6 text-card-foreground"
+      aria-busy={busy}
+    >
       <p role="status" className="text-sm font-medium">
         {summary}
       </p>

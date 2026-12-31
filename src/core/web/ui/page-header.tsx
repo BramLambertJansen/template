@@ -19,7 +19,7 @@ export function PageHeader({ title, actions, documentTitle = true, preview = fal
         title={title}
         documentTitle={documentTitle}
         preview={preview}
-        className="text-2xl font-semibold tracking-tight"
+        className="text-2xl font-semibold tracking-title"
       />
       {actions === undefined ? null : <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>

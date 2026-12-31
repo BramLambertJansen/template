@@ -81,7 +81,7 @@ export function Form<Input extends FieldValues, Output>(props: FormProps<Input, 
           role="alert"
           tabIndex={-1}
           ref={alert}
-          className="rounded-md border border-destructive px-3 py-2 text-sm font-medium text-destructive"
+          className="rounded-notice border border-destructive p-4 text-sm font-medium soft-destructive"
         >
           {formError.text}
         </p>

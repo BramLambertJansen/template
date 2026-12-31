@@ -54,7 +54,7 @@ function TypeTokens() {
 }
 
 const DENSITY = [
-  { id: 'control', term: 'min-h-control', value: '--density-control · default 2.75rem (never below 44 px)' },
+  { id: 'control', term: 'min-h-control', value: '--density-control · default 3rem (never below 44 px)' },
 ];
 
 const LAYERS = [
@@ -69,7 +69,7 @@ const MOTION = [
   { id: 'fast', term: 'duration-fast', value: '--motion-fast · default 150ms' },
   { id: 'normal', term: 'duration-normal', value: '--motion-normal · default 200ms' },
   { id: 'standard', term: 'ease-standard', value: '--motion-ease-standard · default cubic-bezier(0.4, 0, 0.2, 1)' },
-  { id: 'out', term: 'ease-out', value: '--motion-ease-out · default cubic-bezier(0, 0, 0.2, 1)' },
+  { id: 'out', term: 'ease-out', value: '--motion-ease-out · default cubic-bezier(0.23, 1, 0.32, 1)' },
 ];
 
 export function TokensExamples() {

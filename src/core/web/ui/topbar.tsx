@@ -23,14 +23,14 @@ export function Topbar({ userName, menuItems, start, actions }: TopbarProps) {
   const letters = initials(userName);
   const uiTexts = useUiTexts();
   return (
-    <header className="flex min-h-shell-topbar items-center gap-2 border-shell-b bg-background px-3 print:hidden">
+    <header className="flex min-h-shell-topbar flex-wrap items-center gap-2 border-shell-b bg-background px-3 print:hidden">
       {start}
       <div className="ms-auto flex items-center gap-1">
         {actions}
         <DropdownMenu
           items={menuItems}
           trigger={
-            <Button variant="ghost" size="icon" aria-label={uiTexts.profileMenuLabel(letters)} className="rounded-full">
+            <Button variant="ghost" size="icon" aria-label={uiTexts.profileMenuLabel(letters)}>
               <span
                 aria-hidden="true"
                 className="flex size-9 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"

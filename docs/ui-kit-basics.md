@@ -35,7 +35,8 @@ and a failed next page: [ui-kit-correctness.md](ui-kit-correctness.md).
 
 ## Busy actions
 
-`Button.busy` and `busyLabel` show the action in progress. `aria-disabled` keeps focus and dims the button like a disabled one;
+`Button.busy` and `busyLabel` show the action in progress. `aria-disabled` keeps focus and gives the button the flat look of
+a disabled one (muted text on the secondary surface with an inset line, no lowered opacity, no hover or press);
 capture handlers refuse click and Enter/Space before the action or native submit/navigation can take place.
 `asChild` also keeps its element during the label change. Pass a suitable supplied busy label,
 also when the normal button has exclusively an icon. Native `disabled` remains available.
@@ -105,7 +106,8 @@ not in `semantic.css`: `unknown`, often a typo; an override of a token without a
 `/design-system` (`src/web/features/design-system/tokens-examples.tsx`), with
 `TokenSwatch` and `TypeSample` from `src/web/ui`; those are only for the catalog.
 
-- Font: `--font-family-sans` and `--font-family-mono` (by default the system stack). Type scale:
+- Font: `--font-family-sans` (by default Figtree, which the kit ships in `src/core/web/styles/fonts/`, then the system
+  stack) and `--font-family-mono` (by default the system stack). Type scale:
   `--type-{sm,base,lg,xl,2xl}`
   with `--type-*-leading`. Weight: `--weight-{normal,medium,semibold}`. Other sizes and weights (`text-xs`, `text-3xl`,
   `font-bold`, `font-serif`) do not exist: `src/core/web/styles/index.css` resets them in `@theme`. Need more: an option of an
@@ -150,11 +152,15 @@ the look stays the same without an override. Classes: via
   `--density-focus-ring` (`semantic.css:60`) with `--focus-ring-width: max(var(--density-focus-ring), 2px)`. A
   color token of a component exists as a pair `--<component>-bg`/`-fg` and reaches 4.5:1
   (`test/ui/contrast-component-tokens.test.ts`).
-- `--button-shadow` is `none` by default. While a button has focus, the focus ring replaces the shadow; an
-  app shadow is then gone for a moment, the focus ring never (`@utility shadow-button` in
-  `src/core/web/styles/index.css`).
+- `--button-shadow` (on the `primary` variant only) is a highlight and a soft shadow by default. While a button has
+  focus, the focus ring replaces the shadow; the shadow is then gone for a moment, the focus ring never
+  (`@utility shadow-button` in `src/core/web/styles/index.css`).
 - `--button-background-image` (on the `primary` variant at rest; hover shows none) is `none` or a `linear-gradient`
-  whose color stops, and the steps between them, keep 4.5:1 against `--primary-foreground`; the contrast test computes both.
+  whose color stops, and the steps between them, keep 4.5:1 against `--primary-foreground`; the contrast test computes
+  both. The default is a highlight mixed from `--primary`; a middle-dark `--primary` cannot carry it: set `none`.
+- Boxes (`Card`, `Table`, `List`, `Accordion`, tiles, framed sections, empty states) share the card's surface
+  (`@utility surface`): inside a card or a dialog they have a 1px border and no shadow. Cards, dialogs, toasts and
+  notices have no border by default; high contrast mode draws one.
 - `--font-family-heading` (`semantic.css`, not a component token) sets the typeface of `h1` to `h4`; unset, they
   inherit. The app serves its font files.
 - The list with default and computed value is in the section "Componenttokens" (tab Basics) on `/design-system`

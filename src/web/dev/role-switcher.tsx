@@ -64,7 +64,7 @@ export function DevRoleSwitcher() {
         aria-label={devTexts.open}
         aria-expanded={open}
         aria-controls={PANEL_ID}
-        className="fixed top-1/2 right-0 z-overlay -translate-y-1/2 rounded-e-none border-e-0 shadow-md"
+        className="fixed top-1/2 right-0 z-overlay -translate-y-1/2 rounded-e-none border-e-0 bg-popover shadow-md"
         onClick={() => {
           setOpen(!open);
         }}

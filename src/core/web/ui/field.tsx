@@ -13,7 +13,7 @@ interface FieldProps {
 export function Field({ id, label, description, error, children }: FieldProps) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-foreground">
+      <label htmlFor={id} className="text-base font-semibold text-foreground">
         {label}
       </label>
       {children}

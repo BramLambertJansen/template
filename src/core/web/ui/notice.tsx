@@ -6,13 +6,13 @@ import type { ReactNode, Ref } from 'react';
 // `focusRef`: the notice is then programmatically focusable (tabIndex -1, not in the focus order), so a screen can move
 // the focus to the notice after an action whose target disappears (spec privacy, part C: the status line after
 // deleting).
-export const noticeVariants = cva('rounded-notice border-notice px-3 py-2 text-sm', {
+export const noticeVariants = cva('rounded-notice border-notice p-4 text-sm', {
   variants: {
     tone: {
-      info: 'border-border bg-muted text-foreground',
-      error: 'border-destructive bg-background font-medium text-destructive',
-      success: 'border-success bg-background font-medium text-success',
-      warning: 'border-warning bg-background font-medium text-warning',
+      info: 'border-border bg-secondary text-secondary-foreground',
+      error: 'border-destructive font-medium soft-destructive',
+      success: 'border-success font-medium soft-success',
+      warning: 'border-warning font-medium soft-warning',
     },
   },
   defaultVariants: { tone: 'info' },

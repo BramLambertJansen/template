@@ -42,7 +42,7 @@ const ONLY_SCREEN = 'Nothing shared matches by purpose; try other words, or leav
 // The line
 
 /** @param {import('typescript').Declaration} declaration @returns {string | null} the text after `@purpose`, or null */
-function purposeOf(declaration) {
+export function purposeOf(declaration) {
   const tag = ts.getJSDocTags(declaration).find((item) => item.tagName.text === 'purpose');
   if (tag === undefined) return null;
   // TypeScript ends the text at ` @` without a word; then the line as written is kept, which `purposeFault` refuses.

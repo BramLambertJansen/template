@@ -39,7 +39,8 @@ function rule(output: string, className: string): string | undefined {
 
 function rootDeclarations(source: string): Map<string, string> {
   const blocks = [...source.matchAll(/:root\b[^{]*\{([^}]*)\}/g)].map((match) => match[1] ?? '').join('\n');
-  return new Map([...blocks.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1] ?? '', (m[2] ?? '').trim()]));
+  const declarations = [...blocks.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)];
+  return new Map(declarations.map((m) => [m[1] ?? '', (m[2] ?? '').trim().replace(/\s+/g, ' ')]));
 }
 
 /** The text sizes in the string and template literals of one source; a comment does not count. */
@@ -106,7 +107,7 @@ describe('semantische-tokens 3a: typography', () => {
         .map((file) => path.join(folder, file)),
     );
     const used = files.flatMap((file) => textSizes(file, read(file)).map((size) => ({ file, size })));
-    expect(used).toContainEqual({ file: path.join('src/core/web', 'ui/button-recipe.ts'), size: 'text-sm' });
+    expect(used).toContainEqual({ file: path.join('src/core/web', 'ui/button-recipe.ts'), size: 'text-base' });
     const output = await compileApp([...new Set(used.map(({ size }) => size))]);
     expect(used.filter(({ size }) => rule(output, size) === undefined)).toStrictEqual([]);
   });
@@ -124,7 +125,7 @@ describe('semantische-tokens 3a: typography', () => {
   test('semantische-tokens/AC-3: semantic.css defines in :root font, text scale, weight and density with the default from the spec', () => {
     const expected: Record<string, string> = {
       '--font-family-sans':
-        "ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'",
+        "'Figtree Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'",
       '--font-family-mono':
         "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
       '--type-sm': '0.875rem',
@@ -135,12 +136,12 @@ describe('semantische-tokens 3a: typography', () => {
       '--type-lg-leading': '1.75rem',
       '--type-xl': '1.25rem',
       '--type-xl-leading': '1.75rem',
-      '--type-2xl': '1.5rem',
-      '--type-2xl-leading': '2rem',
+      '--type-2xl': '2rem',
+      '--type-2xl-leading': '2.25rem',
       '--weight-normal': '400',
       '--weight-medium': '500',
       '--weight-semibold': '600',
-      '--density-control': '2.75rem',
+      '--density-control': '3rem',
       '--density-space': '0.25rem',
     };
     const actual = rootDeclarations(read('src/core/web/styles/semantic.css'));
@@ -276,6 +277,16 @@ describe('semantische-tokens 3a: fonts', () => {
         fontFiles: ['src/web/styles/fonts/voorbeeld.woff2', 'src/web/styles/fonts/OFL.txt'],
       }),
     ).toStrictEqual([]);
+
+    // The typeface the kit ships: without its licence file the guard fails.
+    const shipped = walk('src/core/web/styles/fonts');
+    expect(shipped.filter((file) => file.endsWith('.woff2'))).toHaveLength(2);
+    expect(fontGuard({ css, fontFiles: shipped })).toStrictEqual([]);
+    expect(fontGuard({ css, fontFiles: shipped.filter((file) => file.endsWith('.woff2')) })).toStrictEqual(
+      shipped
+        .filter((file) => file.endsWith('.woff2'))
+        .map((file) => `${file}: no LICENSE*/OFL* in ${path.dirname(file)}`),
+    );
 
     // The CSP stays without font-src: fonts come only from the app's own build (default-src 'self').
     expect(read('src/core/api/http/security-headers.ts')).not.toMatch(/font-src/);

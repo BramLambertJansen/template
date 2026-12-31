@@ -45,7 +45,7 @@ export function FormErrorSummary<Input extends FieldValues, Output>({
       ref={summary}
       tabIndex={-1}
       aria-labelledby={heading}
-      className="rounded-md border border-destructive p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="rounded-notice border border-destructive p-4 soft-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <h3 id={heading} className="font-semibold text-destructive">
         {title}

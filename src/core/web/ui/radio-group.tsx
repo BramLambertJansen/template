@@ -33,7 +33,7 @@ export function RadioGroup(props: RadioGroupProps) {
       .join(' ') || undefined;
   return (
     <fieldset id={groupId} disabled={disabled} className="flex min-w-0 flex-col gap-1.5">
-      <legend className="text-sm font-medium text-foreground">{label}</legend>
+      <legend className="text-base font-semibold text-foreground">{label}</legend>
       {options.map((option) => (
         <label key={option.value} className="flex min-h-control items-center gap-3 text-sm text-foreground">
           <input

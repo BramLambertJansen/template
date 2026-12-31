@@ -32,7 +32,7 @@ function GalleryImage({
   return failedSource === item.src ? (
     <p
       role="status"
-      className="flex aspect-video items-center justify-center rounded-lg bg-muted p-4 text-muted-foreground"
+      className="flex aspect-video items-center justify-center rounded-card bg-muted p-4 text-muted-foreground"
     >
       {unavailableText}
     </p>
@@ -41,7 +41,7 @@ function GalleryImage({
       src={item.src}
       alt={item.alt}
       loading="lazy"
-      className={enlarged ? 'max-h-full w-full object-contain' : 'aspect-video w-full rounded-lg object-cover'}
+      className={enlarged ? 'max-h-full w-full object-contain' : 'aspect-video w-full rounded-card object-cover'}
       onError={() => {
         setFailedSource(item.src);
       }}

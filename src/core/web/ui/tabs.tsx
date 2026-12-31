@@ -96,7 +96,7 @@ export function Tabs(props: TabsProps) {
       }}
     >
       {props.items.length === 0 ? null : (
-        <div role="tablist" aria-label={props.label} className="flex max-w-full gap-2 overflow-x-auto border-b py-2">
+        <div role="tablist" aria-label={props.label} className="flex max-w-full gap-2 overflow-x-auto py-2">
           {props.items.map((item) => (
             <Button
               key={item.id}
@@ -109,7 +109,8 @@ export function Tabs(props: TabsProps) {
               tabIndex={state.focusId === item.id ? 0 : -1}
               className={cn(
                 'shrink-0 rounded-tabs',
-                state.visible === item.id && 'border-tabs-indicator border-b-primary bg-accent text-accent-foreground',
+                state.visible === item.id &&
+                  'border-tabs-indicator border-b-primary-foreground bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground',
               )}
               onFocus={() => {
                 state.setRoving(item.id);

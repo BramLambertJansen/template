@@ -6,7 +6,7 @@ export function Card({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       className={cn(
-        'flex flex-col gap-6 rounded-card border-card-width bg-card py-card-y text-card-foreground shadow-card',
+        'surface flex flex-col gap-6 rounded-card border-card-width bg-card py-card-y text-card-foreground shadow-card',
         className,
       )}
       {...props}
@@ -21,7 +21,7 @@ export function CardHeader({ className, ...props }: ComponentProps<'div'>) {
 
 /** @purpose Names what a card is about, as its heading. Also: panel heading, card caption. */
 export function CardTitle({ className, ...props }: ComponentProps<'h2'>) {
-  return <h2 className={cn('text-lg leading-none font-semibold', className)} {...props} />;
+  return <h2 className={cn('text-xl font-semibold tracking-heading', className)} {...props} />;
 }
 
 /** @purpose Muted explanation under the title of a card. Also: subtitle, panel summary, hint. */

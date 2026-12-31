@@ -27,11 +27,7 @@ export function DropdownMenu({ trigger, items, align = 'end' }: DropdownMenuProp
     <Menu.Root modal={false}>
       <Menu.Trigger asChild>{trigger}</Menu.Trigger>
       <Menu.Portal>
-        <Menu.Content
-          align={align}
-          sideOffset={4}
-          className="z-dropdown min-w-48 rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
-        >
+        <Menu.Content align={align} sideOffset={4} className="popup z-dropdown min-w-48 p-1.5">
           {items.map((item) => (
             <Menu.Item
               key={item.label}
@@ -44,7 +40,7 @@ export function DropdownMenu({ trigger, items, align = 'end' }: DropdownMenuProp
                 else item.onSelect();
               }}
               className={cn(
-                'flex min-h-control cursor-default items-center rounded-sm px-3 text-sm outline-none select-none',
+                'popup-item flex min-h-control cursor-default items-center px-3 text-sm font-medium outline-none select-none',
                 'data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground',
                 'aria-[current=page]:font-semibold',
                 'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 aria-busy:cursor-wait',

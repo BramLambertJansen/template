@@ -54,9 +54,9 @@ describe('semantische-tokens 3b: status', () => {
     const source = read('src/core/web/styles/semantic.css');
     const expected = {
       light: {
-        '--success': 'var(--p-green-700)',
+        '--success': 'var(--p-green-750)',
         '--success-foreground': 'var(--p-white)',
-        '--warning': 'var(--p-amber-700)',
+        '--warning': 'var(--p-amber-750)',
         '--warning-foreground': 'var(--p-white)',
       },
       dark: {

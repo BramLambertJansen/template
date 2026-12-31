@@ -18,6 +18,8 @@ const twMerge = extendTailwindMerge({
       'bg-color': [{ bg: ['control', 'table-header'] }],
       'text-color': [{ text: ['control', 'table-header'] }],
       'text-transform': ['case-button'],
+      h: [{ h: ['table-row'] }],
+      tracking: [{ tracking: ['title', 'heading'] }],
     },
   },
 });

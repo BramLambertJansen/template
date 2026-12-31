@@ -153,6 +153,8 @@ function inBetween(stops: readonly Stop[]): Lab[] {
 }
 
 const IMAGE = '--button-background-image';
+// A middle-dark --primary cannot carry the default highlight: every contrast message names the way out.
+const WAY_OUT = `(set ${IMAGE}: none for a --primary that cannot carry an image)`;
 
 function imageProblems(tokens: Record<string, string>): string[] {
   const value = tokens[IMAGE];
@@ -162,9 +164,9 @@ function imageProblems(tokens: Record<string, string>): string[] {
   const foreground = tokens['--primary-foreground'] ?? '';
   const weak = (lab: Lab) => contrast(foreground, oklchText(lab)) < MIN_TEXT;
   if (stops.some((stop) => weak(stop.lab)))
-    return [`${IMAGE} has a stop below 4,5:1 on --primary-foreground: ${value}`];
+    return [`${IMAGE} has a stop below 4,5:1 on --primary-foreground: ${value} ${WAY_OUT}`];
   return inBetween(stops).some(weak)
-    ? [`${IMAGE} drops below 4,5:1 between two stops on --primary-foreground: ${value}`]
+    ? [`${IMAGE} drops below 4,5:1 between two stops on --primary-foreground: ${value} ${WAY_OUT}`]
     : [];
 }
 
@@ -219,13 +221,15 @@ describe.each<Mode>(['light', 'dark'])('component tokens (%s)', (mode) => {
 
 describe.each<Mode>(['light', 'dark'])('app-thema/AC-27: the image on the primary button (%s)', (mode) => {
   const set = (value: string) => `:root, [data-app-theme] { --button-background-image: ${value}; }`;
-  const weak = (value: string) => `--button-background-image has a stop below 4,5:1 on --primary-foreground: ${value}`;
+  const weak = (value: string) =>
+    `--button-background-image has a stop below 4,5:1 on --primary-foreground: ${value} ${WAY_OUT}`;
   // Two colours that reach 4,5:1 against --primary-foreground in this mode, and one that does not.
   const [one, two, bad] =
     mode === 'light' ? ['#000000', 'oklch(0.3 0.1 260)', '#eeeeee'] : ['#ffffff', 'oklch(0.95 0.02 260)', '#111111'];
 
-  test('app-thema/AC-27: --button-background-image is a token with default none', () => {
-    expect(resolveTokens(BASE, mode)['--button-background-image']).toBe('none');
+  test('app-thema/AC-27: the default --button-background-image is a gradient that passes', () => {
+    expect(resolveTokens(BASE, mode)['--button-background-image']).toMatch(/^linear-gradient\(/);
+    expect(imageProblems(resolveTokens(BASE, mode))).toStrictEqual([]);
   });
 
   test('app-thema/AC-27: every theme of theme.css passes', () => {
@@ -266,7 +270,7 @@ describe.each<Mode>(['light', 'dark'])('app-thema/AC-27: the image on the primar
   });
 
   const between = (value: string) =>
-    `--button-background-image drops below 4,5:1 between two stops on --primary-foreground: ${value}`;
+    `--button-background-image drops below 4,5:1 between two stops on --primary-foreground: ${value} ${WAY_OUT}`;
   // The image problems with a text colour of the test's own.
   const onText = (text: string, value: string) =>
     imageProblems(resolveTokens(`${BASE}\n${set(value)} :root { --primary-foreground: ${text}; }`, mode));
@@ -319,6 +323,19 @@ describe.each<Mode>(['light', 'dark'])('app-thema/AC-27: the image on the primar
     expect(onGrey('linear-gradient(#000000, #000000)')).toStrictEqual([]);
     expect(onGrey('linear-gradient(#ffffff, #ffffff)')).toStrictEqual([]);
     expect(onGrey(gradient)).toStrictEqual([`${mode}: ${between(gradient)}`]);
+  });
+
+  test('app-thema/AC-27: blue-700 as only --primary fails with the default image and passes without it', () => {
+    const only = ':root { --primary: var(--p-blue-700); --primary-foreground: var(--p-white); }';
+    const image = resolveTokens(`${BASE}\n${only}`, mode)['--button-background-image'] ?? '';
+    expect(problems(only, mode)).toStrictEqual([`${mode}: ${weak(image)}`]);
+    expect(weak(image)).toContain('--button-background-image: none');
+    expect(problems(`${only} :root, [data-app-theme] { --button-background-image: none; }`, mode)).toStrictEqual([]);
+  });
+
+  test('app-thema/AC-27: a stop with a position and too little contrast still fails', () => {
+    const value = `linear-gradient(color-mix(in oklab, ${bad} 82%, ${one}), ${one} 85%)`;
+    expect(problems(set(value), mode)).toStrictEqual([`${mode}: ${weak(value)}`]);
   });
 
   test('app-thema/AC-27: a weak stop in a theme fails and names the theme and the value', () => {

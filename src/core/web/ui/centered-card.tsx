@@ -32,7 +32,7 @@ export function CenteredCard({ title, description, children, preview = false }: 
       <Card className="w-full max-w-sm">
         <CardHeader>
           {/* The only h1 of the screen. */}
-          <PageTitle title={title} preview={preview} className="text-2xl leading-none font-semibold" />
+          <PageTitle title={title} preview={preview} className="text-2xl font-semibold tracking-title" />
           {description === undefined ? null : <CardDescription>{description}</CardDescription>}
         </CardHeader>
         <CardContent>{children}</CardContent>

@@ -19,7 +19,7 @@ export function Table({
       role="region"
       aria-label={label}
       tabIndex={0}
-      className="relative w-full overflow-x-auto rounded-lg border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className="surface relative w-full overflow-x-auto rounded-card border-card-width bg-card text-card-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
       <table className={cn('w-full caption-bottom text-sm', className)} {...props} />
     </div>
@@ -33,7 +33,7 @@ export function TableHeader({ className, ...props }: ComponentProps<'thead'>) {
 
 /** @purpose Group of the data rows of a table. Also: tbody. */
 export function TableBody({ className, ...props }: ComponentProps<'tbody'>) {
-  return <tbody className={cn('[&_tr:last-child]:border-0', className)} {...props} />;
+  return <tbody className={cn('[&_tr:hover]:bg-row-hover [&_tr:last-child]:border-0', className)} {...props} />;
 }
 
 /** @purpose One horizontal line of cells in a table. Also: tr, record. */
@@ -46,7 +46,10 @@ export function TableHead({ className, ...props }: ComponentProps<'th'>) {
   return (
     <th
       scope="col"
-      className={cn('h-11 px-3 text-left align-middle font-medium whitespace-nowrap text-table-header', className)}
+      className={cn(
+        'h-13 px-3 text-left align-middle font-semibold whitespace-nowrap text-table-header first:ps-6 last:pe-6',
+        className,
+      )}
       {...props}
     />
   );
@@ -54,5 +57,10 @@ export function TableHead({ className, ...props }: ComponentProps<'th'>) {
 
 /** @purpose One value in a row and column of a table. Also: td, field. */
 export function TableCell({ className, ...props }: ComponentProps<'td'>) {
-  return <td className={cn('px-3 py-table-cell-y align-middle whitespace-nowrap', className)} {...props} />;
+  return (
+    <td
+      className={cn('h-table-row px-3 py-table-cell-y align-middle whitespace-nowrap first:ps-6 last:pe-6', className)}
+      {...props}
+    />
+  );
 }

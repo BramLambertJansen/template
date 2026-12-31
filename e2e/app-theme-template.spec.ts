@@ -220,7 +220,8 @@ for (const width of [375, 1280]) {
 
 // Spec app-thema, part C: the theme picker on /design-system (AC-16) and ThemeScope inside a document theme (AC-14),
 // with the two bundled themes from src/web/styles/theme.css. Strak: --radius 0 (button, dialog, toast 0 px), --primary
-// zinc; zacht: --radius 0.875rem (button 12 px, dialog 14 px) and own --background. Standaard: button and toast 6 px.
+// zinc; zacht: --radius 1.5rem (pill button, dialog 33.6 px) and own --background. Standaard: a pill button (--radius *
+// 999) and a toast of 20 px.
 const themeSelect = (page: Page) => page.getByRole('combobox', { name: coreTexts.appTheme, exact: true });
 const primaryButton = (page: Page) => region(page, 'Button').getByRole('button', { name: 'primary', exact: true });
 
@@ -248,24 +249,24 @@ test('app-thema/AC-16: the picker shows Default, Crisp and Soft; the examples sw
     themeLabels.strak,
     themeLabels.zacht,
   ]);
-  await expect(primaryButton(page)).toHaveCSS('border-radius', '6px');
+  await expect(primaryButton(page)).toHaveCSS('border-radius', '19980px');
 
   // With the focus on the picker: a theme switch does not move the focus.
   await select.focus();
   await select.selectOption({ label: themeLabels.strak });
   await expect(primaryButton(page)).toHaveCSS('border-radius', '0px');
   await select.selectOption({ label: themeLabels.zacht });
-  await expect(primaryButton(page)).toHaveCSS('border-radius', '12px');
+  await expect(primaryButton(page)).toHaveCSS('border-radius', '23976px');
   await expect(select).toBeFocused();
   await expect(page.locator('html')).not.toHaveAttribute('data-app-theme');
 
   // The toast is outside the scope (ToastProvider) and follows the document: the default radius.
-  await expect(await showToast(page)).toHaveCSS('border-radius', '6px');
+  await expect(await showToast(page)).toHaveCSS('border-radius', '20px');
 
   // Back to "Actions": showToast opened the "Notices and status" tab, where Button is hidden.
   await sectionTabs(page).getByRole('tab', { name: 'Actions', exact: true }).click();
   await select.selectOption({ label: coreTexts.defaultAppTheme });
-  await expect(primaryButton(page)).toHaveCSS('border-radius', '6px');
+  await expect(primaryButton(page)).toHaveCSS('border-radius', '19980px');
   await expect(page.locator('html')).not.toHaveAttribute('data-app-theme');
 });
 
@@ -285,7 +286,7 @@ test('app-thema/AC-14: ThemeScope with zacht in a document with strak uses zacht
 
   // Inside: the radius of zacht; zacht does not set --primary, so it inherits from strak (the document).
   const inside = await styles(primaryButton(page));
-  expect([inside['border-radius'], inside['background-color']]).toStrictEqual(['12px', tightPrimary]);
+  expect([inside['border-radius'], inside['background-color']]).toStrictEqual(['23976px', tightPrimary]);
   // Outside (the picker itself): the control radius of strak.
   await expect(select).toHaveCSS('border-radius', '0px');
 
@@ -294,26 +295,26 @@ test('app-thema/AC-14: ThemeScope with zacht in a document with strak uses zacht
 
   // A Dialog that opens inside the scope also uses zacht.
   await region(page, 'Dialog').getByRole('button', { name: 'Open dialog', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Invite account' })).toHaveCSS('border-radius', '14px');
+  await expect(page.getByRole('dialog', { name: 'Invite account' })).toHaveCSS('border-radius', '33.6px');
   await page.keyboard.press('Escape');
 
-  // Zacht only sets --background; the derived --control-bg uses it inside the scope, the picker outside does not.
+  // Zacht sets --radius and --background; the derived --control-radius follows inside the scope, and the background
+  // differs from the picker's surroundings.
   await sectionTabs(page).getByRole('tab', { name: 'Forms', exact: true }).click();
   const input = region(page, 'Form, Field and Input').getByRole('textbox', { name: 'Email address', exact: true });
-  const tokens = await input.evaluate(readStyles, ['--control-bg', '--background', 'background-color']);
-  const outside = await select.evaluate(readStyles, ['--control-bg', 'background-color']);
-  expect(tokens['--control-bg']).toBe(tokens['--background']);
-  expect(tokens['--control-bg']).not.toBe(outside['--control-bg']);
-  expect(tokens['background-color']).not.toBe(outside['background-color']);
+  await expect(input).toHaveCSS('border-radius', '19.2px');
+  const inScope = await input.evaluate(readStyles, ['--background']);
+  const outside = await select.evaluate(readStyles, ['--background']);
+  expect(inScope['--background']).not.toBe(outside['--background']);
 
   // The toast follows the document (strak), not the scope.
   await expect(await showToast(page)).toHaveCSS('border-radius', '0px');
 });
 
-// Spec semantische-tokens/AC-6: with theme.css without an override the default equals the current Tailwind values.
-// A Button is 44 px high (--density-control via --control-h) and body has 16 px (--type-base), in light and dark.
+// Spec semantische-tokens/AC-6: with theme.css without an override the default of the kit.
+// A Button is 48 px high (--density-control via --control-h) and body has 16 px (--type-base), in light and dark.
 async function expectDefaults(page: Page) {
-  await expect(page.getByRole('button', { name: 'Open dialog' })).toHaveCSS('min-height', '44px');
+  await expect(page.getByRole('button', { name: 'Open dialog' })).toHaveCSS('min-height', '48px');
   await expect(page.locator('body')).toHaveCSS('font-size', '16px');
 }
 
@@ -321,7 +322,7 @@ for (const width of [375, 1280]) {
   test.describe(`semantic tokens at ${String(width)} px`, () => {
     test.use({ viewport: { width, height: 900 } });
 
-    test('semantische-tokens/AC-6: Button 44 px high and body 16 px, in light and dark', async ({ page }) => {
+    test('semantische-tokens/AC-6: Button 48 px high and body 16 px, in light and dark', async ({ page }) => {
       await signIn(page, await createAccount('admin', { totp: true }));
       await openDesignSystem(page, '?vak=acties');
       await expectDefaults(page);
@@ -409,10 +410,10 @@ for (const width of [375, 1280]) {
 
       await openCatalogue(page, 'formulieren');
       const input = region(page, 'Form, Field and Input').getByRole('textbox', { name: 'Email address', exact: true });
-      await expect(input).toHaveCSS('border-radius', '6px');
+      await expect(input).toHaveCSS('border-radius', '16px');
 
       await addStyle(page, css.replace(EXAMPLE_RULE, '$1'));
-      await expect(input).toHaveCSS('border-radius', '6px');
+      await expect(input).toHaveCSS('border-radius', '16px');
       // Another tab of the same page, so the added style stays.
       await sectionTabs(page).getByRole('tab', { name: 'Actions', exact: true }).click();
       await expect(primaryButton(page)).toHaveCSS('border-radius', '4px');

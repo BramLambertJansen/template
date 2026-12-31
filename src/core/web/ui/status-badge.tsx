@@ -2,14 +2,14 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
 import { cn } from './cn.ts';
 
-const badgeVariants = cva('inline-flex items-center rounded-badge px-2 py-1 text-sm font-badge', {
+const badgeVariants = cva('inline-flex items-center rounded-badge px-2.5 py-1 text-sm font-badge', {
   variants: {
     tone: {
-      neutral: 'bg-muted text-muted-foreground',
+      neutral: 'bg-secondary text-secondary-foreground',
       accent: 'bg-accent text-accent-foreground',
-      destructive: 'bg-destructive text-destructive-foreground',
-      success: 'bg-success text-success-foreground',
-      warning: 'bg-warning text-warning-foreground',
+      destructive: 'soft-destructive',
+      success: 'soft-success',
+      warning: 'soft-warning',
     },
   },
   defaultVariants: { tone: 'neutral' },

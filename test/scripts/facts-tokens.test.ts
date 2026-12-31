@@ -210,7 +210,7 @@ describe('semantische-tokens/AC-18', () => {
     expect(result.status, result.stderr).toBe(0);
     const success = textEntry(result.stdout, '--success').line;
     expect([hasClass(success, 'bg-success'), hasClass(success, 'text-success')]).toStrictEqual([true, true]);
-    expect(success).toContain('var(--p-green-700)');
+    expect(success).toContain('var(--p-green-750)');
     expect(success).toContain('var(--p-green-300)');
     const dropdown = textEntry(result.stdout, '--layer-dropdown').line;
     expect(hasClass(dropdown, 'z-dropdown')).toBe(true);
