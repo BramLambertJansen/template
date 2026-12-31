@@ -53,9 +53,9 @@ async function themeRun(css: string, themes: string): Promise<{ files: number; r
 }
 
 function expectAllGreen({ files, run }: { files: number; run: AppRun }): void {
-  expect(files).toBe(10);
+  expect(files).toBe(11);
   expect(run.status, run.output).toBe(0);
-  expect(run.output).toMatch(/Test Files\s+10 passed \(10\)/);
+  expect(run.output).toMatch(/Test Files\s+11 passed \(11\)/);
 }
 
 describe('the kit tests on the theme in an assembled app', () => {

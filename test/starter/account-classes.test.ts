@@ -33,6 +33,7 @@ const SEED_ACCOUNT_TESTS: Record<string, string> = {
   'src/web/features/files/upload-close.test.tsx': 'the files screen',
   'src/web/features/files/upload-user-switch.test.tsx': 'the files screen',
   'src/web/files-refresh-failure.test.tsx': 'the files screen in the layout',
+  'src/web/features/layout/menu-place.test.tsx': 'the menu choice of the layout',
   'src/web/lib/session.test.ts': 'the session of the app',
   'src/web/logout-failure.test.tsx': 'the layout: signing out',
   'src/web/profile-menu.test.tsx': 'the profile menu of the layout',

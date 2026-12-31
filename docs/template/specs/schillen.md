@@ -236,7 +236,8 @@ n/a — no external service.
 - **Texts** in `src/core/web/copy`: "Collapse menu" / "Menu inklappen", "Expand menu" / "Menu uitklappen".
 - **Tokens**: `--shell-sidebar-collapsed-width: 4.5rem`.
 - **Example**: the choices of 3 and 9 items on `/design-system` stay as they are; a third choice `items=groups` shows nine items with groups and
-  counters, only through the URL: the switch on the page also goes to existing apps, which do not have its text. `e2e/shells.spec.ts` also runs in existing apps, whose example data is their own, so it does not use the third choice; `e2e/menu-template.spec.ts` (new) does.
+  counters, only through the URL: the switch on the page also goes to existing apps, which do not have its text. `e2e/shells.spec.ts` also runs in existing apps, whose example data is their own, so it does not use the third choice; `e2e/menu-template.spec.ts` does.
+  Its texts are in `src/web/copy/ui.en.ts` and `ui.nl.ts`.
 - **Counter under "More"**: `MenuItem` gets the same optional `counter`.
 
 ## Copy the shape of
@@ -314,13 +315,13 @@ n/a — no external service.
 **Part C**
 
 - **schillen/AC-20** — Given `menuPlace` `side` or `top`, then `AppLayout` shows the same screen and the same items in
-  `SidebarShell` or `TopbarShell`, and an item a role may not see is in neither. Test: `src/web/features/layout/menu-place.test.tsx` (new)
+  `SidebarShell` or `TopbarShell`, and an item a role may not see is in neither. Test: `src/web/features/layout/menu-place.test.tsx`
 - **schillen/AC-21** — Given items with and without `group`, then the side menu shows first those without, then each group once,
-  named by its heading, with its items in the order of the list; the top menu shows the order of the list without headings. Test: `src/core/web/ui/sidebar.test.tsx` (new)
+  named by its heading, with its items in the order of the list; the top menu shows the order of the list without headings. Test: `src/core/web/ui/sidebar.test.tsx`
 - **schillen/AC-22** — Given an item with a counter, then its link has the name and the label of the counter as accessible name in the side menu, in the bar and under
-  "More" (a test per place); 0 shows nothing and 120 shows "99+". Test: `src/core/web/ui/sidebar.test.tsx` (new)
+  "More" (a test per place); 0 shows nothing and 120 shows "99+". Test: `src/core/web/ui/sidebar.test.tsx`
 - **schillen/AC-23** — Given the collapse button, when it is used, then its name and `aria-expanded` change, the focus stays on it, the names of the items stay
-  their accessible names, and a new mount starts collapsed; when storage refuses, collapsing still works. Test: `src/core/web/ui/sidebar-shell.test.tsx` (new)
+  their accessible names, and a new mount starts collapsed; when storage refuses, collapsing still works. Test: `src/core/web/ui/sidebar-shell.test.tsx`
 - **schillen/AC-24** — Given the side menu at 1280 px, when it collapses, then the column goes from 256 to 72 px, `main` gets the space, nothing in the column is wider than the column,
   a reload keeps it, axe finds nothing in light and dark, and there is no horizontal scroll. Test: `e2e/shells.spec.ts`
 - **schillen/AC-25** — Given a collapsed item, on hover and on keyboard focus its name shows beside it, also when Tab scrolls the list to an item at its end; it stays
@@ -331,13 +332,13 @@ n/a — no external service.
 - **schillen/AC-27** — Given the top menu at 1280 x 900 px, then the bar is still in view after scrolling, and an element that gets the focus with Shift+Tab is
   not behind it, also with `--shell-topbar-height` at 5rem; at 1280 x 500 px the bar scrolls along. Test: `e2e/shells.spec.ts`
 - **schillen/AC-28** — Given the surface of the top menu with black or white behind it, then its text reaches 4.5 in light and dark; and the pair of the current
-  page and of the counters reach their limit in every theme. Test: `test/ui/contrast-menu.test.ts` (new)
+  page and of the counters reach their limit in every theme. Test: `test/ui/contrast-menu.test.ts`
 - **schillen/AC-29** — Given a shell without `appName`, `group` and `counter`, then no empty heading, tile or counter is shown; without items there is no collapse
-  button. Test: `src/core/web/ui/sidebar-shell.test.tsx` (new)
+  button. Test: `src/core/web/ui/sidebar-shell.test.tsx`
 - **schillen/AC-30** — Given the example with groups and counters, in both menus at 1280 px, light and dark, then axe finds nothing, a heading, counter
-  or app name never makes the page scroll sideways, and a long app name stays on one line without covering an item. Test: `e2e/menu-template.spec.ts` (new)
+  or app name never makes the page scroll sideways, and a long app name stays on one line without covering an item. Test: `e2e/menu-template.spec.ts`
 - **schillen/AC-31** — Given high contrast mode or less transparency, then the surface of the top menu is opaque, and in high contrast mode the current page is
-  recognisable in both menus without its color. Test: `e2e/menu-template.spec.ts` (new)
+  recognisable in both menus without its color. Test: `e2e/menu-template.spec.ts`
 
 ## Edge cases
 
