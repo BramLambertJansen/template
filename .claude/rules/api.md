@@ -37,6 +37,7 @@ How (not a norm):
 - Rate limit by default GET `read`, otherwise `write`; `expensive` in the contract (R-SEC-03).
 - Audit: `defineAuditActions`, key `<topic>.<action>`, `ctx.audit(action, targetId, details)`; the row rolls back with the route. Invite/reinvite through `app.audit_account_action` (`src/core/api/account/actions.ts`). Details: R-DB-15.
 - Race test: exactly one of the two requests succeeds.
+- A table has page numbers (R-CODE-09): contract with `defineTableSearch` and `tablePageSchema`; the handler returns `tablePage(tx, …)` from `src/core/api/db/table-page.ts` unchanged, with every condition in its one `where` (golden path, steps 5 and 7).
 
 ## Built: where everything is
 
