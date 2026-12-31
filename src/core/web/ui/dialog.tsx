@@ -34,7 +34,7 @@ interface DialogProps {
 
 // Opening and closing via CSS transitions; with prefers-reduced-motion they are off (0 s, styles/index.css).
 const variantClasses = {
-  modal: 'm-auto w-dialog-modal max-w-dialog rounded-dialog border bg-popover text-popover-foreground',
+  modal: 'm-auto w-dialog-modal max-w-dialog rounded-dialog border-dialog bg-popover text-popover-foreground',
   sheet:
     'my-0 ms-0 me-auto h-dvh max-h-none w-72 max-w-dialog-sheet border-e bg-sidebar text-sidebar-foreground ' +
     'transition-dialog-sheet transition-discrete duration-normal ease-out ' +

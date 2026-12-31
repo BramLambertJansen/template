@@ -294,7 +294,11 @@
     },
     {
       "path": "test/ui",
-      "exclude": []
+      "exclude": [
+        "test/ui/default-look.ts",
+        "test/ui/default-look-template.test.ts",
+        "test/ui/fixtures/default-look.txt"
+      ]
     }
   ],
   "exceptions": [

@@ -15,6 +15,10 @@ import { fileURLToPath } from 'node:url';
 const TOKEN_GROUPS = ['color', 'typography', 'density', 'layers', 'motion'];
 const DARK = "[data-theme='dark']";
 
+// Semantic tokens that a base rule of index.css reads instead of a class: listed all the same.
+/** @type {readonly [string, { group: string, classes: string[] }][]} */
+const BASE_RULE_TOKENS = [['--font-family-heading', { group: 'typography', classes: [] }]];
+
 // Component tokens (spec app-thema, part A): the fixed list of component names; `focus-ring`, `layer` and `qr` are base groups.
 const COMPONENTS = ['button', 'control', 'card', 'dialog', 'table', 'badge', 'tabs', 'notice', 'toast', 'shell'];
 const BASE_GROUPS = ['focus-ring', 'layer', 'qr'];
@@ -90,7 +94,7 @@ export function cssDeclarations(text) {
  */
 function themeLinks(theme, components) {
   /** @type {Map<string, { group: string, classes: string[] }>} */
-  const integration = new Map();
+  const integration = new Map(BASE_RULE_TOKENS);
   for (const { name, value } of theme) {
     const ns = NAMESPACES.map((space) => ({ space, match: space.prefix.exec(name) })).find(({ match }) => match);
     const target = /^var\((--[\w-]+)\)$/.exec(value)?.[1];

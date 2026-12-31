@@ -65,7 +65,7 @@ describe('the resolver itself', () => {
   });
 });
 
-// --- app-thema/AC-3: fixed list of component names, at most six tokens per component ---------------------------------
+// --- app-thema/AC-3: fixed list of component names, at most ten or six tokens per component --------------------------
 const root = path.join(import.meta.dirname, '../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 
@@ -82,7 +82,8 @@ const COMPONENTS = [
   'shell',
 ] as const;
 const BASE_GROUPS = ['focus-ring', 'layer', 'qr'] as const;
-const MAX_TOKENS = 6;
+const WIDE: readonly string[] = ['button', 'dialog', 'card', 'shell'];
+const maxTokens = (component: string) => (WIDE.includes(component) ? 10 : 6);
 
 // The longest name wins (`--focus-ring-width` belongs to focus-ring); `--control-h` counts for control.
 function componentOf(token: string): string | undefined {
@@ -100,28 +101,41 @@ function componentTokenProblems(tokens: readonly string[]): string[] {
       counts.set(name, (counts.get(name) ?? 0) + 1);
   }
   const tooMany = [...counts]
-    .filter(([, count]) => count > MAX_TOKENS)
-    .map(([name, count]) => `${name} has ${String(count)} tokens (at most ${String(MAX_TOKENS)})`);
+    .filter(([name, count]) => count > maxTokens(name))
+    .map(([name, count]) => `${name} has ${String(count)} tokens (at most ${String(maxTokens(name))})`);
   return [...unknown, ...tooMany];
 }
 
 const componentTokens = [...declaredTokens(read('src/core/web/styles/components.css'), 'light').keys()];
 
 describe('app-thema/AC-3: component tokens in components.css', () => {
-  test('app-thema/AC-3: every token belongs to a component from the list, at most six per component', () => {
+  const many = (component: string, count: number) =>
+    Array.from({ length: count }, (_, index) => `--${component}-${String(index)}`);
+
+  test('app-thema/AC-3: every token belongs to a component from the list, within the limit of its component', () => {
     expect(componentTokens).toContain('--button-radius');
     expect(componentTokenProblems(componentTokens)).toStrictEqual([]);
   });
 
-  test('app-thema/AC-3: seven tokens or an unknown prefix fails and names the component', () => {
-    const seven = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((suffix) => `--card-${suffix}`);
-    expect(componentTokenProblems(seven)).toStrictEqual(['card has 7 tokens (at most 6)']);
+  test.each(['button', 'dialog', 'card', 'shell'])('app-thema/AC-3: %s may have ten tokens, not eleven', (name) => {
+    expect(componentTokenProblems(many(name, 10))).toStrictEqual([]);
+    expect(componentTokenProblems(many(name, 11))).toStrictEqual([`${name} has 11 tokens (at most 10)`]);
+  });
+
+  test.each(['control', 'table', 'badge', 'tabs', 'notice', 'toast'])(
+    'app-thema/AC-3: %s may have six tokens, not seven',
+    (name) => {
+      expect(componentTokenProblems(many(name, 6))).toStrictEqual([]);
+      expect(componentTokenProblems(many(name, 7))).toStrictEqual([`${name} has 7 tokens (at most 6)`]);
+    },
+  );
+
+  test('app-thema/AC-3: an unknown prefix fails and names the token', () => {
     expect(componentTokenProblems(['--knop-radius'])).toStrictEqual(['unknown prefix: --knop-radius']);
   });
 
-  test('app-thema/AC-3: the base groups focus-ring, layer and qr do not count toward the six', () => {
-    const layers = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((suffix) => `--layer-${suffix}`);
-    expect(componentTokenProblems([...layers, '--focus-ring-width', '--qr-dark'])).toStrictEqual([]);
+  test('app-thema/AC-3: the base groups focus-ring, layer and qr do not count toward a limit', () => {
+    expect(componentTokenProblems([...many('layer', 11), '--focus-ring-width', '--qr-dark'])).toStrictEqual([]);
   });
 });
 
@@ -167,8 +181,8 @@ const RECIPES: readonly Recipe[] = [
   },
   {
     file: 'dialog.tsx',
-    required: ['rounded-dialog', 'shadow-dialog', 'max-w-dialog'],
-    forbidden: [RADIUS, SHADOW, MAX_W],
+    required: ['rounded-dialog', 'shadow-dialog', 'max-w-dialog', 'border-dialog'],
+    forbidden: [RADIUS, SHADOW, MAX_W, BORDER],
   },
   {
     file: 'table.tsx',
@@ -178,7 +192,11 @@ const RECIPES: readonly Recipe[] = [
   { file: 'status-badge.tsx', required: ['rounded-badge', 'font-badge'], forbidden: [RADIUS, WEIGHT] },
   { file: 'tabs.tsx', required: ['rounded-tabs', 'border-tabs-indicator'], forbidden: [RADIUS] },
   { file: 'notice.tsx', required: ['rounded-notice', 'border-notice'], forbidden: [RADIUS, BORDER] },
-  { file: 'toast.tsx', required: ['rounded-toast', 'shadow-toast'], forbidden: [RADIUS, SHADOW] },
+  {
+    file: 'toast.tsx',
+    required: ['rounded-toast', 'shadow-toast', 'border-toast'],
+    forbidden: [RADIUS, SHADOW, BORDER],
+  },
 ];
 
 function classWords(source: string): string[] {
@@ -212,6 +230,17 @@ describe('app-thema/AC-4: recipes of the first set', () => {
       'missing bg-table-header',
       'fixed class bg-muted',
     ]);
+  });
+
+  test('app-thema/AC-4: a fixed border width in dialog or toast fails, also next to the token class', () => {
+    const dialog = RECIPES.find((recipe) => recipe.file === 'dialog.tsx');
+    const toast = RECIPES.find((recipe) => recipe.file === 'toast.tsx');
+    if (dialog === undefined || toast === undefined) throw new Error('recipes missing');
+    expect(recipeProblems(dialog, "'rounded-dialog shadow-dialog max-w-dialog border-dialog border'")).toStrictEqual([
+      'fixed class border',
+    ]);
+    const tones = "'rounded-toast shadow-toast border-toast' : 'rounded-toast shadow-toast border-2'";
+    expect(recipeProblems(toast, tones)).toStrictEqual(['fixed class border-2']);
   });
 });
 

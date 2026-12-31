@@ -87,6 +87,7 @@ export function TokensExamples() {
       <ColorTokens />
       <Heading level={3}>Typography</Heading>
       <TypeTokens />
+      <Text tone="muted">h1 to h4: --font-family-heading · default unset, the typeface of the text around them.</Text>
       <Heading level={3}>Density</Heading>
       <DescriptionList items={DENSITY} />
       <Heading level={3}>Layers</Heading>

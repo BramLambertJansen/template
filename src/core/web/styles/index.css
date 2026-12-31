@@ -88,7 +88,7 @@
   --z-index-toast: var(--layer-toast);
 
   /* Component tokens (components.css, spec app-thema) where Tailwind has a namespace; border width, text case,
-     the shadow of Button and the colour pairs are @utility rules at the bottom. */
+     the shadow and image of Button and the colour pairs are @utility rules at the bottom. */
   --radius-button: var(--button-radius);
   --radius-control: var(--control-radius);
   --radius-card: var(--card-radius);
@@ -143,6 +143,14 @@
     color: var(--foreground);
   }
 
+  /* Without --font-family-heading the declaration is invalid and the heading inherits, also inside ThemeScope. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-family-heading);
+  }
+
   /* An address or a file path longer than the line breaks, instead of sticking out of the screen (spec screen-check). */
   p {
     overflow-wrap: break-word;
@@ -179,7 +187,7 @@
 }
 
 /* Component tokens without a Tailwind namespace (spec app-thema, owner 2026-11-24): border width, text case, the
-   shadow of Button and the colour pairs of a component (a --color-* in @theme would count them as a semantic token).
+   shadow and image of Button and the colour pairs of a component (a --color-* in @theme would count them as a semantic token).
    `border-card` is already the card colour, hence `border-card-width`. shadow-button sets box-shadow directly (not
    via --tw-shadow): that way no value of --button-shadow, `none` included, can invalidate the focus ring; on focus
    the ring replaces the shadow. */
@@ -193,6 +201,18 @@
 
 @utility case-button {
   text-transform: var(--button-text-transform);
+}
+
+@utility bg-button-image {
+  background-image: var(--button-background-image);
+}
+
+@utility border-dialog {
+  border-width: var(--dialog-border-width);
+}
+
+@utility border-toast {
+  border-width: var(--toast-border-width);
 }
 
 @utility border-control {

@@ -77,6 +77,15 @@ export async function serveVariants(page: Page) {
   });
 }
 
+// A style written in the test itself, served on the same origin as the variants (CSP style-src 'self').
+let written = 0;
+export async function addStyle(page: Page, css: string) {
+  written += 1;
+  const url = `${VARIANT_PATH}written-${String(written)}.css`;
+  await page.route(`**${url}`, (route) => route.fulfill({ body: css, contentType: 'text/css' }));
+  await page.addStyleTag({ url });
+}
+
 // No hover and no focus on a measured element: the mouse to the corner, the focus back to the document.
 export async function neutral(page: Page) {
   await page.mouse.move(0, 0);
