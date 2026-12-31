@@ -91,7 +91,8 @@ test('account-lifecycle: last sign-in, disabling and restoring separately, filte
   await axeAtBothWidths(page);
   await deactivation.getByRole('button', { name: copy.accounts.deactivate, exact: true }).click();
   await expect(deactivation).toBeHidden();
-  await expect(page.getByRole('status')).toHaveText(copy.accounts.deactivated('Lifecycle User'));
+  const deactivated = page.getByRole('status').filter({ hasText: copy.accounts.deactivated('Lifecycle User') });
+  await expect(deactivated).toHaveText(copy.accounts.deactivated('Lifecycle User'));
   await expect(row).toContainText(statuses.deactivated);
   await expect(row.getByRole('cell').nth(4)).toHaveText(lastLogin);
   expect((await userPage.request.get('/api/me')).status()).toBe(401);
@@ -115,7 +116,8 @@ test('account-lifecycle: last sign-in, disabling and restoring separately, filte
   await page.goto(accountPath);
   await actions.click();
   await menuItem(copy.accounts.activate).click();
-  await expect(page.getByRole('status')).toHaveText(copy.accounts.activated('Lifecycle User'));
+  const activated = page.getByRole('status').filter({ hasText: copy.accounts.activated('Lifecycle User') });
+  await expect(activated).toHaveText(copy.accounts.activated('Lifecycle User'));
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(row).toContainText(statuses.blocked);
   await expect(row).not.toContainText(statuses.deactivated);
@@ -124,7 +126,8 @@ test('account-lifecycle: last sign-in, disabling and restoring separately, filte
 
   await actions.click();
   await menuItem(copy.accounts.unblock).click();
-  await expect(page.getByRole('status')).toHaveText(copy.accounts.unblocked('Lifecycle User'));
+  const unblocked = page.getByRole('status').filter({ hasText: copy.accounts.unblocked('Lifecycle User') });
+  await expect(unblocked).toHaveText(copy.accounts.unblocked('Lifecycle User'));
   await expect(row).toContainText(statuses.active);
   await userContext.addCookies(oldCookies);
   expect((await userPage.request.get('/api/me')).status()).toBe(401);

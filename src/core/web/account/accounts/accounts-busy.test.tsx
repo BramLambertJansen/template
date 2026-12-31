@@ -123,6 +123,7 @@ test('while a chosen page loads the rows are busy, not disabled, and a second cl
   const next = await screen.findByRole('link', { name: uiTexts.nextPage });
   const actions = await screen.findByRole('button', { name: accountTexts.accounts.rowActions('Bert') });
 
+  const before = api.calls.length;
   fireEvent.click(next);
 
   await waitFor(() => {
@@ -135,5 +136,6 @@ test('while a chosen page loads the rows are busy, not disabled, and a second cl
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
   });
-  expect(api.calls.filter((call) => call.includes('page=2'))).toHaveLength(1);
+  const asked = api.calls.slice(before).filter((call) => call.includes('/api/accounts'));
+  expect(asked).toStrictEqual([expect.stringContaining('page=2')]);
 });

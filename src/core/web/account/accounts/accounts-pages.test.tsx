@@ -54,10 +54,8 @@ function createServer(count: number) {
     holdPage: 0,
     failPage: 0,
   };
-  const asked: number[] = [];
   const list = (params: URLSearchParams): Response => {
     const page = Number(params.get('page') ?? '1');
-    asked.push(page);
     if (page === state.failPage) return json(500, { code: 'INTERNAL_ERROR', requestId: 'r1' });
     const status = params.get('status');
     const found = state.accounts.filter((item) => status !== 'active' || !item.blocked);
@@ -101,7 +99,7 @@ function createServer(count: number) {
     return Promise.resolve(json(404, { code: 'NOT_FOUND' }));
   };
   vi.stubGlobal('fetch', respond);
-  return { state, asked };
+  return { state };
 }
 
 // jsdom lacks the native dialog; like a browser, close() gives the focus back to where it was.
@@ -258,6 +256,7 @@ describe('AccountsPage: an action on page 2', () => {
     await shows(range(1, 25, 25));
     await focusOn(() => screen.getByRole('region', { name: accountTexts.accounts.title }));
     await settle();
+    expect(screen.getByText(range(1, 25, 25))).toBeDefined();
     expect(rows()).toStrictEqual(names(1, 25));
     expect(address(router)).toBe('?status=active');
     const after = commits.slice(before);
@@ -352,6 +351,7 @@ describe('AccountsPage: the last account of the last page is deleted', () => {
   test('page-buttons/AC-46: "1 to 25 of 25" shows, never "of 26" or page buttons after that, focus on the message', async () => {
     const { router, commits, before } = await deleteOnlyAccountOfPageTwo();
 
+    expect(screen.getByText(range(1, 25, 25))).toBeDefined();
     expect(rows()).toStrictEqual(names(1, 25));
     expect(address(router)).toBe('?sort=oldest');
     expect(screen.queryByRole('navigation')).toBeNull();

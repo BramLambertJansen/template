@@ -74,6 +74,8 @@ test('page-buttons/AC-27: deleting the only account of page 2 gives page 1, with
   await link(page, coreTexts.page('2')).click();
   await expect(status(page, range(26, 26, 26))).toBeVisible();
   const [name = ''] = names(prefix, 26, 26);
+  const pageButtons = page.getByRole('navigation', { name: coreTexts.pagesOf(copy.accounts.title) });
+  await expect(pageButtons).toBeVisible();
 
   await page.getByRole('button', { name: copy.accounts.rowActions(name), exact: true }).click();
   await page.getByRole('menuitem', { name: copy.accounts.delete, exact: true }).click();
@@ -84,7 +86,7 @@ test('page-buttons/AC-27: deleting the only account of page 2 gives page 1, with
 
   await expect(status(page, range(1, 25, 25))).toBeVisible();
   await expectRows(page, names(prefix, 1, 25));
-  await expect(page.getByRole('navigation', { name: coreTexts.pagesOf(copy.accounts.title) })).toHaveCount(0);
+  await expect(pageButtons).toHaveCount(0);
   await expect.poll(() => pageInAddress(page)).toBeNull();
   await expect(status(page, copy.accounts.deleted(name))).toBeFocused();
 });

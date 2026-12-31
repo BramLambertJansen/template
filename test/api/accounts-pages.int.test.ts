@@ -125,8 +125,8 @@ describe('page-buttons/AC-22: every page of the four sort orders', () => {
   });
 });
 
-async function block(admin: TestUser, user: TestUser): Promise<void> {
-  const response = await request(admin, `/accounts/${user.actor.userId}/block`, {
+async function block(admin: TestUser, userId: string): Promise<void> {
+  const response = await request(admin, `/accounts/${userId}/block`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
     body: '{}',
@@ -137,17 +137,18 @@ async function block(admin: TestUser, user: TestUser): Promise<void> {
 // "keep": 27 users (invited), 3 users who are blocked and 2 admins (invited). "drop": 3 users, one of them blocked.
 async function mixedAccounts() {
   const prefix = `total-${randomUUID()}`;
+  // Only an account with a password can be blocked (ACCOUNT_INVITED), so these four are made committed, with one.
+  const blocked: string[] = [];
+  for (const name of ['keep user-00', 'keep user-01', 'keep user-02', 'drop user-00'])
+    blocked.push((await committed.account('user', `${prefix} ${name}`)).userId);
   const admin = await db.asUser('admin', { name: 'Test Admin' });
-  const make = async (role: 'user' | 'admin', kind: string, amount: number) => {
-    const made: TestUser[] = [];
-    for (let n = 0; n < amount; n += 1)
-      made.push(await db.asUser(role, { name: `${prefix} ${kind} ${role}-${two(n)}` }));
-    return made;
+  const make = async (role: 'user' | 'admin', kind: string, [from, to]: readonly [number, number]) => {
+    for (let n = from; n < to; n += 1) await db.asUser(role, { name: `${prefix} ${kind} ${role}-${two(n)}` });
   };
-  const users = await make('user', 'keep', 30);
-  await make('admin', 'keep', 2);
-  const dropped = await make('user', 'drop', 3);
-  for (const user of [...users.slice(0, 3), ...dropped.slice(0, 1)]) await block(admin, user);
+  await make('user', 'keep', [3, 30]);
+  await make('admin', 'keep', [0, 2]);
+  await make('user', 'drop', [1, 3]);
+  for (const userId of blocked) await block(admin, userId);
   return { admin, keep: `q=${encodeURIComponent(`${prefix} keep`)}` };
 }
 
@@ -194,16 +195,23 @@ async function twentySix() {
 describe('page-buttons/AC-24: a page or cursor that the list does not take', () => {
   const cursor = encodeCursor(['newest', '2026-01-01T12:00:00.000Z', 'id']);
 
-  test.each(['page=0', 'page=10001', 'page=1.5', 'page=abc', `cursor=${cursor}`, 'cursor=broken', 'cursor='])(
-    'page-buttons/AC-24: %s gives VALIDATION',
-    async (query) => {
-      const admin = await db.asUser('admin');
+  test.each([
+    'page=0',
+    'page=10001',
+    'page=1.5',
+    'page=abc',
+    'limit=0',
+    'limit=26',
+    `cursor=${cursor}`,
+    'cursor=broken',
+    'cursor=',
+  ])('page-buttons/AC-24: %s gives VALIDATION', async (query) => {
+    const admin = await db.asUser('admin');
 
-      const response = await request(admin, `/accounts?${query}`);
+    const response = await request(admin, `/accounts?${query}`);
 
-      expect([response.status, await response.json()]).toMatchObject([400, { code: 'VALIDATION' }]);
-    },
-  );
+    expect([response.status, await response.json()]).toMatchObject([400, { code: 'VALIDATION' }]);
+  });
 
   test('page-buttons/AC-24: page 10,000 gives the last page that exists', async () => {
     const { admin, q } = await twentySix();

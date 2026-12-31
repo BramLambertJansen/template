@@ -233,8 +233,8 @@ describe('accounts/AC-15 and accounts/AC-19: the list is refreshed (onSettled)',
 function ObservedRows({ search }: { search: ReturnType<typeof accountsSearch.web.parse> }) {
   const accounts = useAccounts(search);
   // Parsed, not read from the type: the data is the answer of one page (spec page-buttons).
-  const answer = z.object({ items: z.array(accountContracts.accountItem) }).safeParse(accounts.data);
-  const items = answer.data?.items ?? [];
+  const answer = z.object({ items: z.array(accountContracts.accountItem) });
+  const items = accounts.data === undefined ? [] : answer.parse(accounts.data).items;
   return (
     <RevokeInvitationHost onRevoked={vi.fn()}>
       <Table label="Accounts">

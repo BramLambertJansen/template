@@ -27,7 +27,8 @@ async function inviteViaUi(page: Page, name: string, email: string): Promise<voi
   await dialog.getByLabel(copy.inviteDialog.email, { exact: true }).fill(email);
   await dialog.getByLabel(copy.inviteDialog.role, { exact: true }).selectOption({ label: roleLabels.user });
   await dialog.getByRole('button', { name: copy.inviteDialog.submit, exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText(copy.inviteDialog.sent(email));
+  const sent = page.getByRole('status').filter({ hasText: copy.inviteDialog.sent(email) });
+  await expect(sent).toHaveText(copy.inviteDialog.sent(email));
 }
 
 const actionsOf = (row: ReturnType<Page['getByRole']>, name: string) =>
@@ -80,7 +81,8 @@ test('accounts/AC-15: revoking with confirmation; row gone, focus on the table, 
   await axeAtBothWidths(page);
   await dialog.getByRole('button', { name: revokeDialog.confirm, exact: true }).click();
 
-  await expect(page.getByRole('status')).toHaveText(copy.accounts.revoked(email));
+  const revoked = page.getByRole('status').filter({ hasText: copy.accounts.revoked(email) });
+  await expect(revoked).toHaveText(copy.accounts.revoked(email));
   await endRateLimitWindow(admin.email);
   await expect(dialog).toBeHidden();
   await expect(row).toHaveCount(0);

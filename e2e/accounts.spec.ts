@@ -133,7 +133,8 @@ test('AC-5 and AC-6 and outbox/AC-27: inviting, mail through the worker within a
   await dialog.getByLabel(copy.inviteDialog.role, { exact: true }).selectOption({ label: roleLabels.user });
   await dialog.getByRole('button', { name: copy.inviteDialog.submit, exact: true }).click();
 
-  await expect(page.getByRole('status')).toHaveText(copy.inviteDialog.sent('nieuw@template.test'));
+  const sent = page.getByRole('status').filter({ hasText: copy.inviteDialog.sent('nieuw@template.test') });
+  await expect(sent).toHaveText(copy.inviteDialog.sent('nieuw@template.test'));
   // The route only put a row in the outbox; the mail comes from core.mail (interval MAIL_JOBS_INTERVAL_SECONDS = 5 s).
   const queuedAt = Date.now();
   const row = page.getByRole('row').filter({ hasText: 'nieuw@template.test' });

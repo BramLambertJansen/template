@@ -64,7 +64,8 @@ test('AC-11 and AC-12: blocking with confirmation, the user is signed out and se
   await page.setViewportSize({ width: 1280, height: 900 });
   await dialog.getByRole('button', { name: copy.accounts.block, exact: true }).click();
 
-  await expect(page.getByRole('status')).toHaveText(copy.accounts.blocked('Bea Blockade'));
+  const blocked = page.getByRole('status').filter({ hasText: copy.accounts.blocked('Bea Blockade') });
+  await expect(blocked).toHaveText(copy.accounts.blocked('Bea Blockade'));
   await expect(dialog).toBeHidden();
   await expect(row).toContainText(copy.accounts.statuses.blocked);
   expect((await userPage.request.get('/api/me')).status()).toBe(401);
@@ -76,7 +77,8 @@ test('AC-11 and AC-12: blocking with confirmation, the user is signed out and se
   await axeAtBothWidths(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await menuItem(page, copy.accounts.unblock).click();
-  await expect(page.getByRole('status')).toHaveText(copy.accounts.unblocked('Bea Blockade'));
+  const unblocked = page.getByRole('status').filter({ hasText: copy.accounts.unblocked('Bea Blockade') });
+  await expect(unblocked).toHaveText(copy.accounts.unblocked('Bea Blockade'));
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(row).toContainText(copy.accounts.statuses.active);
 
