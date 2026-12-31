@@ -2,7 +2,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useId, useState, type ComponentProps } from 'react';
 import { Button } from './button.tsx';
 import { cn } from './cn.ts';
-import { Input } from './input.tsx';
+import { fieldButton, fieldEnd, fieldFrame, Input } from './input.tsx';
 import { useUiTexts } from './ui-language.tsx';
 
 export type PasswordInputProps = Omit<ComponentProps<'input'>, 'type'> & {
@@ -17,33 +17,36 @@ export function PasswordInput({ id, disabled, className, visibilityLabel, ...pro
   const inputId = id ?? generatedId;
   const [visible, setVisible] = useState(false);
   return (
-    <div className="flex min-w-0 items-center gap-2">
+    <div className={fieldFrame}>
       <Input
         {...props}
         id={inputId}
         disabled={disabled}
-        className={cn('h-control min-w-0 flex-1', className)}
+        // Edge draws an eye of its own, which would stand beside ours.
+        className={cn('h-control pe-control [&::-ms-reveal]:hidden', className)}
         type={visible ? 'text' : 'password'}
         autoCapitalize="none"
         autoCorrect="off"
         spellCheck={false}
       />
-      <Button
-        type="button"
-        variant={visible ? 'secondary' : 'outline'}
-        size="icon"
-        className="h-control shrink-0"
-        disabled={disabled}
-        title={toggle}
-        aria-pressed={visible}
-        aria-controls={inputId}
-        onClick={() => {
-          setVisible((current) => !current);
-        }}
-      >
-        {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
-        <span className="sr-only">{toggle}</span>
-      </Button>
+      <div className={fieldEnd}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className={fieldButton}
+          disabled={disabled}
+          title={toggle}
+          aria-pressed={visible}
+          aria-controls={inputId}
+          onClick={() => {
+            setVisible((current) => !current);
+          }}
+        >
+          {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+          <span className="sr-only">{toggle}</span>
+        </Button>
+      </div>
     </div>
   );
 }

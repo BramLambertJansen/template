@@ -77,7 +77,8 @@ function goRound(dialog: HTMLDialogElement, event: KeyboardEvent) {
 
 function keyDownHandler(dismissible: boolean, closeLast: boolean) {
   return (event: ReactKeyboardEvent<HTMLDialogElement>) => {
-    if (!dismissible && event.key === 'Escape') event.preventDefault();
+    // From an option the key closes the open list of a Select, and only that.
+    if (!dismissible && event.key === 'Escape' && !(event.target instanceof HTMLOptionElement)) event.preventDefault();
     if (closeLast && event.key === 'Tab') goRound(event.currentTarget, event.nativeEvent);
   };
 }

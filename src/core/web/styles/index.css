@@ -337,7 +337,7 @@
   }
 }
 
-/* The popup of a menu or a Combobox, and an item in it. */
+/* The popup of a menu, a Combobox or a Select, and an item in it. */
 @utility popup {
   border-radius: var(--radius);
   border-width: 1px;
@@ -349,6 +349,91 @@
 
 @utility popup-item {
   border-radius: calc(var(--radius) * 0.7);
+}
+
+/* The row that the keys or the pointer are on. The outline shows only in high contrast mode. */
+@utility popup-item-active {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+/* The mark of the chosen row, drawn with a border: no image, and it shows in high contrast mode. */
+@utility popup-check {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: calc(var(--density-space) * 1.5);
+  height: calc(var(--density-space) * 3);
+  border-style: solid;
+  border-color: currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+
+/* The styled dropdown (spec field-as-one): the customizable select of the browser. A browser without it keeps the closed
+   field and draws its own list. Not for a list box (multiple, or a size above 1). No display here: it would win from
+   className="hidden". */
+@utility select-list {
+  appearance: none;
+
+  @supports (appearance: base-select) {
+    &:not([multiple], [size]:not([size='1'])) {
+      appearance: base-select;
+      /* The chosen text stands in the middle of the field, not at its top. */
+      align-items: center;
+      padding-block: 0;
+      white-space: nowrap;
+      overflow: clip;
+      overflow-clip-margin: content-box;
+
+      &::picker-icon {
+        display: none;
+      }
+
+      &::picker(select) {
+        @apply popup my-2 p-1.5;
+        appearance: base-select;
+        box-sizing: border-box;
+        min-width: anchor-size(width);
+        max-width: calc(100vw - 2rem);
+        /* calc-size inside min() is dropped by Chrome; without calc-size the browser keeps its own stretch. */
+        max-height: calc-size(stretch, min(size, 24rem));
+        white-space: normal;
+      }
+
+      & option {
+        @apply popup-item min-h-control cursor-pointer gap-3 px-3 py-2 text-sm font-medium wrap-anywhere;
+        white-space: normal;
+      }
+
+      & option:checked {
+        @apply font-semibold;
+      }
+
+      & option:disabled {
+        @apply cursor-not-allowed opacity-50;
+        color: var(--popover-foreground);
+      }
+
+      & option:focus,
+      & option:not(:disabled):hover {
+        @apply popup-item-active;
+      }
+
+      & option::checkmark {
+        @apply popup-check;
+        content: '';
+        order: 1;
+        margin-inline-start: auto;
+      }
+    }
+  }
+}
+
+/* Room at the end of a field for two buttons; pe-control is the room for one. */
+@utility pe-control-2 {
+  padding-inline-end: calc(var(--control-h) * 2);
 }
 
 /* Soft status colors (StatusBadge, Notice): a tint of the status color on the card, with text of that color.

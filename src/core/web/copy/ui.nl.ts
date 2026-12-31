@@ -41,6 +41,7 @@ export const uiTextsNl = {
   noFileChosen: 'Nog geen bestand gekozen',
   removeFile: 'Bestand weghalen',
   openCalendar: 'Kalender openen',
+  showList: 'Lijst tonen',
   breadcrumbs: 'Kruimelpad',
   copy: 'Kopiëren',
   copied: 'Gekopieerd.',

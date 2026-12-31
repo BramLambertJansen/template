@@ -177,16 +177,29 @@ src/core/web/ui/cn.ts: press-button-icon
 src/core/web/ui/combobox.tsx
 src/core/web/ui/combobox.tsx: input
 src/core/web/ui/combobox.tsx: popup absolute start-0 top-full z-dropdown mt-2 max-h-64 w-full overflow-y-auto p-1.5
-src/core/web/ui/combobox.tsx: popup-item flex min-h-control cursor-pointer items-center px-3 py-2 text-sm font-medium break-words aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-selected:font-semibold data-[active=true]:bg-accent data-[active=true]:text-accent-foreground
+src/core/web/ui/combobox.tsx: popup-item flex min-h-control cursor-pointer items-center gap-3 px-3 py-2 text-sm font-medium break-words aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-selected:font-semibold data-[active=true]:popup-item-active
 src/core/web/ui/combobox.tsx: min-w-0 break-words
+src/core/web/ui/combobox.tsx: popup-check ms-auto
 src/core/web/ui/combobox.tsx: px-3 py-2 text-sm text-muted-foreground
+src/core/web/ui/combobox.tsx: uses fieldEnd
+src/core/web/ui/combobox.tsx: ghost
+src/core/web/ui/combobox.tsx: icon
+src/core/web/ui/combobox.tsx: uses fieldButton
+src/core/web/ui/combobox.tsx: ghost
+src/core/web/ui/combobox.tsx: icon
+src/core/web/ui/combobox.tsx: uses fieldButton
+src/core/web/ui/combobox.tsx: tabIndex = -1
 src/core/web/ui/combobox.tsx: relative flex min-w-0 flex-col gap-2
-src/core/web/ui/combobox.tsx: flex min-w-0 items-center gap-2
+src/core/web/ui/combobox.tsx: uses fieldFrame
 src/core/web/ui/combobox.tsx: uses cn
-src/core/web/ui/combobox.tsx: min-w-0 flex-1
+src/core/web/ui/combobox.tsx: uses state
+src/core/web/ui/combobox.tsx: uses clearable
+src/core/web/ui/combobox.tsx: uses props
+src/core/web/ui/combobox.tsx: uses value
+src/core/web/ui/combobox.tsx: pe-control-2
+src/core/web/ui/combobox.tsx: pe-control
 src/core/web/ui/combobox.tsx: uses props
 src/core/web/ui/combobox.tsx: uses className
-src/core/web/ui/combobox.tsx: outline
 src/core/web/ui/confirm-dialog.tsx
 src/core/web/ui/confirm-dialog.tsx: flex min-w-0 flex-col items-start gap-2
 src/core/web/ui/confirm-dialog.tsx: error
@@ -208,15 +221,16 @@ src/core/web/ui/data-table.tsx: p-3 text-start
 src/core/web/ui/data-table.tsx: outline
 src/core/web/ui/date-input.tsx
 src/core/web/ui/date-input.tsx: input
-src/core/web/ui/date-input.tsx: flex min-w-0 items-center gap-2
+src/core/web/ui/date-input.tsx: uses fieldFrame
 src/core/web/ui/date-input.tsx: uses cn
-src/core/web/ui/date-input.tsx: h-control min-w-0 flex-1
+src/core/web/ui/date-input.tsx: h-control
 src/core/web/ui/date-input.tsx: uses canOpen
-src/core/web/ui/date-input.tsx: [&::-webkit-calendar-picker-indicator]:hidden
+src/core/web/ui/date-input.tsx: pe-control [&::-webkit-calendar-picker-indicator]:hidden
 src/core/web/ui/date-input.tsx: uses className
-src/core/web/ui/date-input.tsx: outline
+src/core/web/ui/date-input.tsx: uses fieldEnd
+src/core/web/ui/date-input.tsx: ghost
 src/core/web/ui/date-input.tsx: icon
-src/core/web/ui/date-input.tsx: h-control shrink-0
+src/core/web/ui/date-input.tsx: uses fieldButton
 src/core/web/ui/description-list.tsx
 src/core/web/ui/description-list.tsx: flex min-w-0 flex-col divide-y
 src/core/web/ui/description-list.tsx: grid min-w-0 gap-2 py-3 md:grid-cols-2 md:gap-4
@@ -280,7 +294,7 @@ src/core/web/ui/dropdown-menu.tsx: sideOffset = 4
 src/core/web/ui/dropdown-menu.tsx: popup z-dropdown min-w-48 p-1.5
 src/core/web/ui/dropdown-menu.tsx: uses cn
 src/core/web/ui/dropdown-menu.tsx: popup-item flex min-h-control cursor-default items-center gap-3 px-3 text-sm font-medium outline-none select-none
-src/core/web/ui/dropdown-menu.tsx: data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground
+src/core/web/ui/dropdown-menu.tsx: data-[highlighted]:popup-item-active
 src/core/web/ui/dropdown-menu.tsx: aria-[current=page]:font-semibold
 src/core/web/ui/dropdown-menu.tsx: data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 aria-busy:cursor-wait
 src/core/web/ui/editable-section.tsx
@@ -407,13 +421,15 @@ src/core/web/ui/input.tsx: focus-visible:ring-offset-2 focus-visible:ring-offset
 src/core/web/ui/input.tsx: enabled:hover:border-foreground aria-[invalid=true]:border-destructive aria-[invalid=true]:enabled:hover:border-destructive
 src/core/web/ui/input.tsx: input
 src/core/web/ui/input.tsx: input
-src/core/web/ui/input.tsx: has-[>input.hidden]:hidden has-[>input[hidden]]:hidden has-[>input.sr-only]:sr-only
+src/core/web/ui/input.tsx: relative w-full min-w-0 has-[>input.hidden]:hidden has-[>input[hidden]]:hidden has-[>input.sr-only]:sr-only
+src/core/web/ui/input.tsx: has-[>select.hidden]:hidden has-[>select[hidden]]:hidden has-[>select.sr-only]:sr-only
+src/core/web/ui/input.tsx: absolute inset-y-0 end-0 flex items-center
+src/core/web/ui/input.tsx: text-muted-foreground disabled:bg-transparent disabled:opacity-50 disabled:inset-ring-0
+src/core/web/ui/input.tsx: aria-disabled:bg-transparent aria-disabled:inset-ring-0
 src/core/web/ui/input.tsx: peer-[.sr-only]:hidden
 src/core/web/ui/input.tsx: input
 src/core/web/ui/input.tsx: input
-src/core/web/ui/input.tsx: uses cn
-src/core/web/ui/input.tsx: relative w-full min-w-0
-src/core/web/ui/input.tsx: uses wrapperOfHidden
+src/core/web/ui/input.tsx: uses fieldFrame
 src/core/web/ui/input.tsx: uses cn
 src/core/web/ui/input.tsx: uses inputBase
 src/core/web/ui/input.tsx: peer min-w-0 cursor-pointer pe-control text-transparent file:hidden forced-colors:py-2 forced-colors:text-control
@@ -427,7 +443,8 @@ src/core/web/ui/input.tsx: uses names
 src/core/web/ui/input.tsx: text-muted-foreground
 src/core/web/ui/input.tsx: text-control
 src/core/web/ui/input.tsx: uses cn
-src/core/web/ui/input.tsx: absolute inset-y-0 end-0 flex w-control items-center justify-center peer-disabled:opacity-50
+src/core/web/ui/input.tsx: uses fieldEnd
+src/core/web/ui/input.tsx: w-control justify-center peer-disabled:opacity-50
 src/core/web/ui/input.tsx: uses goneWithInput
 src/core/web/ui/input.tsx: uses removable
 src/core/web/ui/input.tsx: pointer-events-none
@@ -448,13 +465,16 @@ src/core/web/ui/kind.ts: 2 = bg-chart-2
 src/core/web/ui/kind.ts: 3 = bg-chart-3
 src/core/web/ui/kind.ts: 4 = bg-chart-4
 src/core/web/ui/list-toolbar.tsx
+src/core/web/ui/list-toolbar.tsx: md:w-56
 src/core/web/ui/list-toolbar.tsx: flex flex-col gap-1.5
 src/core/web/ui/list-toolbar.tsx: invisible hidden text-base font-semibold md:block
 src/core/web/ui/list-toolbar.tsx: secondary
 src/core/web/ui/list-toolbar.tsx: flex flex-col gap-4
 src/core/web/ui/list-toolbar.tsx: flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start
 src/core/web/ui/list-toolbar.tsx: md:min-w-64 md:flex-1
+src/core/web/ui/list-toolbar.tsx: uses fixedWidth
 src/core/web/ui/list-toolbar.tsx: clearable = true
+src/core/web/ui/list-toolbar.tsx: uses fixedWidth
 src/core/web/ui/list-toolbar.tsx: flex flex-wrap gap-2
 src/core/web/ui/list-toolbar.tsx: outline
 src/core/web/ui/list-toolbar.tsx: outline
@@ -559,15 +579,15 @@ src/core/web/ui/paged-view.tsx: tabIndex = -1
 src/core/web/ui/paged-view.tsx: rounded-button text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
 src/core/web/ui/password-input.tsx
 src/core/web/ui/password-input.tsx: input
-src/core/web/ui/password-input.tsx: flex min-w-0 items-center gap-2
+src/core/web/ui/password-input.tsx: uses fieldFrame
 src/core/web/ui/password-input.tsx: uses cn
-src/core/web/ui/password-input.tsx: h-control min-w-0 flex-1
+src/core/web/ui/password-input.tsx: h-control pe-control [&::-ms-reveal]:hidden
 src/core/web/ui/password-input.tsx: uses className
 src/core/web/ui/password-input.tsx: spellCheck = false
-src/core/web/ui/password-input.tsx: secondary
-src/core/web/ui/password-input.tsx: outline
+src/core/web/ui/password-input.tsx: uses fieldEnd
+src/core/web/ui/password-input.tsx: ghost
 src/core/web/ui/password-input.tsx: icon
-src/core/web/ui/password-input.tsx: h-control shrink-0
+src/core/web/ui/password-input.tsx: uses fieldButton
 src/core/web/ui/password-input.tsx: sr-only
 src/core/web/ui/qr-code.tsx
 src/core/web/ui/qr-code.tsx: size-48 rounded-md
@@ -606,10 +626,10 @@ src/core/web/ui/section.tsx: level = 2
 src/core/web/ui/section.tsx: muted
 src/core/web/ui/section.tsx: surface flex min-w-0 flex-col gap-4 rounded-card border-card-width bg-card p-6 text-card-foreground
 src/core/web/ui/select.tsx
-src/core/web/ui/select.tsx: relative
+src/core/web/ui/select.tsx: uses fieldFrame
 src/core/web/ui/select.tsx: uses cn
 src/core/web/ui/select.tsx: uses inputBase
-src/core/web/ui/select.tsx: appearance-none pe-10
+src/core/web/ui/select.tsx: select-list min-w-0 pe-10
 src/core/web/ui/select.tsx: uses className
 src/core/web/ui/select.tsx: pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground
 src/core/web/ui/shell-frame.tsx
@@ -1350,6 +1370,57 @@ src/core/web/styles/index.css: @utility popup | color: var(--popover-foreground)
 src/core/web/styles/index.css: @utility popup | box-shadow: var(--toast-shadow);
 src/core/web/styles/index.css: @utility popup-item {
 src/core/web/styles/index.css: @utility popup-item | border-radius: calc(var(--radius) * 0.7);
+src/core/web/styles/index.css: @utility popup-item-active {
+src/core/web/styles/index.css: @utility popup-item-active | background-color: var(--accent);
+src/core/web/styles/index.css: @utility popup-item-active | color: var(--accent-foreground);
+src/core/web/styles/index.css: @utility popup-item-active | outline: 2px solid transparent;
+src/core/web/styles/index.css: @utility popup-item-active | outline-offset: -2px;
+src/core/web/styles/index.css: @utility popup-check {
+src/core/web/styles/index.css: @utility popup-check | box-sizing: border-box;
+src/core/web/styles/index.css: @utility popup-check | flex-shrink: 0;
+src/core/web/styles/index.css: @utility popup-check | width: calc(var(--density-space) * 1.5);
+src/core/web/styles/index.css: @utility popup-check | height: calc(var(--density-space) * 3);
+src/core/web/styles/index.css: @utility popup-check | border-style: solid;
+src/core/web/styles/index.css: @utility popup-check | border-color: currentColor;
+src/core/web/styles/index.css: @utility popup-check | border-width: 0 2px 2px 0;
+src/core/web/styles/index.css: @utility popup-check | rotate: 45deg;
+src/core/web/styles/index.css: @utility select-list {
+src/core/web/styles/index.css: @utility select-list | appearance: none;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) {
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) {
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) | appearance: base-select;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) | align-items: center;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) | padding-block: 0;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) | white-space: nowrap;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) | overflow: clip;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) | overflow-clip-margin: content-box;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > &::picker-icon {
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > &::picker-icon | display: none;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > &::picker(select) {
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > &::picker(select) | @apply popup my-2 p-1.5;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > &::picker(select) | appearance: base-select;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > &::picker(select) | box-sizing: border-box;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > &::picker(select) | min-width: anchor-size(width);
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > &::picker(select) | max-width: calc(100vw - 2rem);
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > &::picker(select) | max-height: calc-size(stretch, min(size, 24rem));
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > &::picker(select) | white-space: normal;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > & option {
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > & option | @apply popup-item min-h-control cursor-pointer gap-3 px-3 py-2 text-sm font-medium wrap-anywhere;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > & option | white-space: normal;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > & option:checked {
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > & option:checked | @apply font-semibold;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > & option:disabled {
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > & option:disabled | @apply cursor-not-allowed opacity-50;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > & option:disabled | color: var(--popover-foreground);
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > & option:focus, & option:not(:disabled):hover {
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > & option:focus, & option:not(:disabled):hover | @apply popup-item-active;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > & option::checkmark {
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > & option::checkmark | @apply popup-check;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > & option::checkmark | content: '';
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > & option::checkmark | order: 1;
+src/core/web/styles/index.css: @utility select-list > @supports (appearance: base-select) > &:not([multiple], [size]:not([size='1'])) > & option::checkmark | margin-inline-start: auto;
+src/core/web/styles/index.css: @utility pe-control-2 {
+src/core/web/styles/index.css: @utility pe-control-2 | padding-inline-end: calc(var(--control-h) * 2);
 src/core/web/styles/index.css: @utility soft-destructive {
 src/core/web/styles/index.css: @utility soft-destructive | background-color: color-mix(in oklab, var(--destructive) 9%, var(--card));
 src/core/web/styles/index.css: @utility soft-destructive | color: var(--destructive);

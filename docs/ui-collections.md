@@ -11,6 +11,11 @@ picking and clearing change the value. Use `value` and `onValueChange`; give it 
 `placeholder` and `emptyText` can be supplied by the app. Without emptyText the existing empty message is used.
 `clearable` requires an accessible `clearLabel`. Labels and values belong to the app; the component knows no roles.
 
+Inside the field, at its end (`src/core/web/ui/combobox.tsx:172`): with `clearable` and a value a cross named by
+`clearLabel`, then always an arrow named "Show list" that opens and closes the list and leaves the focus in the input.
+The arrow is out of the Tab order: Tab goes input, cross, next field. Disabled and read-only disable both. The chosen row
+has a check mark.
+
 Focus opens the listbox, also with `autoFocus` or focus during mounting. That does not yet pick or change a value.
 ArrowDown/ArrowUp navigate along enabled options, Enter picks, Escape cancels and Tab does not silently pick anything.
 DOM focus stays on the text input; the active option is announced with aria-activedescendant and scrolled into view.

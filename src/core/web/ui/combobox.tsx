@@ -1,3 +1,4 @@
+import { ChevronDown, X } from 'lucide-react';
 import {
   useEffect,
   useId,
@@ -9,7 +10,7 @@ import {
 } from 'react';
 import { assert } from '#core/shared/assert.ts';
 import { Button } from './button.tsx';
-import { Input } from './input.tsx';
+import { fieldButton, fieldEnd, fieldFrame, Input } from './input.tsx';
 import { cn } from './cn.ts';
 import { useUiLocale, useUiTexts } from './ui-language.tsx';
 
@@ -142,7 +143,7 @@ function ComboboxPopup({
             aria-selected={option.value === props.value}
             aria-disabled={option.disabled || undefined}
             data-active={option.value === state.active}
-            className="popup-item flex min-h-control cursor-pointer items-center px-3 py-2 text-sm font-medium break-words aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-selected:font-semibold data-[active=true]:bg-accent data-[active=true]:text-accent-foreground"
+            className="popup-item flex min-h-control cursor-pointer items-center gap-3 px-3 py-2 text-sm font-medium break-words aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-selected:font-semibold data-[active=true]:popup-item-active"
             onPointerDown={(event) => {
               event.preventDefault();
             }}
@@ -154,6 +155,7 @@ function ComboboxPopup({
             }}
           >
             <span className="min-w-0 break-words">{option.label}</span>
+            {option.value === props.value ? <span aria-hidden="true" className="popup-check ms-auto" /> : null}
           </li>
         ))}
       </ul>
@@ -162,6 +164,63 @@ function ComboboxPopup({
           {state.emptyText ?? uiTexts.empty}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+// The cross and the arrow inside the field. The arrow is out of the Tab order: in the input ArrowDown opens the list.
+function ComboboxButtons({
+  state,
+  props,
+  base,
+}: {
+  readonly state: ComboboxState;
+  readonly props: ComboboxProps;
+  readonly base: string;
+}) {
+  const uiTexts = useUiTexts();
+  const locked = props.disabled === true || props.readOnly === true;
+  return (
+    <div className={fieldEnd}>
+      {state.clearable && props.value !== '' ? (
+        <Button
+          variant="ghost"
+          size="icon"
+          className={fieldButton}
+          disabled={locked}
+          aria-label={state.clearLabel}
+          onClick={() => {
+            state.choose('');
+            state.input.current?.focus();
+          }}
+        >
+          <X aria-hidden="true" />
+        </Button>
+      ) : null}
+      <Button
+        variant="ghost"
+        size="icon"
+        className={fieldButton}
+        disabled={locked}
+        tabIndex={-1}
+        aria-label={uiTexts.showList}
+        aria-expanded={state.open}
+        aria-controls={state.open ? `${base}-options` : undefined}
+        // Otherwise the focus leaves the input and comes back, which opens the list again.
+        onMouseDown={(event) => {
+          event.preventDefault();
+        }}
+        onClick={() => {
+          if (state.open) {
+            state.close();
+            return;
+          }
+          state.input.current?.focus();
+          state.setOpen(true);
+        }}
+      >
+        <ChevronDown aria-hidden="true" />
+      </Button>
     </div>
   );
 }
@@ -189,10 +248,10 @@ export function Combobox(props: ComboboxProps) {
         if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) state.close();
       }}
     >
-      <div className="flex min-w-0 items-center gap-2">
+      <div className={fieldFrame}>
         <Input
           {...state.inputProps}
-          className={cn('min-w-0 flex-1', props.className)}
+          className={cn(state.clearable && props.value !== '' ? 'pe-control-2' : 'pe-control', props.className)}
           id={id}
           ref={state.input}
           type="text"
@@ -227,19 +286,7 @@ export function Combobox(props: ComboboxProps) {
             props.onCompositionEnd?.(event);
           }}
         />
-        {state.clearable && props.value !== '' ? (
-          <Button
-            variant="outline"
-            disabled={props.disabled || props.readOnly}
-            aria-label={state.clearLabel}
-            onClick={() => {
-              state.choose('');
-              state.input.current?.focus();
-            }}
-          >
-            {state.clearLabel}
-          </Button>
-        ) : null}
+        <ComboboxButtons state={state} props={props} base={base} />
       </div>
       {state.open ? <ComboboxPopup state={state} props={props} base={base} /> : null}
     </div>

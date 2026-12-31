@@ -50,6 +50,8 @@ export const uiTextsEn = {
   noFileChosen: 'No file chosen yet',
   removeFile: 'Remove file',
   openCalendar: 'Open calendar',
+  // Combobox: the arrow in the field.
+  showList: 'Show list',
   breadcrumbs: 'Breadcrumbs',
   copy: 'Copy',
   copied: 'Copied.',

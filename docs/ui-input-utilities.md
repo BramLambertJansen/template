@@ -3,8 +3,11 @@
 The four components are available via `src/web/ui/index.ts`. The reachable examples and search targets are on
 `/design-system`. This extension adds no dependency, API route, permission or migration.
 
-`PasswordInput` and `DateInput` combine an input field with a separate icon button on the right: both 44 px high, with
-8 px spacing. The input field fills the remaining width; the button keeps its touch target, also on narrow screens.
+`PasswordInput` and `DateInput` have their button inside the field, at its end: an icon without fill or line, as wide
+and high as `--control-h` (at least 44 px). The input keeps its value free of it (`pe-control`). The shape is
+`fieldFrame`, `fieldEnd` and `fieldButton` (`src/core/web/ui/input.tsx:43`); the file field and `Combobox` use it too.
+A width or margin goes on an element around the field: `className` lands on the input, and the button stays at the end of
+the wrapper. Padding on `className` takes away the room for the button.
 
 - `PasswordInput` builds on Input and Button. The field starts masked; a fixed button name and `aria-pressed` indicate
   the visibility. `id`, ref, value, autocomplete, blur and error attributes stay on the same input element.
@@ -40,7 +43,8 @@ validation, error focus and reset. `e2e/input-utilities.spec.ts` checks the real
 native input, clipboard, router navigation, CSP and axe. The existing `e2e/login-password-visibility.spec.ts` stays
 unchanged as a regression check. `compound-input-controls.test.tsx` covers the password selection, calendar button,
 locking and fallback;
-`e2e/compound-input-controls.spec.ts` measures height, alignment and spacing at both screen widths and in both themes.
+`e2e/compound-input-controls.spec.ts` measures that the button lies inside the field, at both screen widths and in both
+themes.
 Test coverage is not a passing check result; that is reported when the work is shipped.
 
 ## Showing the password at sign-in
@@ -50,8 +54,8 @@ The field starts masked and keeps its value and autocomplete setting when switch
 autocorrect and spell check are off for this field, also with visible input.
 
 The Button is a toggle with a fixed name, `aria-pressed` for the state and `aria-controls` pointing to the field; this
-combination is in `PasswordInput` (`src/core/web/ui/password-input.tsx`). The active variant also makes the state
-visually recognisable. The button works with mouse, Enter and Space and does not submit the form; Enter in the field
+combination is in `PasswordInput` (`src/core/web/ui/password-input.tsx`). The icon shows the state: an eye, or a
+crossed-out eye; Edge's own eye is hidden. The button works with mouse, Enter and Space and does not submit the form; Enter in the field
 still signs in, also with visible characters.
 
 The visibility stays only in the memory of the sign-in form; after a reload the form starts masked again. This changes

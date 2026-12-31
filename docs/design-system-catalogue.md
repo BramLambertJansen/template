@@ -63,7 +63,12 @@ the real navigation and top bar; providers are demonstrated through their visibl
   Fill in Name, Role, Notifications and Preference to try an outcome. Server error shows the form message; Server error on Name links the existing ALREADY_EXISTS code to Name and puts the focus there.
   With Stays busy until Finish the submit button stays disabled until you choose Finish.
   Disable fields demonstrates disabled input fields and both form adapters.
-- **Input and Select: disabled and invalid:** permanently inspectable basic examples with labels and linked error text.
+- **Input and Select: disabled and invalid:** permanently inspectable basic examples with labels and linked error text;
+  the invalid Select has a disabled option. `Select` is the browser's own `<select>` (`src/core/web/ui/select.tsx:15`).
+  Where the browser has the customizable select (`appearance: base-select`), its open list has the look of the Combobox
+  list, also on a phone; in Firefox and Safari before 27 the closed field looks the same and the browser draws its own
+  list (utility `select-list` in `src/core/web/styles/index.css`). A select with `multiple` or a `size` above 1 keeps the
+  list box of the browser. `onBlur` fires only when the focus leaves the select and its options.
 - **RouteError and NotFound:** generic error, forbidden access and not found as previews, without an extra main/h1 or a
   real session error. The existing dialog, toast, busy and validation examples remain available.
 - **ErrorReference:** its own section with a fictitious server error as a RouteError preview and on its own:

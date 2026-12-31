@@ -34,6 +34,8 @@ export interface ListToolbarProps {
 }
 
 const DEBOUNCE_MS = 300;
+// Filters and sort field: a select is as wide as its chosen text, and the bar would move with each choice.
+const fixedWidth = 'md:w-56';
 
 // The field shows what the user types right away; the URL follows after DEBOUNCE_MS of quiet. A new `query` prop
 // (clear, Back) cancels outdated input. The echo of our own input leaves further typing and trailing spaces in place.
@@ -149,39 +151,43 @@ export function ListToolbar(props: ListToolbarProps): ReactElement {
           </Field>
         </div>
         {filters.map((filter) => (
-          <Field key={filter.id} id={`${base}-filter-${encodeURIComponent(filter.id)}`} label={filter.label}>
-            {filter.searchable === true ? (
-              <Combobox
-                id={`${base}-filter-${encodeURIComponent(filter.id)}`}
-                value={filter.value}
-                options={filter.options.filter((option) => option.value !== '')}
-                placeholder={filter.options.find((option) => option.value === '')?.label}
-                clearable
-                clearLabel={uiTexts.removeFilter(filter.label)}
-                onValueChange={filter.onChange}
-              />
-            ) : (
-              <Select
-                id={`${base}-filter-${encodeURIComponent(filter.id)}`}
-                value={filter.value}
-                options={filter.options}
-                onChange={(event) => {
-                  filter.onChange(event.target.value);
-                }}
-              />
-            )}
-          </Field>
+          <div key={filter.id} className={fixedWidth}>
+            <Field id={`${base}-filter-${encodeURIComponent(filter.id)}`} label={filter.label}>
+              {filter.searchable === true ? (
+                <Combobox
+                  id={`${base}-filter-${encodeURIComponent(filter.id)}`}
+                  value={filter.value}
+                  options={filter.options.filter((option) => option.value !== '')}
+                  placeholder={filter.options.find((option) => option.value === '')?.label}
+                  clearable
+                  clearLabel={uiTexts.removeFilter(filter.label)}
+                  onValueChange={filter.onChange}
+                />
+              ) : (
+                <Select
+                  id={`${base}-filter-${encodeURIComponent(filter.id)}`}
+                  value={filter.value}
+                  options={filter.options}
+                  onChange={(event) => {
+                    filter.onChange(event.target.value);
+                  }}
+                />
+              )}
+            </Field>
+          </div>
         ))}
-        <Field id={sortId} label={props.sortLabel}>
-          <Select
-            id={sortId}
-            value={props.sort}
-            options={props.sortOptions}
-            onChange={(event) => {
-              props.onSortChange(event.target.value);
-            }}
-          />
-        </Field>
+        <div className={fixedWidth}>
+          <Field id={sortId} label={props.sortLabel}>
+            <Select
+              id={sortId}
+              value={props.sort}
+              options={props.sortOptions}
+              onChange={(event) => {
+                props.onSortChange(event.target.value);
+              }}
+            />
+          </Field>
+        </div>
         {active ? clearButton(uiTexts.clearFilters, clear) : null}
       </div>
       {props.showActiveFilters === true ? (

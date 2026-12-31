@@ -252,7 +252,7 @@ Gives: points 2 and 9: one styled dropdown for every choice from a list, and a f
 Blocked by: piece 16
 Done when:
 - keyboard, screen reader, phone and forms work as with the native one; typing a letter finds an option
-- no screen shows a list drawn by the browser
+- in a browser that supports the customizable select, no screen shows a list drawn by the browser, also not on a phone; elsewhere the browser's own list still opens and works
 - the picker with search and the password field use the same shape, with an icon that has a name
 Route: ultra: it is in every form, also sign-in and account management
 Lands: the owner
@@ -278,8 +278,8 @@ Route: full
 Lands: the owner
 ```
 
-Still to choose, on the card of the piece: whether an error message also goes by itself (piece 20; someone who reads slowly can miss it, WCAG 2.2.1), and whether the phone shows the styled dropdown or
-the list of the phone itself (piece 18).
+Still to choose, on the card of the piece: whether an error message also goes by itself (piece 20; someone who reads slowly can miss it, WCAG 2.2.1). Chosen for piece 18: the phone shows the styled dropdown
+too (spec [field-as-one](../../template/specs/field-as-one.md)).
 
 ## Releases to the starter
 
