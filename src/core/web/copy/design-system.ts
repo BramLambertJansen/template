@@ -32,7 +32,11 @@ export const trialScreenTexts = {
   link: 'Open the example screen',
   title: 'Tonight',
   revenue: 'Revenue tonight',
-  revenueTrend: '12% more than yesterday',
+  revenueTrend: {
+    up: (percent: string) => `${percent}% more than yesterday`,
+    down: (percent: string) => `${percent}% less than yesterday`,
+    flat: () => 'The same as yesterday',
+  },
   products: 'Products',
   kindsLabel: 'Kind of product',
   kinds: { all: 'All', beer: 'Beer', soft: 'Soft drinks', wine: 'Wine', other: 'Other' },

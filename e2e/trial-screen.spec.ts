@@ -97,6 +97,8 @@ test('trial-screen/AC-5: the task works with the keyboard alone, and the focus n
   await enterOn(page, choose);
   await page.keyboard.press('Escape');
   await focusedAndVisible(page, choose);
+  // The dialog tells the screen in a queued close event; a key that comes before it would be lost.
+  await page.evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))');
 
   await page.keyboard.press('Enter');
   await enterOn(page, member(page, 'Lisa Bakker'));
@@ -133,6 +135,24 @@ test('trial-screen/AC-6: the kind stands in the address', async ({ page }) => {
   await page.goto('/design-system/example?kind=cheese');
   await expect(productRows(page)).toHaveCount(8);
   await expect(button(page, texts.kinds.all)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('trial-screen/AC-6: the kind stands in the address: choosing one keeps the place on the page', async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONE);
+  await open(page);
+  const kinds = page.getByRole('group', { name: texts.kindsLabel });
+  const scrolled = () => page.evaluate<number>('window.scrollY');
+  await page.evaluate(`window.scrollTo(0, ${String((await box(kinds)).y - 100)})`);
+  const before = await scrolled();
+  expect(before).toBeGreaterThan(0);
+
+  await button(page, texts.kinds.beer).click();
+  await expect(page).toHaveURL(/\?kind=beer$/);
+  await expect(productRows(page)).toHaveCount(3);
+  expect(await scrolled()).toBe(before);
+  await expect(kinds).toBeInViewport({ ratio: 1 });
 });
 
 // --- Phone, bar and messages ---------------------------------------------------------------------------------------------
@@ -211,6 +231,63 @@ test('trial-screen/AC-7: products first on a phone, and the bar and messages cov
 
   await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)');
   await messageClear(page, texts.undone('Joost van Dam'), 'at the end of the page');
+});
+
+// A page shorter than the window: the bar stands under the content and moves with it, without a scroll or a resize.
+const TALL = { width: 1280, height: 1300 };
+
+// Directly above, not just apart: a message that stayed where the bar was before also misses it by luck.
+async function messagesRest(page: Page, message: string, context: string): Promise<void> {
+  await expect(page.getByRole('status').filter({ hasText: message }).last()).toBeVisible();
+  await expect
+    .poll(async () => {
+      const [own, over] = [await box(page.locator('[data-toaster]')), await box(bar(page))];
+      const gap = over.y - (own.y + own.height);
+      return gap >= 0 && gap <= 24 ? 'on the bar' : `${String(Math.round(gap))} px above the bar`;
+    }, `${context}: the messages stand directly above the bar`)
+    .toBe('on the bar');
+}
+
+async function order(page: Page, product: string, name: string): Promise<void> {
+  await row(page, product).click();
+  await button(page, texts.chooseMember).click();
+  await member(page, name).click();
+}
+
+test('trial-screen/AC-7: products first on a phone, and the bar and messages cover nothing: content shrinks', async ({
+  page,
+}) => {
+  await page.setViewportSize(TALL);
+  await open(page);
+  await button(page, texts.kinds.wine).click();
+  await row(page, 'White wine').click();
+  await button(page, texts.undoName(4, 'Joost van Dam')).click();
+  await messagesRest(page, texts.undone('Joost van Dam'), 'after an Undo');
+});
+
+test('trial-screen/AC-7: products first on a phone, and the bar and messages cover nothing: many orders', async ({
+  page,
+}) => {
+  await page.setViewportSize(TALL);
+  await open(page);
+  for (const name of ['Lisa Bakker', 'Kees Mulder', 'Trombones']) await order(page, 'Cola', name);
+  await expect(region(page, texts.latest).getByRole('listitem')).toHaveCount(7);
+  await row(page, 'Cola').click();
+  await button(page, texts.undoName(4, 'Joost van Dam')).click();
+  await messagesRest(page, texts.undone('Joost van Dam'), 'seven orders, after an Undo');
+});
+
+test('trial-screen/AC-7: products first on a phone, and the bar and messages cover nothing: another kind', async ({
+  page,
+}) => {
+  await page.setViewportSize(TALL);
+  await open(page);
+  await row(page, 'Cola').click();
+  await button(page, texts.undoName(4, 'Joost van Dam')).click();
+  for (const kind of [texts.kinds.wine, texts.kinds.all, texts.kinds.beer]) {
+    await button(page, kind).click();
+    await messagesRest(page, texts.undone('Joost van Dam'), `kind ${kind}`);
+  }
 });
 
 const LONG_NAME = 'Maximiliaan Bartholomeus van den Heuvel tot Beichlingen';
@@ -377,6 +454,32 @@ test('trial-screen/AC-8: text on the heavy card is readable at every pixel: text
   expect(await cardFaults(page, card)).toStrictEqual([expect.stringMatching(/^part 0: /)]);
 });
 
+const LONG_LABEL = 'Revenue of the whole bar tonight, members and guests together';
+
+test('trial-screen/AC-8: text on the heavy card is readable at every pixel: a long label stays off the glow', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await open(page);
+  await hideRoleSwitcher(page);
+  // By its class: the label that names the group changes here.
+  const card = page.locator('.hero-surface');
+  await card.locator('p').first().evaluate(rename, LONG_LABEL);
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(`document.documentElement.setAttribute('data-theme', '${theme}')`);
+    for (const [width, fontSizes] of [
+      [320, NORMAL_TEXT],
+      [320, LARGE_TEXT],
+      [1280, NORMAL_TEXT],
+    ] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await textSize(page, fontSizes);
+      const context = `${theme}, ${String(width)} px, text ${String(fontSizes.standard)} px`;
+      expect(await cardFaults(page, card), context).toStrictEqual([]);
+    }
+  }
+});
+
 // --- The whole screen ----------------------------------------------------------------------------------------------------
 const background = async (locator: Locator) =>
   (await locator.evaluate(readStyles, ['background-color']))['background-color'];
@@ -390,8 +493,8 @@ test('trial-screen/AC-12: the screen with an order in progress passes checkScree
   await checkScreen('trial-screen', choose);
 
   await page.emulateMedia({ forcedColors: 'active' });
-  const wheat = page.getByRole('meter', { name: texts.productNames.wheat });
-  expect(await background(wheat.locator('div'))).not.toBe(await background(wheat));
-  await expect(wheat).not.toHaveCSS('border-top-width', '0px');
+  const lager = page.getByRole('meter', { name: texts.productNames.lager });
+  expect(await background(lager.locator('div'))).not.toBe(await background(lager));
+  await expect(lager).not.toHaveCSS('border-top-width', '0px');
   await expect(row(page, 'Cola')).not.toHaveCSS('border-top-width', '0px');
 });

@@ -674,7 +674,7 @@ src/core/web/ui/stat-tile.tsx: focus-visible:ring-hero-foreground focus-visible:
 src/core/web/ui/stat-tile.tsx: aria-[current=page]:text-hero-foreground
 src/core/web/ui/stat-tile.tsx: group
 src/core/web/ui/stat-tile.tsx: surface flex min-w-0 flex-col items-start gap-2 rounded-card border-card-width p-6 hero-surface large-text:px-3
-src/core/web/ui/stat-tile.tsx: text-base font-medium
+src/core/web/ui/stat-tile.tsx: max-w-1/2 min-w-0 text-base font-medium break-words
 src/core/web/ui/stat-tile.tsx: max-w-full min-w-0 text-figure font-semibold tracking-title break-words tabular-nums
 src/core/web/ui/stat-tile.tsx: text-sm
 src/core/web/ui/stat-tile.tsx: flex items-center gap-1 text-sm font-medium

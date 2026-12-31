@@ -14,17 +14,19 @@ export interface Product {
   readonly category: Category;
   readonly kind: Kind;
   readonly icon: LucideIcon;
+  // The stock when the shelf is full.
+  readonly full: number;
 }
 
 export const products: readonly Product[] = [
-  { id: 'lager', unit: 'keg', price: cents(240), category: 'beer', kind: 2, icon: Beer },
-  { id: 'wheat', unit: 'bottle', price: cents(350), category: 'beer', kind: 2, icon: Beer },
-  { id: 'radler', unit: 'bottle', price: cents(260), category: 'beer', kind: 2, icon: Beer },
-  { id: 'cola', unit: 'bottle', price: cents(200), category: 'soft', kind: 1, icon: CupSoda },
-  { id: 'orange', unit: 'bottle', price: cents(200), category: 'soft', kind: 1, icon: CupSoda },
-  { id: 'wine', unit: 'glass', price: cents(300), category: 'wine', kind: 4, icon: Wine },
-  { id: 'coffee', unit: 'cup', price: cents(150), category: 'other', kind: 3, icon: Coffee },
-  { id: 'toastie', unit: 'piece', price: cents(325), category: 'other', kind: 3, icon: Sandwich },
+  { id: 'lager', unit: 'keg', price: cents(240), category: 'beer', kind: 2, icon: Beer, full: 12 },
+  { id: 'wheat', unit: 'bottle', price: cents(350), category: 'beer', kind: 2, icon: Beer, full: 24 },
+  { id: 'radler', unit: 'bottle', price: cents(260), category: 'beer', kind: 2, icon: Beer, full: 48 },
+  { id: 'cola', unit: 'bottle', price: cents(200), category: 'soft', kind: 1, icon: CupSoda, full: 120 },
+  { id: 'orange', unit: 'bottle', price: cents(200), category: 'soft', kind: 1, icon: CupSoda, full: 24 },
+  { id: 'wine', unit: 'glass', price: cents(300), category: 'wine', kind: 4, icon: Wine, full: 24 },
+  { id: 'coffee', unit: 'cup', price: cents(150), category: 'other', kind: 3, icon: Coffee, full: 300 },
+  { id: 'toastie', unit: 'piece', price: cents(325), category: 'other', kind: 3, icon: Sandwich, full: 24 },
 ];
 
 export type Quantities = Readonly<Record<ProductId, number>>;
@@ -97,6 +99,6 @@ export const initialOrders: readonly Order[] = [
 export const initialRevenue = cents(41235);
 export const initialOrderCount = 138;
 export const ordersYesterday = 121;
-// The two products the card "Almost empty" shows, each against a full shelf.
-export const almostEmpty: readonly ProductId[] = ['wheat', 'orange'];
-export const fullShelf = 24;
+export const revenueYesterday = cents(36817);
+// How many products the card "Almost empty" shows.
+export const almostEmptyShown = 2;

@@ -91,7 +91,8 @@ function heavyTile(props: {
       // Less padding with large text on a phone, so the figure keeps its room.
       className="surface flex min-w-0 flex-col items-start gap-2 rounded-card border-card-width p-6 hero-surface large-text:px-3"
     >
-      <p id={labelId} className="text-base font-medium">
+      {/* The glow starts right of the middle: a long label wraps before it. */}
+      <p id={labelId} className="max-w-1/2 min-w-0 text-base font-medium break-words">
         {label}
       </p>
       <p className="max-w-full min-w-0 text-figure font-semibold tracking-title break-words tabular-nums">{value}</p>

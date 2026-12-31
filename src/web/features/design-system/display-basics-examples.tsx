@@ -106,35 +106,40 @@ function ImageSection() {
 
 function StatTileSection() {
   const format = useFormat();
+  // The heavy card has a section of its own: the one above shows the grid of plain tiles.
   return (
-    <Section id="example-stat-tile" title="StatTile" description="KPI tiles for a dashboard, in a grid." framed>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <>
+      <Section id="example-stat-tile" title="StatTile" description="KPI tiles for a dashboard, in a grid." framed>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatTile
+            label="Active accounts"
+            value={format.number(1234)}
+            trend={{ direction: 'up', label: '12% more than last month' }}
+            link={{ href: accountPaths.accounts, label: 'View accounts' }}
+          />
+          <StatTile
+            label="Revenue this month"
+            value={format.cents(cents(1234567))}
+            trend={{ direction: 'flat', label: 'Same as last month' }}
+          />
+          <StatTile
+            label="Open tasks"
+            value={format.number(8)}
+            trend={{ direction: 'down', label: '3 fewer than last week' }}
+            description="Tasks without an owner do not count."
+          />
+          <StatTile label="Longest queue" value="Customer-Service-Northeast-Netherlands" look="plain" />
+        </div>
+      </Section>
+      <Section id="example-stat-tile-heavy" title="Heavy StatTile" description="At most one per screen." framed>
         <StatTile
-          label="Active accounts"
-          value={format.number(1234)}
-          trend={{ direction: 'up', label: '12% more than last month' }}
-          link={{ href: accountPaths.accounts, label: 'View accounts' }}
+          look="heavy"
+          label="Revenue tonight"
+          value={format.cents(cents(41235))}
+          trend={{ direction: 'up', label: '12% more than yesterday' }}
         />
-        <StatTile
-          label="Revenue this month"
-          value={format.cents(cents(1234567))}
-          trend={{ direction: 'flat', label: 'Same as last month' }}
-        />
-        <StatTile
-          label="Open tasks"
-          value={format.number(8)}
-          trend={{ direction: 'down', label: '3 fewer than last week' }}
-          description="Tasks without an owner do not count."
-        />
-        <StatTile label="Longest queue" value="Customer-Service-Northeast-Netherlands" look="plain" />
-      </div>
-      <StatTile
-        look="heavy"
-        label="Revenue tonight"
-        value={format.cents(cents(41235))}
-        trend={{ direction: 'up', label: '12% more than yesterday' }}
-      />
-    </Section>
+      </Section>
+    </>
   );
 }
 

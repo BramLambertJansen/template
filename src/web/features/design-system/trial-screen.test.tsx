@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { cents } from '#core/shared/money.ts';
 import { format } from '#core/web/lib/format.ts';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
+import { revenueChange } from './trial-screen-state.ts';
 import { TrialScreen } from './trial-screen.tsx';
 
 // jsdom does not know showModal and close of a dialog; the stubs only open and close it (e2e tests focus in a browser).
@@ -182,5 +183,43 @@ describe('trial-screen/AC-4: undo takes back exactly that order', () => {
     expect(orders()).toHaveLength(0);
     expect(within(region('Latest orders')).getByText('No orders left.')).toBeDefined();
     expect(tonight()).toBe('134');
+  });
+});
+
+const almostEmpty = () =>
+  within(region('Almost empty'))
+    .getAllByRole('meter')
+    .map((meter) => ({
+      name: meter.getAttribute('aria-labelledby'),
+      words: meter.getAttribute('aria-valuetext'),
+      fill: /bg-(?:chart-\d|primary)/.exec(meter.innerHTML)?.[0],
+    }))
+    .map(({ name, words, fill }) => [document.getElementById(String(name))?.textContent, words, fill]);
+
+describe('trial-screen: the sample figures follow the sample data', () => {
+  test('trial-screen: Almost empty shows the two lowest against their full stock, in the color of their kind', async () => {
+    await open();
+    expect(almostEmpty()).toStrictEqual([
+      ['Orange soda', '0 of 24', 'bg-chart-1'],
+      ['Lager', '1 of 12', 'bg-chart-2'],
+    ]);
+  });
+
+  test('trial-screen: the revenue is 12% above yesterday and follows orders and undo', async () => {
+    await open();
+    expect(revenue().getByText('12% more than yesterday')).toBeDefined();
+    fireEvent.click(button('Undo order 2 of Trombones'));
+    expect(revenue().getByText('6% more than yesterday')).toBeDefined();
+    tap('Cola');
+    orderFor('Lisa Bakker');
+    expect(revenue().getByText('7% more than yesterday')).toBeDefined();
+  });
+
+  test.each([
+    { now: 27000, percent: 10, direction: 'down' },
+    { now: 30001, percent: 0, direction: 'flat' },
+    { now: 45000, percent: 50, direction: 'up' },
+  ])('trial-screen: $now against 30000 yesterday reads $direction', ({ now, percent, direction }) => {
+    expect(revenueChange(cents(now), cents(30000))).toStrictEqual({ percent, direction });
   });
 });

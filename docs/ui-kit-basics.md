@@ -86,8 +86,8 @@ Spec: [trial-screen](template/specs/trial-screen.md). The screen that uses them 
   why (`src/core/web/ui/action-row.tsx`).
 - `Meter`: a share of a maximum with its value in words; `tone` is `primary` or a kind `1` to `4`
   (`src/core/web/ui/meter.tsx`).
-- `StatTile` with `look="heavy"`: the one heavy card with the large figure. At most one per screen
-  (`src/core/web/ui/stat-tile.tsx`).
+- `StatTile` with `look="heavy"`: the one heavy card with the large figure. At most one per screen. Its label wraps at
+  half the width, before the glow (`src/core/web/ui/stat-tile.tsx`).
 - `Avatar` with `icon` and `kind`: a round icon in the color of a kind, for things
   (`src/core/web/ui/avatar.tsx`, colors `src/core/web/ui/kind.ts`). The kind colors `--chart-1` to `--chart-4` are
   for icons and charts only, never for text.

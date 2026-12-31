@@ -1,5 +1,6 @@
 import { cents, type Cents } from '#core/shared/money.ts';
 import {
+  almostEmptyShown,
   initialOrderCount,
   initialOrders,
   initialRevenue,
@@ -7,6 +8,7 @@ import {
   products,
   type Order,
   type OrderLine,
+  type Product,
   type ProductId,
   type Quantities,
 } from './trial-screen-data.ts';
@@ -47,6 +49,19 @@ export function chosenLines(chosen: TrialState['chosen']): readonly OrderLine[] 
 export function totalOf(lines: readonly OrderLine[]): Cents {
   const price = (id: ProductId) => products.find((product) => product.id === id)?.price ?? 0;
   return cents(lines.reduce((total, line) => total + price(line.product) * line.count, 0));
+}
+
+/** The products with the smallest share of their full stock, the lowest first. */
+export function lowestStock(stock: Quantities): readonly Product[] {
+  const share = ({ id, full }: Product) => stock[id] / full;
+  return products.toSorted((first, second) => share(first) - share(second)).slice(0, almostEmptyShown);
+}
+
+/** The difference with yesterday in whole percents, and which way it goes. */
+export function revenueChange(now: Cents, yesterday: Cents) {
+  const percent = Math.round((Math.abs(now - yesterday) / yesterday) * 100);
+  const direction = percent === 0 ? 'flat' : now > yesterday ? 'up' : 'down';
+  return { percent, direction } as const;
 }
 
 function moveStock(stock: Quantities, lines: readonly OrderLine[], sign: 1 | -1): Quantities {

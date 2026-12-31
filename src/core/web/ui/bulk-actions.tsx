@@ -94,7 +94,8 @@ function selectionButtons({
 // While the bar shows, the document knows the room it takes (styles/index.css): its height as scroll padding, so a
 // focused element stays clear of it (WCAG 2.4.11), and how high it reaches from the bottom of the window as the place of
 // the messages. Measured again on a scroll, because at the end of the page the bar stands higher than the bottom of the
-// window. A bar in a hidden panel (Tabs) takes no room, and one that scrolled to the upper half moves no message.
+// window, and on a change of size of the bar or its parent. A bar in a hidden panel (Tabs) takes no room, and one that
+// scrolled to the upper half moves no message.
 function useBottomBar(shown: boolean) {
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -124,6 +125,9 @@ function useBottomBar(shown: boolean) {
     // jsdom has no ResizeObserver (as in TopbarShell).
     const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure);
     observer?.observe(element);
+    // On a page shorter than the window the bar stands under the content and moves when that changes size, without a
+    // scroll or a resize.
+    if (element.parentElement !== null) observer?.observe(element.parentElement);
     return () => {
       window.removeEventListener('scroll', measure);
       window.removeEventListener('resize', measure);

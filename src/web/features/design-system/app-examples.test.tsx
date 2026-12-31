@@ -24,13 +24,13 @@ vi.mock('#web/ui/component-metadata.ts', () => ({
 }));
 
 // A name the kit does not have: the search shows the kit example first when both have the name.
-const METER: AppExample = {
+const DIPSTICK: AppExample = {
   names: ['Dipstick'],
-  id: 'own-meter',
-  text: 'A custom meter.',
+  id: 'own-dipstick',
+  text: 'A custom dipstick.',
   content: (
-    <Section id="own-meter" title="Custom meter">
-      <p>Meter reading</p>
+    <Section id="own-dipstick" title="Custom dipstick">
+      <p>Dipstick reading</p>
     </Section>
   ),
 };
@@ -101,12 +101,12 @@ function selectedTab(): string | undefined {
 }
 
 test('kit-app-parts/AC-39: an example gives the last tab Eigen onderdelen; an empty list the tabs of today', async () => {
-  await openPage('/?vak=eigen', [METER, GAUGE]);
+  await openPage('/?vak=eigen', [DIPSTICK, GAUGE]);
 
   expect(tabNames()).toStrictEqual([...KIT_TABS, 'Own components']);
   expect(selectedTab()).toBe('Own components');
   const headings = within(screen.getByRole('tabpanel')).getAllByRole('heading', { level: 2 });
-  expect(headings.map((heading) => heading.textContent)).toStrictEqual(['Custom meter', 'Custom gauge']);
+  expect(headings.map((heading) => heading.textContent)).toStrictEqual(['Custom dipstick', 'Custom gauge']);
 
   cleanup();
   await openPage('/?vak=layout', []);
@@ -115,14 +115,14 @@ test('kit-app-parts/AC-39: an example gives the last tab Eigen onderdelen; an em
 }, 60_000);
 
 test('kit-app-parts/AC-84: Toon opens the tab eigen with focus on the section; empty, ?vak=eigen is the first tab', async () => {
-  const router = await openPage('/', [METER]);
+  const router = await openPage('/', [DIPSTICK]);
   fireEvent.change(screen.getByLabelText('Search components'), { target: { value: 'Dipstick' } });
   const button = screen.queryByRole('button', { name: 'Show Dipstick' });
 
   expect(button).toBeTruthy();
   if (button !== null) fireEvent.click(button);
   await waitFor(() => {
-    expect(document.activeElement?.id).toBe('own-meter');
+    expect(document.activeElement?.id).toBe('own-dipstick');
   });
   expect(router.state.location.search).toMatchObject({ vak: 'eigen' });
   expect(selectedTab()).toBe('Own components');

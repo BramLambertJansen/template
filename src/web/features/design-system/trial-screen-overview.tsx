@@ -1,18 +1,19 @@
 import { trialScreenTexts as texts } from '#core/web/copy/design-system.ts';
 import { Avatar, Button, List, ListItem, Meter, Section, StatTile, Text, useFormat } from '#web/ui/kit.ts';
-import { almostEmpty, fullShelf, ordersYesterday, type Order } from './trial-screen-data.ts';
-import type { TrialState } from './trial-screen-state.ts';
+import { ordersYesterday, revenueYesterday, type Order } from './trial-screen-data.ts';
+import { lowestStock, revenueChange, type TrialState } from './trial-screen-state.ts';
 
 export const LATEST_ID = 'trial-latest';
 
 export function Revenue({ state }: { readonly state: TrialState }) {
   const format = useFormat();
+  const { percent, direction } = revenueChange(state.revenue, revenueYesterday);
   return (
     <StatTile
       look="heavy"
       label={texts.revenue}
       value={format.cents(state.revenue)}
-      trend={{ direction: 'up', label: texts.revenueTrend }}
+      trend={{ direction, label: texts.revenueTrend[direction](format.number(percent)) }}
     />
   );
 }
@@ -33,14 +34,14 @@ function OrdersAndStock({ state }: { readonly state: TrialState }) {
         />
       </Section>
       <Section title={texts.almostEmpty} framed>
-        {almostEmpty.map((id) => (
+        {lowestStock(state.stock).map(({ id, full, kind }) => (
           <Meter
             key={id}
             label={texts.productNames[id]}
             value={state.stock[id]}
-            max={fullShelf}
-            valueText={texts.share(format.number(state.stock[id]), format.number(fullShelf))}
-            tone={2}
+            max={full}
+            valueText={texts.share(format.number(state.stock[id]), format.number(full))}
+            tone={kind}
           />
         ))}
       </Section>
