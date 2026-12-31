@@ -154,7 +154,7 @@ the look stays the same without an override. Classes: via
   app shadow is then gone for a moment, the focus ring never (`@utility shadow-button` in
   `src/core/web/styles/index.css`).
 - `--button-background-image` (on the `primary` variant at rest; hover shows none) is `none` or a `linear-gradient`
-  whose color stops the contrast test can compute against `--primary-foreground`.
+  whose color stops, and the steps between them, keep 4.5:1 against `--primary-foreground`; the contrast test computes both.
 - `--font-family-heading` (`semantic.css`, not a component token) sets the typeface of `h1` to `h4`; unset, they
   inherit. The app serves its font files.
 - The list with default and computed value is in the section "Componenttokens" (tab Basics) on `/design-system`

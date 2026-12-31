@@ -220,7 +220,7 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   is written and passes; the deletion and new content then show in the git diff. The failure message: "The default look
   changes. Name the component and the value in a changelog fragment (docs/template-changelog.d/), then record anew:
   pnpm exec vitest run test/ui/default-look-template.test.ts -u".
-- **What the record does not see**: a changed DOM structure, a computed value, a condition that picks a class, two swapped keys that hold lists, the merge logic of `cn`, Tailwind itself, the browser, layout classes of the account screens.
+- **What the record does not see**: a changed DOM structure, a computed value, a condition that picks a class, two swapped keys that hold lists, a number as value inside a recipe, the merge logic of `cn`, Tailwind itself, the browser, layout classes of the account screens.
   The measured baseline (AC-1, AC-2, AC-18) and the screen check stay for that. A refactor of classes without a visible
   change also asks for a new record.
 - **Floors stay**: none of the new values touches height or focus ring (`--control-h`, `--focus-ring-*`), and the contrast

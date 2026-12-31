@@ -14,4 +14,4 @@ kind: added
   `--font-family-heading` itself sees it take effect.
 - An app can set them in `src/web/styles/theme.css`, for the whole app or per theme: the three component values on
   `:root, [data-app-theme]`, `--font-family-heading` on `:root` with the font files served by the app. The button image
-  is `none` or a `linear-gradient` of colors that keep 4.5:1 against `--primary-foreground`.
+  is `none` or a `linear-gradient` whose colors, and the steps between them, keep 4.5:1 against `--primary-foreground`.
