@@ -510,6 +510,22 @@ src/core/web/ui/page-title.tsx: tabIndex = -1
 src/core/web/ui/page-title.tsx: uses cn
 src/core/web/ui/page-title.tsx: focus:outline-none
 src/core/web/ui/page-title.tsx: uses className
+src/core/web/ui/paged-view.tsx
+src/core/web/ui/paged-view.tsx: outline
+src/core/web/ui/paged-view.tsx: primary
+src/core/web/ui/paged-view.tsx: ghost
+src/core/web/ui/paged-view.tsx: asChild = true
+src/core/web/ui/paged-view.tsx: icon
+src/core/web/ui/paged-view.tsx: w-full sm:w-auto
+src/core/web/ui/paged-view.tsx: flex items-center justify-between gap-1 sm:flex-wrap sm:justify-end
+src/core/web/ui/paged-view.tsx: text-sm sm:hidden
+src/core/web/ui/paged-view.tsx: hidden px-1 sm:block
+src/core/web/ui/paged-view.tsx: hidden sm:block
+src/core/web/ui/paged-view.tsx: block = start
+src/core/web/ui/paged-view.tsx: flex min-w-0 flex-col gap-4
+src/core/web/ui/paged-view.tsx: flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between
+src/core/web/ui/paged-view.tsx: tabIndex = -1
+src/core/web/ui/paged-view.tsx: rounded-button text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
 src/core/web/ui/password-input.tsx
 src/core/web/ui/password-input.tsx: input
 src/core/web/ui/password-input.tsx: flex min-w-0 items-center gap-2

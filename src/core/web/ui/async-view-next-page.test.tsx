@@ -1,11 +1,11 @@
 import { uiTexts } from '../copy/ui.ts';
-import { accountTexts } from '../copy/account.ts';
 import { QueryClient, QueryClientProvider, useInfiniteQuery } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { ApiError } from '../lib/api-client.ts';
 import { AsyncView } from './async-view.tsx';
 import { Button } from './button.tsx';
+import { DataTable } from './data-table.tsx';
 import { ErrorTextsProvider } from './error-texts.tsx';
 
 // Spec web-kit-correctheid: a failed next page keeps the loaded list; "Opnieuw proberen" fetches only that page again
@@ -16,6 +16,9 @@ interface Page {
   readonly items: readonly string[];
   readonly next: number | null;
 }
+
+// The label of the sample button; the list brings its own.
+const MORE = 'More names';
 
 const PAGES: readonly Page[] = [
   { items: ['Anna', 'Bert'], next: 1 },
@@ -43,9 +46,7 @@ function List({ load, withRefresh }: { load: (page: number) => Promise<Page>; wi
                 <li key={item}>{item}</li>
               ))}
           </ul>
-          {query.hasNextPage ? (
-            <Button onClick={() => void query.fetchNextPage()}>{accountTexts.accounts.more}</Button>
-          ) : null}
+          {query.hasNextPage ? <Button onClick={() => void query.fetchNextPage()}>{MORE}</Button> : null}
         </>
       )}
     </AsyncView>
@@ -66,6 +67,69 @@ async function names() {
   return (await screen.findAllByRole('listitem')).map((item) => item.textContent);
 }
 
+function Table({ load }: { load: (page: number) => Promise<Page> }) {
+  const query = useInfiniteQuery({
+    queryKey: ['table'],
+    queryFn: ({ pageParam }) => load(pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (page) => page.next,
+    retry: false,
+  });
+  return (
+    <AsyncView query={query}>
+      {(data) => (
+        <DataTable
+          label="Names"
+          rows={data.pages.flatMap((page) => page.items)}
+          getRowId={(name) => name}
+          columns={[{ id: 'name', header: 'Name', cell: (name: string) => name }]}
+          loadMore={{
+            hasMore: query.hasNextPage,
+            loading: query.isFetchingNextPage,
+            onLoadMore: () => void query.fetchNextPage(),
+            label: MORE,
+            loadingLabel: 'Fetching names…',
+          }}
+        />
+      )}
+    </AsyncView>
+  );
+}
+
+test('web-kit-correctheid/AC-8: a failed next page keeps the table in place; trying again fetches only the next page', async () => {
+  const calls: number[] = [];
+  let failNext = true;
+  render(
+    <ErrorTextsProvider texts={{ INTERNAL_ERROR: 'That failed here.' }}>
+      <QueryClientProvider client={new QueryClient()}>
+        <Table
+          load={(page) => {
+            calls.push(page);
+            if (page === 1 && failNext) {
+              failNext = false;
+              return Promise.reject(new ApiError('INTERNAL_ERROR', 500, 'req-page'));
+            }
+            return Promise.resolve(PAGES[page] ?? { items: [], next: null });
+          }}
+        />
+      </QueryClientProvider>
+    </ErrorTextsProvider>,
+  );
+  await screen.findByRole('cell', { name: 'Anna' });
+
+  fireEvent.click(screen.getByRole('button', { name: MORE }));
+
+  expect(await screen.findByText('req-page')).toBeTruthy();
+  expect(screen.getByRole('table')).toBeTruthy();
+  expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toStrictEqual(['Anna', 'Bert']);
+
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.retry }));
+
+  await screen.findByRole('cell', { name: 'Cor' });
+  expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toStrictEqual(['Anna', 'Bert', 'Cor']);
+  expect(calls).toStrictEqual([0, 1, 1]);
+});
+
 test('web-kit-correctheid/AC-6: a failed next page leaves the list in place; trying again fetches only that page', async () => {
   const calls: number[] = [];
   let failNext = true;
@@ -79,13 +143,13 @@ test('web-kit-correctheid/AC-6: a failed next page leaves the list in place; try
   });
   expect(await names()).toStrictEqual(['Anna', 'Bert']);
 
-  fireEvent.click(screen.getByRole('button', { name: accountTexts.accounts.more }));
+  fireEvent.click(screen.getByRole('button', { name: MORE }));
 
   const alert = await screen.findByText(`${uiTexts.loadMoreFailed} That failed here.`);
   expect(alert.closest('[role="alert"]')).not.toBeNull();
   expect(screen.getByText('req-9')).toBeTruthy();
   expect(await names()).toStrictEqual(['Anna', 'Bert']);
-  expect(screen.getByRole('button', { name: accountTexts.accounts.more })).toBeTruthy();
+  expect(screen.getByRole('button', { name: MORE })).toBeTruthy();
 
   fireEvent.click(screen.getByRole('button', { name: uiTexts.retry }));
 
@@ -115,7 +179,7 @@ test('web-kit-correctheid/AC-6: with refresh the stale notice shows the error; t
   }, true);
   expect(await names()).toStrictEqual(['Anna', 'Bert']);
 
-  fireEvent.click(screen.getByRole('button', { name: accountTexts.accounts.more }));
+  fireEvent.click(screen.getByRole('button', { name: MORE }));
 
   expect((await screen.findByRole('alert')).textContent).toContain(REFRESH.staleLabel);
   expect(screen.getAllByRole('button', { name: uiTexts.retry })).toHaveLength(1);

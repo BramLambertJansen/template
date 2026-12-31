@@ -66,7 +66,8 @@ test('accounts/AC-16 and outbox/AC-44: sending a reset link, notice "is ready to
   await axeAtBothWidths(page);
   await dialog.getByRole('button', { name: resetLinkDialog.confirm, exact: true }).click();
 
-  await expect(page.getByRole('status')).toHaveText(copy.accounts.resetLinkSent(user.email));
+  const sent = page.getByRole('status').filter({ hasText: copy.accounts.resetLinkSent(user.email) });
+  await expect(sent).toHaveText(copy.accounts.resetLinkSent(user.email));
   await expect(dialog).toBeHidden();
   await expect(actionsOf(row, 'Rita Reset')).toBeFocused();
 
@@ -114,7 +115,7 @@ test('accounts/AC-16: canceling in the dialog sends nothing; the focus returns t
   await resetDialog(page).getByRole('button', { name: coreTexts.cancel, exact: true }).click();
 
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
-  await expect(page.getByRole('status')).toHaveCount(0);
+  await expect(page.getByRole('status').filter({ hasText: copy.accounts.resetLinkSent(user.email) })).toHaveCount(0);
   await expect(menuButton).toBeFocused();
 });
 
@@ -134,7 +135,7 @@ test('accounts/AC-16: a deactivated account: the dialog shows its own text and s
   await actionsOf(await rowOf(other, user), 'Dirk Closed').click();
   await menuItem(other, copy.accounts.deactivate).click();
   await other.getByRole('alertdialog').getByRole('button', { name: copy.accounts.deactivate, exact: true }).click();
-  await expect(other.getByRole('status')).toBeVisible();
+  await expect(other.getByRole('status').filter({ hasText: copy.accounts.deactivated('Dirk Closed') })).toBeVisible();
 
   await dialog.getByRole('button', { name: resetLinkDialog.confirm, exact: true }).click();
 

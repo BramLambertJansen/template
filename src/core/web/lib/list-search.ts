@@ -9,13 +9,26 @@ export interface ListSearchState {
   readonly setQuery: (q: string) => void;
   readonly setFilter: (key: string, value: string | undefined) => void;
   readonly setSort: (sort: string) => void;
+  readonly setPage: (page: number, options: { readonly replace: boolean }) => void;
   readonly clear: () => void;
 }
 
 type Params = Record<string, unknown>;
 
+// The address of another page, for a link: the change of setPage without navigating. Page 1 is not in the address.
+export function withPage(params: Readonly<Params>, page: number): Params {
+  const rest = Object.fromEntries(Object.entries(params).filter(([key]) => key !== 'page'));
+  return page === 1 ? rest : { ...rest, page };
+}
+
+// Another search, filter or sort order starts at the first page. Only a number is the page of a table: a text under
+// `page` is a filter of that name on a "Load more" list.
 function without(params: Params, keys: readonly string[]): Params {
-  return Object.fromEntries(Object.entries(params).filter(([key]) => !keys.includes(key) && key !== 'cursor'));
+  return Object.fromEntries(
+    Object.entries(params).filter(
+      ([key, value]) => !keys.includes(key) && key !== 'cursor' && !(key === 'page' && typeof value === 'number'),
+    ),
+  );
 }
 
 function strings(params: Params): Record<string, string | undefined> {
@@ -49,6 +62,9 @@ export function useListSearch(): ListSearchState {
     },
     setSort: (sort) => {
       set('sort', sort, { replace: false });
+    },
+    setPage: (page, { replace }) => {
+      update((prev) => withPage(prev, page), { replace, resetScroll: false });
     },
     clear: () => {
       update((prev) => Object.fromEntries(Object.entries(prev).filter(([key]) => key === 'sort')), { replace: false });

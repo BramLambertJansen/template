@@ -1,9 +1,10 @@
-import { keepPreviousData, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
 import type { AccountContracts } from '../../../shared/account/contracts.ts';
+import { useTablePage } from '../../lib/table-page.ts';
 import { api } from '../api.ts';
 
-// Accounts (spec accountbeheer): list per page with cursor; inviting and inviting again invalidate the list.
+// Accounts (spec accountbeheer): list by page number; inviting and inviting again invalidate the list.
 export const accountKeys = {
   all: ['accounts'] as const,
   list: (search: AccountsSearch) => [...accountKeys.all, 'list', search] as const,
@@ -11,19 +12,11 @@ export const accountKeys = {
 
 export type AccountsSearch = z.output<AccountContracts['accountsSearch']['web']>;
 
-const firstPage: string | null = null;
-
-// Search and filter values are in the query key: every change starts at the first page; the previous rows stay until
-// the answer is there.
+// Search, filter values and page are in the query key; the previous rows stay until the answer is there.
 export function useAccounts(search: AccountsSearch) {
-  return useInfiniteQuery({
-    queryKey: accountKeys.list(search),
-    queryFn: ({ pageParam }) =>
-      api.call('GET /accounts', { ...search, ...(pageParam === null ? {} : { cursor: pageParam }) }),
-    initialPageParam: firstPage,
-    getNextPageParam: (page) => page.nextCursor,
-    placeholderData: keepPreviousData,
-  });
+  return useQuery(
+    useTablePage({ search, queryKey: accountKeys.list, fetchPage: (asked) => api.call('GET /accounts', asked) }),
+  );
 }
 
 export function useInvite() {

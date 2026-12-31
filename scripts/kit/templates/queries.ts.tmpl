@@ -1,5 +1,6 @@
-import { keepPreviousData, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
+import { useTablePage } from '#core/web/lib/table-page.ts';
 import type {
   __nameCamel__CreateInput,
   __nameCamel__Search,
@@ -8,7 +9,7 @@ import type {
 import { api } from '#web/lib/api.ts';
 
 // Resource __name__ (spec docs/specs/__name__.md), made by pnpm new:resource.
-// List per page with cursor (only here, not in the URL), search and sort from the search params; create, update and delete invalidate the list.
+// One page of the list, with page, search and sort from the search params; create, update and delete invalidate the list.
 export const __nameCamel__Keys = {
   all: ['__name__'] as const,
   list: (search: __Name__ListSearch) => [...__nameCamel__Keys.all, 'list', search] as const,
@@ -16,18 +17,11 @@ export const __nameCamel__Keys = {
 
 export type __Name__ListSearch = z.output<typeof __nameCamel__Search.web>;
 
-const firstPage: string | null = null;
-
-// Search and sort values are in the query key: every change starts at the first page; the previous rows stay until the answer is there.
+// The whole search is in the query key; the previous rows stay until the answer is there.
 export function use__Name__(search: __Name__ListSearch) {
-  return useInfiniteQuery({
-    queryKey: __nameCamel__Keys.list(search),
-    queryFn: ({ pageParam }) =>
-      api.call('GET /__name__', { ...search, ...(pageParam === null ? {} : { cursor: pageParam }) }),
-    initialPageParam: firstPage,
-    getNextPageParam: (page) => page.nextCursor,
-    placeholderData: keepPreviousData,
-  });
+  return useQuery(
+    useTablePage({ search, queryKey: __nameCamel__Keys.list, fetchPage: (asked) => api.call('GET /__name__', asked) }),
+  );
 }
 
 export function useCreate__Name__() {

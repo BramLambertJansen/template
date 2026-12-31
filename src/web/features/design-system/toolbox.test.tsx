@@ -236,7 +236,11 @@ const USAGE: readonly (readonly [string, readonly (readonly [string, string])[]]
   [
     'gegevens',
     [
-      ['DataTable', 'A table with search, filtering, sorting, selection and load more.'],
+      // Spec page-buttons, design 5: the description points to PagedView for a table with pages.
+      [
+        'DataTable',
+        'A table with search, filtering, sorting, selection and load more. A table with pages uses PagedView.',
+      ],
       ['DescriptionList', 'Properties of one item: term and value.'],
       ['QrCode', 'A QR code, for example to connect an authenticator app.'],
     ],

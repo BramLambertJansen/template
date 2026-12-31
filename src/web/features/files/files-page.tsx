@@ -1,6 +1,8 @@
+import { useSearch } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
-import type { fileItem } from '#shared/contracts/files.ts';
+import { useSameUser } from '#core/web/account/queries.ts';
+import { filesSearch, type fileItem } from '#shared/contracts/files.ts';
 import { copy } from '#web/copy/ui.ts';
 import {
   AsyncView,
@@ -9,6 +11,7 @@ import {
   DataTable,
   EmptyState,
   Inline,
+  PagedView,
   PageHeader,
   useErrorText,
   useFormat,
@@ -29,27 +32,35 @@ function useColumns(): readonly DataTableColumn<FileItem>[] {
   ];
 }
 
-function RowActions({ file, onDelete }: { readonly file: FileItem; readonly onDelete: (file: FileItem) => void }) {
-  const download = useDownloadFile();
+function RowActions({
+  file,
+  busy,
+  onDelete,
+}: {
+  readonly file: FileItem;
+  readonly busy: boolean;
+  readonly onDelete: (file: FileItem) => void;
+}) {
   const toast = useToast();
   const errorText = useErrorText();
+  const download = useDownloadFile();
+  const sameUser = useSameUser();
+  // mutateAsync, as the callbacks of mutate() are not called once the row has left the page. The message is only for
+  // the user who started the download (another tab may sign in meanwhile).
+  const start = () => {
+    const stillSignedIn = sameUser();
+    download.mutateAsync(file.id).catch((error: unknown) => {
+      if (stillSignedIn()) toast.error(errorText(error));
+    });
+  };
   return (
     <Inline gap="sm">
-      <Button
-        variant="ghost"
-        busy={download.isPending}
-        onClick={() => {
-          download.mutate(file.id, {
-            onError: (error) => {
-              toast.error(errorText(error));
-            },
-          });
-        }}
-      >
+      <Button variant="ghost" busy={busy || download.isPending} onClick={start}>
         {copy.files.download}
       </Button>
       <Button
         variant="ghost"
+        busy={busy}
         onClick={() => {
           onDelete(file);
         }}
@@ -119,14 +130,16 @@ function useFocusAfterDelete(empty: boolean) {
   };
 }
 
-// /bestanden (spec bestandsopslag): own files with loading, empty and error through AsyncView; upload in a dialog.
+// /bestanden (spec bestandsopslag): own files with loading, empty and error through AsyncView; page numbers through
+// PagedView (spec page-buttons); upload in a dialog.
 export function FilesPage() {
-  const files = useFiles();
+  // The router leaves invalid keys from the URL in place (it merges the search of the parent): clean again before use.
+  const { page } = filesSearch.web.parse(useSearch({ strict: false }));
+  const files = useFiles(page);
   const columns = useColumns();
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState<FileItem | null>(null);
-  const rows = files.data?.pages.flatMap((page) => page.items) ?? [];
-  const focus = useFocusAfterDelete(files.data !== undefined && rows.length === 0);
+  const focus = useFocusAfterDelete(files.data?.items.length === 0);
 
   return (
     <div className="flex flex-col gap-6">
@@ -144,7 +157,7 @@ export function FilesPage() {
       />
       <AsyncView
         query={files}
-        isEmpty={(data) => data.pages.every((page) => page.items.length === 0)}
+        isEmpty={(data) => data.items.length === 0}
         emptyContent={
           <div ref={focus.emptyState} tabIndex={-1}>
             <EmptyState title={copy.files.empty} />
@@ -152,23 +165,19 @@ export function FilesPage() {
         }
       >
         {(data) => (
-          <div ref={focus.table} className="flex min-w-0 flex-col">
-            <DataTable
-              label={copy.files.title}
-              rows={data.pages.flatMap((page) => page.items)}
-              getRowId={(file) => file.id}
-              columns={columns}
-              actionsLabel={copy.files.actions}
-              rowActions={(file) => <RowActions file={file} onDelete={setDeleting} />}
-              loadMore={{
-                hasMore: files.hasNextPage,
-                loading: files.isFetchingNextPage,
-                onLoadMore: () => void files.fetchNextPage(),
-                label: copy.files.more,
-                loadingLabel: copy.files.loadingMore,
-              }}
-            />
-          </div>
+          <PagedView label={copy.files.title} result={data} busy={files.isPlaceholderData}>
+            <div ref={focus.table} className="flex min-w-0 flex-col">
+              <DataTable
+                label={copy.files.title}
+                rows={data.items}
+                getRowId={(file) => file.id}
+                columns={columns}
+                actionsLabel={copy.files.actions}
+                rowActions={(file) => <RowActions file={file} busy={files.isPlaceholderData} onDelete={setDeleting} />}
+                busy={files.isPlaceholderData}
+              />
+            </div>
+          </PagedView>
         )}
       </AsyncView>
       <UploadDialog open={uploading} onOpenChange={setUploading} />

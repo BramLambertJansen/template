@@ -39,7 +39,8 @@ function show(path: string, me: MeResult) {
           : new Response(JSON.stringify(me)),
       );
     }
-    return Promise.resolve(new Response(JSON.stringify({ items: [], nextCursor: null })));
+    const empty = { items: [], page: 1, pageSize: 25, total: { count: 0, more: false } };
+    return Promise.resolve(new Response(JSON.stringify(empty)));
   });
   const queryClient = createQueryClient();
   const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }));

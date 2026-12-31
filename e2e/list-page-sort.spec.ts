@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
+import { coreTexts } from './support/language.ts';
 import { signIn } from './support/own-account.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { copy } from '../src/web/copy/ui.ts';
@@ -19,7 +20,7 @@ async function names(page: Page): Promise<string[]> {
 }
 
 // lijstpagina/AC-3
-test('AC-3: Name A–Z and "Load more" extend the list, in order and without duplicate or missing rows', async ({
+test('AC-3: Name A–Z and the next page continue the list, in order and without duplicate or missing rows', async ({
   page,
 }) => {
   const admin = await createAccount('admin', { totp: true });
@@ -33,7 +34,6 @@ test('AC-3: Name A–Z and "Load more" extend the list, in order and without dup
   await page.getByLabel(copy.accounts.sort, { exact: true }).selectOption('name-asc');
   await expect(page).toHaveURL(/sort=name-asc/);
   await page.getByLabel(copy.accounts.search, { exact: true }).fill(prefix);
-  const more = page.getByRole('button', { name: copy.accounts.more, exact: true });
   // Without this wait the unfiltered page (also 25 rows) would already satisfy the count.
   await expect(page).toHaveURL(new RegExp(`q=${prefix}`));
   await expect(region(page).getByRole('cell', { name: prefix }).last()).toBeVisible();
@@ -41,12 +41,14 @@ test('AC-3: Name A–Z and "Load more" extend the list, in order and without dup
   const first = await names(page);
   expect(first).toHaveLength(25);
 
-  await more.click();
-  await expect(region(page).getByRole('row')).toHaveCount(31);
-  const all = await names(page);
+  await page.getByRole('link', { name: coreTexts.nextPage, exact: true }).click();
+  await expect(region(page).getByRole('row')).toHaveCount(6);
+  const all = [...first, ...(await names(page))];
 
-  expect(all.slice(0, first.length)).toStrictEqual(first);
   expect(all).toStrictEqual([...expected].sort());
   expect(new Set(all).size).toBe(all.length);
-  await expect(more).toHaveCount(0);
+  await expect(page.getByRole('link', { name: coreTexts.nextPage, exact: true })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
 });

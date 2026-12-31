@@ -2,8 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import pg from 'pg';
 import { afterAll, afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { z } from 'zod';
 import { buildApp } from '../../src/api/app.ts';
 import { createServices } from '../../src/api/services.ts';
+import { encodeCursor } from '../../src/core/shared/cursor.ts';
 import { accountContracts } from '../../src/shared/account.ts';
 import { RATE_LIMIT_MAX } from '../../src/core/shared/limits.ts';
 import { beginTestDb, createPool, type TestDb, type TestUser } from '../../src/core/api/db/testing.ts';
@@ -89,25 +91,26 @@ describe('every account route: forbidden roles (spec accounts/AC-7) and admin wi
 });
 
 describe('GET /api/accounts', () => {
-  test('an admin with MFA sees all accounts, newest first, per page with a cursor', async () => {
+  test('an admin with MFA sees all accounts, newest first, per page with a number', async () => {
     const admin = await db.asUser('admin', { name: 'Test Admin' });
     const mine = new Set([admin.actor.userId]);
     for (let i = 0; i < 30; i += 1) mine.add((await db.asUser('user', { name: `User ${String(i)}` })).actor.userId);
 
     const seen: { id: string; createdAt: string }[] = [];
-    let cursor: string | null = null;
+    let pages = 0;
+    let total: number;
     do {
-      const response = await call(
-        admin,
-        cursor === null ? '/accounts' : `/accounts?cursor=${encodeURIComponent(cursor)}`,
-      );
+      const response = await call(admin, `/accounts?page=${String(pages + 1)}`);
       expect(response.status).toBe(200);
-      const result = page(await json(response));
+      const body = await json(response);
+      const result = page(body);
       expect(result.items.length).toBeLessThanOrEqual(25);
       seen.push(...result.items);
-      cursor = result.nextCursor;
-    } while (cursor !== null);
+      total = z.object({ total: z.object({ count: z.number() }) }).parse(body).total.count;
+      pages += 1;
+    } while (pages * 25 < total);
 
+    expect(seen).toHaveLength(total);
     expect(new Set(seen.map((item) => item.id)).size).toBe(seen.length);
     expect([...mine].filter((id) => !seen.some((item) => item.id === id))).toStrictEqual([]);
     const order = seen.map((item) => item.createdAt);
@@ -123,10 +126,11 @@ describe('GET /api/accounts', () => {
     expect(Number.isNaN(Date.parse(own?.createdAt ?? ''))).toBe(false);
   });
 
-  test('a tampered cursor: 400 VALIDATION, no SQL error', async () => {
+  test('any cursor, tampered or well-formed: 400 VALIDATION, no SQL error', async () => {
     const admin = await db.asUser('admin');
+    const wellFormed = encodeCursor(['newest', '2026-01-01T12:00:00.000Z', admin.actor.userId]);
 
-    for (const cursor of ['broken', 'WyJ4Il0', 'eyJhIjoxfQ']) {
+    for (const cursor of ['broken', 'WyJ4Il0', 'eyJhIjoxfQ', wellFormed]) {
       const response = await call(admin, `/accounts?cursor=${cursor}`);
       expect([response.status, await json(response)]).toMatchObject([400, { code: 'VALIDATION' }]);
     }

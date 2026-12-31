@@ -8,8 +8,8 @@ import { plan } from '../../scripts/kit/new-resource.mjs';
 import { expectAbsent } from '../support/absence.ts';
 
 // suitecontract/AC-3 (docs/template/specs/suite-volgt-contract.md, Ontwerp 2): the contract that pnpm new:resource makes
-// gives defineListSearch a `pageSize: <NAME>_PAGE_SIZE`, so that the list route accepts `limit` up to and including
-// that limit and the suite can send it. The generated contract module is really loaded (like
+// gives its search a `pageSize: <NAME>_PAGE_SIZE`, so that the list route accepts `limit` up to and including
+// that limit and the suite can send it. CHANGED by spec page-buttons: that search is now defineTableSearch. The generated contract module is really loaded (like
 // test/rails/new-resource-list.test.ts), now with src/shared/limits.ts added: the contract imports the constant from
 // it.
 
@@ -146,9 +146,10 @@ for (const { name, constant } of CASES) {
       expect(search?.web.safeParse({ limit: 3 }).data).toStrictEqual({});
     });
 
-    test(`suitecontract/AC-3: ${name}: the contract gives defineListSearch pageSize: ${constant}`, () => {
+    test(`suitecontract/AC-3: ${name}: the contract gives defineTableSearch pageSize: ${constant}`, () => {
       const { contract } = from(name);
 
+      expect(contract).toMatch(/defineTableSearch\(/);
       expect(contract).toMatch(new RegExp(`pageSize:\\s*${constant}\\b`));
       expect(contract).toMatch(new RegExp(`import \\{[^}]*\\b${constant}\\b[^}]*\\} from '[^']*limits\\.ts'`));
     });

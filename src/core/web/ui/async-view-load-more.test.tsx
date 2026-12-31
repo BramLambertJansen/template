@@ -1,5 +1,4 @@
 import { uiTexts } from '../copy/ui.ts';
-import { accountTexts } from '../copy/account.ts';
 import { QueryClient, QueryClientProvider, useInfiniteQuery } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
@@ -11,6 +10,9 @@ import { Button } from './button.tsx';
 // (HTTP 500) keeps the rows of the first page and shows the notice with "Opnieuw proberen".
 
 afterEach(cleanup);
+
+// The label of the sample button; the list brings its own.
+const MORE = 'More names';
 
 interface Page {
   readonly items: readonly string[];
@@ -39,7 +41,7 @@ function Example({ load }: { load: (page: number) => Promise<Page> }) {
                 <li key={item}>{item}</li>
               ))}
           </ul>
-          <Button onClick={() => void query.fetchNextPage()}>{accountTexts.accounts.more}</Button>
+          <Button onClick={() => void query.fetchNextPage()}>{MORE}</Button>
         </div>
       )}
     </AsyncView>
@@ -58,7 +60,7 @@ test('resource-generator/AC-6: a 500 on Load more leaves the rows of page 1 in p
   );
 
   await screen.findByText('Anna');
-  fireEvent.click(screen.getByRole('button', { name: accountTexts.accounts.more }));
+  fireEvent.click(screen.getByRole('button', { name: MORE }));
 
   const alert = await screen.findByRole('alert');
   expect(alert.textContent).toContain('The list may not be up to date.');

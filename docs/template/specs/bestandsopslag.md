@@ -54,7 +54,7 @@ every app reuses instead of inventing it again.
   - `upload_expires_at timestamptz`, `completed_at timestamptz`, with one CHECK for both directions:
     `(status = 'pending' and upload_expires_at is not null and completed_at is null) or (status = 'ready' and upload_expires_at is null and completed_at is not null)`;
   - `created_at timestamptz not null default now()`;
-  - index on `(owner_id, created_at desc, id desc)` (owner and cursor).
+  - index on `(owner_id, created_at desc, id desc)` (owner and the order of the list).
 - RLS enabled and forced. Policies `to app_authenticated`, all with `owner_id = (select app.current_user_id())`: `files_select_own`,
   `files_insert_own`, `files_update_own` (using and with check), `files_delete_own`.
 - Grants to `app_authenticated`: `select, delete` on the table; `insert (filename, content_type, size_bytes, upload_expires_at)`;
@@ -100,7 +100,7 @@ All routes through `defineRoute`, input `.strict()`, contract in `src/shared/con
 |---|---|---|---|
 | POST | `/api/files` — `{ filename, contentType, sizeBytes }` → `{ id, upload: { url, method, headers }, expiresAt }` | `files:write` | `VALIDATION`, `FILE_TYPE_NOT_ALLOWED`, `FILE_TOO_LARGE`, `FILE_LIMIT_REACHED`, `STORAGE_UNAVAILABLE`, `RATE_LIMITED` |
 | POST | `/api/files/:id/complete` → file | `files:write` | `NOT_FOUND`, `FILE_UPLOAD_INCOMPLETE`, `STORAGE_UNAVAILABLE`, `RATE_LIMITED` |
-| GET | `/api/files` (cursor) → only `ready` files | `files:read` | `VALIDATION`, `STORAGE_UNAVAILABLE`, `RATE_LIMITED` |
+| GET | `/api/files?q=&sort=&page=&limit=` → `{ items, page, pageSize, total: { count, more } }`, only `ready` files | `files:read` | `VALIDATION`, `STORAGE_UNAVAILABLE`, `RATE_LIMITED` |
 | GET | `/api/files/:id/download` → `{ url, expiresAt }` | `files:read` | `NOT_FOUND`, `STORAGE_UNAVAILABLE`, `RATE_LIMITED` |
 | DELETE | `/api/files/:id` | `files:write` | `NOT_FOUND`, `STORAGE_UNAVAILABLE`, `RATE_LIMITED` |
 | PUT/GET | `/api/dev/files/:token` (only `APP_ENV=local`/`test`; outside `defineRoute`, login, CSRF and `bodyLimit`; ADR 0060 point 6) | none; signed token | `FORBIDDEN` (403), `ALREADY_EXISTS` (409), `PAYLOAD_TOO_LARGE` (413), `NOT_FOUND` (404) |
@@ -170,6 +170,9 @@ costly or unbounded calls (the timeout of `createFileService` bounds `stat`), an
   in size or type → `FILE_UPLOAD_INCOMPLETE`, no change, the row stays `pending` and expires (AC-10, AC-11; no status `rejected`);
   otherwise `update … set status = 'ready', upload_expires_at = null, completed_at = now() where id = :id and status = 'pending'`. If that touches 0
   rows (a simultaneous `complete` came first), the handler reads the row again and returns 200 with the `ready` row.
+- `GET /api/files` (no `prepare`): `ensureAvailable()`, then one `tablePage` (`src/core/api/db/table-page.ts:115`) over the
+  own `ready` rows, newest first, with `q` on the file name; `limit` at most `FILE_LIMITS.pageSize`
+  (spec [page-buttons](page-buttons.md), design 7).
 - `GET /api/files/:id/download` (no `prepare`): the transaction reads the own `ready` row, then the download URL (synchronous).
 - `DELETE /api/files/:id`: only the database; the trigger puts the key in the queue.
 
@@ -230,8 +233,8 @@ the provider in an app ADR (`docs/operations/storage-adapter.md`).
 
 Per line an existing path from `docs/golden-path.md` (account management) and what you take over; `check-docs` checks the path.
 
-- `src/core/api/account/accounts.ts` — `defineRoute`, `tx`, cursor list; `src/core/api/account/actions.ts` — `NOT_FOUND` for a row that RLS hides.
-- `src/core/shared/account/contracts.ts` — zod contract with `.strict()`, cursor and inclusion in `src/shared/contracts/index.ts`.
+- `src/core/api/account/accounts.ts` — `defineRoute`, `tx`, list by page number; `src/core/api/account/actions.ts` — `NOT_FOUND` for a row that RLS hides.
+- `src/core/shared/account/contracts.ts` — zod contract with `.strict()`, page number and inclusion in `src/shared/contracts/index.ts`.
 - `src/api/services.ts` — connect `ctx.services.files`; the error translation already sits in `createFileService`.
 - `db/migrations/20261009194039_user_roles.sql` — RLS enabled and forced, grants and policies in the same migration.
 - `db/migrations/20261012200000_account_blocking.sql` — function of `app_definer` with `set search_path = ''`.
@@ -246,7 +249,8 @@ Per line an existing path from `docs/golden-path.md` (account management) and wh
 ## Reuse and UX
 
 - **Existing components** (from `node scripts/kit/facts.mjs componenten`): `PageHeader`, `AsyncView`, `DataTable` (columns name,
-  size, uploaded on), `EmptyState`, `Dialog` with `Form`, `FormField`, `FormErrorSummary`, `Button` (`primary` for uploading, `ghost`
+  size, uploaded on), `PagedView` around it (range and page buttons, the page in the address; spec
+  [page-buttons](page-buttons.md)), `EmptyState`, `Dialog` with `Form`, `FormField`, `FormErrorSummary`, `Button` (`primary` for uploading, `ghost`
   for downloading, `destructive` in the confirmation, `busy` during an action), `ConfirmDialog` for deleting, `Notice` (`tone=error`)
   for an error in the list, toasts through `useToast().success/error`.
 - **No new component**: there is no file picker in the kit. A variant of `Input` for `type="file"` (only styling of the button in the
@@ -281,7 +285,7 @@ Per line an existing path from `docs/golden-path.md` (account management) and wh
   | Dialog buttons | "Upload" / "Cancel" |
   | Column headers | "Name" / "Size" / "Uploaded on" / "Actions" |
   | Form without a file | "Choose a file." |
-  | Next page (button / busy) | "Load more" / "Loading more files…" |
+  | Range and page buttons | those of `PagedView` (spec [page-buttons](page-buttons.md), design 4) |
   | Empty state | "You have no files yet." |
   | Row buttons | "Download" / "Delete" |
   | Confirmation title | "Delete file?" |
@@ -294,7 +298,7 @@ Per line an existing path from `docs/golden-path.md` (account management) and wh
   | `STORAGE_UNAVAILABLE` | "Files are not available right now. Try again later." |
 
   Other messages (for example `NOT_FOUND`, `VALIDATION`) use the existing texts from `src/core/web/copy/errors.ts`.
-- **Focus order and keyboard**: page title → upload button → table (per row download, delete). The dialog puts focus on the
+- **Focus order and keyboard**: page title → upload button → table (per row download, delete) → page buttons. The dialog puts focus on the
   file field and gives it back to the upload button after closing; after a delete the focus goes to the table or the empty state. Everything works with Tab, Enter and Escape.
 
 ## Acceptance criteria

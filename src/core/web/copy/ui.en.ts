@@ -21,6 +21,14 @@ export const uiTextsEn = {
   // Empty DataTable and Gallery without their own emptyContent; ListToolbar: clear all filters and the search term.
   noResults: 'No results.',
   clearFilters: 'Clear filters',
+  // PagedView: the range under the rows and the page buttons. The numbers arrive formatted; total can be moreThan().
+  pageRange: (from: string, to: string, total: string) => `${from} to ${to} of ${total}`,
+  moreThan: (count: string) => `more than ${count}`,
+  pagesOf: (label: string) => `Pages of ${label}`,
+  page: (number: string) => `Page ${number}`,
+  pageOf: (page: string, pages: string) => `Page ${page} of ${pages}`,
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
   // ListToolbar with showActiveFilters: the list of chips, and the button that removes a filter or the search term.
   activeFilters: 'Active filters',
   removeFilter: (name: string) => `Remove ${name}`,

@@ -67,7 +67,6 @@ export const accountTextsNl = {
     deleted: (name: string) => `${name} is verwijderd.`,
     invite: 'Account uitnodigen',
     empty: 'Nog geen accounts.',
-    more: 'Meer laden',
     search: 'Zoeken',
     searchHint: 'Zoek op naam of e-mailadres.',
     allRoles: 'Alle rollen',
@@ -80,8 +79,6 @@ export const accountTextsNl = {
       'name-desc': 'Naam Z–A',
     },
     emptyFiltered: 'Geen accounts gevonden. Pas je zoekopdracht of filters aan.',
-    loading: 'Bezig met laden…',
-    shown: (count: number, more: boolean) => `${String(count)} accounts getoond.${more ? ' Er zijn er meer.' : ''}`,
   },
   inviteDialog: {
     title: 'Account uitnodigen',

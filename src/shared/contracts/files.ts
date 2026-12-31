@@ -1,7 +1,6 @@
 import { z } from 'zod';
-import { pageSchema } from '#core/shared/cursor.ts';
-import { MAX_FILENAME_LENGTH, MAX_ID_LENGTH, MAX_TIMESTAMP_LENGTH } from '#core/shared/limits.ts';
-import { defineListSearch } from '#core/shared/list-search.ts';
+import { MAX_FILENAME_LENGTH } from '#core/shared/limits.ts';
+import { defineTableSearch, tablePageSchema } from '#core/shared/table-search.ts';
 import { FILE_LIMITS, MAX_FILE_CONTENT_TYPE_LENGTH } from '../limits.ts';
 import { defineContract } from './kit.ts';
 
@@ -70,21 +69,16 @@ export const completeFileContract = defineContract({
   permission: 'files:write',
 });
 
-// Only ready files, newest first; the cursor is [sort, createdAt, id] of the last row. Via defineListSearch (rail
-// lijstquery): with it the list also knows q (search on file name); limit from 1 to FILE_LIMITS.pageSize.
+// Only ready files, newest first, by page number with a total (spec page-buttons, design 7). Via defineTableSearch:
+// with it the list also knows q (search on file name); limit from 1 to FILE_LIMITS.pageSize.
 export const FILE_SORTS = ['newest'] as const;
-export const filesSearch = defineListSearch({
-  sorts: FILE_SORTS,
-  filters: {},
-  cursorKeys: { newest: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH] },
-  pageSize: FILE_LIMITS.pageSize,
-});
+export const filesSearch = defineTableSearch({ sorts: FILE_SORTS, filters: {}, pageSize: FILE_LIMITS.pageSize });
 
 export const filesListContract = defineContract({
   method: 'GET',
   path: '/files',
   input: filesSearch.api,
-  output: pageSchema(fileItem),
+  output: tablePageSchema(fileItem),
   permission: 'files:read',
 });
 

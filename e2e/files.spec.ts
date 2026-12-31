@@ -248,6 +248,61 @@ test('files/AC-17: deleting after confirmation: gone from the list, toast "File 
   expect(csp).toStrictEqual([]);
 });
 
+const started = z.object({
+  id: z.string(),
+  upload: z.object({ url: z.string(), headers: z.record(z.string(), z.string()) }),
+});
+
+// Ready files through the API, one after the other, so that the order in which they are made is the order of the list.
+// Two writes per file, of the 60 a minute for one person.
+async function makeFiles(page: Page, names: readonly string[]): Promise<void> {
+  const headers = { origin: new URL(page.url()).origin };
+  for (const filename of names) {
+    const data = { filename, contentType: PDF, sizeBytes: 16 };
+    const start = await page.request.post('/api/files', { headers, data });
+    expect(start.status(), filename).toBe(200);
+    const { id, upload } = started.parse(await start.json());
+    const put = await page.request.put(upload.url, { headers: upload.headers, data: Buffer.alloc(16, 7) });
+    expect(put.status(), filename).toBe(201);
+    const done = await page.request.post(`/api/files/${id}/complete`, { headers, data: {} });
+    expect(done.status(), filename).toBe(200);
+  }
+}
+
+test('page-buttons/AC-37: deleting the only file of page 2 gives page 1, without page buttons, focus on the table', async ({
+  page,
+}) => {
+  test.slow();
+  await signIn(page, await createAccount('user'));
+  const names = Array.from({ length: 26 }, (_, index) => `file-${String(index + 1).padStart(2, '0')}.pdf`);
+  await makeFiles(page, names);
+  await page.goto('/bestanden');
+
+  const range = (from: number, to: number, total: number) =>
+    page.getByRole('status').filter({ hasText: coreTexts.pageRange(String(from), String(to), String(total)) });
+  const table = page.getByRole('region', { name: copy.files.title, exact: true });
+  const cells = table.locator('tbody td:first-child');
+  const pageButtons = page.getByRole('navigation', { name: coreTexts.pagesOf(copy.files.title) });
+  const pageInAddress = () => new URL(page.url()).searchParams.get('page');
+
+  // Newest first, so the file made first is alone on page 2.
+  await expect(range(1, 25, 26)).toBeVisible();
+  await page.getByRole('link', { name: coreTexts.page('2'), exact: true }).click();
+  await expect(range(26, 26, 26)).toBeVisible();
+  await expect(cells).toHaveText(['file-01.pdf']);
+  await expect(pageButtons).toBeVisible();
+  expect(pageInAddress()).toBe('2');
+
+  await table.getByRole('button', { name: copy.files.delete }).click();
+  await deleteConfirm(page).getByRole('button', { name: copy.files.delete }).click();
+
+  await expect(range(1, 25, 25)).toBeVisible();
+  await expect(cells).toHaveText(names.slice(1).reverse());
+  await expect(pageButtons).toHaveCount(0);
+  await expect.poll(pageInAddress).toBeNull();
+  await expect(table).toBeFocused();
+});
+
 test('files/AC-17: canceling in the confirmation leaves the file in place', async ({ page }) => {
   await openFiles(page);
   await uploadViaUi(page, pdf('stays.pdf', 1024));

@@ -58,6 +58,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const pageOf = (items: readonly Account[]) => ({
+  items,
+  page: 1,
+  pageSize: 25,
+  total: { count: items.length, more: false },
+});
+
 // The first GET /accounts gives `before`, each later one (the refetch after revoking) `after`, or a 500 if `after` is
 // null.
 function stubApi(before: readonly Account[], after: readonly Account[] | null): void {
@@ -69,10 +76,8 @@ function stubApi(before: readonly Account[], after: readonly Account[] | null): 
       return json(200, { id: 'admin-1', name: 'Admin', email: 'admin@example.test', role: 'admin', twoFactor: true });
     }
     lists += 1;
-    if (lists === 1) return json(200, { items: before, nextCursor: null });
-    return after === null
-      ? json(500, { code: 'INTERNAL_ERROR', requestId: 'r2' })
-      : json(200, { items: after, nextCursor: null });
+    if (lists === 1) return json(200, pageOf(before));
+    return after === null ? json(500, { code: 'INTERNAL_ERROR', requestId: 'r2' }) : json(200, pageOf(after));
   });
 }
 

@@ -166,8 +166,7 @@ export function deriveSpecSkeletonOverlay(source) {
       [' (table-pattern review, B2)', ''],
       [' (table-pattern review, B3)', ''],
       [' (table-pattern review, A1/A2)', ''],
-      ['Search and sort (spec lijstpagina): ', 'Search and sort: '],
-      [' (spec lijstpagina, key budget)', ''],
+      ['Search, sort and page (spec table-pages): ', 'Search, sort and page: '],
       ['what you take over; `check-docs` checks the\npath.', 'what you take over.'],
       [
         'A new or changed AC without a valid `Test:` turns `pnpm ratchet` red at once. When that test file names the id,\n' +

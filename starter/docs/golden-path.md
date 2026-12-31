@@ -21,7 +21,9 @@ writing; if a target already exists, nothing is written.
    `src/web/routes.test.tsx`) and to the security declaration (`test/security/app/resources.ts`, `test/security/app/oracle.ts`).
    Apply those with a reason in the PR. It also names what is left to change by hand, such as the menu in
    `e2e/start-screens.spec.ts`. It prints the same way the entry of the new screen for `e2e/screens.ts`; fill in there the
-   fields that the spec adds.
+   fields that the spec adds. The list is a table with page numbers: `PagedView` around `DataTable` (shape:
+   `src/web/features/design-system/paged-view-example.tsx`), with an index `(owner_id, created_at desc, id desc)` in the
+   migration; a sort order that the spec adds gets its own index there.
 3. **A new resource is ultra** (new table, permission and routes): the tester writes the tests first (pgTAP
    per policy, integration, e2e), then the developer builds the handlers. The security samples the generator prints for
    `test/security/app/resources.ts` are `INVULLEN` placeholders: the tester fills them in, and `pnpm test:db` stays red until
@@ -75,12 +77,16 @@ writing; if a target already exists, nothing is written.
    `src/web/features/<name>/queries.ts`.
 9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`, in the language of the app: `src/web/features/<name>/`.
    Search first for each part of the screen, on what it must do: `node scripts/kit/code-map.mjs --components <words>`. A list
-   with search and sorting in the search params uses `defineListSearch`, `useListSearch`, `uniqueById` and `ListToolbar`;
-   a list that loads more is `DataTable` with `loadMore` inside `AsyncView` (shape:
-   `src/web/features/files/files-page.tsx`), with `refresh` to show that a refresh is running (shape:
-   `src/web/features/design-system/refresh-example.tsx`). A plain `Table` only for a fixed table without pagination.
-   A table or data gallery asks for page numbers, not "Load more" (steps 5 and 7); `useListSearch` does not know the page
-   yet.
+   with search and sorting in the search params uses `useListSearch` and `ListToolbar`. A table or data gallery has page
+   numbers: `PagedView` around `DataTable` or blocks, inside `AsyncView`, with `busy={query.isPlaceholderData}` (shape:
+   `src/web/features/design-system/paged-view-example.tsx`), and as query
+   `useQuery(useTablePage({ search, queryKey, fetchPage }))` (`src/core/web/lib/table-page.ts`); `pnpm new:resource`
+   makes this. A list that loads more (`defineListSearch`, `uniqueById`) is `DataTable` with `loadMore` inside
+   `AsyncView` (shape: the "DataTable" example in `src/web/features/design-system/data-display-examples.tsx` for the
+   button, `src/core/web/ui/async-view-next-page.test.tsx` for a failed next page), with `refresh` to show that a refresh
+   is running (shape: `src/web/features/design-system/refresh-example.tsx`). Its route builds the cursor with
+   `search.encodeCursor(sort, parts)` (`src/core/shared/list-search.ts`). A plain `Table` only for a fixed table without
+   pagination.
    No component fits: skill `new-component`. An own component goes in `src/web/ui/`, with its `/** @purpose … */` line
    above it, its export in
    `src/web/ui/index.ts` and its example in `src/web/features/app-examples/examples.tsx` (`/design-system`, tab

@@ -305,10 +305,10 @@ export const TABLE_FAULT_EMPTY_AFTER_LAST = tableRoutes(async (tx, input) => {
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The probe in generator shape (spec suite-volgt-contract, design 6): what `pnpm new:resource` makes, minus editing. The
-// list has the contract from defineListSearch with pageSize and a handler as scripts/kit/templates/route.ts.tmpl prescribes
-// (decodeListCursor, containsPattern, input.limit); no PATCH and no GET /:id. That way generator shape goes through the
-// same checks.
+// The probe in the earlier generator shape (spec suite-volgt-contract, design 6): what `pnpm new:resource` made before
+// tables got page numbers (spec page-buttons), and what apps still have. The list has the contract from defineListSearch
+// with pageSize and a handler with decodeListCursor, containsPattern and input.limit; no PATCH and no GET /:id. That way
+// that shape keeps going through the same checks; the shape of now is the table probe above.
 // ---------------------------------------------------------------------------------------------------------------------
 const GEN_PATH = '/probes-gen';
 
@@ -321,7 +321,7 @@ const genSearch = defineListSearch({
 
 const genRow = z.object({ id: z.string(), label: z.string(), createdAt: z.string() }).strict();
 const genId = z.object({ id: z.string() }).strict();
-// ISO 8601 with microseconds: the same value goes back unchanged into the cursor (like src/core/api/account/accounts.ts).
+// ISO 8601 with microseconds: the same value goes back unchanged into the cursor.
 const GEN_SELECT = sql`select p.id::text as id, p.label, to_json(p.created_at) #>> '{}' as "createdAt"
   from public.security_probes_gen p`;
 
