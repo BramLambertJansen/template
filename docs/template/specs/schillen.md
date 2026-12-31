@@ -87,9 +87,10 @@ n/a — no external service.
   its bar into the column from `md`. `AppShell` stays as an export and points to it, so existing apps need not change anything.
 - **`TopbarShell`** (new): no sidebar. From `md`, once the bar is at least 48rem wide, the navigation sits
   horizontally in the top bar, the items in the middle (part C), `topbarActions` and the profile menu on the right. If the number of
-  items does not fit (more than `TOPBAR_INLINE_ITEMS`, OV-1), the first items are in the bar and the rest in a "Meer" menu.
+  items does not fit (more than `inlineItems`, by default `TOPBAR_INLINE_ITEMS`, OV-1; spec [app-thema](app-thema.md), part E),
+  the first items are in the bar and the rest in a "Meer" menu.
   Below `md`, or while the bar is narrower than 48rem, the bar shows the menu button with the same sheet as the
-  `SidebarShell`. Props equal to `SidebarShell` (`nav`, `userName`, `menuItems`, `topbarActions`, `routeKey`, `children`).
+  `SidebarShell`. Props equal to `SidebarShell` (`nav`, `userName`, `menuItems`, `topbarActions`, `routeKey`, `children`), plus `inlineItems`.
 - **Breakpoints in CSS**, no `matchMedia` or width measurement in script (R-WEB-01); the number of items in the bar is
   therefore a fixed number and not a measured width. In addition the bar has a container query with a threshold in `rem`:
   if the bar is narrower than that threshold, it shows the menu button instead of the items. A threshold in `rem` scales
@@ -224,7 +225,7 @@ n/a — no external service.
   from the item (a computed `style`, which the rail and the CSP allow). `topbarActions` are hidden while collapsed, because an app may
   put a wide button there; the profile menu stays. Without items there is no collapse button and the column is never collapsed. The sheet on a narrow
   screen is never collapsed.
-- **Top menu**: at most `TOPBAR_INLINE_ITEMS` items, the rest under "More" (AC-3 stays). The bar stays in view from `md` in a
+- **Top menu**: at most `inlineItems` items (by default `TOPBAR_INLINE_ITEMS`), the rest under "More" (AC-3 stays). The bar stays in view from `md` in a
   window at least 40rem high; a focused element never ends up behind it (`scroll-padding`, which follows the real height of the bar). The page color stands opaque behind the
   whole height of the bar and fades only below it, so the app name keeps its contrast. The items stand on a slightly
   see-through surface: at most so see-through that text on it reaches 4.5 on any color behind it; opaque where the browser cannot blur,
@@ -263,7 +264,7 @@ n/a — no external service.
 - **schillen/AC-2** — Given `TopbarShell` at 1280 px with three items, then all three are in a `nav` named
   "Hoofdnavigatie" in the bar, and there is no sidebar and no "Meer" button; an item with a long name has that full name as
   its accessible name. Test: `src/core/web/ui/topbar-shell.test.tsx`
-- **schillen/AC-3** — Given `TopbarShell` with more than `TOPBAR_INLINE_ITEMS` items, then the first
+- **schillen/AC-3** — Given `TopbarShell` without `inlineItems` and with more than `TOPBAR_INLINE_ITEMS` items, then the first
   `TOPBAR_INLINE_ITEMS` are in the bar and the rest in "Meer", in the same order; if the active item is one from "Meer", then
   that item has `aria-current="page"`. Test: `src/core/web/ui/topbar-shell.test.tsx`
 - **schillen/AC-4** — Given `TopbarShell` at 375 px, then the bar shows the menu button and it opens a sheet with all items; a
