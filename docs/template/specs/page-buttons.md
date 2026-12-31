@@ -115,11 +115,11 @@ interface PagedViewProps {
 
 **After choosing a page** the top of the children scrolls to the top of the window (`scrollIntoView`, block `start`, without animation), clear of a fixed top bar through the existing `scroll-padding-top`. The focus stays on the chosen button.
 
-**A focused button that disappears.** Whenever the button with the focus is no longer drawn, the focus goes to the range. That holds for the answer after choosing (the page no longer exists, or one page is left) and just as well for a later refetch with fewer pages. A focus that the user put elsewhere stays there. The numbers have their page as key, so a number that remains keeps its element and the focus.
+**A focused button that disappears.** Whenever the button with the focus is taken away, the focus goes to the range (not when only the width hides it, see "Edge cases"). That holds for the answer after choosing (the page no longer exists, or one page is left) and just as well for a later refetch with fewer pages. A focus that the user put elsewhere stays there. The numbers have their page as key, so a number that remains keeps its element and the focus.
 
 **A page that no longer exists.** When `busy` is false and the `page` in the address is not that of the answer, the address gets the page of the answer, in place of the present history entry and without scrolling. That also cleans `?page=abc`. `useTablePage` (design 3) makes sure that the new address shows the same answer at once and asks nothing.
 
-`useRouter` is only read by the part that draws the links, so a screen test with one page needs no router.
+The links read `useRouter`, and so does the correction of the address, but the latter does nothing when there is no router. So a screen test with one page needs no router. The correction waits until the router is at rest, so that the address and `busy` belong to the same navigation.
 
 ### 2. The address: `useListSearch` (PR 1)
 
@@ -377,6 +377,7 @@ PR 3, the file list:
 | A late answer of a page the user already left | not shown and not kept (AC-42) | n/a |
 | A page that was opened before a change and is opened again | its old rows and total show until the new answer, as with every cached list today | n/a |
 | All rows are gone while a page button has the focus | the empty text takes the place of table and buttons, and the focus falls to the page itself; accepted, as it takes a removal by someone else at that moment. After the user's own action the screen places the focus (design 6 and 7) | n/a |
+| A page number has the focus and the window narrows below `sm` | the number is hidden by a class, not taken away, and the focus falls to the page itself; accepted, as the width is decided by classes only | n/a |
 | Page 1 with `?page=1` typed by hand | page 1; the address stays | n/a |
 | A page that fails to load | the alert is read out; the chosen button is gone with the table, and Tab goes on to "Try again" | as today |
 | The reset link dialog is open and a refetch moves its row to the next page | the dialog closes and nothing was sent, as today for the last loaded row | n/a |

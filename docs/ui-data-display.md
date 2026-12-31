@@ -46,6 +46,8 @@ Spec [page-buttons](template/specs/page-buttons.md). `PagedView` goes around a t
 - Props: `label` (what is paged), `result` (`page`, `pageSize` and `total` of the table answer), `busy`
   (`query.isPlaceholderData`) and the content as children. The query is
   `useQuery(useTablePage({ search, queryKey, fetchPage }))` in `queries.ts` (`src/core/web/lib/table-page.ts`).
+  `queryKey` holds the whole search, so also the page: without it every page would show the rows of the first.
+- `DataTable` marks its old rows with `aria-busy` through `busy`; around blocks the screen sets `aria-busy` itself.
 - The page is in the address (`setPage` of `useListSearch`); another search, filter or sort order drops it. A page that
   no longer exists gets the address of the page that came.
 - Ticked rows: the screen holds `selectedIds` above `PagedView`, so they stay when the user pages; select-all touches
