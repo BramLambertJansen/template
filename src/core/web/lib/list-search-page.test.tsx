@@ -87,11 +87,14 @@ async function show(url: string) {
   return { router, history };
 }
 
+// Turns of the event loop and not one wait: on a busy machine they get longer, but not fewer.
 async function click(name: string): Promise<void> {
-  await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name }));
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  });
+  fireEvent.click(screen.getByRole('button', { name }));
+  for (let turn = 0; turn < 10; turn += 1) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    });
+  }
 }
 
 describe('useListSearch: a numeric page', () => {

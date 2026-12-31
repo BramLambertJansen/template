@@ -25,7 +25,7 @@ function Pages({ load }: { load: (page: number) => Promise<Page> }) {
   return (
     <>
       <Button onClick={() => void query.refetch()}>Refresh</Button>
-      <Button onClick={() => void query.fetchNextPage()}>Next page</Button>
+      <Button onClick={() => void query.fetchNextPage()}>Fetch more rows</Button>
       <p>{query.isFetching ? 'fetching' : 'idle'}</p>
       <AsyncView query={query}>{(data) => <p>{data.pages.map((page) => page.item).join(', ')}</p>}</AsyncView>
     </>
@@ -55,7 +55,7 @@ test('A refresh that runs after a next page failed with a 4xx keeps the list and
     if (page !== 0) return Promise.reject(new ApiError('FORBIDDEN', 403));
     return refreshing ? never() : Promise.resolve(FIRST);
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Fetch more rows' }));
   await screen.findByText(new RegExp(uiTexts.loadMoreFailed.replaceAll('.', String.raw`\.`)));
 
   refreshing = true;
@@ -80,7 +80,7 @@ test('A next page that loads after a failed refresh keeps "Could not refresh."',
     expect(screen.getByText('idle')).toBeDefined();
   });
 
-  await startFetch('Next page');
+  await startFetch('Fetch more rows');
 
   expect(screen.getByText('Anna')).toBeDefined();
   expect(screen.getByRole('alert').textContent).toContain(uiTexts.refreshFailed);

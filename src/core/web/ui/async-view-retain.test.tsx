@@ -73,7 +73,7 @@ function Pages({ load }: { load: (page: number) => Promise<{ item: string; next:
   });
   return (
     <>
-      <Button onClick={() => void query.fetchNextPage()}>Next page</Button>
+      <Button onClick={() => void query.fetchNextPage()}>Fetch more rows</Button>
       <AsyncView query={query}>{(data) => <p>{data.pages.map((page) => page.item).join(', ')}</p>}</AsyncView>
     </>
   );
@@ -88,7 +88,7 @@ test('a failed next page shows only its own notice', async () => {
     </QueryClientProvider>,
   );
   await screen.findByText('Anna');
-  fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Fetch more rows' }));
 
   await waitFor(() => {
     expect(screen.getAllByRole('alert')).toHaveLength(1);

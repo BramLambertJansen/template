@@ -12,6 +12,7 @@ import { Profiler } from 'react';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { defineTableSearch, tablePageSchema, tableTotal } from '../../shared/table-search.ts';
+import { uiTextSets } from '../copy/ui.ts';
 import { AsyncView } from '../ui/async-view.tsx';
 import { Button } from '../ui/button.tsx';
 import { PagedView } from '../ui/paged-view.tsx';
@@ -34,10 +35,14 @@ interface Pending {
   readonly answer: (answer?: Answer) => Promise<void>;
 }
 
+// A click goes through the router, the query and the correction of the address, each with a timer or task of its own.
+// Turns of the event loop and not one wait: on a busy machine they get longer, but not fewer.
 async function settle(): Promise<void> {
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  });
+  for (let turn = 0; turn < 10; turn += 1) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    });
+  }
 }
 
 // `count` rows named "row 1" and on; every request is written down.
@@ -67,14 +72,13 @@ function createServer(count: number) {
     if (!state.hold) return Promise.resolve(answerOf(search.page ?? 1));
     const held = Promise.withResolvers<Answer>();
     // Resolves once the request is answered and what awaited it has run: that registered its reaction first.
-    const deliver = (run: () => void) =>
-      act(async () => {
+    const deliver = async (run: () => void) => {
+      await act(async () => {
         run();
         await held.promise;
-        // TanStack Query tells its observers in a timer of 0 ms, set within the microtasks that follow. A later expiry
-        // than that runs after it, also on a busy machine.
-        await new Promise((resolve) => setTimeout(resolve, 20));
       });
+      await settle();
+    };
     pending.push({
       search,
       answer: (answer) =>
@@ -209,7 +213,7 @@ describe('useTablePage: a page that came back', () => {
     await click(screen.getByRole('button', { name: 'go to page 2' }));
 
     // The client of the app tries a server error twice more, after 1 and 2 seconds.
-    await screen.findByRole('button', { name: 'Try again' }, { timeout: 10_000 });
+    await screen.findByRole('button', { name: uiTextSets.en.retry }, { timeout: 10_000 });
     await settle();
     expect(screen.getByRole('alert')).toBeDefined();
     expect(rows()).toStrictEqual([]);
@@ -322,9 +326,9 @@ describe('useTablePage: two clicks on next before the answer', () => {
     const before = history.length;
     server.state.hold = true;
 
-    await click(link('Next page'));
+    await click(link(uiTextSets.en.nextPage));
     expect(range()).toBe('Loading…');
-    await click(link('Next page'));
+    await click(link(uiTextSets.en.nextPage));
     expect(pagesAsked(server)).toStrictEqual([1, 2]);
 
     await server.pending[0]?.answer();
