@@ -19,6 +19,15 @@ const schema = z
   .object({ password: z.string().min(1, 'Enter a password.'), date: z.iso.date('Enter a valid date.') })
   .strict();
 
+// A page cannot give a file field a value; a DataTransfer can (jsdom has none). The change event shows the name.
+function chooseSampleFile(input: HTMLInputElement | null) {
+  if (input === null || typeof DataTransfer === 'undefined') return;
+  const transfer = new DataTransfer();
+  transfer.items.add(new File(['sample'], 'quarterly-report.pdf', { type: 'application/pdf' }));
+  input.files = transfer.files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
 function InputUtilitiesForm() {
   const form = useZodForm(schema, { password: '', date: '' });
   const [sent, setSent] = useState(false);
@@ -60,9 +69,12 @@ function InputUtilitiesForm() {
       <Field
         id="example-file"
         label="Example file"
-        description="Input with type file: only the button in the field is different."
+        description="Input with type file: the names of the chosen files, and a cross that takes them away."
       >
         <Input id="example-file" type="file" aria-describedby="example-file-hulp" />
+      </Field>
+      <Field id="example-file-chosen" label="Chosen file">
+        <Input id="example-file-chosen" type="file" ref={chooseSampleFile} />
       </Field>
       <Field id="example-file-invalid" label="File with error" error="This file type is not allowed.">
         <Input id="example-file-invalid" type="file" aria-invalid aria-describedby="example-file-invalid-fout" />

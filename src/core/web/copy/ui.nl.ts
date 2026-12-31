@@ -38,6 +38,8 @@ export const uiTextsNl = {
   buildInfo: (version: string, build: string | undefined) =>
     build === undefined ? `Versie ${version}` : `Versie ${version} · build ${build}`,
   visibilityToggle: 'Wachtwoord tonen',
+  noFileChosen: 'Nog geen bestand gekozen',
+  removeFile: 'Bestand weghalen',
   openCalendar: 'Kalender openen',
   breadcrumbs: 'Kruimelpad',
   copy: 'Kopiëren',

@@ -403,13 +403,40 @@ src/core/web/ui/input.tsx: flex min-h-control w-full rounded-control border-cont
 src/core/web/ui/input.tsx: placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
 src/core/web/ui/input.tsx: focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50
 src/core/web/ui/input.tsx: enabled:hover:border-foreground aria-[invalid=true]:border-destructive aria-[invalid=true]:enabled:hover:border-destructive
-src/core/web/ui/input.tsx: items-center py-1 file:me-3 file:cursor-pointer file:rounded-control file:border-none file:bg-secondary
-src/core/web/ui/input.tsx: file:px-control-x file:py-1 file:text-sm file:font-medium file:text-secondary-foreground
+src/core/web/ui/input.tsx: input
+src/core/web/ui/input.tsx: input
+src/core/web/ui/input.tsx: has-[>input.hidden]:hidden has-[>input[hidden]]:hidden has-[>input.sr-only]:sr-only
+src/core/web/ui/input.tsx: peer-[.sr-only]:hidden
+src/core/web/ui/input.tsx: input
 src/core/web/ui/input.tsx: input
 src/core/web/ui/input.tsx: uses cn
+src/core/web/ui/input.tsx: relative w-full min-w-0
+src/core/web/ui/input.tsx: uses wrapperOfHidden
+src/core/web/ui/input.tsx: uses cn
 src/core/web/ui/input.tsx: uses inputBase
-src/core/web/ui/input.tsx: uses type
-src/core/web/ui/input.tsx: uses inputFileButton
+src/core/web/ui/input.tsx: peer min-w-0 cursor-pointer pe-control text-transparent file:hidden forced-colors:py-2 forced-colors:text-control
+src/core/web/ui/input.tsx: uses className
+src/core/web/ui/input.tsx: uses cn
+src/core/web/ui/input.tsx: pointer-events-none absolute inset-y-0 start-0 end-control flex items-center border-control border-transparent px-control-x peer-disabled:opacity-50 forced-colors:hidden
+src/core/web/ui/input.tsx: uses goneWithInput
+src/core/web/ui/input.tsx: uses cn
+src/core/web/ui/input.tsx: truncate text-base
+src/core/web/ui/input.tsx: uses names
+src/core/web/ui/input.tsx: text-muted-foreground
+src/core/web/ui/input.tsx: text-control
+src/core/web/ui/input.tsx: uses cn
+src/core/web/ui/input.tsx: absolute inset-y-0 end-0 flex w-control items-center justify-center peer-disabled:opacity-50
+src/core/web/ui/input.tsx: uses goneWithInput
+src/core/web/ui/input.tsx: uses removable
+src/core/web/ui/input.tsx: pointer-events-none
+src/core/web/ui/input.tsx: ghost
+src/core/web/ui/input.tsx: icon
+src/core/web/ui/input.tsx: sr-only
+src/core/web/ui/input.tsx: size-4 text-muted-foreground
+src/core/web/ui/input.tsx: input
+src/core/web/ui/input.tsx: uses className
+src/core/web/ui/input.tsx: uses cn
+src/core/web/ui/input.tsx: uses inputBase
 src/core/web/ui/input.tsx: uses className
 src/core/web/ui/internal-link.ts
 src/core/web/ui/keep-field-focus.ts

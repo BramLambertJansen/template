@@ -46,6 +46,9 @@ export const uiTextsEn = {
   buildInfo: (version: string, build: string | undefined) =>
     build === undefined ? `Version ${version}` : `Version ${version} · build ${build}`,
   visibilityToggle: 'Show password',
+  // The file field: its text when empty, and the cross that empties it.
+  noFileChosen: 'No file chosen yet',
+  removeFile: 'Remove file',
   openCalendar: 'Open calendar',
   breadcrumbs: 'Breadcrumbs',
   copy: 'Copy',

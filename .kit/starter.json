@@ -245,6 +245,7 @@
         "e2e/owner-look-template.spec.ts",
         "e2e/menu-template.spec.ts",
         "e2e/crooked-parts-template.spec.ts",
+        "e2e/file-field-template.spec.ts",
         "e2e/fixtures/app-theme-baseline.json",
         "e2e/fixtures/app-theme/semantic.css",
         "e2e/fixtures/app-theme/button-radius.css",

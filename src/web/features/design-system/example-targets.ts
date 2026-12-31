@@ -11,7 +11,7 @@ export interface ExampleTarget {
 
 const groups: readonly ExampleTarget[] = [
   {
-    names: ['PasswordInput', 'DateInput'],
+    names: ['PasswordInput', 'DateInput', 'FileInput'],
     id: 'example-input-utilities',
     section: 'formulieren',
     text: 'Show and hide a password, fill in a native date field and try validation and reset.',
