@@ -359,12 +359,12 @@ PR 3, the file list:
 
 ### PR 3
 
-- **page-buttons/AC-34** — Given five ready files, one pending file and files of someone else, when the owner asks every page with `limit=2`, then the five come once each, newest first, and every page says total 5. Test: `test/api/files.int.test.ts` (new)
-- **page-buttons/AC-35** — Given a search in the file name, then the total equals the number of files found; any `cursor` and `page=0` give `VALIDATION`. Test: `test/api/files.int.test.ts` (new)
-- **page-buttons/AC-36** — Given no storage adapter, then `?page=2` gives `STORAGE_UNAVAILABLE`, and `?page=0` gives `VALIDATION`. Test: `test/api/files.int.test.ts` (new)
-- **page-buttons/AC-37** — Given 26 files, when the user goes to page 2 and deletes the only file there, then the first 25 show, `page` is out of the address, there are no page buttons and the focus is on the table. Test: `e2e/files.spec.ts` (new)
-- **page-buttons/AC-38** — Given `/bestanden?q=x&page=2`, then the screen asks page 2 without `q`. Test: `src/web/features/files/files-page.test.tsx` (new)
-- **page-buttons/AC-39** — Given one file that is deleted, then the empty state shows and has the focus. Test: `src/web/features/files/files-page.test.tsx` (new)
+- **page-buttons/AC-34** — Given five ready files, one pending file and files of someone else, when the owner asks every page with `limit=2`, then the five come once each, newest first, and every page says total 5. Test: `test/api/files.int.test.ts`
+- **page-buttons/AC-35** — Given a search in the file name, then the total equals the number of files found; any `cursor` and `page=0` give `VALIDATION`. Test: `test/api/files.int.test.ts`
+- **page-buttons/AC-36** — Given no storage adapter, then `?page=2` gives `STORAGE_UNAVAILABLE`, and `?page=0` gives `VALIDATION`. Test: `test/api/files.int.test.ts`
+- **page-buttons/AC-37** — Given 26 files, when the user goes to page 2 and deletes the only file there, then the first 25 show, `page` is out of the address, there are no page buttons and the focus is on the table. Test: `e2e/files.spec.ts`
+- **page-buttons/AC-38** — Given `/bestanden?q=x&page=2`, then the screen asks page 2 without `q`. Test: `src/web/features/files/files-page.test.tsx`
+- **page-buttons/AC-39** — Given one file that is deleted, then the empty state shows and has the focus. Test: `src/web/features/files/files-page.test.tsx`
 
 ## Edge cases
 
