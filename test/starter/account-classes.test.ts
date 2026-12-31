@@ -56,6 +56,7 @@ const APP_FILES = [
   'src/shared/contracts/index.ts',
   'src/web/copy/ui.ts',
   'src/web/features/dashboard/dashboard-page.tsx',
+  'src/web/features/files/files-page.tsx',
   'src/web/features/files/upload-dialog.tsx',
   'src/web/features/layout/app-layout.tsx',
   'src/web/lib/account.ts',

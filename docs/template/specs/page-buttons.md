@@ -410,6 +410,7 @@ PR 3, the file list:
 | 2 | lijstpagina/AC-24 | without the part on a cursor with an old sort name: any cursor is refused. The edge case and the test plan line on it (OV-10) change along | `test/api/accounts-english-sorts.int.test.ts` |
 | 2, 3 | lijstpagina/AC-25 | the cursor part is proven on the helper; both routes refuse any cursor, and NUL in `q` | `test/api/accounts-cursor-validation.int.test.ts` (2), `test/api/files.int.test.ts` (3) |
 | 2 | typografie-en-layout/AC-9 | the range is a `role="status"` with "Loading…" or "1 to 2 of 2" | `src/web/accounts-status-line.test.tsx`, `test/ui/typography-and-layout.test.ts` (asks for `PagedView`) |
+| 3 | account-module/AC-95 | the files screen is on the list too, for AC-49 | `test/starter/account-classes.test.ts` |
 | 3 | web-kit-correctheid/AC-8 | about a "Load more" list instead of `/bestanden` | moves to `src/core/web/ui/async-view-next-page.test.tsx` |
 
 Also without a criterion of their own:
