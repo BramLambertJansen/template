@@ -26,6 +26,7 @@ Build in parts, each its own PR:
 | **B — rail on the kit** | profile `kit` of the lint rule `klassen` in `eslint.config.js` for `src/core/web/ui` and `src/web/ui` | AC-8 to AC-10 |
 | **C — themes** | theme registry, `[data-app-theme]`, `ThemeScope`, contrast per theme, theme picker on `/design-system` | AC-11 to AC-17 |
 | **D — adjustable look** (piece 6, ultra) | more values, limit ten for some components, source record of the default look, override example | AC-20 to AC-31 |
+| **E — easy to adjust** (piece 17, ultra) | press, top menu surface, bar and number of menu items adjustable; color, rounding and space live in the catalogue | AC-32 to AC-64 |
 
 ## Goal
 
@@ -62,7 +63,7 @@ n/a — no external service.
   component token, or a literal value if no semantic token exists for it (shadow, border width `1px`,
   `text-transform: none`, the current maximum width of the dialog). The look without an app theme does not change.
 - **Component names**: a fixed list in `test/ui/component-tokens.test.ts`: `button`, `control`, `card`, `dialog`, `table`,
-  `badge`, `tabs`, `notice`, `toast`, `shell` (spec [schillen](schillen.md)), plus the existing base groups `focus-ring`,
+  `badge`, `tabs`, `notice`, `toast`, `shell` (spec [schillen](schillen.md)), `meter` (part E), plus the existing base groups `focus-ring`,
   `layer` and `qr`, which fall outside the limit of six. `--control-h` counts toward `control`.
 - **Source file per component** (which the source test of AC-4 reads): `src/core/web/ui/button-recipe.ts`, `input.tsx` (and the
   other input fields), `card.tsx`, `dialog.tsx`, `table.tsx`, `status-badge.tsx`, `tabs.tsx`, `notice.tsx`, `toast.tsx`.
@@ -231,6 +232,89 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   declares one of the four names itself sees it take effect. Undo in an app: delete the line; of this build: revert the PR
   (no data).
 
+**Part E — easy to adjust** (piece 17 of the design track, owner's yes of 2026-12-31; route **ultra**: core and the check on
+the default look; the owner lands it). Only the press of a text button changes in the default look.
+
+*Four fixed things become adjustable*
+
+| Component (count, limit) | Value name, default | Drawn by | An app sets |
+|---|---|---|---|
+| `button` (7 → 9, 10) | `--button-press-scale: 0.985` (was 0.96), `--button-press-scale-icon: 0.96` | new `@utility press-button` and `press-button-icon` (`scale`) | `1` = no shrinking; `0.96` = the old look |
+| `shell` (7 → 8, 10) | `--shell-glass-opacity: 74%` | the existing `@utility glass` | `100%` = not see-through |
+| `meter` (new: 2, 6) | `--meter-height: calc(var(--density-space) * 3.5)` (follows the space, as `h-3.5` now), `--meter-background-image`: the gradient that `meter-track` has now | class `h-meter` (`--spacing-meter` in `@theme inline`), `@utility meter-track` | `none` = no stripes |
+| no token | prop `inlineItems` of `TopbarShell`, default `TOPBAR_INLINE_ITEMS` (5) | `TopbarNav` | `itemsBeforeMore` in `src/web/lib/nav.ts` (new constant, `5`) |
+
+- **Press**: `buttonBase` gets `motion-safe:active:press-button`, `size: 'icon'` gets `motion-safe:active:press-button-icon`. `cn`
+  knows both in the group `scale`, so the icon class, an app's `className` and `scale-none` of the collapsed menu button
+  replace the base. A button without words is `size="icon"`; every other one is a text button. `ActionRow` keeps its own 98 %.
+- **Top menu**: `glass` mixes with `var(--shell-glass-opacity)`; its opaque fallbacks (no blur, less transparency, high
+  contrast) stay, whatever the value. The value is a percentage from `0%` to `100%`; the contrast test reads it per theme
+  and refuses any other form (an invalid value would leave no surface at all).
+- **Number of items**: a whole number, 0 or more. `AppLayout` passes `itemsBeforeMore` for the app's own menu only; the
+  example shells on `/design-system?schil=…` keep the default, because the e2e tests of the kit count on it.
+- **Examples** of all four, and the line for the old shrinking, stand in recipe "Adjust" of `docs/design/_style-recipes.md`.
+  `theme.css` stays as it is: it belongs to the app, so an update would not bring an example there.
+
+*Adjust the look, on `/design-system`*
+
+- A section "Adjust the look" between the theme picker and the tabs, in the same `ThemeScope` as the tabs.
+- **The preview is the lines themselves**: exactly the text of the lines field stands in one constructed stylesheet
+  (`new CSSStyleSheet()`, `replaceSync`, `document.adoptedStyleSheets`), there only while there are lines and gone on "Start
+  again" and on leaving the page. So the whole page follows, with menu, messages and open lists (in a theme from the picker:
+  what stands in its `ThemeScope`). `<html>`, `localStorage` and the address do not change.
+- **R-SEC-04** stays whole: the CSP is unchanged and there is no inline style. The rule keeps styles of others out; here our
+  own code writes the style, and only text from `themeLines()` goes in: a checked hex color, computed numbers, fixed lists
+  and a theme name from the registry or `<html>`, the latter only when it is in the registry.
+- **What can be chosen**, and nothing else gets into the lines:
+  - color, a native color field: `#` with six hex digits; anything else is ignored. It becomes `--primary` as `oklch(L C H)`,
+    the only form the contrast tests read. The field belongs to the mode the page is in. It shows the color chosen there, else the
+    computed `--primary` as hex, and `#000000` when that cannot be read (no CSS, as in jsdom);
+  - rounding (`--radius`), a `Select`: 0, 0.25, 0.5, 0.75, 1, 1.25, 1.5 or 2rem;
+  - space (`--density-space`), a `Select`: 0.2, 0.225, 0.25, 0.275 or 0.3rem.
+- **Text on the color** (`--primary-foreground`): `oklch(1 0 0)` or `oklch(0 0 0)`, the one whose lowest contrast is higher. That
+  counts the button at rest and on hover, where `bg-primary/90` lets `--background`, `--card` or `--popover` through
+  (blended in sRGB, as `over()` in `test/ui/contrast-menu.test.ts`). A surface that cannot be read does not count.
+  It is fixed when the color is chosen and stays the same on a switch between light and dark.
+- **Where values are read**: `--primary` and the surfaces come from an element of the section, so inside the `ThemeScope`, never
+  from `<html>`.
+- **Warning**, once a color was chosen, for the mode the page is in and computed again on a switch: when that text is below 4.5 at
+  rest or on hover, or `--primary` is below 4.5 as a link on `--background`, `--card`, `--popover`, `--secondary` or the hover
+  of a table row (`bg-row-hover`). Neither text color always reaches 4.5: `#707070` on white gives 4.0 and 4.2. Copying stays possible.
+  A value in another form than `oklch(L C H)` is not judged, so it gives no warning; the contrast tests refuse that form.
+- **The lines** hold only what was chosen, in this order: `:root` with the light pair, `--radius` and `--density-space`;
+  `:root, [data-app-theme]` with `--button-background-image: none`, exactly when a color was chosen, because many colors
+  cannot carry the gradient; `[data-theme='dark']` with the dark pair, only when a dark color was chosen. Empty blocks are left
+  out. In a theme `x` the first two are one block `[data-app-theme='x']`, and dark is
+  `[data-app-theme='x'][data-theme='dark'], [data-theme='dark'] [data-app-theme='x']`.
+- **Which theme**: the choice of the picker, else the theme on `<html>`, else none. Another theme in either place clears the choices; light and
+  dark keep them. A light color on `:root` also counts in dark mode, as in `theme.css` today; in a theme with a dark block of
+  its own that block wins, in the preview as after pasting.
+- **The table "Componenttokens"** shows values of `<html>`, so it must follow: the section sends an event on `document` after
+  each change of the sheet, the table subscribes to it and takes the computed values as its snapshot.
+- **Files** (kit in an app, as the whole folder): `src/web/features/design-system/look-adjuster.tsx` (section and sheet), `look-watch.ts` (its event and the watch on `<html>`),
+  `theme-lines.ts` (choices → lines) and `theme-color.ts` (hex ↔ `oklch`, contrast, text color, warning), the last two
+  without DOM. The contrast sum exists only in tests now; it stays there too, as the independent check.
+- **All visible text verbatim** (English in every app, as the rest of the catalogue): heading "Adjust the look"; description "Try a
+  color, rounding and space. This page looks different while you try; nothing is stored."; fields "Main color in light mode" or
+  "Main color in dark mode", "Rounding", "Space", first option of both "As in the theme"; below the light color, as long as no dark
+  one is chosen, "This color also counts in dark mode and is often hard to read there. Switch to dark mode and choose a color there
+  too." or, in a theme, "This color also counts in dark mode, unless this theme has its own there. Switch to dark mode to check it."; sample button "Example"; button "Start again"; before a choice only "Nothing chosen yet.", without lines
+  field and copy button; field "Lines for the theme", with below it "Paste these lines in src/web/styles/theme.css, below the blocks of
+  the app itself and above the themes." or, in a theme, "Paste these lines in src/web/styles/theme.css, below the blocks of this
+  theme.", and with a color also "The button gets one flat color; leave out the line with --button-background-image to
+  keep the gradient."; warning "Some text in this color is hard to read. Choose a darker or a lighter color."
+- **Keyboard and focus**: color, rounding, space, "Start again", lines, copy. Texts below a field are tied to it with
+  `aria-describedby` (`Field` gives the id, `-hulp`). No choice moves the focus; "Start again" is never disabled, so it keeps it.
+
+### Parts
+
+| Part | Component |
+|---|---|
+| section, warning, sample | `Section` (framed), `Notice` tone `warning`, `Button` |
+| color | `Field` with `Input type="color"`; no color picker of our own |
+| rounding, space | `Field` with `Select`; a slider would be a new component |
+| lines | `Field` with a read-only `Textarea`, so they can be selected when the clipboard refuses; `CopyButton` |
+
 ## Copy the shape of
 
 - `test/ui/semantic-tokens-3b.test.ts` — Tailwind compile inside a unit test.
@@ -242,6 +326,8 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 - `test/ui/contrast.test.ts` — reading pairs from the CSS and computing them per recipe variant.
 - `test/ui/tokens-catalog.test.ts` — every token findable on `/design-system`.
 - `src/web/ui/token-swatch.tsx` — example of a token on `/design-system`.
+- `src/web/features/design-system/theme-picker.tsx` — a choice on `/design-system` that is not stored.
+- `e2e/support/screen-measure.ts` — a constructed stylesheet added to and taken out of `adoptedStyleSheets` under the CSP.
 
 ## Acceptance criteria
 
@@ -338,6 +424,73 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 - **app-thema/AC-31** — Given only the two comment marks around the example rule in `theme.css` removed, then `Button` gets
   its radius and `Input` keeps its own. Test: `e2e/app-theme-template.spec.ts`
 
+**Part E** ("the section" is "Adjust the look")
+
+- **app-thema/AC-32** — Given the default theme, then a pressed text `Button` has `scale` 0.985 and a pressed `size="icon"`
+  one 0.96; with less motion asked for, both `none`. Test: `e2e/owner-look-template.spec.ts`
+- **app-thema/AC-33** — Given `--button-press-scale: 1`, then a pressed text button has `scale` 1. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-34** — Given `--button-press-scale-icon: 1`, then a pressed icon button has `scale` 1. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-35** — Given `press-button` followed by `press-button-icon` or `scale-none` with the same variants, then `cn`
+  keeps only the last. Test: `src/core/web/ui/cn-tokens.test.ts`
+- **app-thema/AC-36** — Given `--shell-glass-opacity: 100%`, then the surface of the top menu (example shell
+  `?schil=topbalk`) is opaque. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-37** — Given an opacity in `theme.css`, on `:root` or in a theme, that brings text in the top menu below 4.5 over
+  black or white, then the contrast test fails and names theme and mode. Test: `test/ui/contrast-menu.test.ts`
+- **app-thema/AC-38** — Given an opacity that is not a percentage from `0%` to `100%` (`0.5`, `120%`, `-5%`), then the same
+  test fails and names the value. Test: `test/ui/contrast-menu.test.ts`
+- **app-thema/AC-39** — Given `--meter-height: 0.5rem`, then the bar of a `Meter` is 8 px high. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-40** — Given `--meter-background-image: none`, then the empty part of a `Meter` has no stripes and keeps its
+  color. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-41** — Given nine items and `inlineItems` 3, then three are in the bar and six under "More", in order; with 0
+  all nine are under "More", with 9 there is no "More". Test: `src/core/web/ui/topbar-shell.test.tsx`
+- **app-thema/AC-42** — Given `inlineItems` −1, 2.5 or `NaN`, then `TopbarShell` throws and names the prop. Test: `src/core/web/ui/topbar-shell.test.tsx`
+- **app-thema/AC-43** — Given `itemsBeforeMore` 1 in `nav.ts`, then the app's top menu shows one item before "More", and the
+  example shell with nine items still five. Test: `src/web/features/layout/menu-place.test.tsx`
+- **app-thema/AC-44** — Given a choice, then `document.adoptedStyleSheets` holds one sheet more, with exactly the rules of the lines
+  field; a next choice replaces its text; sheets of others stay; after "Start again" and after unmounting it is
+  gone. Test: `src/web/features/design-system/look-adjuster.test.tsx`
+- **app-thema/AC-45** — Given each combination of light color, dark color, rounding and space, with and without a theme, then the
+  lines are the blocks and selectors of part E in that order and hold nothing that was not chosen, except `none` from AC-48.
+  Test: `src/web/features/design-system/theme-lines.test.ts`
+- **app-thema/AC-46** — Given a color that is not `#` with six hex digits (`red`, `#fff`, `#12345g`, `#123456;--x:1`, empty), a
+  rounding or space outside its list, or a theme that is not in the registry, then nothing of it is in the lines. Test: `src/web/features/design-system/theme-lines.test.ts`
+- **app-thema/AC-47** — Given a fixed list of at least 200 colors over the whole range, on the light and the dark default tokens, then
+  `--primary` draws the hex value (at most 1 of 255 apart per channel), and the text color is the one of black and white with the
+  higher lowest contrast, at rest and on hover, by the sum in the tests. Test: `test/ui/contrast-adjuster.test.ts`
+- **app-thema/AC-48** — Given the combinations of AC-45, then `--button-background-image: none` is in the lines exactly when a
+  color was chosen. Test: `src/web/features/design-system/theme-lines.test.ts`
+- **app-thema/AC-49** — Given the colors and tokens of AC-47, then the warning shows exactly when the text at rest or on hover, or one of
+  the five link pairs, is below 4.5 by the sum in the tests; and the shares of both hovers (90 %, `bg-row-hover`) equal
+  those in `button-recipe.ts` and `index.css`. Test: `test/ui/contrast-adjuster.test.ts`
+- **app-thema/AC-50** — Given a color, rounding and space chosen in light mode, then after a reload with the text of `theme.css`,
+  the lines inserted at the place the instruction names, as a stylesheet, the computed styles of a primary `Button`,
+  `Input`, `Card`, `Notice`, a selected tab and the top or side menu equal those of the preview, light and dark. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-51** — Given the theme `strak` in the picker, then the same holds for what stands in its scope, once with only a light
+  color and once with a dark one too. Test: `e2e/app-theme-template.spec.ts`
+- **app-thema/AC-52** — Given a color equal to the page background, then the warning shows and copying still works; given black
+  or white, whichever stands out most against that background, then the warning is gone. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-53** — Given choices, then `<html>` and `localStorage` are unchanged; another screen has its usual look, and
+  back on the page, after a reload and after "Start again" it says "Nothing chosen yet."; "Start again" keeps the focus. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-54** — Given a choice, then the copy button puts exactly the shown lines on the clipboard. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-55** — Given the section with a choice and a warning, at 320 px, once in dark and once in light with high contrast, then nothing sticks out,
+  `scanAxe` finds nothing and Tab reaches the fields and buttons in the order of part E. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-56** — Given a color chosen in light mode, another in dark mode and then light again, then each field shows its own
+  color, the lines hold both, and the block with the light color is the same text as before the first switch. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-57** — Given lines for no theme and for a theme, inserted in a `theme.css` text of the test itself at the place the
+  instruction names, then `resolveTokens` and `themeBlocks` of the tests read exactly the chosen values, light and dark. Test: `test/ui/contrast-adjuster.test.ts`
+- **app-thema/AC-58** — Given nothing chosen, then "Nothing chosen yet." stands there without lines field and copy button, there is no
+  sheet, and without CSS the color field has `#000000`; given another theme in the picker or on `<html>` after a choice, then the same. Test: `src/web/features/design-system/look-adjuster.test.tsx`
+- **app-thema/AC-59** — Given no theme and another rounding, then the value of `--card-radius` in the table "Componenttokens" follows. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-60** — Given `--density-space: 0.5rem` and the default of `--meter-height`, then the bar of a `Meter` is 28 px high. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-61** — Given a light color that is readable in light mode and not in dark mode, then the warning comes on the switch to dark and
+  goes on the switch back. Test: `e2e/app-theme-template.spec.ts`
+- **app-thema/AC-62** — Given only a light color chosen, then the text that it also counts in dark mode stands below the field,
+  without a theme and in a theme each its own; once a dark color is chosen it is gone, also back in light mode. Test: `e2e/app-theme-template.spec.ts`
+- **app-thema/AC-63** — Given a theme in the picker with its own `--primary` and `--background`, then the color field shows the color of that
+  theme and the warning counts with its surfaces, not those of `<html>`. Test: `e2e/app-theme-template.spec.ts`
+- **app-thema/AC-64** — Given lines and a light color, then the texts below the lines field and below the color field are in the accessible
+  description of their field. Test: `src/web/features/design-system/look-adjuster.test.tsx`
+
 ## Edge cases
 
 | Situation | Behaviour |
@@ -353,9 +506,26 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 | `--button-background-image` on a disabled or busy button | no image: the flat look of a disabled button, without lowered opacity |
 | A class assembled from pieces (`'text-' + size`) | Tailwind generates no style for it either; a change in how it is assembled is not seen |
 | An app (starter) | gets no record and no test for it: its look is its own |
+| Part E: more items than fit beside the actions | the names are cut off, then the bar sticks out; the app's choice, and its `pnpm ui:check` shows it |
+| Part E: a theme from the picker | messages, open lists and the menu of the app stand outside its `ThemeScope` and do not follow, as with the picker today |
 
 ## Also affects
 
+- Part E, existing tests that change, because the owner changed the look or the list grew: `e2e/owner-look-template.spec.ts` (press
+  0.96 → 0.985, icon button added); `test/ui/contrast-menu.test.ts` (reads the opacity from the tokens, not from `glass`; its
+  too thin example sets the token); `test/ui/component-tokens.test.ts` (`meter` in the list, among the six-token
+  components and as source file `meter.tsx`; AC-4: `button-recipe.ts` needs both press classes and no fixed `scale-…` but
+  `scale-100`; `meter.tsx` no fixed height); `test/ui/component-tokens-catalog.test.ts` (`meter`); `test/ui/fixtures/default-look.txt`
+  (record anew, AC-20). AC-1, AC-18, AC-19 and their fixtures stay: they measure no press, and new tokens may be added.
+- Part E, code: `components.css`, `index.css`, `cn.ts`, `button-recipe.ts`, `meter.tsx`, `topbar-shell.tsx`,
+  `src/web/lib/nav.ts`, `app-layout.tsx`, `design-system-page.tsx`, `component-tokens.ts`, `component-tokens-examples.tsx` (subscription),
+  `scripts/tokens.mjs` (list of component names; `test/scripts/facts-tokens.test.ts` has no such list and stays).
+  `.kit/starter.json` needs no line: the new files fall under patterns that are there.
+- Part E, docs: `docs/design/_style-recipes.md` ("Adjust": the four examples and the section on `/design-system`),
+  `docs/ui-kit-basics.md` (`Meter`), `docs/design-system-catalogue.md`, `docs/golden-path.md` ("The main menu"),
+  spec [schillen](schillen.md) (number of items, surface). Changelog fragment `docs/template-changelog.d/claude-easy-to-adjust.md` (new): text
+  buttons shrink less, with the one line for the old look; an existing app adds `itemsBeforeMore` to its own `nav.ts` and
+  `app-layout.tsx` only if it wants another number.
 - Part D, limit of six: in **R-UI-01** (`docs/framework.md`, `.claude/rules/web.md`, `starter/.claude/rules/web.md`) the words
   "at most six component tokens per component" become "at most ten component tokens for button, dialog, card and shell, six
   for every other component"; `docs/ui-kit-basics.md` says six in two places. `pnpm check:budget` stays green.
@@ -390,6 +560,8 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 - Part D: the new default look (piece 7), values for components that do not exist yet, a permanent screenshot comparison
   or a record of measured styles.
 - Shells and layouts (spec schillen).
+- Part E: storing a look, changing `theme.css` from the page, other colors than the main one, shadows and fonts; the press of
+  `ActionRow`; a slider or color picker as a component.
 
 ## Test plan
 
@@ -401,6 +573,12 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   tokens and rules. One-time evidence in the PR, made by the main session: pictures of `/design-system` (light and dark,
   375 and 1280 px, without a theme and with both sample themes) and of the screens in `e2e/screens.ts`, before and after
   the build, byte-identical.
+- Part E: unit tests first (AC-35, 37, 38, 41 to 49, 57, 58, 64), then e2e. The new unit tests ship to
+  apps too, so they use a theme registry, tokens and CSS text of their own. In a `theme.css` without themes the lines of AC-50 go at the end. The real e2e runs only in CI here, so the other ACs have
+  their evidence there; `test:db` is not touched. `e2e/app-theme.spec.ts` ships to apps, so its tests hold with any theme: they compare
+  with values measured on the page, name no color, theme or menu place of the template, and set their own tokens
+  with `addStyle`. AC-50 and AC-51 load the changed text of `theme.css` that way too, as AC-31 does. The diff of the record shows only the press, `glass`, the
+  bar and the new tokens. Before and after pictures as in part D, byte-identical apart from the new section.
 - `pnpm gate:fast`, `pnpm ui:check`, `pnpm check:catalog` and `pnpm ratchet` green; result in the PR.
 
 ## Open questions
@@ -424,5 +602,7 @@ A question without a recommendation (the owner chooses) blocks `goedgekeurd`; a 
 - **OV-9** — `--button-background-image` allows only `none` or a linear gradient of computable colors, so a radial gradient
   or a picture is refused although it could be readable. Recommendation: keep it narrow; widen when a design needs it,
   with a test that can compute it.
+- **OV-10 ✅ decided** — Text buttons shrink 1.5 %, icon buttons 4 %; the four fixed things become adjustable and the catalogue
+  gives lines without storing anything (owner, 2026-12-31, piece 17).
 - **OV-6** — Whether `bg-[var(--token)]` may stay in the kit. Recommendation: no; every size or color the kit needs gets
   a class through `@theme`, so that the rail does not have to judge an exception on content.

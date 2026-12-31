@@ -25,6 +25,8 @@ One thing looks wrong everywhere.
 3. No token for it, and it is a component of the framework: a derived one with a name of its own, so the recipe "Own component" with its row.
 4. The main menu on top (at most five parts) or on the side (more parts, or groups): `menuPlace` in `src/web/lib/nav.ts`, no screen changes; one line under "Character" says which and why.
 
+For step 1: `--button-press-scale: 1;`, `--button-press-scale-icon: 1;` (no press; `0.96` is the old one for words), `--shell-glass-opacity: 100%;` (solid top menu), `--meter-height: 0.5rem;`, `--meter-background-image: none;`. Items before "More": `itemsBeforeMore` in `src/web/lib/nav.ts`. To try color, rounding and space: "Adjust the look" on `/design-system`.
+
 ## Own component
 
 Also for a variant derived from a component of the framework.

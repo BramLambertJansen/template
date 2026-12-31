@@ -26,6 +26,11 @@ not stored ([app themes](ui-kit-basics.md#app-themes), `src/web/features/design-
 themes in the registry there is no picker. The column "Waarde" of "Componenttokens" shows the value on `<html>`, not
 the one in the scope.
 
+Between the picker and the tabs stands "Adjust the look": a main color (light and dark each), rounding and space. The
+page follows through one constructed stylesheet that holds exactly the shown lines for `src/web/styles/theme.css`;
+nothing is stored, and leaving the page or "Start again" removes it
+(`src/web/features/design-system/look-adjuster.tsx`).
+
 The examples come with the following usage recipes.
 
 | You are building | Recipe |

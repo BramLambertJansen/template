@@ -7,6 +7,9 @@ import { copy } from '#web/copy/ui.ts';
 // Both take the same list below. Which one fits: docs/golden-path.md, "The main menu: on top or on the side".
 export const menuPlace: 'side' | 'top' = 'top';
 
+// How many items the top menu shows before "More": a whole number, 0 or more.
+export const itemsBeforeMore = 5;
+
 // Main menu per role (spec accountbeheer, ADR 0040): user sees Home, admin also Dashboard;
 // everyone with files:read sees Bestanden (spec bestandsopslag).
 export const navItems: readonly NavItem<Permission>[] = [

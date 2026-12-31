@@ -255,7 +255,8 @@ An app has one main menu, and either one shows the same screens from the same li
 (spec [schillen](template/specs/schillen.md), part C). No screen knows which it is.
 
 - **Which one fits**: a new app starts with the menu on top. At most five parts (`TOPBAR_INLINE_ITEMS`): keep it there. More parts, or parts in groups: on the side. On
-  top, items past the fifth sit under "More" and groups have no headings.
+  top, items past the fifth sit under "More" and groups have no headings. Another number: `itemsBeforeMore` in
+  `src/web/lib/nav.ts`; names that no longer fit are cut off, which `pnpm ui:check` shows.
 - **Switch**: set `menuPlace` in `src/web/lib/nav.ts` to `'top'` or `'side'`; `AppLayout`
   (`src/web/features/layout/app-layout.tsx`) does the rest. Write the choice as a line in the style book
   (`docs/design/style-book.md`, under "Character").

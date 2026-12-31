@@ -1,6 +1,7 @@
 import { useRouter } from '@tanstack/react-router';
 import { ChevronDown } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { assert } from '#core/shared/assert.ts';
 import { useUiTexts } from './ui-language.tsx';
 import { Button } from './button.tsx';
 import { cn } from './cn.ts';
@@ -12,21 +13,27 @@ import { shellAppName, shellMenuButton, shellMenuSheet } from './shell-menu.tsx'
 import type { NavItem } from './sidebar.tsx';
 import { Topbar } from './topbar.tsx';
 
-// The number of items in the bar before "Meer" (spec schillen, OV-1): a fixed number, no measured width (R-WEB-01).
-// More items do not fit reliably next to actions and profile menu at 1280 px; an app with many items picks the
-// SidebarShell.
+// The default number of items in the bar before "Meer" (spec schillen, OV-1): a fixed number, no measured width
+// (R-WEB-01). More items do not fit reliably next to actions and profile menu at 1280 px; an app with many items picks
+// the SidebarShell.
 export const TOPBAR_INLINE_ITEMS = 5;
 
-// The items in the bar: the first TOPBAR_INLINE_ITEMS as links, the rest in the menu "Meer" (same order). A long name
+// The items in the bar: the first `inlineItems` as links, the rest in the menu "Meer" (same order). A long name
 // is truncated with an ellipsis; the full name stays the accessible name. The active item has aria-current="page",
 // also in "Meer"; the button "Meer" then looks like the current page. Hidden until the bar is at least 48rem wide
 // (container query @3xl, in rem so the threshold scales with the text size); below that the menu button is shown.
-function TopbarNav({ items }: { readonly items: readonly NavItem<string>[] }) {
+function TopbarNav({
+  items,
+  inlineItems,
+}: {
+  readonly items: readonly NavItem<string>[];
+  readonly inlineItems: number;
+}) {
   const router = useRouter();
   const isActive = useIsActiveHref();
   const uiTexts = useUiTexts();
-  const inline = items.slice(0, TOPBAR_INLINE_ITEMS);
-  const more = items.slice(TOPBAR_INLINE_ITEMS);
+  const inline = items.slice(0, inlineItems);
+  const more = items.slice(inlineItems);
   return (
     <nav
       aria-label={uiTexts.mainNavigation}
@@ -98,10 +105,11 @@ interface BarStartProps {
   readonly nav: readonly NavItem<string>[];
   readonly appName: string | undefined;
   readonly homeHref: string;
+  readonly inlineItems: number;
 }
 
 function barStart(props: BarStartProps, onOpen: () => void): ReactNode {
-  const { nav, appName, homeHref } = props;
+  const { nav, appName, homeHref, inlineItems } = props;
   const hasNav = nav.length > 0;
   if (!hasNav && appName === undefined) return undefined;
   return (
@@ -115,7 +123,7 @@ function barStart(props: BarStartProps, onOpen: () => void): ReactNode {
         tile: 'hidden @3xl:flex',
         text: 'max-w-48 @3xl:@max-4xl:sr-only',
       })}
-      {hasNav ? <TopbarNav items={nav} /> : null}
+      {hasNav ? <TopbarNav items={nav} inlineItems={inlineItems} /> : null}
     </div>
   );
 }
@@ -137,8 +145,10 @@ const BAR_LOOK = {
 // at least 40rem high. Guarantees from ShellFrame; toasts from ToastProvider. Without nav items no nav, menu button or
 // sheet.
 /** @purpose App layout with the navigation in a horizontal bar above the content. Also: page layout, shell, header menu. */
-export function TopbarShell(props: ShellProps) {
+export function TopbarShell(props: ShellProps & { readonly inlineItems?: number }) {
   const { nav, appName, homeHref = '/', userName, menuItems, topbarActions, routeKey, buildInfo, children } = props;
+  const { inlineItems = TOPBAR_INLINE_ITEMS } = props;
+  assert(Number.isInteger(inlineItems) && inlineItems >= 0, 'TopbarShell needs inlineItems: a whole number, 0 or more');
   const [menuOpen, setMenuOpen] = useState(false);
   const bar = useScrollRoomForBar();
   const openMenu = () => {
@@ -155,7 +165,7 @@ export function TopbarShell(props: ShellProps) {
           look={BAR_LOOK}
           userName={userName}
           menuItems={menuItems}
-          start={barStart({ nav, appName, homeHref }, openMenu)}
+          start={barStart({ nav, appName, homeHref, inlineItems }, openMenu)}
           actions={topbarActions}
         />
       }

@@ -21,6 +21,9 @@
   /* The shadow of the primary variant. While the button has focus, the focus ring (ring-2) replaces it. */
   --button-shadow: inset 0 1px 0 oklch(1 0 0 / 0.18), 0 8px 16px -10px oklch(0.2 0.03 264 / 0.6);
   --button-text-transform: none;
+  /* How far a pressed button shrinks, with words and as an icon; 1 = not at all. */
+  --button-press-scale: 0.985;
+  --button-press-scale-icon: 0.96;
   /* Image on the primary variant at rest; hover shows none. `none` or a linear-gradient whose colour stops
      test/ui/contrast-component-tokens.test.ts can compute against --primary-foreground. The default highlight needs a
      dark enough --primary; a middle-dark one sets `none`. */
@@ -79,6 +82,17 @@
   --shell-content-padding: calc(var(--density-space) * 4);
   --shell-nav-gap: calc(var(--density-space) * 1);
   --shell-border-width: 1px;
+  /* How opaque the surface of the top menu is (utility glass): a percentage from 0% to 100%, checked by
+     test/ui/contrast-menu.test.ts. */
+  --shell-glass-opacity: 74%;
+
+  /* The bar of a Meter follows the space; the image hatches its empty part, `none` for no stripes. */
+  --meter-height: calc(var(--density-space) * 3.5);
+  --meter-background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--foreground) 34%, var(--card)) 0 1.5px,
+    transparent 1.5px 6px
+  );
 }
 
 /* Fixed values without derivation: layers and the QR code do not depend on a theme. */

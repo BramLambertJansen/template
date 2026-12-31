@@ -85,7 +85,8 @@ Spec: [trial-screen](template/specs/trial-screen.md). The screen that uses them 
   `countLabel` shows what is chosen; `unavailable` keeps the row reachable and does nothing, and the `description` says
   why (`src/core/web/ui/action-row.tsx`).
 - `Meter`: a share of a maximum with its value in words; `tone` is `primary` or a kind `1` to `4`
-  (`src/core/web/ui/meter.tsx`).
+  (`src/core/web/ui/meter.tsx`). The bar takes its height and the stripes of its empty part from `--meter-height`
+  and `--meter-background-image` (`src/core/web/styles/components.css`).
 - `StatTile` with `look="heavy"`: the one heavy card with the large figure. At most one per screen. Its label wraps at
   half the width, before the glow (`src/core/web/ui/stat-tile.tsx`).
 - `Avatar` with `icon` and `kind`: a round icon in the color of a kind, for things

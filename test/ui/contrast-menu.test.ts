@@ -14,8 +14,8 @@ const NO_THEME: ThemeBlocks = { light: new Map(), dark: new Map() };
 const block = (selector: string, tokens: ReadonlyMap<string, string>) =>
   [selector, '{', ...[...tokens].map(([name, value]) => [name, ': ', value, ';'].join('')), '}'].join(' ');
 
-function tokensOf(theme: ThemeBlocks, mode: Mode): Tokens {
-  const parts = [BASE, THEME, block(':root', theme.light)];
+function tokensOf(theme: ThemeBlocks, mode: Mode, themeCss = THEME): Tokens {
+  const parts = [BASE, themeCss, block(':root', theme.light)];
   if (mode === 'dark') parts.push(block("[data-theme='dark']", theme.dark));
   return resolveTokens(parts.join('\n'), mode);
 }
@@ -59,26 +59,37 @@ function ratio(fg: Rgb, bg: Rgb): number {
 }
 
 // --- The surface of the top menu ---------------------------------------------------------------------------------------
-// The first rule of the utility is what a browser with blur draws; the fallbacks below it are opaque.
-function glass(css: string): { color: string; opacity: number } {
+// The first rule of the utility is what a browser with blur draws; the fallbacks below it are opaque. Its opacity is the
+// token --shell-glass-opacity (spec app-thema, part E), so it is read from the tokens of each theme.
+function glassSurface(css: string): string {
   const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
   const found =
-    /@utility glass \{\s*background-color: color-mix\(in oklab, var\((--[\w-]+)\) ([\d.]+)%, transparent\);/.exec(
+    /@utility glass \{\s*background-color: color-mix\(in oklab, var\((--[\w-]+)\) var\(--shell-glass-opacity\), transparent\);/.exec(
       plain,
     );
-  if (found === null) throw new Error('no glass utility with a colour mixed into transparent');
-  return { color: found[1] ?? '', opacity: Number(found[2]) / 100 };
+  if (found === null) throw new Error('no glass utility that mixes a colour into transparent by --shell-glass-opacity');
+  return found[1] ?? '';
+}
+
+// A percentage from 0% to 100%, as a share; undefined for any other form (the browser would draw no surface).
+function glassOpacity(tokens: Tokens): number | undefined {
+  const found = /^(\d+(?:\.\d+)?)%$/.exec(tokens['--shell-glass-opacity'] ?? '');
+  const percent = Number(found?.[1]);
+  return found === null || percent > 100 ? undefined : percent / 100;
 }
 
 // Text that stands on the surface: the items, "More" and the actions, and the profile button.
 const ON_GLASS = ['--sidebar-foreground', '--foreground'] as const;
 
 function glassProblems(tokens: Tokens, css: string): string[] {
-  const surface = glass(css);
-  const color = linearRgb(tokens[surface.color] ?? '');
+  const surface = glassSurface(css);
+  const opacity = glassOpacity(tokens);
+  if (opacity === undefined)
+    return [`--shell-glass-opacity: ${String(tokens['--shell-glass-opacity'])} is not a percentage from 0% to 100%`];
+  const color = linearRgb(tokens[surface] ?? '');
   return ON_GLASS.flatMap((name) =>
     ([0, 1] as const)
-      .filter((behind) => ratio(linearRgb(tokens[name] ?? ''), over(color, surface.opacity, behind)) < 4.5)
+      .filter((behind) => ratio(linearRgb(tokens[name] ?? ''), over(color, opacity, behind)) < 4.5)
       .map((behind) => `${name} on the surface over ${behind === 0 ? 'black' : 'white'} < 4,5:1`),
   );
 }
@@ -118,11 +129,50 @@ describe('schillen/AC-28: text in the menus reaches its contrast on any backgrou
   );
 
   test('schillen/AC-28: text in the menus reaches its contrast on any background: a too thin surface fails', () => {
-    const thin = INDEX.replace(
-      /(@utility glass \{\s*background-color: color-mix\(in oklab, var\(--[\w-]+\)) [\d.]+%/,
-      '$1 20%',
-    );
-    expect(glass(thin).opacity).toBe(0.2);
-    expect(glassProblems(tokensOf(NO_THEME, 'dark'), thin)).toContain('--foreground on the surface over white < 4,5:1');
+    const thin = `${THEME}\n:root { --shell-glass-opacity: 20%; }`;
+    const tokens = tokensOf(NO_THEME, 'dark', thin);
+    expect(glassOpacity(tokens)).toBe(0.2);
+    expect(glassProblems(tokens, INDEX)).toContain('--foreground on the surface over white < 4,5:1');
+  });
+});
+
+// --- Spec app-thema, part E: an app sets the opacity ----------------------------------------------------------------------
+// The theme.css text of the test itself: no theme of the app.
+function problemsPerTheme(themeCss: string): string[] {
+  const themes: readonly [string, ThemeBlocks][] = [['default', NO_THEME], ...themeBlocks(themeCss)];
+  return themes.flatMap(([name, theme]) =>
+    MODES.flatMap((mode) =>
+      glassProblems(tokensOf(theme, mode, themeCss), INDEX).map((problem) => `theme ${name}, ${mode}: ${problem}`),
+    ),
+  );
+}
+
+const inTheme = (opacity: string) => `[data-app-theme='probe'] { --shell-glass-opacity: ${opacity}; }`;
+const onRoot = (opacity: string) => `:root { --shell-glass-opacity: ${opacity}; }`;
+const where = (problems: readonly string[]) => [...new Set(problems.map((problem) => problem.split(':')[0]))];
+
+describe('app-thema/AC-37: an opacity that leaves text in the top menu unreadable', () => {
+  test('app-thema/AC-37: on :root the test fails and names theme and mode', () => {
+    const problems = problemsPerTheme(onRoot('20%'));
+    expect(where(problems)).toStrictEqual(['theme default, light', 'theme default, dark']);
+    expect(problems).toContain('theme default, dark: --foreground on the surface over white < 4,5:1');
+    expect(problemsPerTheme(onRoot('100%'))).toStrictEqual([]);
+  });
+
+  test('app-thema/AC-37: in a theme the test fails and names that theme and mode only', () => {
+    expect(where(problemsPerTheme(inTheme('20%')))).toStrictEqual(['theme probe, light', 'theme probe, dark']);
+    expect(problemsPerTheme(inTheme('100%'))).toStrictEqual([]);
+  });
+});
+
+describe('app-thema/AC-38: an opacity of another form than a percentage from 0% to 100%', () => {
+  test.each(['0.5', '120%', '-5%'])('app-thema/AC-38: %s fails and names the value', (value) => {
+    const message = `--shell-glass-opacity: ${value} is not a percentage from 0% to 100%`;
+    expect(problemsPerTheme(onRoot(value))).toContain(`theme default, light: ${message}`);
+    expect(problemsPerTheme(inTheme(value))).toContain(`theme probe, dark: ${message}`);
+  });
+
+  test.each(['0%', '74.5%', '100%'])('app-thema/AC-38: %s has the right form', (value) => {
+    expect(problemsPerTheme(onRoot(value)).filter((problem) => problem.includes('percentage'))).toStrictEqual([]);
   });
 });

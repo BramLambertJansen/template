@@ -16,6 +16,8 @@ export const COMPONENT_TOKENS = [
     standard: 'inset 0 1px 0 oklch(1 0 0 / 0.18), 0 8px 16px -10px oklch(0.2 0.03 264 / 0.6)',
   },
   { token: '--button-text-transform', component: 'button', standard: 'none' },
+  { token: '--button-press-scale', component: 'button', standard: '0.985' },
+  { token: '--button-press-scale-icon', component: 'button', standard: '0.96' },
   {
     token: '--button-background-image',
     component: 'button',
@@ -67,6 +69,14 @@ export const COMPONENT_TOKENS = [
   { token: '--shell-content-padding', component: 'shell', standard: 'calc(var(--density-space) * 4)' },
   { token: '--shell-nav-gap', component: 'shell', standard: 'calc(var(--density-space) * 1)' },
   { token: '--shell-border-width', component: 'shell', standard: '1px' },
+  { token: '--shell-glass-opacity', component: 'shell', standard: '74%' },
+  { token: '--meter-height', component: 'meter', standard: 'calc(var(--density-space) * 3.5)' },
+  {
+    token: '--meter-background-image',
+    component: 'meter',
+    standard:
+      'repeating-linear-gradient( -45deg, color-mix(in oklab, var(--foreground) 34%, var(--card)) 0 1.5px, transparent 1.5px 6px )',
+  },
   { token: '--qr-dark', component: 'qr', standard: 'var(--p-black)' },
   { token: '--qr-light', component: 'qr', standard: 'var(--p-white)' },
 ] as const;

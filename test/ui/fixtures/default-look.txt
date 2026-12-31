@@ -96,7 +96,7 @@ src/core/web/ui/bulk-actions.tsx: resize
 src/core/web/ui/button-recipe.ts
 src/core/web/ui/button-recipe.ts: inline-flex min-h-control items-center justify-center gap-2 rounded-button px-button-x text-base font-button case-button
 src/core/web/ui/button-recipe.ts: py-1 text-center large-text:wrap-anywhere
-src/core/web/ui/button-recipe.ts: transition-button motion-safe:active:scale-96 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
+src/core/web/ui/button-recipe.ts: transition-button motion-safe:active:press-button focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
 src/core/web/ui/button-recipe.ts: focus-visible:ring-offset-2 focus-visible:ring-offset-background [&_svg]:size-4 [&_svg]:shrink-0
 src/core/web/ui/button-recipe.ts: disabled:pointer-events-none disabled:border-transparent disabled:bg-secondary disabled:bg-none
 src/core/web/ui/button-recipe.ts: disabled:text-muted-foreground disabled:inset-ring disabled:inset-ring-input
@@ -107,7 +107,7 @@ src/core/web/ui/button-recipe.ts: secondary = bg-secondary text-secondary-foregr
 src/core/web/ui/button-recipe.ts: outline = border-button border-input bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground
 src/core/web/ui/button-recipe.ts: ghost = bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground
 src/core/web/ui/button-recipe.ts: destructive = bg-destructive text-destructive-foreground hover:bg-destructive/90
-src/core/web/ui/button-recipe.ts: icon = min-w-control px-0
+src/core/web/ui/button-recipe.ts: icon = min-w-control px-0 motion-safe:active:press-button-icon
 src/core/web/ui/button-recipe.ts: uses buttonBase
 src/core/web/ui/button-recipe.ts: uses buttonVariantMap
 src/core/web/ui/button-recipe.ts: variant = primary
@@ -172,6 +172,8 @@ src/core/web/ui/cn.ts: dialog
 src/core/web/ui/cn.ts: table-row
 src/core/web/ui/cn.ts: case-button
 src/core/web/ui/cn.ts: table-row
+src/core/web/ui/cn.ts: press-button
+src/core/web/ui/cn.ts: press-button-icon
 src/core/web/ui/combobox.tsx
 src/core/web/ui/combobox.tsx: input
 src/core/web/ui/combobox.tsx: popup absolute start-0 top-full z-dropdown mt-2 max-h-64 w-full overflow-y-auto p-1.5
@@ -473,7 +475,7 @@ src/core/web/ui/meter.tsx: flex flex-wrap items-baseline justify-between gap-x-3
 src/core/web/ui/meter.tsx: min-w-0 text-sm font-medium break-words
 src/core/web/ui/meter.tsx: text-sm text-muted-foreground tabular-nums
 src/core/web/ui/meter.tsx: aria-valuemin = 0
-src/core/web/ui/meter.tsx: h-3.5 overflow-hidden rounded-badge meter-track
+src/core/web/ui/meter.tsx: h-meter overflow-hidden rounded-badge meter-track
 src/core/web/ui/meter.tsx: uses cn
 src/core/web/ui/meter.tsx: h-full rounded-badge meter-fill
 src/core/web/ui/meter.tsx: uses tone
@@ -1087,6 +1089,8 @@ src/core/web/styles/components.css: :root, [data-app-theme] | --button-padding-x
 src/core/web/styles/components.css: :root, [data-app-theme] | --button-border-width: 1px;
 src/core/web/styles/components.css: :root, [data-app-theme] | --button-shadow: inset 0 1px 0 oklch(1 0 0 / 0.18), 0 8px 16px -10px oklch(0.2 0.03 264 / 0.6);
 src/core/web/styles/components.css: :root, [data-app-theme] | --button-text-transform: none;
+src/core/web/styles/components.css: :root, [data-app-theme] | --button-press-scale: 0.985;
+src/core/web/styles/components.css: :root, [data-app-theme] | --button-press-scale-icon: 0.96;
 src/core/web/styles/components.css: :root, [data-app-theme] | --button-background-image: linear-gradient( color-mix(in oklab, var(--primary) 82%, var(--p-white)), var(--primary) 85% );
 src/core/web/styles/components.css: :root, [data-app-theme] | --control-radius: calc(var(--radius) * 0.8);
 src/core/web/styles/components.css: :root, [data-app-theme] | --control-border-width: 1px;
@@ -1122,6 +1126,9 @@ src/core/web/styles/components.css: :root, [data-app-theme] | --shell-content-ma
 src/core/web/styles/components.css: :root, [data-app-theme] | --shell-content-padding: calc(var(--density-space) * 4);
 src/core/web/styles/components.css: :root, [data-app-theme] | --shell-nav-gap: calc(var(--density-space) * 1);
 src/core/web/styles/components.css: :root, [data-app-theme] | --shell-border-width: 1px;
+src/core/web/styles/components.css: :root, [data-app-theme] | --shell-glass-opacity: 74%;
+src/core/web/styles/components.css: :root, [data-app-theme] | --meter-height: calc(var(--density-space) * 3.5);
+src/core/web/styles/components.css: :root, [data-app-theme] | --meter-background-image: repeating-linear-gradient( -45deg, color-mix(in oklab, var(--foreground) 34%, var(--card)) 0 1.5px, transparent 1.5px 6px );
 src/core/web/styles/components.css: :root {
 src/core/web/styles/components.css: :root | --layer-sticky: 10;
 src/core/web/styles/components.css: :root | --layer-dropdown: 20;
@@ -1252,6 +1259,7 @@ src/core/web/styles/index.css: @theme inline | --spacing-control-x: var(--contro
 src/core/web/styles/index.css: @theme inline | --spacing-card-y: var(--card-padding-y);
 src/core/web/styles/index.css: @theme inline | --spacing-table-cell-y: var(--table-cell-padding-y);
 src/core/web/styles/index.css: @theme inline | --spacing-table-row: var(--table-row-height);
+src/core/web/styles/index.css: @theme inline | --spacing-meter: var(--meter-height);
 src/core/web/styles/index.css: @theme inline | --container-dialog: var(--dialog-max-width);
 src/core/web/styles/index.css: @theme inline | --spacing-shell-topbar: var(--shell-topbar-height);
 src/core/web/styles/index.css: @theme inline | --spacing-shell-content: var(--shell-content-padding);
@@ -1305,6 +1313,10 @@ src/core/web/styles/index.css: @utility case-button {
 src/core/web/styles/index.css: @utility case-button | text-transform: var(--button-text-transform);
 src/core/web/styles/index.css: @utility bg-button-image {
 src/core/web/styles/index.css: @utility bg-button-image | background-image: var(--button-background-image);
+src/core/web/styles/index.css: @utility press-button {
+src/core/web/styles/index.css: @utility press-button | scale: var(--button-press-scale);
+src/core/web/styles/index.css: @utility press-button-icon {
+src/core/web/styles/index.css: @utility press-button-icon | scale: var(--button-press-scale-icon);
 src/core/web/styles/index.css: @utility border-dialog {
 src/core/web/styles/index.css: @utility border-dialog | border-width: var(--dialog-border-width);
 src/core/web/styles/index.css: @utility border-dialog > @media (forced-colors: active) {
@@ -1376,7 +1388,7 @@ src/core/web/styles/index.css: @utility transition-shell-columns | transition-pr
 src/core/web/styles/index.css: @utility transition-shell-columns | transition-timing-function: var(--tw-ease, var(--motion-ease-standard));
 src/core/web/styles/index.css: @utility transition-shell-columns | transition-duration: var(--tw-duration, var(--motion-normal));
 src/core/web/styles/index.css: @utility glass {
-src/core/web/styles/index.css: @utility glass | background-color: color-mix(in oklab, var(--popover) 74%, transparent);
+src/core/web/styles/index.css: @utility glass | background-color: color-mix(in oklab, var(--popover) var(--shell-glass-opacity), transparent);
 src/core/web/styles/index.css: @utility glass | backdrop-filter: blur(20px) saturate(1.7);
 src/core/web/styles/index.css: @utility glass | box-shadow: var(--card-shadow);
 src/core/web/styles/index.css: @utility glass > @supports not (backdrop-filter: blur(1px)) {
@@ -1416,7 +1428,7 @@ src/core/web/styles/index.css: @utility hero-surface > @media (forced-colors: ac
 src/core/web/styles/index.css: @utility hero-surface > @media (forced-colors: active) | background-image: none;
 src/core/web/styles/index.css: @utility meter-track {
 src/core/web/styles/index.css: @utility meter-track | background-color: var(--muted);
-src/core/web/styles/index.css: @utility meter-track | background-image: repeating-linear-gradient( -45deg, color-mix(in oklab, var(--foreground) 34%, var(--card)) 0 1.5px, transparent 1.5px 6px );
+src/core/web/styles/index.css: @utility meter-track | background-image: var(--meter-background-image);
 src/core/web/styles/index.css: @utility meter-track > @media (forced-colors: active) {
 src/core/web/styles/index.css: @utility meter-track > @media (forced-colors: active) | background-image: none;
 src/core/web/styles/index.css: @utility meter-track > @media (forced-colors: active) | border-width: 1px;

@@ -82,18 +82,24 @@ test('only the primary button has a shadow and a highlight', async ({ page }) =>
   await scanAxe(page);
 });
 
-test('a button shrinks slightly on press, unless the user asks for less motion', async ({ page }) => {
+test('app-thema/AC-32: a button shrinks slightly on press, an icon button more, unless the user asks for less motion', async ({
+  page,
+}) => {
   await open(page, 'acties');
-  const primary = button(page, 'primary');
-  for (const [motion, scale] of [
-    ['no-preference', '0.96'],
-    ['reduce', 'none'],
+  for (const [motion, textScale, iconScale] of [
+    ['no-preference', '0.985', '0.96'],
+    ['reduce', 'none', 'none'],
   ] as const) {
     await page.emulateMedia({ reducedMotion: motion });
-    await primary.hover();
-    await page.mouse.down();
-    await expect(primary).toHaveCSS('scale', scale);
-    await page.mouse.up();
+    for (const [name, scale] of [
+      ['primary', textScale],
+      ['Notifications', iconScale],
+    ] as const) {
+      await button(page, name).hover();
+      await page.mouse.down();
+      await expect(button(page, name)).toHaveCSS('scale', scale);
+      await page.mouse.up();
+    }
   }
 });
 

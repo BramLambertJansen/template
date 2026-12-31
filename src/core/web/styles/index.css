@@ -150,6 +150,7 @@
   --spacing-card-y: var(--card-padding-y);
   --spacing-table-cell-y: var(--table-cell-padding-y);
   --spacing-table-row: var(--table-row-height);
+  --spacing-meter: var(--meter-height);
   --container-dialog: var(--dialog-max-width);
   --spacing-shell-topbar: var(--shell-topbar-height);
   --spacing-shell-content: var(--shell-content-padding);
@@ -273,6 +274,14 @@
 
 @utility bg-button-image {
   background-image: var(--button-background-image);
+}
+
+@utility press-button {
+  scale: var(--button-press-scale);
+}
+
+@utility press-button-icon {
+  scale: var(--button-press-scale-icon);
 }
 
 /* Card, dialog, toast and notice have no border by default, but high contrast mode drops shadows and fills: there
@@ -419,7 +428,7 @@
    computes the text on it over black and white). Opaque where the browser cannot blur, when the user asks for less
    transparency, and in high contrast mode, which also draws its edge. */
 @utility glass {
-  background-color: color-mix(in oklab, var(--popover) 74%, transparent);
+  background-color: color-mix(in oklab, var(--popover) var(--shell-glass-opacity), transparent);
   backdrop-filter: blur(20px) saturate(1.7);
   box-shadow: var(--card-shadow);
 
@@ -496,11 +505,7 @@
    fills the filled part with the text color. */
 @utility meter-track {
   background-color: var(--muted);
-  background-image: repeating-linear-gradient(
-    -45deg,
-    color-mix(in oklab, var(--foreground) 34%, var(--card)) 0 1.5px,
-    transparent 1.5px 6px
-  );
+  background-image: var(--meter-background-image);
 
   @media (forced-colors: active) {
     background-image: none;

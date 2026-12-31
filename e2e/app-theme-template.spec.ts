@@ -3,6 +3,16 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import {
+  colorField,
+  linesField,
+  lookInBothModes,
+  openAdjust,
+  pastedInTheme,
+  section,
+  switchMode,
+  warning,
+} from './support/app-theme-adjust.ts';
+import {
   addStyle,
   neutral,
   openSection,
@@ -420,3 +430,96 @@ for (const width of [375, 1280]) {
     });
   });
 }
+
+// Spec app-thema, part E: "Adjust the look" with the themes of the template (AC-51, AC-61 to AC-63).
+for (const [which, darkColor] of [
+  ['only a light color', undefined],
+  ['a light and a dark color', '#ffcc66'],
+] as const) {
+  test(`app-thema/AC-51: in the theme ${themeLabels.strak} the pasted lines give the preview, with ${which}`, async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await openAdjust(page, 'acties');
+    await themeSelect(page).selectOption({ label: themeLabels.strak });
+    const usual = await lookInBothModes(page, true);
+    await colorField(page).fill('#336699');
+    await section(page).getByRole('combobox', { name: 'Rounding', exact: true }).selectOption({ index: 5 });
+    await section(page).getByRole('combobox', { name: 'Space', exact: true }).selectOption({ index: 5 });
+    if (darkColor !== undefined) {
+      await switchMode(page, 'dark');
+      await colorField(page, 'dark').fill(darkColor);
+      await switchMode(page, 'light');
+    }
+    const lines = await linesField(page).inputValue();
+    const preview = await lookInBothModes(page, true);
+    expect(preview.light['button']).not.toStrictEqual(usual.light['button']);
+
+    await page.reload();
+    await themeSelect(page).selectOption({ label: themeLabels.strak });
+    await addStyle(page, pastedInTheme(lines, 'strak'));
+    expect(await lookInBothModes(page, true)).toStrictEqual(preview);
+  });
+}
+
+test('app-thema/AC-61: a color readable in light and not in dark warns after the switch to dark only', async ({
+  page,
+}) => {
+  await openAdjust(page, 'acties');
+  await colorField(page).fill('#1e3a8a');
+  await expect(linesField(page)).toBeVisible();
+  await expect(warning(page)).toHaveCount(0);
+  await switchMode(page, 'dark');
+  await expect(warning(page)).toBeVisible();
+  await switchMode(page, 'light');
+  await expect(warning(page)).toHaveCount(0);
+});
+
+const DARK_TOO =
+  'This color also counts in dark mode and is often hard to read there. Switch to dark mode and choose a color there too.';
+const DARK_TOO_THEME =
+  'This color also counts in dark mode, unless this theme has its own there. Switch to dark mode to check it.';
+
+for (const [where, theme, shown, other] of [
+  ['without a theme', undefined, DARK_TOO, DARK_TOO_THEME],
+  ['in a theme', themeLabels.strak, DARK_TOO_THEME, DARK_TOO],
+] as const) {
+  test(`app-thema/AC-62: ${where}, the text that a light color also counts in dark mode goes with a dark color`, async ({
+    page,
+  }) => {
+    await openAdjust(page, 'acties');
+    if (theme !== undefined) await themeSelect(page).selectOption({ label: theme });
+    const text = (value: string) => section(page).getByText(value, { exact: true });
+    await expect(text(shown)).toHaveCount(0);
+    await colorField(page).fill('#336699');
+    await expect(text(shown)).toBeVisible();
+    await expect(text(other)).toHaveCount(0);
+    // Below the field.
+    const field = await colorField(page).boundingBox();
+    expect((await text(shown).boundingBox())?.y).toBeGreaterThan(field?.y ?? Infinity);
+
+    await switchMode(page, 'dark');
+    await colorField(page, 'dark').fill('#ffcc66');
+    await expect(text(shown)).toHaveCount(0);
+    await switchMode(page, 'light');
+    await expect(colorField(page)).toHaveValue('#336699');
+    await expect(text(shown)).toHaveCount(0);
+  });
+}
+
+test('app-thema/AC-63: in a theme the color field and the warning take the color and surfaces of that theme', async ({
+  page,
+}) => {
+  await openAdjust(page, 'acties');
+  // oklch(0.6 0 0) is #808080; black as a color is hard to read only on the black background of the theme.
+  await addStyle(page, `[data-app-theme='strak'] { --primary: oklch(0.6 0 0); --background: oklch(0 0 0); }`);
+  await expect(colorField(page)).not.toHaveValue('#808080');
+  await colorField(page).fill('#000000');
+  await expect(linesField(page)).toBeVisible();
+  await expect(warning(page)).toHaveCount(0);
+
+  await themeSelect(page).selectOption({ label: themeLabels.strak });
+  await expect(colorField(page)).toHaveValue('#808080');
+  await colorField(page).fill('#000000');
+  await expect(warning(page)).toBeVisible();
+});
