@@ -1,27 +1,21 @@
 import { z } from 'zod';
-import { pageSchema } from '#core/shared/cursor.ts';
-import { MAX_ID_LENGTH, MAX_TIMESTAMP_LENGTH } from '#core/shared/limits.ts';
-import { defineListSearch } from '#core/shared/list-search.ts';
+import { defineTableSearch, tablePageSchema } from '#core/shared/table-search.ts';
 import { __Name__Id } from '../ids.ts';
 import { __NAME___PAGE_SIZE } from '../limits.ts';
 import { defineContract } from './kit.ts';
 
 // Resource __name__ (spec docs/specs/__name__.md), made by pnpm new:resource.
-// List with search, sort and cursor (spec lijstpagina), create, update and delete. The fields come from the spec: in the item and in the input of
+// A table with page numbers (spec table-pages) with search and sort, create, update and delete. The fields come from the spec: in the item and in the input of
 // create and update, with limits from limits.ts.
 // Rate limit (spec rate-limit): without `rateLimit` the default per method applies (GET → 'read', otherwise 'write');
 // a route that sends mail or does something else expensive gets `rateLimit: 'expensive'`.
 // Search and sort in the search params: one schema for the API (strict) and the web route (validateSearch). Filters per
 // resource come from the spec: add them to `filters`, with the columns in the handler.
-// cursorKeys (spec lijstpagina, key budget): per sort the maximum length of each key part after the sort, here
-// (createdAt, id). A new sort on a text field names the limit from limits.ts; if the cursor does not fit in MAX_CURSOR_LENGTH,
-// defineListSearch already throws on load.
 // pageSize (spec suite-volgt-contract): the API accepts `limit` from 1 to __NAME___PAGE_SIZE inclusive, by default that limit; the
-// security suite sends `limit: 1` to probe the cursor. The web route has no `limit`.
-export const __nameCamel__Search = defineListSearch({
+// security suite sends `limit: 1` to probe the pages. The web route has no `limit`.
+export const __nameCamel__Search = defineTableSearch({
   sorts: ['newest', 'oldest'],
   filters: {},
-  cursorKeys: { newest: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH], oldest: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH] },
   pageSize: __NAME___PAGE_SIZE,
 });
 
@@ -37,7 +31,7 @@ export const __nameCamel__ListContract = defineContract({
   method: 'GET',
   path: '/__name__',
   input: __nameCamel__Search.api,
-  output: pageSchema(__nameCamel__Item),
+  output: tablePageSchema(__nameCamel__Item),
   permission: '__name__:read',
 });
 

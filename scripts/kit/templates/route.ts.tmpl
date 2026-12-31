@@ -9,15 +9,13 @@ import { defineRoute } from '../kit.ts';
 
 // Resource __name__ (spec docs/specs/__name__.md), made by pnpm new:resource.
 // Workflow step 2: every route returns 501 until the developer builds it; the tester writes the tests first.
-// The table public.__table__ appears in src/api/db/schema.ts after pnpm db:generate. The list returns `input.limit` rows (fetch
-// one more to see whether there is a next page), not the constant itself: the contract caps `limit` at
-// __NAME___PAGE_SIZE (limits.ts) and fills in that value when the client sends nothing.
-// The list (spec lijstpagina): sort on (createdAt, id) and keep the cursor per sort. Decode the cursor with
-// `decodeListCursor` and make `q` fit for ilike with `containsPattern`, both from '#core/api/route/list-query.ts' (an
-// own copy is refused by the rail list-query). The key schema for `createdAt` is `listCursorTimestamp` from
-// '#core/shared/cursor.ts'; `z.iso.datetime()` lets through values that Postgres refuses.
-// Make the cursor with `__nameCamel__Search.encodeCursor(sort, [createdAt, id])`,
-// not with the separate `encodeCursor`: that one follows `cursorKeys` from the contract.
+// The table public.__table__ appears in src/api/db/schema.ts after pnpm db:generate. The list (spec table-pages) returns
+// the result of `tablePage(tx, { input, from, select, where, orderBy, key, item })` from '#core/api/db/table-page.ts'
+// unchanged: all conditions in the one `where`, an `orderBy` per sort order, `key` the primary key and `item` the shape
+// of one row. Make `q` fit for ilike with `containsPattern` from '#core/api/route/list-query.ts' (an own copy is refused
+// by the rail list-query). The number of rows per page is `input.limit`, which tablePage applies, not the constant
+// itself: the contract caps `limit` at __NAME___PAGE_SIZE (limits.ts) and fills in that value when the client sends
+// nothing.
 function notImplemented(): never {
   throw new AppError('NOT_IMPLEMENTED');
 }

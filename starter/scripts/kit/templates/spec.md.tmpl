@@ -36,7 +36,9 @@ A user sees, changes and deletes only their own rows (RLS on `owner_id`). Roles 
 
 Table `public.__table__`: `id uuid` (`gen_random_uuid()`, brand `__Name__Id` in `db/ids.json`), `owner_id text`
 (`app.current_user_id()`, references `better_auth."user"`, `on delete cascade`), `created_at timestamptz`, plus the
-fields from "Open questions". Index on `owner_id`. RLS enabled and forced.
+fields from "Open questions". RLS enabled and forced.
+Index `__table___owner_created_idx` on `(owner_id, created_at desc, id desc)` for `newest` and, read backwards,
+`oldest`. The spec adds an index per sort order that it adds.
 
 - Grants to `app_authenticated`: `select` and `delete` on the table; `insert` and `update` only on the fields, never on
   `id`, `owner_id` or `created_at`.
@@ -58,11 +60,10 @@ handler. For external calls also describe the validation before that call and th
 Include combined error cases as acceptance criteria following "Path parameters and error order" in `docs/golden-path.md`.
 
 A row of someone else does not exist for the user: `NOT_FOUND`, not `FORBIDDEN`. The list has a fixed page size
-(`__NAME___PAGE_SIZE`, at most `MAX_PAGE_SIZE`), accepts `limit` up to that limit and has a cursor.
+(`__NAME___PAGE_SIZE`, at most `MAX_PAGE_SIZE`), accepts `limit` up to that limit and has page numbers with a total.
 
-Search and sort: `GET` takes `/api/__name__?q=&sort=&cursor=` (`q` searches, `sort` is `newest` or `oldest`).
-The cursor is bound to the sort: a cursor of another sort, a foreign cursor or an invalid `sort` gives `VALIDATION`; the route decodes it with `decodeListCursor`.
-A new sort gets in `cursorKeys` the maximum length of each key part; `defineListSearch` refuses at load time a key that does not fit in `MAX_CURSOR_LENGTH`.
+Search, sort and page: `GET` takes `/api/__name__?q=&sort=&page=` (`q` searches, `sort` is `newest` or `oldest`, `page` is a number from 1).
+The answer is `{ items, page, pageSize, total }`; a page past the end gives the last one, and an invalid `sort` or `page` gives `VALIDATION`. The route returns the result of `tablePage`; the screen puts `PagedView` around the table.
 In `q`, `%`, `_` and `\` are escaped (`containsPattern`), so that they are searched literally. Fields and filters: see "Open questions", question "Search and filters".
 
 ## Integration
@@ -74,12 +75,12 @@ n/a — no external service.
 Per line an existing path from `docs/golden-path.md` (the files feature) and what you take over.
 
 - `src/api/routes/files.ts` — the shape of a route with `defineRoute`, permission and error codes; deleting an own row under RLS, and updating by analogy: `.returning()`, 0 rows is `NOT_FOUND`
-- `src/web/features/files/files-page.tsx` — the list with `DataTable` and `loadMore` inside `AsyncView`
+- `src/web/features/design-system/paged-view-example.tsx` — the table with `PagedView` around `DataTable`
 
 ## Reuse and UX
 
-- Existing components: `PageHeader`, `AsyncView` (with `refresh`, so that a failed load of more rows keeps the list),
-  `DataTable` with `loadMore`, `ListToolbar` and `useListSearch` for search and sort in the search params
+- Existing components: `PageHeader`, `AsyncView` (a failed refresh keeps the rows), `PagedView` around
+  `DataTable`, `ListToolbar` and `useListSearch` for search, sort and page in the search params
   (`node scripts/kit/code-map.mjs --components <words>`).
 - States per screen: loading, empty, error, busy, success, stale
 - All visible text verbatim: see "Open questions".
@@ -101,7 +102,7 @@ criterion but a line in the Test plan.
 
 ## Also affects
 
-- `src/shared/contracts/__name__.ts` (`defineListSearch`), the list query in `src/api/routes/__name__.ts` and `ListToolbar` in the screen.
+- `src/shared/contracts/__name__.ts` (`defineTableSearch`), the list query in `src/api/routes/__name__.ts` and `ListToolbar` in the screen.
 - Menu item per role in `src/web/lib/nav.ts` and the menu test in `src/web/routes.test.tsx`.
 
 ## Out of scope

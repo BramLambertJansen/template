@@ -8,7 +8,9 @@ create table public.__table__ (
   owner_id text not null default app.current_user_id() references better_auth."user" (id) on delete cascade,
   created_at timestamptz not null default now()
 );
-create index __table___owner_id_idx on public.__table__ (owner_id);
+-- One index per sort order of the list: this one serves `newest`, and `oldest` reads it backwards. A sort order that
+-- the spec adds gets its own index here. owner_id comes first, which the policies and the cascade need.
+create index __table___owner_created_idx on public.__table__ (owner_id, created_at desc, id desc);
 alter table public.__table__ enable row level security;
 alter table public.__table__ force row level security;
 
