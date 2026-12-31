@@ -35,6 +35,8 @@ n/a — no external service.
 
 ## Reuse and UX
 
+Every part exists already; the table under "Parts" names the source of each. No new component.
+
 ### Select
 
 - The real `<select>` with its `<option>`s stays. The technique is the customizable select of the browser: `appearance: base-select` on the select and on `::picker(select)`. No list of our own and no new dependency.
