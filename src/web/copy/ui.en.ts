@@ -30,8 +30,6 @@ export const appUiTextsEn = {
     empty: 'You have no files yet.',
     download: 'Download',
     delete: 'Delete',
-    more: 'Load more',
-    loadingMore: 'Loading more files…',
     uploaded: 'File uploaded.',
     // The upload failed after the dialog was closed.
     uploadFailed: (name: string, error: string) => `Could not upload "${name}". ${error}`,

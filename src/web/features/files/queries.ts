@@ -1,22 +1,23 @@
-import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTablePage } from '#core/web/lib/table-page.ts';
 import { api, uploadFile } from '#web/lib/api.ts';
 import { toStartRequest } from './upload-schema.ts';
 
-// Files (spec bestandsopslag): list per page with cursor; every mutation then fetches the actual list.
+// Files (spec bestandsopslag): list by page number; every mutation then fetches the actual list.
 export const fileKeys = {
   all: ['files'] as const,
-  list: () => [...fileKeys.all, 'list'] as const,
+  list: (search: { readonly page?: number | undefined }) => [...fileKeys.all, 'list', search] as const,
 };
 
-const firstPage: string | null = null;
-
-export function useFiles() {
-  return useInfiniteQuery({
-    queryKey: fileKeys.list(),
-    queryFn: ({ pageParam }) => api.call('GET /files', pageParam === null ? {} : { cursor: pageParam }),
-    initialPageParam: firstPage,
-    getNextPageParam: (page) => page.nextCursor,
-  });
+// Only the page goes to the API: the screen has no search field, so a `q` in the address must not hide files.
+export function useFiles(page: number | undefined) {
+  return useQuery(
+    useTablePage({
+      search: { page },
+      queryKey: fileKeys.list,
+      fetchPage: (asked) => api.call('GET /files', asked),
+    }),
+  );
 }
 
 // One mutation, one busy state: start, the file to the signed URL, finish. Also after an error the actual list (an

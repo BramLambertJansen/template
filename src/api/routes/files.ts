@@ -1,16 +1,15 @@
-import { and, desc, eq, sql, type SQL } from 'drizzle-orm';
+import { and, eq, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import { AppError } from '#core/api/errors.ts';
+import { tablePage } from '#core/api/db/table-page.ts';
 import type { Tx } from '#core/api/db/types.ts';
 import type { PrepareContext } from '#core/api/route/kit.ts';
-import { containsPattern, decodeListCursor } from '#core/api/route/list-query.ts';
-import { listCursorTimestamp } from '#core/shared/cursor.ts';
+import { containsPattern } from '#core/api/route/list-query.ts';
 import {
   completeFileContract,
   deleteFileContract,
   downloadFileContract,
   filesListContract,
-  filesSearch,
   startFileContract,
   type fileItem,
 } from '#shared/contracts/files.ts';
@@ -42,7 +41,7 @@ const fileRow = z.object({
 });
 type FileRow = z.infer<typeof fileRow>;
 
-// ISO 8601 with microseconds: the same value goes back unchanged into the cursor.
+// ISO 8601 with time zone, as to_json writes it.
 const fileColumns = {
   id: files.id,
   filename: files.filename,
@@ -50,7 +49,7 @@ const fileColumns = {
   sizeBytes: files.sizeBytes,
   status: files.status,
   storageKey: files.storageKey,
-  createdAt: sql<string>`to_json(${files.createdAt}) #>> '{}'`,
+  createdAt: sql<string>`to_json(${files.createdAt}) #>> '{}'`.as('created_at_text'),
 };
 
 function toItem(row: FileRow): FileItem {
@@ -137,34 +136,22 @@ export const completeFileRoute = defineRoute(
   { prepare: statUpload },
 );
 
-// Only ready files of the owner, newest first (files/AC-14); q searches in the file name (defineListSearch).
-export const filesListRoute = defineRoute(filesListContract, async ({ input, actor, tx, services }) => {
+// Only ready files of the owner, newest first (files/AC-14), by page number with a total; q searches in the file name.
+export const filesListRoute = defineRoute(filesListContract, ({ input, actor, tx, services }) => {
   services.files.ensureAvailable();
-  const from = decodeListCursor(filesSearch, input, [listCursorTimestamp, z.uuid()]);
-  const rows = await tx
-    .select(fileColumns)
-    .from(files)
-    .where(
-      and(
-        eq(files.ownerId, actor.userId),
-        eq(files.status, 'ready'),
-        input.q === undefined ? undefined : sql`${files.filename} ilike ${containsPattern(input.q)}`,
-        from === null
-          ? undefined
-          : sql`(${files.createdAt}, ${files.id}) < (${from[0]}::timestamptz, ${from[1]}::uuid)`,
-      ),
-    )
-    .orderBy(desc(files.createdAt), desc(files.id))
-    .limit(input.limit + 1);
-  const page = rows.slice(0, input.limit).map((row) => fileRow.parse(row));
-  const last = page.at(-1);
-  return {
-    items: page.map(toItem),
-    nextCursor:
-      rows.length > input.limit && last !== undefined
-        ? filesSearch.encodeCursor(input.sort, [last.createdAt, last.id])
-        : null,
-  };
+  return tablePage(tx, {
+    input,
+    from: files,
+    select: fileColumns,
+    where: [
+      eq(files.ownerId, actor.userId),
+      eq(files.status, 'ready'),
+      input.q === undefined ? undefined : sql`${files.filename} ilike ${containsPattern(input.q)}`,
+    ],
+    orderBy: { newest: [{ by: files.createdAt, direction: 'desc' }] },
+    key: files.id,
+    item: (row) => toItem(fileRow.parse(row)),
+  });
 });
 
 // Only an own ready row; the URL is signed synchronously and expires after downloadUrlTtlSeconds (files/AC-15).
