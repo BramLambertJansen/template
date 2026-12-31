@@ -1,6 +1,3 @@
-// Sent on `document` when "Adjust the look" changes what the page draws; the table of these tokens then reads again.
-export const LOOK_CHANGED = 'look-changed';
-
 // Spec app-thema (AC-7): every component token from src/core/web/styles/components.css with component and default; the
 // section Componenttokens shows the computed value with it. test/ui/component-tokens-catalog.test.ts requires that
 // this list follows exactly the declarations of components.css (except --layer-*, which are under Layers in the section

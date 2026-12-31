@@ -278,7 +278,11 @@ test('app-thema/AC-39: --meter-height 0.5rem makes the bar of a Meter 8 px high'
 
 test('app-thema/AC-60: --density-space 0.5rem makes the bar of a Meter 28 px high', async ({ page }) => {
   await openMeter(page);
-  await addStyle(page, `:root { --density-space: 0.5rem; }`);
+  // The default of the height, which an app may have replaced.
+  await addStyle(
+    page,
+    `:root { --density-space: 0.5rem; } ${OVERRIDE} { --meter-height: calc(var(--density-space) * 3.5); }`,
+  );
   await expect.poll(() => barHeight(page)).toBe(28);
 });
 
@@ -423,10 +427,17 @@ test('app-thema/AC-55: at 320 px, dark and in high contrast, nothing sticks out,
   await select(page, 'Rounding').selectOption({ index: 8 });
   // A color that warns while the page stays readable, so axe can judge it: the one that stands out most against the
   // background, made weak only on the hover of a table row, with the two tokens of that hover set here. No row is hovered.
+  // The text on that card comes along, and a color of its own first, so that the one chosen below is always another.
   await addStyle(
     page,
-    `[data-theme='light'] { --accent: oklch(0 0 0); --card: oklch(0.9 0 0); }
-     [data-theme='dark'] { --accent: oklch(1 0 0); --card: oklch(0.25 0 0); }`,
+    `[data-theme='light'] {
+       --accent: oklch(0 0 0); --card: oklch(0.9 0 0); --card-foreground: oklch(0.1 0 0);
+       --muted-foreground: oklch(0.3 0 0); --primary: oklch(0.4 0.1 250);
+     }
+     [data-theme='dark'] {
+       --accent: oklch(1 0 0); --card: oklch(0.25 0 0); --card-foreground: oklch(1 0 0);
+       --muted-foreground: oklch(0.9 0 0); --primary: oklch(0.8 0.1 250);
+     }`,
   );
 
   // High contrast in the light theme: the emulation draws light system colors, and axe cannot judge those over the dark

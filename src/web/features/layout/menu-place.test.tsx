@@ -22,7 +22,6 @@ const choice = vi.hoisted((): { place: 'side' | 'top'; before: number | undefine
 }));
 vi.mock('#web/lib/nav.ts', async (importOriginal) => {
   const original = await importOriginal<typeof import('#web/lib/nav.ts')>();
-  const ownNumber: unknown = Reflect.get(original, 'itemsBeforeMore');
   return {
     ...original,
     get menuPlace() {
@@ -30,7 +29,7 @@ vi.mock('#web/lib/nav.ts', async (importOriginal) => {
     },
     // Spec app-thema (AC-43): the same for the number of items in the top menu.
     get itemsBeforeMore() {
-      return choice.before ?? ownNumber;
+      return choice.before ?? original.itemsBeforeMore;
     },
   };
 });

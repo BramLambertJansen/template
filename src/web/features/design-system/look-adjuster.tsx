@@ -9,20 +9,12 @@ import {
 } from 'react';
 import { currentTheme, type Theme, type ThemeRegister } from '#core/web/lib/theme.ts';
 import { Button, CopyButton, Field, Input, Notice, Section, Select, Text, Textarea } from '#web/ui/kit.ts';
-import { LOOK_CHANGED } from './component-tokens.ts';
+import { LOOK_CHANGED, watchHtml } from './look-watch.ts';
 import { hardToRead, hexToOklch, oklchToHex, textOn, type Surfaces } from './theme-color.ts';
 import { ROUNDING, SPACE, themeLines, type Choices, type ChosenColor } from './theme-lines.ts';
 
 // Spec app-thema, part E: the section "Adjust the look" on /design-system. The preview is the lines themselves, in one
 // constructed stylesheet (the CSP allows no inline style); nothing is stored.
-
-function watchHtml(onChange: () => void): () => void {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-app-theme'] });
-  return () => {
-    observer.disconnect();
-  };
-}
 
 const themeOnDocument = () => document.documentElement.dataset['appTheme'] ?? null;
 

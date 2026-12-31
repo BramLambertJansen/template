@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, useUiTexts } from '#web/ui/kit.ts';
-import { COMPONENT_TOKENS, LOOK_CHANGED } from './component-tokens.ts';
+import { COMPONENT_TOKENS } from './component-tokens.ts';
+import { LOOK_CHANGED, watchHtml } from './look-watch.ts';
 
 // Spec app-thema (AC-7): the section "Componenttokens" with token, component, default and the computed value.
 
@@ -11,11 +12,10 @@ function computedValue(token: string): string {
 
 // Render again when light/dark or the app theme on <html> changes, or "Adjust the look", so the value follows.
 function subscribe(onChange: () => void): () => void {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-app-theme'] });
+  const unwatch = watchHtml(onChange);
   document.addEventListener(LOOK_CHANGED, onChange);
   return () => {
-    observer.disconnect();
+    unwatch();
     document.removeEventListener(LOOK_CHANGED, onChange);
   };
 }

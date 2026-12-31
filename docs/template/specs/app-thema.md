@@ -481,7 +481,7 @@ the default look; the owner lands it). Only the press of a text button changes i
 - **app-thema/AC-58** — Given nothing chosen, then "Nothing chosen yet." stands there without lines field and copy button, there is no
   sheet, and without CSS the color field has `#000000`; given another theme in the picker or on `<html>` after a choice, then the same. Test: `src/web/features/design-system/look-adjuster.test.tsx`
 - **app-thema/AC-59** — Given no theme and another rounding, then the value of `--card-radius` in the table "Componenttokens" follows. Test: `e2e/app-theme.spec.ts`
-- **app-thema/AC-60** — Given `--density-space: 0.5rem`, then the bar of a `Meter` is 28 px high. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-60** — Given `--density-space: 0.5rem` and the default of `--meter-height`, then the bar of a `Meter` is 28 px high. Test: `e2e/app-theme.spec.ts`
 - **app-thema/AC-61** — Given a light color that is readable in light mode and not in dark mode, then the warning comes on the switch to dark and
   goes on the switch back. Test: `e2e/app-theme-template.spec.ts`
 - **app-thema/AC-62** — Given only a light color chosen, then the text that it also counts in dark mode stands below the field,
