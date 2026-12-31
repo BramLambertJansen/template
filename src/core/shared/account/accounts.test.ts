@@ -22,21 +22,23 @@ test('the web schema drops an old status value', () => {
   expect(accountsSearch.web.parse({ status: 'actief' })).toStrictEqual({});
 });
 
-test('the API accepts q, filters, sorting and cursor; sort has a default', () => {
-  expect(api.parse({ q: ' ada ', role: 'admin', status: 'active', sort: 'name-asc', cursor: 'x' })).toStrictEqual({
+test('the API accepts q, filters, sorting and page, not a cursor; sort, page and limit have a default', () => {
+  expect(api.parse({ q: ' ada ', role: 'admin', status: 'active', sort: 'name-asc', page: '2' })).toStrictEqual({
     q: 'ada',
     role: 'admin',
     status: 'active',
     sort: 'name-asc',
-    cursor: 'x',
+    page: 2,
+    limit: 25,
   });
-  expect(api.parse({})).toStrictEqual({ sort: 'newest' });
+  expect(api.parse({})).toStrictEqual({ sort: 'newest', page: 1, limit: 25 });
+  expect(api.safeParse({ cursor: 'x' }).success).toBe(false);
 });
 
 test('unknown keys and a too long or empty q: the API rejects, web ignores', () => {
   expect(api.safeParse({ onbekend: '1' }).success).toBe(false);
   expect(api.safeParse({ q: 'x'.repeat(101) }).success).toBe(false);
-  expect(api.parse({ q: '   ' })).toStrictEqual({ sort: 'newest' });
+  expect(api.parse({ q: '   ' })).toStrictEqual({ sort: 'newest', page: 1, limit: 25 });
   expect(accountsSearch.web.parse({ onbekend: '1', q: '   ' })).toStrictEqual({});
 });
 
@@ -60,7 +62,7 @@ describe.each([
 
 test('the status blocked is a valid status in the list, the filter and the item', () => {
   expect(STATUSES).toContain('blocked');
-  expect(api.parse({ status: 'blocked' })).toStrictEqual({ status: 'blocked', sort: 'newest' });
+  expect(api.parse({ status: 'blocked' })).toStrictEqual({ status: 'blocked', sort: 'newest', page: 1, limit: 25 });
   const item = {
     id: 'a',
     name: 'A',

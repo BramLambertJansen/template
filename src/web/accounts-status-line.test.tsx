@@ -1,6 +1,7 @@
+import { uiTexts } from '#core/web/copy/ui.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { createQueryClient } from '#core/web/lib/query.ts';
 import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
@@ -10,9 +11,9 @@ import { copy } from '#web/copy/ui.ts';
 import { createAppRouter } from '#web/lib/router.ts';
 import { accountPaths } from '#shared/account.ts';
 
-// typografie-en-layout/AC-9: the status line of the account list via Text; the API is mocked as in routes.test.tsx.
-// The source requirement (no more text-sm/text-muted-foreground in accounts-page.tsx) is in
-// test/ui/typography-and-layout.test.ts.
+// typografie-en-layout/AC-9, as spec page-buttons changes it: the status line of the account list is the range of the
+// page buttons, a role="status"; the API is mocked as in routes.test.tsx. The source requirement (no more
+// text-sm/text-muted-foreground in accounts-page.tsx) is in test/ui/typography-and-layout.test.ts.
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -35,11 +36,14 @@ function account(id: string, name: string) {
   };
 }
 
-function show(nextCursor: string | null) {
+// A request with another sort order is not answered.
+function show() {
   vi.stubGlobal('fetch', (input: string) => {
     if (input.endsWith('/api/me')) return Promise.resolve(new Response(JSON.stringify(admin)));
+    if (input.includes('sort=oldest')) return new Promise<Response>(() => undefined);
     const items = [account('u1', 'Anna'), account('u2', 'Bram')];
-    return Promise.resolve(new Response(JSON.stringify({ items, nextCursor })));
+    const page = { items, page: 1, pageSize: 25, total: { count: 2, more: false } };
+    return Promise.resolve(new Response(JSON.stringify(page)));
   });
   const queryClient = createQueryClient();
   const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [accountPaths.accounts] }));
@@ -54,18 +58,17 @@ function show(nextCursor: string | null) {
   );
 }
 
-// typografie-en-layout/AC-9
-test.each([
-  [null, copy.accounts.shown(2, false)],
-  ['next', copy.accounts.shown(2, true)],
-])(
-  'typografie-en-layout/AC-9: status line with aria-live="polite" and text through Text (cursor %s)',
-  async (cursor, text) => {
-    show(cursor);
-    const line = await screen.findByText(text, {}, { timeout: 5000 });
-    expect(line.tagName).toBe('P');
-    expect(line.getAttribute('aria-live')).toBe('polite');
-    // Text size="sm" tone="muted" yields font-normal from the recipe besides these two; the old utility classes not.
-    expect([...line.classList]).toEqual(expect.arrayContaining(['text-sm', 'text-muted-foreground', 'font-normal']));
-  },
-);
+test('typografie-en-layout/AC-9: the range is a role="status" with "1 to 2 of 2", and "Loading…" while busy', async () => {
+  show();
+  const range = await screen.findByText(uiTexts.pageRange('1', '2', '2'), {}, { timeout: 5000 });
+  expect(range.tagName).toBe('P');
+  expect(range.getAttribute('role')).toBe('status');
+  expect([...range.classList]).toEqual(expect.arrayContaining(['text-sm', 'text-muted-foreground']));
+
+  fireEvent.change(screen.getByLabelText(copy.accounts.sort), { target: { value: 'oldest' } });
+
+  await waitFor(() => {
+    expect(range.textContent).toBe(uiTexts.loading);
+  });
+  expect(screen.getByRole('table').getAttribute('aria-busy')).toBe('true');
+}, 10_000);

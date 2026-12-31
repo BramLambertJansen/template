@@ -3,6 +3,7 @@ import { uiTexts } from '../../copy/ui.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
+import { z } from 'zod';
 import { createQueryClient } from '../../lib/query.ts';
 import type { AccountItem } from '../../../shared/account/contracts.ts';
 import { ErrorTextsProvider } from '../../ui/error-texts.tsx';
@@ -56,6 +57,13 @@ interface Call {
   readonly method: string;
 }
 
+const pageOf = (items: readonly Account[]) => ({
+  items,
+  page: 1,
+  pageSize: 25,
+  total: { count: items.length, more: false },
+});
+
 function stubApi(status: number, body: unknown): Call[] {
   const calls: Call[] = [];
   vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
@@ -68,7 +76,7 @@ function stubApi(status: number, body: unknown): Call[] {
 function show(account: Account = INVITED) {
   const client = createQueryClient();
   const key = [...accountKeys.all, 'list', {}];
-  client.setQueryData(key, { items: [account], nextCursor: null });
+  client.setQueryData(key, pageOf([account]));
   const onMessage = vi.fn();
   const onRevoked = vi.fn();
   render(
@@ -224,7 +232,9 @@ describe('accounts/AC-15 and accounts/AC-19: the list is refreshed (onSettled)',
 // different status. The dialog should then keep its own error line.
 function ObservedRows({ search }: { search: ReturnType<typeof accountsSearch.web.parse> }) {
   const accounts = useAccounts(search);
-  const items = accounts.data?.pages.flatMap((page) => page.items) ?? [];
+  // Parsed, not read from the type: the data is the answer of one page (spec page-buttons).
+  const answer = z.object({ items: z.array(accountContracts.accountItem) }).safeParse(accounts.data);
+  const items = answer.data?.items ?? [];
   return (
     <RevokeInvitationHost onRevoked={vi.fn()}>
       <Table label="Accounts">
@@ -261,13 +271,10 @@ describe('accounts/AC-15: refetch race with a real list observer', () => {
           new Response(JSON.stringify({ code: 'ALREADY_ACTIVE', requestId: 'r1' }), { status: 409 }),
         );
       }
-      return Promise.resolve(new Response(JSON.stringify({ items: [active], nextCursor: null }), { status: 200 }));
+      return Promise.resolve(new Response(JSON.stringify(pageOf([active])), { status: 200 }));
     });
     const client = createQueryClient();
-    client.setQueryData(accountKeys.list(accountsSearch.web.parse({})), {
-      pages: [{ items: [INVITED], nextCursor: null }],
-      pageParams: [null],
-    });
+    client.setQueryData(accountKeys.list(accountsSearch.web.parse({})), pageOf([INVITED]));
     renderObserved(client, accountsSearch.web.parse({}));
     const dialog = await openRevokeDialog();
     const confirm = within(dialog ?? document.body).queryByRole('button', {
@@ -292,13 +299,10 @@ describe('accounts/AC-15: refetch race with a real list observer', () => {
           new Response(JSON.stringify({ code: 'ALREADY_ACTIVE', requestId: 'r1' }), { status: 409 }),
         );
       }
-      return Promise.resolve(new Response(JSON.stringify({ items: [], nextCursor: null }), { status: 200 }));
+      return Promise.resolve(new Response(JSON.stringify(pageOf([])), { status: 200 }));
     });
     const client = createQueryClient();
-    client.setQueryData(accountKeys.list(search), {
-      pages: [{ items: [INVITED], nextCursor: null }],
-      pageParams: [null],
-    });
+    client.setQueryData(accountKeys.list(search), pageOf([INVITED]));
     renderObserved(client, search);
     const dialog = await openRevokeDialog();
     const confirm = within(dialog ?? document.body).queryByRole('button', {
@@ -322,10 +326,7 @@ describe('accounts/AC-15: refetch race with a real list observer', () => {
       );
     });
     const client = createQueryClient();
-    client.setQueryData(accountKeys.list(search), {
-      pages: [{ items: [INVITED], nextCursor: null }],
-      pageParams: [null],
-    });
+    client.setQueryData(accountKeys.list(search), pageOf([INVITED]));
     renderObserved(client, search);
     const dialog = await openRevokeDialog();
     const confirm = within(dialog ?? document.body).queryByRole('button', {

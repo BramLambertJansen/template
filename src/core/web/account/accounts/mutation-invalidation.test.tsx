@@ -31,7 +31,7 @@ test.each(cases)('$label refreshes the account list also on a possible error aft
   );
   const client = createQueryClient();
   const key = [...accountKeys.all, 'list', {}];
-  client.setQueryData(key, { items: [], nextCursor: null });
+  client.setQueryData(key, { items: [], page: 1, pageSize: 25, total: { count: 0, more: false } });
   const wrapper = ({ children }: PropsWithChildren) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );

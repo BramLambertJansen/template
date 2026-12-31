@@ -38,7 +38,9 @@ async function show(path: string) {
       const rest = { createdAt: '2026-10-21T08:00:00Z', lastLoginAt: null, invitation: null };
       return json(200, {
         items: [{ ...account, ...rest, deactivated: false, blocked: false }],
-        nextCursor: null,
+        page: 1,
+        pageSize: 25,
+        total: { count: 26, more: false },
       });
     }
     return json(200, { id: 'u1', name: 'Anna', email: 'a@x.test', role: 'admin', twoFactor: true });
@@ -84,11 +86,17 @@ for (const [status, code] of failures) {
     expect(screen.getByText('code-two')).toBeDefined();
   });
 
-  test(`the account list keeps its rows when a refresh fails (${String(status)})`, async () => {
+  test(`page-buttons/AC-32: the account list keeps its rows, range and buttons when a refresh fails (${String(status)})`, async () => {
     const fail = await show(accountPaths.accounts);
     await screen.findByText('bert@x.test');
+    const range = await screen.findByText(uiTexts.pageRange('1', '25', '26'));
+    const next = screen.getByRole('link', { name: uiTexts.nextPage });
     await fail(status, code, ['accounts']);
     expect(await screen.findByText(new RegExp(uiTexts.refreshFailed.replaceAll('.', String.raw`\.`)))).toBeDefined();
     expect(screen.getByText('bert@x.test')).toBeDefined();
+    expect(range.isConnected).toBe(true);
+    expect(range.textContent).toBe(uiTexts.pageRange('1', '25', '26'));
+    expect(screen.getByRole('link', { name: uiTexts.nextPage })).toBe(next);
+    expect(screen.getByRole('link', { name: uiTexts.page('2') })).toBeDefined();
   });
 }

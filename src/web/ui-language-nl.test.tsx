@@ -81,7 +81,8 @@ function show(path: string, signedIn = true): void {
     const reply = (status: number, body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status }));
     if (!signedIn) return reply(401, { code: 'UNAUTHENTICATED' });
     if (url.startsWith('/api/me/sessions')) return reply(200, { items: [] });
-    if (url.startsWith('/api/accounts')) return reply(200, { items: [ACCOUNT], nextCursor: null });
+    if (url.startsWith('/api/accounts'))
+      return reply(200, { items: [ACCOUNT], page: 1, pageSize: 25, total: { count: 1, more: false } });
     return reply(200, ADMIN);
   });
   const queryClient = createQueryClient();

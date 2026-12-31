@@ -1,5 +1,4 @@
 import { uiTexts } from '../copy/ui.ts';
-import { accountTexts } from '../copy/account.ts';
 import { QueryClient, QueryClientProvider, useInfiniteQuery } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
@@ -16,6 +15,9 @@ interface Page {
   readonly items: readonly string[];
   readonly next: number | null;
 }
+
+// The label of the sample button; the list brings its own.
+const MORE = 'More names';
 
 const PAGES: readonly Page[] = [
   { items: ['Anna', 'Bert'], next: 1 },
@@ -43,9 +45,7 @@ function List({ load, withRefresh }: { load: (page: number) => Promise<Page>; wi
                 <li key={item}>{item}</li>
               ))}
           </ul>
-          {query.hasNextPage ? (
-            <Button onClick={() => void query.fetchNextPage()}>{accountTexts.accounts.more}</Button>
-          ) : null}
+          {query.hasNextPage ? <Button onClick={() => void query.fetchNextPage()}>{MORE}</Button> : null}
         </>
       )}
     </AsyncView>
@@ -79,13 +79,13 @@ test('web-kit-correctheid/AC-6: a failed next page leaves the list in place; try
   });
   expect(await names()).toStrictEqual(['Anna', 'Bert']);
 
-  fireEvent.click(screen.getByRole('button', { name: accountTexts.accounts.more }));
+  fireEvent.click(screen.getByRole('button', { name: MORE }));
 
   const alert = await screen.findByText(`${uiTexts.loadMoreFailed} That failed here.`);
   expect(alert.closest('[role="alert"]')).not.toBeNull();
   expect(screen.getByText('req-9')).toBeTruthy();
   expect(await names()).toStrictEqual(['Anna', 'Bert']);
-  expect(screen.getByRole('button', { name: accountTexts.accounts.more })).toBeTruthy();
+  expect(screen.getByRole('button', { name: MORE })).toBeTruthy();
 
   fireEvent.click(screen.getByRole('button', { name: uiTexts.retry }));
 
@@ -115,7 +115,7 @@ test('web-kit-correctheid/AC-6: with refresh the stale notice shows the error; t
   }, true);
   expect(await names()).toStrictEqual(['Anna', 'Bert']);
 
-  fireEvent.click(screen.getByRole('button', { name: accountTexts.accounts.more }));
+  fireEvent.click(screen.getByRole('button', { name: MORE }));
 
   expect((await screen.findByRole('alert')).textContent).toContain(REFRESH.staleLabel);
   expect(screen.getAllByRole('button', { name: uiTexts.retry })).toHaveLength(1);
