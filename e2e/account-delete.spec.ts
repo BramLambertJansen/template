@@ -82,6 +82,9 @@ test('tabs-and-row-actions/AC-35: with the keyboard only, Delete and then Cancel
   await page.goto(accountPaths.accounts);
   await page.getByLabel(copy.accounts.search, { exact: true }).fill(target.email);
   const row = page.getByRole('row').filter({ hasText: target.email });
+  // The search starts after a pause, and the row stands in the unfiltered list too: wait until the head row and this
+  // one are all there is, so no later answer can replace the table under the open menu.
+  await expect(page.getByRole('row')).toHaveCount(2);
   await expect(row).toHaveCount(1);
   const menuButton = row.getByRole('button', { name: copy.accounts.rowActions('Kees Keyboard'), exact: true });
   // Busy while the search runs.

@@ -131,7 +131,7 @@ New core text `rowActions`: "Actions" (en), "Acties" (nl), the tip of the dots i
 - A choice from a list is a `Select` or `Combobox`. A button at work shows it is busy.
 ```
 
-These are the five rules of the design track, the second in the words of the owner's later answer. The skill goes to every app as it is (`trees` in `.kit/starter.json`), so there is no second copy. It has 6142 of its 6144 bytes in use (design-skill/AC-1): see OV-2. The rule on skeletons: see OV-3.
+These are the five rules of the design track, the second in the words of the owner's later answer. The skill goes to every app as it is (`trees` in `.kit/starter.json`), so there is no second copy. Its size limit goes up with it: see OV-2. The rule on skeletons: see OV-3.
 
 ### States
 
@@ -212,7 +212,7 @@ Browser criteria run on `/design-system`, unless the criterion says otherwise. T
 - **tabs-and-row-actions/AC-42** — Given a tip by hover, when the pointer goes from the button onto the tip, then the tip stays, also a second later; when it leaves both, the tip is gone. Test: `e2e/tabs-and-row-actions-template.spec.ts`
 - **tabs-and-row-actions/AC-43** — Given two rows below each other in the default look, when the pointer goes from the dots of the lower row straight up to the dots of the upper one and clicks, then the menu of the upper row opens. Test: `e2e/tabs-and-row-actions-template.spec.ts`
 - **tabs-and-row-actions/AC-44** — Given the default look, with text at 100 % and at 200 %, then a tip overlaps no button of a neighboring row, and there is no gap between the tip and its button. Test: `e2e/tabs-and-row-actions-template.spec.ts`
-- **tabs-and-row-actions/AC-45** — Given a tip, then its text stands on one line, and at the dots the accessible name of the button contains it. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-45** — Given a tip, then its text stands on one line, and at the dots the accessible name of the button contains it, for the names of the kit in every language set. Test: `e2e/tabs-and-row-actions-template.spec.ts`, `src/web/copy/row-actions-names.test.ts`
 - **tabs-and-row-actions/AC-30** — Given a button at the top, at the start and at the end of the window, at 320 and 1280 px, and in a table that scrolls sideways, then its tip lies wholly inside the window, does not cover the button and is not cut off. Test: `e2e/tabs-and-row-actions-template.spec.ts`
 - **tabs-and-row-actions/AC-31** — Given a menu item that opens a `ConfirmDialog`, when the dialog is cancelled, then the focus is on the dots, both when it was opened with the keyboard and with the mouse. Test: `e2e/tabs-and-row-actions-template.spec.ts`
 - **tabs-and-row-actions/AC-32** — Given `RowActions` at 320 px, then each button is at least 44 by 44 px. Test: `e2e/tabs-and-row-actions-template.spec.ts`
@@ -303,6 +303,6 @@ Browser criteria run on `/design-system`, unless the criterion says otherwise. T
 ## Open questions
 
 - **OV-1** — The chevron of the accordion. A: a plain arrow at the end of the row. B: the small filled disc of the design. Recommendation: A, taken in the build; a disc looks like a button of its own again, which was the complaint.
-- **OV-2** — The skill `design` is full: 2 bytes are left and the rules need about 400. A: raise its limit from 6144 to 6656 bytes (design-skill/AC-1). B: keep the limit and cut other rules. Recommendation: A; every line in it has a purpose.
+- **OV-2 ✅ decided** — By the owner: the limit of the skill `design` goes from 6144 to 6656 bytes (design-skill/AC-1). It had 2 bytes left and the rules need about 400.
 - **OV-3** — The agreed rule that a list, table or card that loads shows its own shape as a skeleton. A: into the skill with piece 20, which brings the component. B: now. Recommendation: A, taken in the build; now it would make every agent build a skeleton of its own.
 - **OV-4 ✅ decided** — By the owner: the most used action of a row is an icon, the rest stands behind three dots, and delete stands behind the dots. Our reading, told to the owner: in the account list no action clearly leads, so it shows only the dots.

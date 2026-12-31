@@ -27,6 +27,14 @@ test('tabs-and-row-actions/AC-12: a choice further on sets data-forward to true,
   expect(forward()).toBe('false');
 });
 
+test('tabs-and-row-actions/AC-12: when the chosen tab goes, data-forward follows from the place it had', () => {
+  const { rerender } = render(<Tabs label="Example" items={items} defaultValue="third" />);
+
+  rerender(<Tabs label="Example" items={items.slice(0, 2)} defaultValue="third" />);
+  expect(screen.getByRole('tab', { selected: true }).textContent).toBe('First');
+  expect(forward()).toBe('false');
+});
+
 test('tabs-and-row-actions/AC-12: a value that the parent changes sets the direction too', () => {
   const view = (value: string) => <Tabs label="Example" items={items} value={value} onValueChange={() => undefined} />;
   const { rerender } = render(view('second'));

@@ -8,6 +8,8 @@ kind: changed
 - `Accordion` is one whole: headings from edge to edge of the box, a chevron that turns, no button shape.
 - New component `RowActions`: the actions of a table row as icons with a tip, the rest behind three dots. The account
   list shows the dots, the file list a download icon and the dots. New core text `rowActions`.
+- The skill `design` says when to use a tab, a pill, a button or a link, and where actions in a table row and the
+  controls of a field go.
 
 ### When updating
 

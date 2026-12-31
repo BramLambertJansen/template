@@ -301,7 +301,7 @@ function variants({
   const props = checker.getTypeOfSymbolAtLocation(parameter, declaration);
   // The order of the checker depends on which file it read first; the place in the source does not.
   const place = (property: ts.Symbol) => property.declarations?.[0]?.pos ?? 0;
-  const properties = props.getProperties().toSorted((a, b) => place(a) - place(b));
+  const properties = props.getProperties().toSorted((a, b) => place(a) - place(b) || a.name.localeCompare(b.name));
   return Object.fromEntries(
     properties.flatMap((property) => {
       // Platform props (HTML/ARIA) are no component variants. For own props, also follow imported and mapped types.

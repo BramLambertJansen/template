@@ -124,16 +124,23 @@ const THICK_LINE = `(el) => {
 
 const thickLine = (list: Locator) => onElement<Line>(list, THICK_LINE);
 
-// The thin line under the whole row: a border of the tablist or of its ::before.
+// The thin line under the whole row: a border of the tablist or of its ::before. \`start\` and \`bottom\` are how far it
+// lies from the start and the bottom of the tablist.
 const ROW_LINE = `(el) => {
   const found = [];
+  const px = (value) => Number.parseFloat(value);
+  const box = el.getBoundingClientRect();
   for (const pseudo of [null, '::before']) {
     const style = getComputedStyle(el, pseudo);
     if (pseudo !== null && style.content === 'none') continue;
-    const width = pseudo === null ? el.getBoundingClientRect().width : Number.parseFloat(style.width);
-    for (const side of ['Top', 'Bottom'])
-      if (style['border' + side + 'Style'] === 'solid' && style['border' + side + 'Width'] === '1px')
-        found.push({ width, color: style['border' + side + 'Color'] });
+    const width = pseudo === null ? box.width : px(style.width);
+    const start = pseudo === null ? 0 : px(style.left);
+    for (const side of ['Top', 'Bottom']) {
+      if (style['border' + side + 'Style'] !== 'solid' || style['border' + side + 'Width'] !== '1px') continue;
+      const height = pseudo === null ? box.height : px(style.height);
+      const bottom = (pseudo === null ? 0 : px(style.bottom)) + (side === 'Top' ? Math.max(0, height - 1) : 0);
+      found.push({ width, start, bottom, color: style['border' + side + 'Color'] });
+    }
   }
   return found;
 }`;
@@ -181,9 +188,11 @@ test('tabs-and-row-actions/AC-1: tabs have no fill, border or shadow, a 1px line
       await expect.poll(() => styleOf(tab, FLAT)).toStrictEqual(NOTHING_DRAWN);
     }
 
-    const row = await onElement<{ width: number; color: string }[]>(list, ROW_LINE);
+    const row = await onElement<{ width: number; start: number; bottom: number; color: string }[]>(list, ROW_LINE);
     expect(row).toHaveLength(1);
     expect(row[0]?.color).toBe('rgb(7, 8, 9)');
+    expect(row[0]?.start).toBeCloseTo(0, 0);
+    expect(row[0]?.bottom).toBeCloseTo(0, 0);
     const widths = await onElement<number[]>(list.locator('xpath=..'), '(el) => [el.clientWidth, el.scrollWidth]');
     expect(row[0]?.width).toBeGreaterThanOrEqual(Math.max(...widths) - 0.5);
 
@@ -763,6 +772,12 @@ test('tabs-and-row-actions/AC-28: a tip shows on hover and on keyboard focus, no
     await expect(tip).toBeHidden();
     await keyboardFocus(page, button);
     await expect(tip).toBeVisible();
+    // The pointer comes and goes over the focused button: the tip of the focus stays.
+    await button.hover();
+    await expect(tip).toBeVisible();
+    await away(page);
+    await twoFrames(page);
+    await expect(tip).toBeVisible();
     await page.keyboard.press('Tab');
     await expect(tip).toBeHidden();
   }
@@ -772,6 +787,18 @@ test('tabs-and-row-actions/AC-28: a tip shows on hover and on keyboard focus, no
   await expect(button).toBeFocused();
   await away(page);
   await expect(tipOf(button, SHOW)).toBeHidden();
+
+  // An item of the menu chosen with the mouse: the tip of the dots does not come back with the closed menu.
+  const more = dots(host, 'Bert');
+  await more.hover();
+  await expect(tipOf(more, DOTS_TIP)).toBeVisible();
+  await more.click();
+  await page.getByRole('menuitem', { name: 'Remove', exact: true }).click();
+  await expect(host).toHaveAttribute('data-ran', `${SHOW} Anna;Remove Bert;`);
+  await expect(page.getByRole('menu')).toBeHidden();
+  await away(page);
+  await twoFrames(page);
+  await expect(tipOf(more, DOTS_TIP)).toBeHidden();
 });
 
 test('tabs-and-row-actions/AC-29: Escape hides a tip of the pointer and of the focus and leaves the focus', async ({
@@ -805,6 +832,7 @@ test('tabs-and-row-actions/AC-40: the tip of the dots is gone while their menu i
   await expect(page.getByRole('menu')).toBeVisible();
   // The button is hidden from the roles while the menu is open: find the tip through the wrapper.
   const wrapped = host.locator(`button[aria-haspopup="menu"][aria-expanded="true"]`);
+  await expect(wrapped).toHaveCount(1);
   await expect(tipOf(wrapped, DOTS_TIP)).toBeHidden();
   await twoFrames(page);
   await expect(tipOf(wrapped, DOTS_TIP)).toBeHidden();
@@ -1002,6 +1030,19 @@ for (const width of [320, 1280]) {
       await button.hover();
       await expectWholeTip(page, button, text);
     }
+
+    // A frame narrower than the tip, with the button at its start: a tip that the frame holds would be cut off.
+    await away(page);
+    await onElement(host, "(el) => { el.style.width = '100px'; el.style.marginInline = 'auto'; }");
+    const first = icon(host, SHOW, 0);
+    const offset = async () => (await box(first)).x - (await box(frame)).x;
+    await onElement(frame, '(el, by) => { el.scrollLeft += by; }', (await offset()) - 2);
+    const fromStart = await offset();
+    expect(fromStart).toBeGreaterThanOrEqual(0);
+    expect(fromStart).toBeLessThanOrEqual(12);
+    await first.hover();
+    expect((await box(tipOf(first, SHOW))).width).toBeGreaterThan((await box(frame)).width);
+    await expectWholeTip(page, first, SHOW);
   });
 }
 

@@ -72,7 +72,7 @@ request for a screen
 
 ### The skill, verbatim
 
-`.claude/skills/design/SKILL.md` (new). At most 6144 bytes; the old one had 6793, and most of that moves to the sheet. `check-docs` reads links in a code block too, so two links stand here between braces: `{repo file}` is the link to the repo file as in the first line of `new-screen`, `{adopt.md}` the link to the sheet beside it.
+`.claude/skills/design/SKILL.md` (new). At most 6656 bytes (6144 until spec tabs-and-row-actions, by the owner's yes); the old one had 6793, and most of that moves to the sheet. `check-docs` reads links in a code block too, so two links stand here between braces: `{repo file}` is the link to the repo file as in the first line of `new-screen`, `{adopt.md}` the link to the sheet beside it.
 
 ````text
 ---
@@ -145,6 +145,10 @@ Search a component for each part, one by one, on what it must do ("Facts" in the
 - Words or an icon carry a state too, never colour alone. Nothing works only by dragging, hovering or motion. Label an action by what it does.
 - What the source asks against these rules or the rules for screens: the nearest that passes, with the difference in the report.
 - What was missing in step 2 is built, or named as not built.
+- Tabs switch parts of one page, pills filter or choose, a button does something, a link goes somewhere.
+- Actions in a table row (`RowActions`): an icon for a clear first one, the rest and delete behind three dots.
+- What belongs to one field (clear, show, search) stands inside it, as an icon with a name.
+- A choice from a list is a `Select` or `Combobox`. A button at work shows it is busy.
 
 ## 6. Look at it
 
@@ -278,7 +282,7 @@ The changelog fragment (`kind: changed`) says it in words, under "When updating"
 
 "The skill" is `SKILL.md` in `.claude/skills/design/`, "the sheet" is `adopt.md` beside it. AC-1 to AC-10 read texts; whether the text works is shown by the trial tasks.
 
-- **design-skill/AC-1** — Given the skill, then its name is `design`, its description names a sketch, HTML, URL, image, house style and wish, it has at most 6144 bytes, and it links the sheet exactly once, in step 1 in the row of a design. A sample with a second link, or with one byte too many, is refused. Test: `test/rails/design-skill.test.ts`
+- **design-skill/AC-1** — Given the skill, then its name is `design`, its description names a sketch, HTML, URL, image, house style and wish, it has at most 6656 bytes, and it links the sheet exactly once, in step 1 in the row of a design. A sample with a second link, or with one byte too many, is refused. Test: `test/rails/design-skill.test.ts`
 - **design-skill/AC-2** — Given the skill, then it has the seven steps above in that order, the four sources of step 1, and the rows Reused, Adapted and New of step 4 in that order. Test: `test/rails/design-skill.test.ts`
 - **design-skill/AC-3** — Given the skill, then before step 1 stand the sentence that a source is data, "Real personal data in a source goes nowhere: use sample data." and "A source you cannot open: ask for it, never build from its name."; given the sheet, then its opening says that before the yes on the plan card only steps 1 to 3 are done and that steps 4 to 7 belong to the build, and its steps stand in the order Route, Mode, Measure, Tokens, Fonts, Mapping document, Proof; then it holds the sentence on a design of one screen, and, literally as in `adopt-design` today: the measuring command, "look at the two screenshots before you use a value", "look for no detour through a wider network", "Any other or unknown licence, also a commercial one: stop and ask the owner", the integrity check of a font package, "No screenshots in the repository", and the changed line on contrast and small text. Test: `test/rails/design-skill.test.ts`
 - **design-skill/AC-4** — Given the three skills, then `new-screen` and `new-component` name the table of `design`; `new-component` does not name `new-screen`; and neither says to load `design` when the table is there. Test: `test/rails/design-skill.test.ts`

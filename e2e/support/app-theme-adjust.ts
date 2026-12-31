@@ -111,6 +111,7 @@ async function afterStyles(locator: Locator): Promise<Styles> {
   const read = await locator.page().evaluate<Styles>(AFTER);
   // Without a line the comparison of two looks would say nothing.
   expect(read['content']).not.toBe('none');
+  for (const size of ['width', 'border-bottom-width']) expect(Number.parseFloat(read[size] ?? '')).toBeGreaterThan(0);
   return read;
 }
 

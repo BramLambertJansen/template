@@ -250,10 +250,9 @@ async function ringSides(locator: Locator) {
   );
   const width = style['outline-style'] === 'none' ? 0 : Number.parseFloat(style['outline-width'] ?? '0');
   const offset = Number.parseFloat(style['outline-offset'] ?? '0');
-  // A transparent outline is for high contrast mode only and draws nothing here.
   return {
     inside: drawn.some((layer) => layer.trim().endsWith('inset')) || (width > 0 && offset <= -width),
-    outside: drawn.some((layer) => !layer.trim().endsWith('inset')),
+    outside: drawn.some((layer) => !layer.trim().endsWith('inset')) || (width > 0 && offset > -width),
   };
 }
 

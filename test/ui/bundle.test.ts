@@ -285,9 +285,10 @@ describe('production bundle', () => {
     const sliding = inside.filter((rule) => /::?after/.test(rule.prelude));
     expect(declared(sliding).filter((d) => d.includes('anchor(')).length).toBeGreaterThan(0);
     expect(declared(outside).filter((d) => d.includes('anchor'))).toStrictEqual([]);
-    // The plain line: on the tab itself, with the thickness of the token.
-    const plain = outside.filter((rule) => !/::?(after|before)/.test(rule.prelude));
-    expect(declared(plain).filter((d) => d.includes('var(--tabs-indicator-width')).length).toBeGreaterThan(0);
+    // The plain line: a border on the chosen tab itself. The row holds the thickness of the token as --indicator.
+    expect(declared(outside)).toContain('--indicator:var(--tabs-indicator-width)');
+    const chosen = outside.filter((rule) => rule.prelude.includes('aria-selected'));
+    expect(declared(chosen).filter((d) => /^border-bottom:\s*var\(--indicator\)/.test(d)).length).toBeGreaterThan(0);
   }, 30_000);
 
   test('account-module/AC-20: the check names server code and drizzle-orm (control)', () => {
