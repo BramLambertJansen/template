@@ -1,5 +1,5 @@
 ---
-status: proposed # piece 18 of docs/plans/backlog/design-track.md
+status: approved # piece 18 of docs/plans/backlog/design-track.md
 namespace: field-as-one
 ---
 
