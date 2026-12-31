@@ -396,6 +396,8 @@ PR 3, the file list:
 | 1 | resource-generator/AC-5 | `PagedView` around `DataTable`, as AC-19 here | `test/rails/new-resource-list-form.test.ts` |
 | 1 | suitecontract/AC-3 | unchanged text: the route still names `input.limit`; `limit` now comes from `defineTableSearch` | `test/rails/new-resource-contract-limit.test.ts` (names `defineListSearch`) |
 | 1 | migration-safety/AC-25 | unchanged text; the test expects the new index name | `test/rails/migration-safety.test.ts` |
+| 1 | kit-names/AC-36 | unchanged text; the test expects the new index name | `test/rails/kit-names-check.test.ts` |
+| 1 | designsystem-toolbox/AC-5 | unchanged text; the description of the "DataTable" example names `PagedView` | `src/web/features/design-system/toolbox.test.tsx` |
 | 2 | lijstpagina/AC-3 | pages follow the sort order without duplicate or missing rows, by page number | `test/api/accounts-sort.int.test.ts`, `e2e/list-page-sort.spec.ts` |
 | 2 | lijstpagina/AC-7 | a cursor is refused on the account list; that a cursor belongs to one sort order stays proven by AC-19 there | `test/api/accounts-english-sorts.int.test.ts` |
 | 2 | lijstpagina/AC-9, and the accounts part of AC-13 and AC-15 | about a sample list sorted by name, made in the test | `src/shared/contracts/accounts-cursor.test.ts`, `src/core/shared/account/accounts-cursor-keys.test.ts` |
