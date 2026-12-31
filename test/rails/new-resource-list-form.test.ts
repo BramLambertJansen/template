@@ -4,9 +4,11 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import ts from 'typescript';
 import { plan } from '../../scripts/kit/new-resource.mjs';
+import { expectAbsent } from '../support/absence.ts';
 
 // Acceptance tests resource-generator/AC-5 and AC-7 (docs/template/specs/resource-generator.md): the generated list is
-// a DataTable with loadMore inside AsyncView with refresh, and the templates point to the example for a custom row.
+// a DataTable inside AsyncView, and the templates point to the example for a custom row. CHANGED by spec page-buttons
+// ("Also affects", PR 1): AC-5 is PagedView around DataTable, without loadMore, refresh or an own status line.
 
 const NEEDED = [
   '.prettierrc.json',
@@ -76,50 +78,55 @@ function importedFromUi(): string[] {
 }
 
 describe('the generated list page (resource-generator/AC-5)', () => {
-  test('resource-generator/AC-5: DataTable with loadMore: hasMore, loading and onLoadMore from the query', () => {
+  test('resource-generator/AC-5: DataTable inside PagedView, without loadMore', () => {
     const page = content(PAGE);
 
-    expect(page).toContain('DataTable');
-    expect(page).toContain('loadMore');
-    expect(page).toMatch(/hasMore:\s*query\.hasNextPage|hasMore=\{query\.hasNextPage/);
-    expect(page).toMatch(/loading:\s*query\.isFetchingNextPage|loading=\{query\.isFetchingNextPage/);
-    expect(page).toMatch(/onLoadMore[^\n]*fetchNextPage/);
+    expect(page).toMatch(/<PagedView[\s\S]*<DataTable[\s\S]*<\/PagedView>/);
+    expectAbsent(page, /loadMore|fetchNextPage/, { recognizes: ['loadMore={', 'query.fetchNextPage()'] });
   });
 
-  test('resource-generator/AC-5: rows via uniqueById(data.pages.flatMap and busy from isPlaceholderData', () => {
+  test('resource-generator/AC-5: the rows of the page and busy from isPlaceholderData', () => {
     const page = content(PAGE);
 
-    expect(page).toContain('uniqueById(data.pages.flatMap');
-    expect(page).toMatch(/(?<!aria-)busy=\{query\.isPlaceholderData\}/);
+    expect(page).toMatch(/rows=\{data\.items\}/);
+    expect(page).toMatch(/<PagedView[^>]*(?<!aria-)busy=\{query\.isPlaceholderData\}/);
+    expect(page).not.toContain('uniqueById');
   });
 
-  test('resource-generator/AC-5: the status line with aria-live stays', () => {
-    expect(content(PAGE)).toMatch(/aria-live=["{]+polite/);
+  test('resource-generator/AC-5: no own status line beside the range of PagedView', () => {
+    const page = content(PAGE);
+
+    expect(page).toContain('PagedView');
+    expectAbsent(page, /aria-live/, { recognizes: ['aria-live="polite"'] });
   });
 
   test('resource-generator/AC-5: no import of Table, TableRow or Button from #web/ui/index.ts', () => {
     const names = importedFromUi();
 
+    expect(names).toContain('PagedView');
     expect(names).toContain('DataTable');
     expect(names).not.toContain('Table');
     expect(names).not.toContain('TableRow');
     expect(names).not.toContain('Button');
   });
 
-  test('resource-generator/AC-5: AsyncView gets refresh with the texts refreshing and stale', () => {
+  test('resource-generator/AC-5: AsyncView without the prop refresh, so it keeps the rows with its own notice', () => {
     const page = content(PAGE);
 
-    expect(page).toContain('refresh={{');
-    expect(page).toContain('refreshingLabel: copy.kitProbeNotities.refreshing');
-    expect(page).toContain('staleLabel: copy.kitProbeNotities.stale');
+    expect(page).toContain('<AsyncView');
+    expect(page).not.toContain('refresh=');
   });
 
-  test('resource-generator/AC-5: the copy block has loadingMore, refreshing and stale', () => {
-    const block = content('src/web/copy/ui.ts').split(/^\s*kitProbeNotities:\s*\{/m)[1] ?? '';
+  test('resource-generator/AC-5: the copy block has no texts for loading more or refreshing', () => {
+    const block =
+      content('src/web/copy/ui.ts')
+        .split(/^\s*kitProbeNotities:\s*\{/m)[1]
+        ?.split(/^ {2}\},?$/m)[0] ?? '';
 
-    expect(block).toMatch(/\bloadingMore:/);
-    expect(block).toMatch(/\brefreshing:/);
-    expect(block).toMatch(/\bstale:/);
+    expect(block).toContain('title:');
+    expectAbsent(block, /\b(more|loadingMore|refreshing|stale):/, {
+      recognizes: ['more:', 'loadingMore:', 'refreshing:', 'stale:'],
+    });
   });
 });
 
