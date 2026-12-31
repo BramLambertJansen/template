@@ -7,7 +7,7 @@ The four components are available via `src/web/ui/index.ts`. The reachable examp
 and high as `--control-h` (at least 44 px). The input keeps its value free of it (`pe-control`). The shape is
 `fieldFrame`, `fieldEnd` and `fieldButton` (`src/core/web/ui/input.tsx:43`); the file field and `Combobox` use it too.
 A width or margin goes on an element around the field: `className` lands on the input, and the button stays at the end of
-the wrapper.
+the wrapper. Padding on `className` takes away the room for the button.
 
 - `PasswordInput` builds on Input and Button. The field starts masked; a fixed button name and `aria-pressed` indicate
   the visibility. `id`, ref, value, autocomplete, blur and error attributes stay on the same input element.

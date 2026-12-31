@@ -16,7 +16,8 @@ kind: changed
 
 - A full language set of the app needs `showList`.
 - `disabled` on an option of a filter that is not searchable now works.
-- A width or margin goes around `PasswordInput`, `DateInput` and `Combobox`, not on `className`.
+- A width or margin goes around `PasswordInput`, `DateInput` and `Combobox`, not on `className`. Padding on `className`
+  takes away the room for the button: leave it out.
 - A `Select` in a row that shrinks to its content is as wide as its chosen text: give it a width.
 - An app test that looks for the visible text of the clear button looks for its name.
 - To keep the browser's own list, add `select { appearance: none; }` to `src/web/styles/theme.css`. The buttons beside

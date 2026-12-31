@@ -102,11 +102,17 @@ test('field-as-one/AC-1: Space opens a list with the base-select appearance and 
   const list = await pickerStyle(select, look);
   expect((await styleOf(select, ['appearance']))['appearance']).toBe('base-select');
   expect(list['appearance']).toBe('base-select');
+  const placed = await onElement<ListBox>(select, LIST_BOX);
+  const field = await box(select);
+  // The browser may open it above the field when there is more room.
+  const distance = placed.top > field.y ? placed.top - field.y - field.height : field.y - placed.bottom;
   await page.keyboard.press('Escape');
 
   const combo = comboRole(page);
   await combo.click();
   const popup = (await listOf(combo)).locator('..');
+  const comboField = await box(combo);
+  expect(Math.abs(distance - ((await box(popup)).y - comboField.y - comboField.height))).toBeLessThanOrEqual(1);
   const expected = await styleOf(popup, look.slice(1));
   expect(transparent(expected['background-color'] ?? '')).toBe(false);
   expect(expected['border-top-left-radius']).not.toBe('0px');
@@ -150,6 +156,8 @@ test('field-as-one/AC-2: an option of Select and one of Combobox are equal in si
   await combo.focus();
   const row = (await listOf(combo)).getByRole('option', { name: 'Administrator', exact: true });
   const comboRow = await rowLook(row);
+  // axe skips the contrast of an option, so the colors at rest are compared here.
+  expect(selectRest).toStrictEqual(await colors(row));
   await combo.press('ArrowDown');
   await combo.press('ArrowDown');
   await expect(row).toHaveAttribute('data-active', 'true');
@@ -169,7 +177,8 @@ const MARK = `(el) => {
   return {
     shown: mark.display !== 'none' && mark.visibility === 'visible' && mark.content !== 'none',
     width: parseFloat(mark.width),
-    before: range.getClientRects()[0].left - content,
+    room: parseFloat(mark.marginLeft),
+    before:range.getClientRects()[0].left - content,
   };
 }`;
 
@@ -181,9 +190,11 @@ test('field-as-one/AC-3: only the chosen option of an open Select has a check ma
   await openList(page, select);
   const marks = [];
   for (const option of await select.locator('option').all())
-    marks.push(await onElement<{ shown: boolean; width: number; before: number }>(option, MARK));
+    marks.push(await onElement<{ shown: boolean; width: number; room: number; before: number }>(option, MARK));
   expect(marks.map((mark) => mark.shown)).toStrictEqual([true, false, false, false]);
   expect(marks[0]?.width).toBeGreaterThan(0);
+  // The free room of the row stands before the mark, so the mark is at the end and not behind the text.
+  expect(marks[0]?.room).toBeGreaterThan(24);
   // Every label starts at the content edge: no mark stands before it.
   for (const mark of marks) expect(Math.abs(mark.before)).toBeLessThanOrEqual(1);
 
@@ -441,8 +452,9 @@ test('field-as-one/AC-11: a Select in a nested app theme has its own popover, ac
 
 const outlined = async (row: Locator) => {
   const style = await styleOf(row, ['outline-style', 'outline-width', 'outline-color']);
+  // Ours is solid; the browser's own focus outline on an option is auto and proves nothing.
   return (
-    style['outline-style'] !== 'none' &&
+    style['outline-style'] === 'solid' &&
     Number.parseFloat(style['outline-width'] ?? '') > 0 &&
     !transparent(style['outline-color'] ?? '')
   );
@@ -669,6 +681,10 @@ test('field-as-one/AC-28: the button of a disabled PasswordInput has no fill and
   expect(style['background-image']).toBe('none');
   const line = Number.parseFloat(style['border-top-width'] ?? '') > 0 && !transparent(style['border-top-color'] ?? '');
   expect(line, `${String(style['border-top-width'])} ${String(style['border-top-color'])}`).toBe(false);
+  // The line of a disabled button is an inset ring: every layer has to have no size.
+  const layers = (style['box-shadow'] ?? '').match(/(?:-?[\d.]+px ?){4}/g) ?? [];
+  expect(layers.filter((sizes) => /[1-9]/.test(sizes))).toStrictEqual([]);
+  expect(style['box-shadow'] === 'none' || layers.length > 0, style['box-shadow']).toBe(true);
 });
 
 interface HiddenCase {
