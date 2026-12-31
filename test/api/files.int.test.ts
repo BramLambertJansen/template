@@ -55,7 +55,16 @@ const startAnswer = z.looseObject({
   expiresAt: iso,
 });
 type Upload = z.infer<typeof startAnswer>['upload'];
-const listAnswer = z.looseObject({ items: z.array(fileItem), nextCursor: z.string().nullable() });
+const listAnswer = z.looseObject({ items: z.array(fileItem) });
+// The answer of a table (spec page-buttons, design 7): nothing beside these four fields, so no cursor.
+const pageAnswer = z
+  .object({
+    items: z.array(fileItem),
+    page: z.number(),
+    pageSize: z.number(),
+    total: z.object({ count: z.number(), more: z.boolean() }).strict(),
+  })
+  .strict();
 const downloadAnswer = z.looseObject({ url: z.string(), expiresAt: iso });
 const errorBody = z.object({ code: z.string(), requestId: z.string() }).strict();
 
@@ -138,6 +147,14 @@ async function listAll(who: Account, query = ''): Promise<z.infer<typeof listAns
   return listAnswer.parse(await response.json());
 }
 
+async function pageOfList(who: Account, query: string): Promise<z.infer<typeof pageAnswer>> {
+  const response = await call(who, `GET /api/files?${query}`);
+  expect(response.status, await response.clone().text()).toBe(200);
+  return pageAnswer.parse(await response.json());
+}
+
+const idsOf = (answer: z.infer<typeof pageAnswer>) => answer.items.map((entry) => entry.id);
+
 // A user with a role and MFA, an admin without MFA and an account without a role, each once per file.
 const once = <T>(make: () => Promise<T>) => {
   let promise: Promise<T> | undefined;
@@ -178,37 +195,85 @@ describe('files/AC-7: the whole flow against the real stack', { timeout: LANG },
     expect(new Uint8Array(await content.arrayBuffer())).toStrictEqual(pdfBytes(3));
   });
 
-  test('files/AC-7: the list paginates with a cursor: each page has at most limit files, no duplicates, nothing missing', async () => {
-    const user = await newUser();
-    const ids = [
-      (await readyFile(user, 'one.pdf')).id,
-      (await readyFile(user, 'two.pdf')).id,
-      (await readyFile(user, 'three.pdf')).id,
-    ];
-
-    const seen: string[] = [];
-    let cursor: string | null = null;
-    let pages = 0;
-    do {
-      const page = await listAll(user, cursor === null ? '?limit=2' : `?limit=2&cursor=${encodeURIComponent(cursor)}`);
-      expect(page.items.length).toBeLessThanOrEqual(2);
-      seen.push(...page.items.map((entry) => entry.id));
-      cursor = page.nextCursor;
-      pages += 1;
-    } while (cursor !== null && pages < 10);
-
-    expect(pages).toBe(2);
-    expect([...seen].sort()).toStrictEqual([...ids].sort());
-  });
-
   test('files/AC-7: a tampered cursor gives VALIDATION', async () => {
     const user = await newUser();
     await expectFailure(await call(user, 'GET /api/files?cursor=broken'), 400, 'VALIDATION');
   });
 });
 
+// It takes the place of the files/AC-7 case that paged with a cursor (spec page-buttons, design 7).
+describe('page-buttons/AC-34 and AC-35: the file list by page number with a total', { timeout: LANG }, () => {
+  test('page-buttons/AC-34: the five ready files come once each, newest first, two per page, and every page says total 5', async () => {
+    const [owner, other] = [await newUser(), await newUser()];
+    const made: string[] = [];
+    for (const name of ['one.pdf', 'two.pdf', 'three.pdf', 'four.pdf', 'five.pdf']) {
+      made.push((await readyFile(owner, name)).id);
+    }
+    await readyFile(other, 'theirs.pdf');
+    // The newest row of the owner, so a list that took it would show it first.
+    await start(owner, startBody({ filename: 'pending.pdf' }));
+    expect(await rowsOf(owner)).toHaveLength(6);
+
+    const pages = [];
+    for (const page of [1, 2, 3]) pages.push(await pageOfList(owner, `limit=2&page=${String(page)}`));
+
+    const [first, second, third, fourth, fifth] = made;
+    expect(pages.map(idsOf)).toStrictEqual([[fifth, fourth], [third, second], [first]]);
+    expect(pages.map(({ page, pageSize, total }) => [page, pageSize, total])).toStrictEqual([
+      [1, 2, { count: 5, more: false }],
+      [2, 2, { count: 5, more: false }],
+      [3, 2, { count: 5, more: false }],
+    ]);
+  });
+
+  test('page-buttons/AC-35: with a search in the file name the total is the number of files found', async () => {
+    const [owner, other] = [await newUser(), await newUser()];
+    const older = (await readyFile(owner, 'quote-one.pdf')).id;
+    const newer = (await readyFile(owner, 'Quote-two.pdf')).id;
+    await readyFile(owner, 'invoice.pdf');
+    await readyFile(other, 'quote-theirs.pdf');
+    await start(owner, startBody({ filename: 'quote-pending.pdf' }));
+
+    const first = await pageOfList(owner, 'q=quote&limit=1');
+    const second = await pageOfList(owner, 'q=quote&limit=1&page=2');
+
+    expect([idsOf(first), idsOf(second)]).toStrictEqual([[newer], [older]]);
+    expect([first.total, second.total]).toStrictEqual([
+      { count: 2, more: false },
+      { count: 2, more: false },
+    ]);
+  });
+
+  test.each([
+    `cursor=${encodeCursor(['newest', '2026-01-01T12:00:00.000Z', UUID])}`,
+    'cursor=broken',
+    'cursor=',
+    'page=0',
+  ])('page-buttons/AC-35: %s gives VALIDATION and page=1 does not', async (query) => {
+    const user = await newUser();
+    await pageOfList(user, 'page=1');
+
+    await expectFailure(await call(user, `GET /api/files?${query}`), 400, 'VALIDATION');
+  });
+});
+
+describe('page-buttons/AC-36: a page of the list without a storage adapter', { timeout: LANG }, () => {
+  test.each([
+    ['page=2', 503, 'STORAGE_UNAVAILABLE'],
+    ['page=0', 400, 'VALIDATION'],
+  ])('page-buttons/AC-36: ?%s gives %i %s', async (query, status, code) => {
+    const user = await newUser();
+    const without = createAccountTestApp({ files: filesWithoutAdapter() });
+    try {
+      await expectFailure(await without.callWith(user.browser, `GET /api/files?${query}`), status, code);
+    } finally {
+      await without.close();
+    }
+  });
+});
+
 test(
-  'the files list answers VALIDATION, not 500, for a NUL in q and for a forged cursor (lijstpagina/AC-25)',
+  'the files list answers VALIDATION, not 500, for a NUL in q and for any cursor (lijstpagina/AC-25)',
   { timeout: LANG },
   async () => {
     const user = await newUser();

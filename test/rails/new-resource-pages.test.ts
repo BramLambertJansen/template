@@ -7,8 +7,6 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { plan } from '../../scripts/kit/new-resource.mjs';
 import { tablePageParam, tableTotal } from '../../src/core/shared/table-search.ts';
-import { appUiTextsEn } from '../../src/web/copy/ui.en.ts';
-import { appUiTextsNl } from '../../src/web/copy/ui.nl.ts';
 import { expectAbsent } from '../support/absence.ts';
 
 // Spec page-buttons, AC-18 to AC-20 (docs/template/specs/page-buttons.md, design 5): what pnpm new:resource makes has a
@@ -255,8 +253,9 @@ describe('the generated screen (page-buttons/AC-19)', () => {
         recognizes: [
           'Cursor',
           'loadMore',
-          appUiTextsEn.files.more,
-          appUiTextsNl.files.more,
+          // Lower case: a label written out as a set has it would be a set text (test-language).
+          'load more',
+          'meer laden',
           'more:',
           'loadingMore:',
           'stale:',

@@ -2,7 +2,7 @@ import { uiTexts } from '#core/web/copy/ui.ts';
 import { copy } from '#web/copy/ui.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { createQueryClient } from '#core/web/lib/query.ts';
 import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
@@ -10,7 +10,7 @@ import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
 
-// Spec web-kit-correctheid: /bestanden with a mocked API (the real flow is in e2e). jsdom does not know showModal and
+// Specs web-kit-correctheid and page-buttons: /bestanden with a mocked API (the real flow is in e2e). jsdom does not know showModal and
 // close; the stubs only open and close.
 const original = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
 beforeAll(() => {
@@ -41,33 +41,35 @@ const file = (id: string, filename: string) => ({
 });
 const A = file('00000000-0000-4000-8000-00000000000a', 'quote.pdf');
 const B = file('00000000-0000-4000-8000-00000000000b', 'invoice.pdf');
-const C = file('00000000-0000-4000-8000-00000000000c', 'contract.pdf');
 
 function reply(status: number, body: unknown): Promise<Response> {
   return Promise.resolve(new Response(JSON.stringify(body), { status }));
 }
 
-// failNextPage: the second page fails once with a server error that the client does not retry (UPSTREAM_*).
-function show({ failNextPage = false } = {}) {
+const answer = (items: readonly unknown[], page = 1, count = items.length) =>
+  reply(200, { items, page, pageSize: 25, total: { count, more: false } });
+
+// deleteWorks: a DELETE takes that file away; without it a DELETE fails with a server error.
+function show({ address = '/bestanden', files = [A, B], deleteWorks = false } = {}) {
   const calls: string[] = [];
-  let nextFails = failNextPage;
+  let left = files;
   vi.stubGlobal('fetch', (input: string, init: RequestInit = {}) => {
     const method = init.method ?? 'GET';
     calls.push(`${method} ${input}`);
     if (input.endsWith('/api/me'))
       return reply(200, { id: 'u1', name: 'Anna Vaughan', email: 'a@x.test', role: 'user' });
-    if (method === 'DELETE') return reply(500, { code: 'INTERNAL_ERROR', requestId: 'req-del' });
-    if (input.includes('cursor=')) {
-      if (nextFails) {
-        nextFails = false;
-        return reply(503, { code: 'UPSTREAM_UNAVAILABLE', requestId: 'req-page' });
-      }
-      return reply(200, { items: [C], nextCursor: null });
+    if (method === 'DELETE') {
+      if (!deleteWorks) return reply(500, { code: 'INTERNAL_ERROR', requestId: 'req-del' });
+      left = left.filter((item) => !input.endsWith(item.id));
+      return reply(200, null);
     }
-    return reply(200, { items: [A, B], nextCursor: 'c2' });
+    // Page 2 is asked: 26 files, so that it exists.
+    if (input.includes('page=2')) return answer(left, 2, 26);
+    return answer(left);
   });
   const queryClient = createQueryClient();
-  const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: ['/bestanden'] }));
+  const history = createMemoryHistory({ initialEntries: [address] });
+  const router = createAppRouter(queryClient, history);
   render(
     <ErrorTextsProvider texts={errorTexts}>
       <QueryClientProvider client={queryClient}>
@@ -77,7 +79,7 @@ function show({ failNextPage = false } = {}) {
       </QueryClientProvider>
     </ErrorTextsProvider>,
   );
-  return calls;
+  return { calls, history };
 }
 
 async function rowOf(name: string) {
@@ -103,19 +105,25 @@ test('web-kit-correctheid/AC-7: a failed deletion is shown in the dialog; for an
   expect(within(again).queryByText('req-del')).toBeNull();
 });
 
-test('web-kit-correctheid/AC-8: a failed "Load more" keeps the table in place; trying again fetches only the next page', async () => {
-  const calls = show({ failNextPage: true });
+// The screen has no search field, so a q in the address must not hide files without saying so.
+test('page-buttons/AC-38: /bestanden?q=x&page=2 asks page 2 without q', async () => {
+  const { calls, history } = show({ address: '/bestanden?q=x&page=2' });
   await rowOf('quote.pdf');
-  fireEvent.click(screen.getByRole('button', { name: copy.files.more }));
 
-  expect(await screen.findByText('req-page')).toBeTruthy();
-  expect(screen.getByText('quote.pdf')).toBeTruthy();
-  expect(screen.getByText('invoice.pdf')).toBeTruthy();
+  expect(calls.filter((call) => call.startsWith('GET /api/files'))).toStrictEqual(['GET /api/files?page=2']);
+  expect(history.location.search).toBe('?q=x&page=2');
+});
 
-  fireEvent.click(screen.getByRole('button', { name: uiTexts.retry }));
+test('page-buttons/AC-39: after deleting the only file the empty state shows and has the focus', async () => {
+  show({ files: [A], deleteWorks: true });
+  (await rowOf('quote.pdf')).getByRole('button', { name: copy.files.delete }).click();
+  const dialog = await screen.findByRole('alertdialog', { name: copy.files.deleteDialog.title });
 
-  expect(await screen.findByText('contract.pdf')).toBeTruthy();
-  expect(screen.getByText('quote.pdf')).toBeTruthy();
-  const lists = calls.filter((call) => call.startsWith('GET /api/files'));
-  expect(lists.filter((call) => !call.includes('cursor='))).toHaveLength(1);
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.files.delete }));
+
+  const empty = await screen.findByText(copy.files.empty);
+  await waitFor(() => {
+    expect(document.activeElement).toBe(empty.closest('[tabindex="-1"]'));
+  });
+  expect(screen.queryByRole('table')).toBeNull();
 });

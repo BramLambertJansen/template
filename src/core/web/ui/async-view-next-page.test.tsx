@@ -5,6 +5,7 @@ import { afterEach, expect, test } from 'vitest';
 import { ApiError } from '../lib/api-client.ts';
 import { AsyncView } from './async-view.tsx';
 import { Button } from './button.tsx';
+import { DataTable } from './data-table.tsx';
 import { ErrorTextsProvider } from './error-texts.tsx';
 
 // Spec web-kit-correctheid: a failed next page keeps the loaded list; "Opnieuw proberen" fetches only that page again
@@ -65,6 +66,69 @@ function show(load: (page: number) => Promise<Page>, withRefresh = false) {
 async function names() {
   return (await screen.findAllByRole('listitem')).map((item) => item.textContent);
 }
+
+function Table({ load }: { load: (page: number) => Promise<Page> }) {
+  const query = useInfiniteQuery({
+    queryKey: ['table'],
+    queryFn: ({ pageParam }) => load(pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (page) => page.next,
+    retry: false,
+  });
+  return (
+    <AsyncView query={query}>
+      {(data) => (
+        <DataTable
+          label="Names"
+          rows={data.pages.flatMap((page) => page.items)}
+          getRowId={(name) => name}
+          columns={[{ id: 'name', header: 'Name', cell: (name: string) => name }]}
+          loadMore={{
+            hasMore: query.hasNextPage,
+            loading: query.isFetchingNextPage,
+            onLoadMore: () => void query.fetchNextPage(),
+            label: MORE,
+            loadingLabel: 'Fetching names…',
+          }}
+        />
+      )}
+    </AsyncView>
+  );
+}
+
+test('web-kit-correctheid/AC-8: a failed next page keeps the table in place; trying again fetches only the next page', async () => {
+  const calls: number[] = [];
+  let failNext = true;
+  render(
+    <ErrorTextsProvider texts={{ INTERNAL_ERROR: 'That failed here.' }}>
+      <QueryClientProvider client={new QueryClient()}>
+        <Table
+          load={(page) => {
+            calls.push(page);
+            if (page === 1 && failNext) {
+              failNext = false;
+              return Promise.reject(new ApiError('INTERNAL_ERROR', 500, 'req-page'));
+            }
+            return Promise.resolve(PAGES[page] ?? { items: [], next: null });
+          }}
+        />
+      </QueryClientProvider>
+    </ErrorTextsProvider>,
+  );
+  await screen.findByRole('cell', { name: 'Anna' });
+
+  fireEvent.click(screen.getByRole('button', { name: MORE }));
+
+  expect(await screen.findByText('req-page')).toBeTruthy();
+  expect(screen.getByRole('table')).toBeTruthy();
+  expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toStrictEqual(['Anna', 'Bert']);
+
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.retry }));
+
+  await screen.findByRole('cell', { name: 'Cor' });
+  expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toStrictEqual(['Anna', 'Bert', 'Cor']);
+  expect(calls).toStrictEqual([0, 1, 1]);
+});
 
 test('web-kit-correctheid/AC-6: a failed next page leaves the list in place; trying again fetches only that page', async () => {
   const calls: number[] = [];
