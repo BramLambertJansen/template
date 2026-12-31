@@ -357,6 +357,8 @@ test('app-thema/AC-52: the page background as color warns and can be copied; bla
 });
 
 test('app-thema/AC-53: a choice changes nothing outside the page and is gone on return', async ({ page }) => {
+  // The time stands still: the sign-out on inactivity keeps the time of the last input in localStorage.
+  await page.clock.setFixedTime(new Date());
   await openAdjust(page, 'acties');
   // Another screen as it usually is: the home link of the shell, without a reload.
   const home = page.locator('a[href="/"]').filter({ visible: true }).first();
