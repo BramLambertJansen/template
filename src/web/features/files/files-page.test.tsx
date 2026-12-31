@@ -196,6 +196,11 @@ test('page-buttons/AC-50: while a chosen page loads the buttons in the rows are 
   expect(calls.filter((call) => call.includes('/download'))).toStrictEqual([]);
 
   await release('page=2', answer([B], 2, 26));
-  const after = (await rowOf('invoice.pdf')).getByRole('button', { name: copy.files.download });
-  expect(after.getAttribute('aria-disabled')).toBeNull();
+  const after = await rowOf('invoice.pdf');
+  fireEvent.click(after.getByRole('button', { name: copy.files.download }));
+  await waitFor(() => {
+    expect(calls).toContain(`GET /api/files/${B.id}/download`);
+  });
+  fireEvent.click(after.getByRole('button', { name: copy.files.delete }));
+  expect(await screen.findByRole('alertdialog', { name: copy.files.deleteDialog.title })).toBeTruthy();
 });
