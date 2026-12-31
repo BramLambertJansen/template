@@ -30,7 +30,16 @@ export type TokenColor =
   | 'sidebar'
   | 'sidebar-foreground'
   | 'sidebar-accent'
-  | 'sidebar-accent-foreground';
+  | 'sidebar-accent-foreground'
+  | 'hero'
+  | 'hero-foreground'
+  | 'hero-glow'
+  | 'hero-deep'
+  | 'chart-1'
+  | 'chart-2'
+  | 'chart-3'
+  | 'chart-4'
+  | 'chart-foreground';
 
 // Literal classes, so Tailwind finds them in the source.
 const SURFACE: Record<TokenColor, string> = {
@@ -61,6 +70,15 @@ const SURFACE: Record<TokenColor, string> = {
   'sidebar-foreground': 'bg-sidebar-foreground',
   'sidebar-accent': 'bg-sidebar-accent',
   'sidebar-accent-foreground': 'bg-sidebar-accent-foreground',
+  hero: 'bg-hero',
+  'hero-foreground': 'bg-hero-foreground',
+  'hero-glow': 'bg-hero-glow',
+  'hero-deep': 'bg-hero-deep',
+  'chart-1': 'bg-chart-1',
+  'chart-2': 'bg-chart-2',
+  'chart-3': 'bg-chart-3',
+  'chart-4': 'bg-chart-4',
+  'chart-foreground': 'bg-chart-foreground',
 };
 
 export interface TokenSwatchProps {

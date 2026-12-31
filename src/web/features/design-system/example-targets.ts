@@ -86,7 +86,19 @@ const groups: readonly ExampleTarget[] = [
     names: ['StatTile'],
     id: 'example-stat-tile',
     section: 'gegevens',
-    text: 'Four KPI tiles with trend, explanation and link; narrow the window for one column.',
+    text: 'Four KPI tiles with trend, explanation and link, and the heavy one below; narrow the window for one column.',
+  },
+  {
+    names: ['ActionRow'],
+    id: 'example-action-row',
+    section: 'gegevens',
+    text: 'A row that counts each press, and one that cannot be pressed.',
+  },
+  {
+    names: ['Meter'],
+    id: 'example-meter',
+    section: 'gegevens',
+    text: 'A share of a maximum, in the color of each kind.',
   },
   {
     names: ['Combobox', 'ComboboxPopup'],

@@ -2,7 +2,8 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 
 // Reading and updating the search params of a list page (spec lijstpagina). Search replaces the history entry (every key
 // would be one too many); a filter or sort order is a new entry, so Back restores the previous filter. The cursor never
-// belongs to another search and is dropped on every change.
+// belongs to another search and is dropped on every change. Choosing a filter keeps the place on the page: its controls
+// can stand far down, and they must not jump away under the finger.
 export interface ListSearchState {
   readonly search: Readonly<Record<string, string | undefined>>;
   readonly setQuery: (q: string) => void;
@@ -26,28 +27,31 @@ function strings(params: Params): Record<string, string | undefined> {
 export function useListSearch(): ListSearchState {
   const current: Params = useSearch({ strict: false });
   const navigate = useNavigate();
-  const update = (change: (prev: Params) => Params, replace: boolean) => {
-    void navigate({ to: '.', search: (prev: Params) => change(prev), replace });
+  const update = (
+    change: (prev: Params) => Params,
+    options: { readonly replace: boolean; readonly resetScroll?: boolean },
+  ) => {
+    void navigate({ to: '.', search: (prev: Params) => change(prev), ...options });
   };
-  const set = (key: string, value: string | undefined, replace: boolean) => {
+  const set = (key: string, value: string | undefined, options: Parameters<typeof update>[1]) => {
     update(
       (prev) => ({ ...without(prev, [key]), ...(value === undefined || value === '' ? {} : { [key]: value }) }),
-      replace,
+      options,
     );
   };
   return {
     search: strings(current),
     setQuery: (q) => {
-      set('q', q.trim(), true);
+      set('q', q.trim(), { replace: true });
     },
     setFilter: (key, value) => {
-      set(key, value, false);
+      set(key, value, { replace: false, resetScroll: false });
     },
     setSort: (sort) => {
-      set('sort', sort, false);
+      set('sort', sort, { replace: false });
     },
     clear: () => {
-      update((prev) => Object.fromEntries(Object.entries(prev).filter(([key]) => key === 'sort')), false);
+      update((prev) => Object.fromEntries(Object.entries(prev).filter(([key]) => key === 'sort')), { replace: false });
     },
   };
 }

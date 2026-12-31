@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { APIResponse, Page } from '@playwright/test';
 import { z } from 'zod';
+import { trialScreenTexts } from '../src/core/web/copy/trial-screen.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { copy } from '../src/web/copy/ui.ts';
 import { createAccount, invitationLink } from './support/accounts.ts';
@@ -69,6 +70,16 @@ export const screens = {
     await signInAs(page, 'admin');
     await page.goto('/design-system');
     return page.getByRole('heading', { level: 1 });
+  },
+  // With an order in progress: two products counted and the bar at the bottom.
+  '/design-system/example': async ({ page }) => {
+    await signInAs(page, 'admin');
+    await page.goto('/design-system/example');
+    const cola = page.getByRole('button', { name: /^Cola/ });
+    await cola.click();
+    await cola.click();
+    await page.getByRole('button', { name: /^Ham and cheese toastie/ }).click();
+    return page.getByRole('button', { name: trialScreenTexts.chooseMember, exact: true });
   },
   // A confirmation link that works: the first of the two of an email change.
   '/email-bevestigen': async ({ page }) => {

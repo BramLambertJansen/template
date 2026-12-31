@@ -20,6 +20,7 @@ const twMerge = extendTailwindMerge({
       'text-transform': ['case-button'],
       h: [{ h: ['table-row'] }],
       tracking: [{ tracking: ['title', 'heading'] }],
+      'font-size': [{ text: ['figure'] }],
     },
   },
 });

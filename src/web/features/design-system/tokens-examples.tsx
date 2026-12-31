@@ -34,6 +34,15 @@ function ColorTokens() {
       <TokenSwatch color="sidebar-foreground" />
       <TokenSwatch color="sidebar-accent" />
       <TokenSwatch color="sidebar-accent-foreground" />
+      <TokenSwatch color="hero" />
+      <TokenSwatch color="hero-foreground" />
+      <TokenSwatch color="hero-glow" />
+      <TokenSwatch color="hero-deep" />
+      <TokenSwatch color="chart-1" />
+      <TokenSwatch color="chart-2" />
+      <TokenSwatch color="chart-3" />
+      <TokenSwatch color="chart-4" />
+      <TokenSwatch color="chart-foreground" />
     </div>
   );
 }

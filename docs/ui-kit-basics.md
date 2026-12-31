@@ -76,6 +76,25 @@ is a main action, use `Button asChild`; `NavLink` belongs only in the navigation
 
 The table describes the test coverage; the actual results and the validated commit are in the build PR.
 
+## Parts of a work screen
+
+Spec: [trial-screen](template/specs/trial-screen.md). The screen that uses them together stands at
+`/design-system/example` (`src/web/features/design-system/trial-screen.tsx`); copy its shape.
+
+- `ActionRow`: a whole row that is one button. A second control stands beside it, never in it. `count` with
+  `countLabel` shows what is chosen; `unavailable` keeps the row reachable and does nothing, and the `description` says
+  why (`src/core/web/ui/action-row.tsx`).
+- `Meter`: a share of a maximum with its value in words; `tone` is `primary` or a kind `1` to `4`
+  (`src/core/web/ui/meter.tsx`).
+- `StatTile` with `look="heavy"`: the one heavy card with the large figure. At most one per screen. Its label wraps at
+  half the width, before the glow (`src/core/web/ui/stat-tile.tsx`).
+- `Avatar` with `icon` and `kind`: a round icon in the color of a kind, for things
+  (`src/core/web/ui/avatar.tsx`, colors `src/core/web/ui/kind.ts`). The kind colors `--chart-1` to `--chart-4` are
+  for icons and charts only, never for text.
+- `BulkActions` with `placement="bottom"`: stays at the bottom of the window, keeps focused elements and messages
+  clear of itself, and announces the first selection. It sticks within its parent: make it the last child of the
+  screen (`src/core/web/ui/bulk-actions.tsx`).
+
 ## Typography and layout
 
 Spec: [typografie-en-layout](template/specs/typografie-en-layout.md). In `features/`, typography and color come from
