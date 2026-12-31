@@ -155,7 +155,7 @@ test('in high contrast mode card, dialog, toast and notice have a border and the
   await expect(tabs.getByRole('tab', { selected: false }).first()).toHaveCSS('border-bottom-width', '0px');
 
   await region(page, 'Dialog').getByRole('button', { name: 'Open dialog', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Invite account' })).toHaveCSS('border-top-width', '1px');
+  await expect(page.getByRole('dialog')).toHaveCSS('border-top-width', '1px');
   await page.keyboard.press('Escape');
 
   await openSection({ page, variant: 'standard', mode: 'light' }, 'meldingen');
