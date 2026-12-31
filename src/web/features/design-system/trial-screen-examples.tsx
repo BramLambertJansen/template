@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { trialScreenTexts as texts } from '#core/web/copy/design-system.ts';
+import { trialScreenTexts as texts } from '#core/web/copy/trial-screen.ts';
 import { ActionRow, BulkActions, Button, Section, Stack, TextLink } from '#web/ui/kit.ts';
 
 // Spec trial-screen: the link to the example screen and the bar that stays at the bottom, in the tab Patterns.

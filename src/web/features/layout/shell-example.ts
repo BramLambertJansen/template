@@ -1,5 +1,6 @@
 import { Blocks, Compass, CreditCard, PanelsTopLeft, Shapes, Table2, TextCursorInput, Zap } from 'lucide-react';
 import { z } from 'zod';
+import { shellSearch } from '#core/web/lib/shell-search.ts';
 import type { Permission } from '#shared/permissions.ts';
 import { copy } from '#web/copy/ui.ts';
 import type { NavItem } from '#web/ui/index.ts';
@@ -16,17 +17,6 @@ export const SHELL_PATH = '/design-system';
 export function showsBuildInfo(pathname: string): boolean {
   return pathname !== SHELL_PATH && pathname !== `${SHELL_PATH}/`;
 }
-
-// Search parameters besides q and vak in src/web/routes/_app/design-system.tsx; an unknown value drops out (.catch).
-// items is a number in the URL (the router reads "9" as a number), or "groups": nine items with groups and counters
-// (spec schillen, part C), only through the URL.
-export const shellSearch = {
-  schil: z.enum(['sidebar', 'topbalk']).optional().catch(undefined),
-  items: z
-    .union([z.literal('groups'), z.coerce.number().pipe(z.union([z.literal(3), z.literal(9)]))])
-    .optional()
-    .catch(undefined),
-};
 
 const shellSearchSchema = z.object(shellSearch);
 

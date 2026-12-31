@@ -1,6 +1,6 @@
 import { Beer, Coffee, CupSoda, Sandwich, Wine, type LucideIcon } from 'lucide-react';
 import { cents, type Cents } from '#core/shared/money.ts';
-import type { trialScreenTexts } from '#core/web/copy/design-system.ts';
+import type { trialScreenTexts } from '#core/web/copy/trial-screen.ts';
 import type { Kind } from '#web/ui/kit.ts';
 
 // The sample data of the example screen (spec trial-screen): in the source, never fetched (R-WEB-08).

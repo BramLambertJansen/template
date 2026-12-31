@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { APIResponse, Page } from '@playwright/test';
 import { z } from 'zod';
-import { trialScreenTexts } from '../src/core/web/copy/design-system.ts';
+import { trialScreenTexts } from '../src/core/web/copy/trial-screen.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { copy } from '../src/web/copy/ui.ts';
 import { createAccount, invitationLink } from './support/accounts.ts';
