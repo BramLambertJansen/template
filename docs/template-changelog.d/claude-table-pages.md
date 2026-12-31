@@ -11,5 +11,6 @@ kind: added
 
 - The security suite (`pnpm test:db`) turns red on a "Load more" list whose answer holds a field beside `items` and
   `nextCursor`, and on a paged list with a `total` of the app's own, on any route. Make it a table with
-  `defineTableSearch` and `tablePage`, or remove the field.
+  `defineTableSearch` and `tablePage`, or remove the field. It also refuses a `GET` with a `page`, `cursor` or `limit`
+  whose answer is a union, a nullable or a transformed object: answer with a plain object.
 - `MAX_TABLE_ROWS` is now a limit of the kit: an app with that name in its own `limits.ts` turns red. Rename it.

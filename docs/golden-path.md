@@ -340,7 +340,7 @@ layout component is invisible to it and it reports that as an error; give the ro
    A timestamp in the cursor uses `listCursorTimestamp` from `#core/shared/cursor.ts`: `z.iso.datetime()` lets through
    values that Postgres refuses.
    A table route returns the result of `tablePage(tx, { input, from, select, where, orderBy, key, item })`
-   (`src/core/api/db/table-page.ts:96`, import from `#core/api/db/table-page.ts`) unchanged. All conditions, search and
+   (`src/core/api/db/table-page.ts:115`, import from `#core/api/db/table-page.ts`) unchanged. All conditions, search and
    filters included, go in the one list `where`; a join goes in a subquery in `from`. `item` gives the shape of one row:
    a row that may not show is left out by a condition, never afterwards. Search and filter only on what the answer shows
    this role, otherwise the total tells about the rest. `key` is the primary key of the table (a unique column of a view
