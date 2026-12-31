@@ -61,8 +61,7 @@ Feature places:
 
 - `SessionRow`: the cell becomes `<Inline gap="sm">` with `<Text as="span" weight="medium">{apparaat}</Text>` and, only for
   the current session, `<Text as="span" tone="muted">{texts.current}</Text>`; `ml-2` is dropped (spacing through `Inline`).
-- `accounts-page.tsx`: the status line comes from `PagedView` (spec [page-buttons](page-buttons.md)), which draws it with
-  `Text`.
+- `accounts-page.tsx`: the status line comes from `PagedView` (spec [page-buttons](page-buttons.md)).
 
 ## Copy the shape of
 
