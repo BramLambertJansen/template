@@ -15,7 +15,7 @@ recovery code left gets back in through `pnpm account:recover`, without becoming
 
 ## Roles and who sees what
 
-| Role | After login | Sidebar | May |
+| Role | After login | Main menu | May |
 |---|---|---|---|
 | anonymous (no database role) | `/login` | — (no sidebar or topbar) | log in, accept an invitation |
 | `user` | `/` (empty home page) | Home | own session, log out |
@@ -263,7 +263,7 @@ For `account:recover`:
 | Set up TOTP | title "Set up two-step verification"; explanation "Scan the QR code with your authenticator app and then enter the code."; link "Cannot scan it? Show the key"; field "Code"; button "Activate" |
 | Invitation | title "Set password"; fields "Password", "Repeat password"; help text "At least 12 characters."; button "Set password"; error "This invitation has expired or has already been used. Ask an administrator for a new one."; mismatch "The passwords do not match." |
 | After setting | on `/login`: "Your password has been set. Sign in to continue." |
-| Sidebar | "Home", "Dashboard" |
+| Main menu | "Home", "Dashboard" |
 | Topbar | theme switch (toggle, accessible name "Dark theme"; the choice is kept in the browser; owner decision 2026-10-10); profile button with initials (accessible name "Profile menu" plus the initials, e.g. "Profile menu AV": the visible text is in the name, WCAG 2.5.3; owner decision 2026-11-30); menu item "Sign out" |
 | Home | title "Home" (otherwise empty) |
 | Dashboard | title "Dashboard"; link "Accounts"; link "Design system" to `/design-system`, visible only to whoever has `design-system:read` (admin); no sidebar item (since #51; earlier only locally, owner decision 2026-10-10) |
@@ -279,7 +279,7 @@ For `account:recover`:
 ## Acceptance criteria
 
 - **accounts/AC-1** — Given an anonymous visitor, when he opens another route, then he lands on `/login` without a sidebar or topbar. Test: `e2e/accounts.spec.ts`
-- **accounts/AC-2** — Given a `user`, when he logs in, then he sees `/` with the sidebar "Home" and the profile menu on the right in the topbar. Test: `e2e/start-screens.spec.ts`
+- **accounts/AC-2** — Given a `user`, when he logs in, then he sees `/` with "Home" in the main menu, and the profile menu. Test: `e2e/start-screens.spec.ts`
 - **accounts/AC-3** — Given an admin with TOTP, when he enters his password and code, then he sees `/admin` with the link "Accounts". Test: `e2e/accounts.spec.ts`, `e2e/start-screens.spec.ts`
 - **accounts/AC-4** — Given an admin without TOTP, when he logs in with his password, then he first gets "Tweestapsverificatie instellen"
   and his admin routes give `MFA_REQUIRED` until the code is correct. Test: `test/api/me.int.test.ts`

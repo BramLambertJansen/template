@@ -192,7 +192,7 @@ permissions, seed account, `roleLabels` and `src/shared/roles.ts`, and add a mig
 
 ## The main menu: on top or on the side
 
-Both menus show the same list, `navItems` in `src/web/lib/nav.ts`. At most five parts: on top. More, or parts in groups:
+Both menus show the same list, `navItems` in `src/web/lib/nav.ts`. A new app starts on top, for at most five parts. More, or parts in groups:
 on the side (a column that collapses). Switch by setting `menuPlace` in that file to `'top'` or `'side'`, and write the
 choice as a line in the style book (`docs/design/style-book.md`). An item can have a `group` (side menu only) and a
 `counter` (`{ value, label }`, the label is part of the name of the link). A test of a screen finds the menu with

@@ -2,8 +2,8 @@
 kind: changed
 ---
 
-- The main menu can be a column on the side or a bar on top, chosen by `menuPlace` in `src/web/lib/nav.ts`; the default
-  stays on the side. Which one fits: "The main menu: on top or on the side" in `docs/golden-path.md`.
+- The main menu can be a column on the side or a bar on top, chosen by `menuPlace` in `src/web/lib/nav.ts`. A new
+  app starts with the menu on top; an existing app keeps its side menu. Which one fits: "The main menu: on top or on the side" in `docs/golden-path.md`.
 - What an existing app sees with the update: from `md` the top bar is gone. Its actions and the profile menu now sit at the
   bottom of the side column, which stays in view and has a "Collapse menu" button (icons only; `topbarActions` are hidden
   while collapsed). The top menu (`TopbarShell`) stays in view from `md` in a window at least 40rem high and has its items
@@ -20,7 +20,7 @@ kind: changed
   menu surface (that token, or `--popover`, which colours the surface).
 - `src/web/lib/nav.ts` and `src/web/features/layout/app-layout.tsx` are the app's own, so an app adds what follows by
   hand, each only when it wants it.
-- The menu on top: `export const menuPlace: 'side' | 'top' = 'side';` in `nav.ts`, and in `app-layout.tsx` render
+- The menu on top: `export const menuPlace: 'side' | 'top' = 'top';` in `nav.ts`, and in `app-layout.tsx` render
   `TopbarShell` instead of `SidebarShell` when it is `'top'`, with the same props;
 - The name of the app: `appName={APP_NAME}` (from `#shared/app.ts`) on the shell.
 - Groups and counters: `group` and `counter` on the items of `navItems`.

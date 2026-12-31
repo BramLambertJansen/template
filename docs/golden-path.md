@@ -252,7 +252,7 @@ If the permission table gives account management to a role without `beheer`, the
 An app has one main menu, and either one shows the same screens from the same list, `navItems` in `src/web/lib/nav.ts`
 (spec [schillen](template/specs/schillen.md), part C). No screen knows which it is.
 
-- **Which one fits**: at most five parts (`TOPBAR_INLINE_ITEMS`): on top. More parts, or parts in groups: on the side. On
+- **Which one fits**: a new app starts with the menu on top. At most five parts (`TOPBAR_INLINE_ITEMS`): keep it there. More parts, or parts in groups: on the side. On
   top, items past the fifth sit under "More" and groups have no headings.
 - **Switch**: set `menuPlace` in `src/web/lib/nav.ts` to `'top'` or `'side'`; `AppLayout`
   (`src/web/features/layout/app-layout.tsx`) does the rest. Write the choice as a line in the style book

@@ -86,7 +86,7 @@ n/a — no new path from `docs/golden-path.md`; the existing catalog moves, see 
   A new visible text that the developer turns out to need is not here and first requires the owner's approval.
 - **Focus order and keyboard:** like every page inside the AppShell: menu button (narrow), top bar, content. Within the content the
   sections from top to bottom; dialog and menu: Esc closes and focus returns to the button (existing e2e conventions).
-  There is exactly one `main`, one navigation "Hoofdmenu" and one profile button (name starts with "Profielmenu", spec accountbeheer) on the page.
+  There is exactly one `main`, one main menu (spec schillen, part C) and one profile button (name starts with "Profielmenu", spec accountbeheer) on the page.
 
 ## Decisions
 
@@ -129,7 +129,7 @@ screen examples use `preview` so as not to create extra landmarks or document ti
   (`MFA_REQUIRED`), as with `/admin`. Test: `src/web/routes.test.tsx`
 - **design-system/AC-5** — Given an admin with MFA on `/design-system`, when the page is scanned at 375 and 1280 px, light and dark,
   then `scanAxe` gives no errors, there is no CSP violation and no horizontal scrolling, and the page has exactly one `main`, one
-  navigation "Hoofdmenu" and one profile button (name starts with "Profielmenu"). Test: `e2e/design-system.spec.ts`
+  main menu and one profile button (name starts with "Profielmenu"). Test: `e2e/design-system.spec.ts`
 - **design-system/AC-6** — Given the production bundle, then "Dialoog openen" is in a chunk other than the entry chunk, and the bundle does not contain
   "Lokaal inloggen als" and "Rol wisselen (alleen lokaal)" (accounts/AC-8 stays). Test: `test/ui/bundle.test.ts`
 - **design-system/AC-7** — Given the production bundle, then `test/ui/bundle-budget.test.ts` stays green unchanged (260 / 115 / 15 kB gzip).

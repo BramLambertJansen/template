@@ -201,7 +201,7 @@ n/a — no external service.
 **Part C** (piece 8 of the design track; both menus keep the props and the guarantees of parts A and B)
 
 - **The choice**: an app sets `menuPlace: 'side' | 'top'` in `src/web/lib/nav.ts`; `AppLayout` renders `SidebarShell` or
-  `TopbarShell` with the same `navItems`. The template keeps `side`. No screen file knows the menu, and no test of the template
+  `TopbarShell` with the same `navItems`. The template and a new app start with `top`. No screen file knows the menu, and no test of the template
   pins it: a test of a screen finds the main menu through one helper for both names, a test of one shell asks for it with
   `?schil=`. An existing app gets the new column with the update; `menuPlace`, `appName`, `group` and `counter` it adds by hand,
   because `src/web/lib/nav.ts` and `app-layout.tsx` are its own (steps in the changelog). Which one fits, and how to switch, is a section in the golden path; the choice gets a line in the
