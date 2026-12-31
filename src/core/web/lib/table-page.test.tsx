@@ -35,10 +35,14 @@ interface Pending {
   readonly answer: (answer?: Answer) => Promise<void>;
 }
 
+// A click goes through the router, the query and the correction of the address, each with a timer or task of its own.
+// Turns of the event loop and not one wait: on a busy machine they get longer, but not fewer.
 async function settle(): Promise<void> {
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  });
+  for (let turn = 0; turn < 10; turn += 1) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    });
+  }
 }
 
 // `count` rows named "row 1" and on; every request is written down.
@@ -68,14 +72,13 @@ function createServer(count: number) {
     if (!state.hold) return Promise.resolve(answerOf(search.page ?? 1));
     const held = Promise.withResolvers<Answer>();
     // Resolves once the request is answered and what awaited it has run: that registered its reaction first.
-    const deliver = (run: () => void) =>
-      act(async () => {
+    const deliver = async (run: () => void) => {
+      await act(async () => {
         run();
         await held.promise;
-        // TanStack Query tells its observers in a timer of 0 ms, set within the microtasks that follow. A later expiry
-        // than that runs after it, also on a busy machine.
-        await new Promise((resolve) => setTimeout(resolve, 20));
       });
+      await settle();
+    };
     pending.push({
       search,
       answer: (answer) =>

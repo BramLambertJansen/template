@@ -96,10 +96,13 @@ function Screen({ store }: { readonly store: Store }) {
   );
 }
 
+// Turns of the event loop and not one wait: on a busy machine they get longer, but not fewer.
 async function settle(): Promise<void> {
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  });
+  for (let turn = 0; turn < 10; turn += 1) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    });
+  }
 }
 
 async function show(url: string, initial: Partial<Data> = {}, options: { readonly dutch?: boolean } = {}) {
