@@ -106,7 +106,7 @@ n/a — no external service.
 - **Examples** (owner, 2026-11-24: real switching): a shell inside a shell is not possible (two `main`, two skip links,
   axe fails). That is why `/design-system` does not show scaled-down shells; instead the whole page switches shell. The tab
   "Schillen" has a choice "Sidebar" / "Topbalk" and a choice "3 items" / "9 items", both in the URL
-  (`?schil=topbalk&items=9`, R-WEB-01); `src/web/routes/_app/design-system.tsx` validates them next to `q` and `vak`, with `.catch`
+  (`?schil=topbalk&items=9`, R-WEB-01); `src/web/routes/_app/design-system.tsx` validates them next to `q` and `vak` (`src/core/web/lib/shell-search.ts`), with `.catch`
   to the default. On `/design-system` with `schil=topbalk`, `AppLayout` renders the `TopbarShell` instead of
   `SidebarShell`, only if the actor has `design-system:read`; elsewhere, or without that permission, it ignores the parameter.
   The example navigation is in `src/web/features/layout/shell-example.ts` (not in `features/design-system`, so the

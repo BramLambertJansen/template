@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useState } from 'react';
-import { trialScreenTexts as texts } from '#core/web/copy/design-system.ts';
+import { trialScreenTexts as texts } from '#core/web/copy/trial-screen.ts';
 import { ActionRow, Avatar, BulkActions, Button, Dialog, PageHeader, Stack, useFormat, useToast } from '#web/ui/kit.ts';
 import { members, type Order, type ProductId } from './trial-screen-data.ts';
 import { LATEST_ID, Overview, Revenue } from './trial-screen-overview.tsx';

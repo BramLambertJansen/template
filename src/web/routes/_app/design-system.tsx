@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
+import { shellSearch } from '#core/web/lib/shell-search.ts';
 import { DesignSystemPage } from '#web/features/design-system/design-system-page.tsx';
-import { shellSearch } from '#web/features/layout/shell-example.ts';
 import { guard } from '#web/lib/session.ts';
 
 // The component catalogue (framework §7, spec design-system): admins only, also in production. autoCodeSplitting

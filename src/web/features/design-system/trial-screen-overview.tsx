@@ -1,4 +1,4 @@
-import { trialScreenTexts as texts } from '#core/web/copy/design-system.ts';
+import { trialScreenTexts as texts } from '#core/web/copy/trial-screen.ts';
 import { Avatar, Button, List, ListItem, Meter, Section, StatTile, Text, useFormat } from '#web/ui/kit.ts';
 import { ordersYesterday, revenueYesterday, type Order } from './trial-screen-data.ts';
 import { lowestStock, revenueChange, type TrialState } from './trial-screen-state.ts';

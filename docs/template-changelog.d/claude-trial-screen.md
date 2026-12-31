@@ -19,7 +19,7 @@ kind: added
 - `ActionRow` and `Meter` are now kit names. An app with an own component or an own catalogue example under one of
   these names gets `<name>: has a kit example` from its catalogue test: use the kit part, or rename the own one.
 - `check:catalog` fails in an app with its own `e2e/screens.ts` until it has an entry for the new screen. Add to the
-  object `screens`, with the import `import { trialScreenTexts } from '../src/core/web/copy/design-system.ts';`:
+  object `screens`, with the import `import { trialScreenTexts } from '../src/core/web/copy/trial-screen.ts';`:
 
   ```ts
   '/design-system/example': async ({ page }) => {

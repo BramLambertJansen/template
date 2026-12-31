@@ -1,5 +1,5 @@
 import { Minus } from 'lucide-react';
-import { trialScreenTexts as texts } from '#core/web/copy/design-system.ts';
+import { trialScreenTexts as texts } from '#core/web/copy/trial-screen.ts';
 import { useListSearch } from '#core/web/lib/list-search.ts';
 import { ActionRow, Avatar, Button, Inline, Section, Stack, useFormat } from '#web/ui/kit.ts';
 import { products, type Product, type ProductId } from './trial-screen-data.ts';

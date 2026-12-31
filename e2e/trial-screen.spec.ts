@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { trialScreenTexts as texts } from '../src/core/web/copy/design-system.ts';
+import { trialScreenTexts as texts } from '../src/core/web/copy/trial-screen.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { readStyles } from './support/app-theme.ts';
 import { signIn } from './support/own-account.ts';
