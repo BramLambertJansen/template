@@ -9,10 +9,14 @@ export interface ListSearchState {
   readonly setQuery: (q: string) => void;
   readonly setFilter: (key: string, value: string | undefined) => void;
   readonly setSort: (sort: string) => void;
+  readonly setPage: (page: number, options: { readonly replace: boolean }) => void;
   readonly clear: () => void;
 }
 
 type Params = Record<string, unknown>;
+
+// The address of another page, for a link: the change of setPage without navigating.
+export const withPage: (params: Readonly<Params>, page: number) => Params = (params) => ({ ...params });
 
 function without(params: Params, keys: readonly string[]): Params {
   return Object.fromEntries(Object.entries(params).filter(([key]) => !keys.includes(key) && key !== 'cursor'));
@@ -50,6 +54,7 @@ export function useListSearch(): ListSearchState {
     setSort: (sort) => {
       set('sort', sort, { replace: false });
     },
+    setPage: () => undefined,
     clear: () => {
       update((prev) => Object.fromEntries(Object.entries(prev).filter(([key]) => key === 'sort')), { replace: false });
     },

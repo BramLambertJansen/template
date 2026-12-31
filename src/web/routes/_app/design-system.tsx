@@ -13,6 +13,8 @@ export const Route = createFileRoute('/_app/design-system')({
   validateSearch: z.object({
     q: z.string().optional().catch(undefined),
     vak: z.string().optional().catch(undefined),
+    // The page of the PagedView example.
+    page: z.number().optional().catch(undefined),
     ...shellSearch,
   }),
   component: DesignSystemPage,

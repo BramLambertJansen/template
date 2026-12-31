@@ -25,6 +25,7 @@ import {
   ToastSection,
 } from './page-examples.tsx';
 import { NextPageExample } from './next-page-example.tsx';
+import { PagedViewExample } from './paged-view-example.tsx';
 import { RefreshErrorExample, RefreshExample } from './refresh-example.tsx';
 import { RelativeTimeSection } from './relative-time-examples.tsx';
 import { ShellsSection } from './shell-examples.tsx';
@@ -81,6 +82,7 @@ export const sectionPanels: Readonly<Record<SectionId, ReactNode>> = {
     <Panel>
       <TableSection />
       <DataDisplayExamples />
+      <PagedViewExample />
       <DisplayBasicsExamples />
       <CollectionExamples />
       <CardSection />

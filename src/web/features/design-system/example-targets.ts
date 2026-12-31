@@ -53,6 +53,12 @@ const groups: readonly ExampleTarget[] = [
     text: 'Search, filter, sort, select and load local rows; export the rows shown as CSV.',
   },
   {
+    names: ['PagedView'],
+    id: 'example-paged-view',
+    section: 'gegevens',
+    text: 'Page through local rows as a table or as blocks.',
+  },
+  {
     names: ['DownloadJsonButton'],
     id: 'example-download-json-button',
     section: 'gegevens',
