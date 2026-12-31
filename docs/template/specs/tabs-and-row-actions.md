@@ -1,5 +1,5 @@
 ---
-status: proposed # piece 19 of docs/plans/backlog/design-track.md
+status: approved # piece 19 of docs/plans/backlog/design-track.md
 namespace: tabs-and-row-actions
 ---
 
@@ -82,7 +82,7 @@ export interface RowAction {
   readonly busy?: boolean;
 }
 export interface RowActionsProps {
-  readonly label: string; // the accessible name of the three dots, with the name of the row
+  readonly label: string; // the accessible name of the dots: starts with the core text `rowActions`, then the row
   readonly shown?: readonly RowAction[]; // as icons, the most used action first
   readonly menu?: readonly MenuItem[]; // behind the three dots
   readonly busy?: boolean; // the whole row
@@ -174,7 +174,8 @@ Browser criteria run on `/design-system`, unless the criterion says otherwise. T
 - **tabs-and-row-actions/AC-8** — Given several `Tabs` on the page and one inside a panel of another, then each row has one line, under its own chosen tab. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
 - **tabs-and-row-actions/AC-9** — Given `Tabs` with a value that no tab has, then there is no thick line. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
 - **tabs-and-row-actions/AC-46** — Given `Tabs` with a value that no tab has, when a tab is chosen, then the line is under it at once, without sliding, also when motion is allowed. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-47** — Given that the chosen tab becomes disabled or disappears, then the line is under the tab that takes over. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
+- **tabs-and-row-actions/AC-54** — Given that the chosen tab disappears, then the line is under the tab that takes over. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
+- **tabs-and-row-actions/AC-47** — Given that the chosen tab becomes disabled, then the line is under the tab that takes over. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
 - **tabs-and-row-actions/AC-48** — Given the default look, then every tab is at least 48px high. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
 - **tabs-and-row-actions/AC-53** — Given a disabled tab, then it is half visible and has no fill or line of its own. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
 - **tabs-and-row-actions/AC-10** — Given a nested `[data-app-theme]` that sets the four tokens, then the tabs inside it have that thickness, color, radius of the ring and width, and tabs outside it do not. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
@@ -269,7 +270,7 @@ Browser criteria run on `/design-system`, unless the criterion says otherwise. T
   - [app-thema](app-thema.md): the `tabs` group has four tokens, and in "Piece 7 changes the recipe" the words "selected tab as a filled pill" become "selected tab as a filled pill (since spec tabs-and-row-actions a sliding line)".
   - No criterion of [ui-data-display](ui-data-display.md), [accountbeheer](accountbeheer.md), [accountbeheer-uitbreiding](accountbeheer-uitbreiding.md) or [account-module](account-module.md) becomes untrue.
 - **Starter:** `e2e/tabs-and-row-actions-template.spec.ts` (new) goes in the `exclude` of `e2e` in `.kit/starter.json`.
-- **Docs:** `docs/ui-data-display.md` (tabs, `rowActions`, a part on `RowActions`, and its line numbers in `tabs.tsx`), `docs/ui-collections.md` (accordion), `docs/ui-kit-basics.md` (component tokens), `docs/design-system-catalogue.md`, and in the design track the rule on row actions, piece 19, and piece 20, which then names that the rule on skeletons goes into the skill `design` with it (OV-3).
+- **Docs:** `docs/ui-data-display.md` (tabs, `rowActions`, a part on `RowActions` with the rule on `label`, and its line numbers in `tabs.tsx`), `docs/ui-collections.md` (accordion), `docs/ui-kit-basics.md` (component tokens), `docs/design-system-catalogue.md`, and in the design track the rule on row actions, piece 19, and piece 20, which then names that the rule on skeletons goes into the skill `design` with it (OV-3).
 - **Catalogue:** an example of `RowActions` in "Data display" with an icon and dots, only dots, and a busy switch; the two new tokens in `src/web/features/design-system/component-tokens.ts`.
 - **Bundle:** the budget in `src/web/bundle-budget.ts` is not raised; its test is green today. The entry gains almost nothing: the tip is already in it.
 - **API of the kit:** nothing is removed. Changelog fragment `docs/template-changelog.d/claude-tabs-and-row-actions.md` (new), kind `changed`, with under "When updating":
@@ -301,7 +302,7 @@ Browser criteria run on `/design-system`, unless the criterion says otherwise. T
 
 ## Open questions
 
-- **OV-1 ✅ decided** — The chevron of the accordion is a plain arrow at the end of the row, not the small filled disc of the design: a disc looks like a button of its own again, which was the complaint. Chosen by us and told to the owner.
+- **OV-1** — The chevron of the accordion. A: a plain arrow at the end of the row. B: the small filled disc of the design. Recommendation: A, taken in the build; a disc looks like a button of its own again, which was the complaint.
 - **OV-2** — The skill `design` is full: 2 bytes are left and the rules need about 400. A: raise its limit from 6144 to 6656 bytes (design-skill/AC-1). B: keep the limit and cut other rules. Recommendation: A; every line in it has a purpose.
-- **OV-3 ✅ decided** — The agreed rule that a list, table or card that loads shows its own shape as a skeleton goes into the skill with piece 20, which brings the component. Now it would make every agent build a skeleton of its own. Chosen by us and told to the owner.
+- **OV-3** — The agreed rule that a list, table or card that loads shows its own shape as a skeleton. A: into the skill with piece 20, which brings the component. B: now. Recommendation: A, taken in the build; now it would make every agent build a skeleton of its own.
 - **OV-4 ✅ decided** — By the owner: the most used action of a row is an icon, the rest stands behind three dots, and delete stands behind the dots. Our reading, told to the owner: in the account list no action clearly leads, so it shows only the dots.
