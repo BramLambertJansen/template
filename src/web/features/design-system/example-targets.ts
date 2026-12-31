@@ -53,7 +53,7 @@ const groups: readonly ExampleTarget[] = [
     text: 'Search, filter, sort, select and load local rows; export the rows shown as CSV.',
   },
   {
-    names: ['PagedView', 'Range', 'PageLink', 'PageLinks', 'CorrectedAddress', 'AddressCorrection'],
+    names: ['PagedView', 'PageLink', 'PageLinks', 'CorrectedAddress', 'AddressCorrection'],
     id: 'example-paged-view',
     section: 'gegevens',
     text: 'Page through local rows as a table or as blocks.',

@@ -1,4 +1,4 @@
-import { useRouter, useRouterState, useSearch } from '@tanstack/react-router';
+import { useRouter, useRouterState } from '@tanstack/react-router';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { TableAnswer } from '../../shared/table-search.ts';
@@ -24,7 +24,7 @@ function shownPages(page: number, pages: number): (number | null)[] {
   return shown.flatMap((number, index) => (number - (shown[index - 1] ?? 0) > 1 ? [null, number] : [number]));
 }
 
-function Range({ result, busy }: Pick<PagedViewProps, 'result' | 'busy'>) {
+function useRangeText(result: PagedViewProps['result'], busy: boolean): string {
   const texts = useUiTexts();
   const format = useFormat();
   const { page, pageSize, total } = result;
@@ -135,8 +135,6 @@ function PageLinks({ label, page, pages, ...links }: PageLinksProps) {
 // router is at rest, so that the address and `busy` belong to the same navigation.
 function CorrectedAddress({ page, busy }: { readonly page: number; readonly busy: boolean }) {
   const address = useRouterState({ select: (state) => (state.status === 'idle' ? state.location.search : null) });
-  // Also follows the matched search, from which the screen made its query.
-  useSearch({ strict: false });
   const { setPage } = useListSearch();
   useEffect(() => {
     if (busy || address === null) return;
@@ -178,6 +176,7 @@ function usePagingFocus() {
 /** @purpose Page numbers under a table or blocks, with the range shown. Also: pagination, pager, previous, next page. */
 export function PagedView({ label, result, busy, children }: PagedViewProps) {
   const { top, range, watch, onChoose } = usePagingFocus();
+  const rangeText = useRangeText(result, busy);
   const pages = Math.ceil(result.total.count / result.pageSize);
   return (
     <div ref={top} className="flex min-w-0 flex-col gap-4">
@@ -189,7 +188,7 @@ export function PagedView({ label, result, busy, children }: PagedViewProps) {
           tabIndex={-1}
           className="rounded-button text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Range result={result} busy={busy} />
+          {rangeText}
         </p>
         {pages > 1 ? (
           <PageLinks label={label} page={result.page} pages={pages} watch={watch} onChoose={onChoose} />
