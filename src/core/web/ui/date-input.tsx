@@ -3,7 +3,7 @@ import { useId, useImperativeHandle, useRef, useState, type ComponentProps } fro
 import { assert } from '#core/shared/assert.ts';
 import { Button } from './button.tsx';
 import { cn } from './cn.ts';
-import { Input } from './input.tsx';
+import { fieldButton, fieldEnd, fieldFrame, Input } from './input.tsx';
 import { useUiTexts } from './ui-language.tsx';
 
 export type DateInputProps = Omit<ComponentProps<'input'>, 'type'> & {
@@ -42,7 +42,7 @@ export function DateInput({ id, ref, className, disabled, readOnly, pickerLabel,
     return input.current;
   });
   return (
-    <div className="flex min-w-0 items-center gap-2">
+    <div className={fieldFrame}>
       <Input
         {...props}
         id={inputId}
@@ -50,28 +50,26 @@ export function DateInput({ id, ref, className, disabled, readOnly, pickerLabel,
         type="date"
         disabled={disabled}
         readOnly={readOnly}
-        className={cn(
-          'h-control min-w-0 flex-1',
-          canOpen && '[&::-webkit-calendar-picker-indicator]:hidden',
-          className,
-        )}
+        className={cn('h-control', canOpen && 'pe-control [&::-webkit-calendar-picker-indicator]:hidden', className)}
       />
       {canOpen ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="h-control shrink-0"
-          disabled={disabled || readOnly}
-          aria-label={picker}
-          title={picker}
-          aria-controls={inputId}
-          onClick={() => {
-            if (!openPicker(input.current)) setNativeOnly(true);
-          }}
-        >
-          <CalendarDays aria-hidden="true" />
-        </Button>
+        <div className={fieldEnd}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className={fieldButton}
+            disabled={disabled || readOnly}
+            aria-label={picker}
+            title={picker}
+            aria-controls={inputId}
+            onClick={() => {
+              if (!openPicker(input.current)) setNativeOnly(true);
+            }}
+          >
+            <CalendarDays aria-hidden="true" />
+          </Button>
+        </div>
       ) : null}
     </div>
   );

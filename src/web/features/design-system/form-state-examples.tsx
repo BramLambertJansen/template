@@ -164,7 +164,11 @@ function InputStatesExample() {
           id="example-select-invalid"
           aria-invalid
           aria-describedby="example-select-invalid-fout"
-          options={[{ value: '', label: 'Choose a role' }, ...roles]}
+          options={[
+            { value: '', label: 'Choose a role' },
+            ...roles,
+            { value: 'owner', label: 'Owner (not available)', disabled: true },
+          ]}
         />
       </Field>
     </div>

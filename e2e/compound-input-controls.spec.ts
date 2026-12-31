@@ -4,24 +4,28 @@ import { readStyles } from './support/app-theme.ts';
 import { signIn } from './support/own-account.ts';
 import { coreTexts } from './support/language.ts';
 
-// The height and the gap follow the theme of the app (--density-control, --density-space); 44 px is the floor (R-UI-06).
+// The button stands inside the field, at its end. The size follows the theme of the app (--density-control); 44 px is the
+// floor (R-UI-06).
 async function expectCompoundControl(input: Locator, action: Locator) {
   await expect(input).toBeVisible();
   await expect(action).toBeVisible();
   const [field, button] = await Promise.all([input.boundingBox(), action.boundingBox()]);
   if (field === null || button === null) throw new Error('Input field and button must be visible.');
-  const row = await input.locator('..').evaluate(readStyles, ['column-gap']);
-  const gap = Number.parseFloat(row['column-gap'] ?? '');
+  const styles = await input.evaluate(readStyles, ['padding-inline-end']);
+  const padding = Number.parseFloat(styles['padding-inline-end'] ?? '');
   expect(field.height).toBeGreaterThanOrEqual(44);
-  expect(button.height).toBe(field.height);
+  expect(button.height).toBeGreaterThanOrEqual(44);
   expect(button.width).toBeGreaterThanOrEqual(44);
-  expect(button.y).toBe(field.y);
-  expect(button.x - (field.x + field.width)).toBeCloseTo(gap, 1);
-  expect(gap).toBeGreaterThan(0);
+  expect(button.y).toBeGreaterThanOrEqual(field.y - 0.5);
+  expect(button.y + button.height).toBeLessThanOrEqual(field.y + field.height + 0.5);
+  const end = field.x + field.width - (button.x + button.width);
+  expect(end).toBeGreaterThanOrEqual(-0.5);
+  expect(end).toBeLessThanOrEqual(8);
+  expect(padding).toBeGreaterThanOrEqual(button.width - 0.5);
 }
 
 for (const width of [375, 1280]) {
-  test(`compound input fields have a separate button of equal height at ${String(width)} px`, async ({
+  test(`field-as-one/AC-19: the button of PasswordInput and DateInput lies inside the field at ${String(width)} px`, async ({
     page,
     context,
   }) => {

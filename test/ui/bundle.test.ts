@@ -69,6 +69,46 @@ function staticClosure(start: readonly Chunk[], chunks: readonly Chunk[]): Reado
   return seen;
 }
 
+interface CssRule {
+  readonly prelude: string;
+  readonly declarations: readonly string[];
+  // Inside `@supports (appearance:base-select)`, at any depth.
+  readonly supported: boolean;
+}
+
+const BASE_SELECT = /^@supports\s*\(\s*appearance\s*:\s*base-select\s*\)$/;
+
+/** The rules of a built stylesheet, each with its declarations and whether that @supports block holds it. */
+function cssRules(css: string): CssRule[] {
+  const rules: CssRule[] = [];
+  const open: { prelude: string; declarations: string[]; supported: boolean }[] = [];
+  let text = '';
+  const declare = () => {
+    if (text.trim() !== '') open.at(-1)?.declarations.push(text.trim());
+    text = '';
+  };
+  for (const [token] of css.matchAll(/\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\\[\s\S]|[\s\S]/g)) {
+    if (token.startsWith('/*')) continue;
+    if (token === '{') {
+      const prelude = text.trim();
+      text = '';
+      open.push({
+        prelude,
+        declarations: [],
+        supported: open.at(-1)?.supported === true || BASE_SELECT.test(prelude),
+      });
+    } else if (token === '}') {
+      declare();
+      const rule = open.pop();
+      if (rule) rules.push(rule);
+    } else if (token === ';') declare();
+    else text += token;
+  }
+  return rules;
+}
+
+const written = (rule: CssRule) => [rule.prelude, ...rule.declarations].join(';');
+
 // Only for development: nothing of it may reach production.
 const DEV_FOLDER = path.join(root, 'src/web/dev/');
 const modulesOf = (chunks: Iterable<Chunk>) => [...chunks].flatMap((chunk) => chunk.moduleIds);
@@ -200,6 +240,24 @@ describe('production bundle', () => {
     const [chunk] = withZod;
     expect(chunk?.moduleIds.at(-1)).toBe(path.join(root, 'src/core/web/lib/zod-config.ts'));
     expect(chunk?.moduleIds.slice(0, -1).filter((id) => !isZod(id))).toStrictEqual([]);
+  }, 30_000);
+
+  // The browser tests run on the dev server, so they do not see what the build does with the CSS.
+  test('field-as-one/AC-16: the CSS holds the styled select inside @supports, and outside it only appearance:none', async () => {
+    const stylesheets = (await productionChunks()).filter((chunk) => chunk.fileName.endsWith('.css'));
+    expect(stylesheets.length).toBeGreaterThan(0);
+    const rules = cssRules(stylesheets.map((chunk) => chunk.code).join('\n'));
+    const inside = rules.filter((rule) => rule.supported).map(written);
+    const outside = rules.filter((rule) => !rule.supported);
+
+    for (const part of ['::picker(select)', '::checkmark', 'appearance:base-select'])
+      expect(inside.filter((rule) => rule.includes(part)).length, part).toBeGreaterThan(0);
+    const leaked = outside.map(written).filter((rule) => /::picker|::checkmark|base-select/.test(rule));
+    expect(leaked).toStrictEqual([]);
+    const own = outside.filter((rule) => /\.select-list(?![\w-])/.test(rule.prelude));
+    expect(
+      [...new Set(own.flatMap((rule) => rule.declarations))].filter((d) => d !== '-webkit-appearance:none'),
+    ).toStrictEqual(['appearance:none']);
   }, 30_000);
 
   test('account-module/AC-20: the check names server code and drizzle-orm (control)', () => {

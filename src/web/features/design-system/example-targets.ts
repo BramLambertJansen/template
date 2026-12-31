@@ -107,7 +107,7 @@ const groups: readonly ExampleTarget[] = [
     text: 'A share of a maximum, in the color of each kind.',
   },
   {
-    names: ['Combobox', 'ComboboxPopup'],
+    names: ['Combobox', 'ComboboxButtons', 'ComboboxPopup'],
     id: 'example-combobox',
     section: 'formulieren',
     text: 'Search and choose an option; also look at disabled, invalid and the dialog.',

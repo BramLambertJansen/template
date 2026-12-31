@@ -38,9 +38,17 @@ function useFileNames() {
   return { wrapper, names, readNames };
 }
 
-// A caller can hide the input behind a button of its own: the wrapper then takes no space either, and next to an input
-// that stays focusable (sr-only) the text and the icon go.
-const wrapperOfHidden = 'has-[>input.hidden]:hidden has-[>input[hidden]]:hidden has-[>input.sr-only]:sr-only';
+// A field with something inside it, at its end (spec field-as-one): the wrapper, the place and the button. A caller can
+// hide the input or select behind a button of its own: the wrapper then takes no space either.
+export const fieldFrame =
+  'relative w-full min-w-0 has-[>input.hidden]:hidden has-[>input[hidden]]:hidden has-[>input.sr-only]:sr-only ' +
+  'has-[>select.hidden]:hidden has-[>select[hidden]]:hidden has-[>select.sr-only]:sr-only';
+export const fieldEnd = 'absolute inset-y-0 end-0 flex items-center';
+// For a Button with variant="ghost" and size="icon". Disabled it stays flat: no gray fill or line inside the field.
+export const fieldButton =
+  'text-muted-foreground disabled:bg-transparent disabled:opacity-50 disabled:inset-ring-0 ' +
+  'aria-disabled:bg-transparent aria-disabled:inset-ring-0';
+// Next to a file input that stays focusable (sr-only) the text and the icon go.
 const goneWithInput = 'peer-[.sr-only]:hidden';
 
 // The file field (spec bestandsopslag, OV-11): the real input stays the visible box, with its native button and text
@@ -58,7 +66,7 @@ function FileInput({ className, disabled, onChange, ...props }: Omit<ComponentPr
     input.focus();
   };
   return (
-    <div ref={wrapper} className={cn('relative w-full min-w-0', wrapperOfHidden)}>
+    <div ref={wrapper} className={fieldFrame}>
       <input
         {...props}
         type="file"
@@ -88,7 +96,8 @@ function FileInput({ className, disabled, onChange, ...props }: Omit<ComponentPr
       </span>
       <div
         className={cn(
-          'absolute inset-y-0 end-0 flex w-control items-center justify-center peer-disabled:opacity-50',
+          fieldEnd,
+          'w-control justify-center peer-disabled:opacity-50',
           goneWithInput,
           removable ? undefined : 'pointer-events-none',
         )}

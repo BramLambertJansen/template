@@ -44,7 +44,7 @@ export function DropdownMenu({ trigger, items, align = 'end' }: DropdownMenuProp
               }}
               className={cn(
                 'popup-item flex min-h-control cursor-default items-center gap-3 px-3 text-sm font-medium outline-none select-none',
-                'data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground',
+                'data-[highlighted]:popup-item-active',
                 'aria-[current=page]:font-semibold',
                 'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 aria-busy:cursor-wait',
               )}

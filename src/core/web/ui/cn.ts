@@ -10,6 +10,7 @@ const twMerge = extendTailwindMerge({
       shadow: [{ shadow: ['button', 'card', 'dialog', 'toast'] }],
       'font-weight': [{ font: ['button', 'badge'] }],
       px: [{ px: ['button-x', 'control-x'] }],
+      pe: [{ pe: ['control', 'control-2'] }],
       py: [{ py: ['card-y', 'table-cell-y'] }],
       'max-w': [{ 'max-w': ['dialog'] }],
       'border-w': [{ border: ['button', 'control', 'card-width', 'dialog', 'notice', 'toast'] }],
