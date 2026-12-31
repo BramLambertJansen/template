@@ -38,12 +38,14 @@ const comboRoleField = (page: Page) => page.locator('label[for="combobox-role"]'
 const comboPreference = (page: Page) => page.locator('#combobox-preference');
 const inputsRegion = (page: Page) => region(page, 'PasswordInput and DateInput');
 
-// Runs a function, written as text, on the element of the locator: e2e has no DOM types.
-async function onElement<Result>(locator: Locator, source: string): Promise<Result> {
-  await locator.evaluate((element: unknown) => {
+// Runs a function, written as text, on the element of the locator: e2e has no DOM types. A value goes in as its second
+// argument, never into the text.
+async function onElement<Result>(locator: Locator, source: string, value: unknown = null): Promise<Result> {
+  await locator.evaluate((element: unknown, given: unknown) => {
     Reflect.set(globalThis, '__element', element);
-  });
-  return locator.page().evaluate<Result>(`(${source})(window.__element)`);
+    Reflect.set(globalThis, '__value', given);
+  }, value);
+  return locator.page().evaluate<Result>(`(${source})(window.__element, window.__value)`);
 }
 
 const isOpen = (select: Locator) => onElement<boolean>(select, "(el) => el.matches(':open')");
@@ -68,8 +70,9 @@ const styleOf = (locator: Locator, props: readonly string[]) => locator.evaluate
 const pickerStyle = (select: Locator, props: readonly string[]) =>
   onElement<Record<string, string>>(
     select,
-    "(el) => { const s = getComputedStyle(el, '::picker(select)'); " +
-      `return Object.fromEntries(${JSON.stringify(props)}.map((n) => [n, s.getPropertyValue(n)])); }`,
+    "(el, props) => { const s = getComputedStyle(el, '::picker(select)'); " +
+      'return Object.fromEntries(props.map((n) => [n, s.getPropertyValue(n)])); }',
+    props,
   );
 
 const transparent = (color: string) => color === 'rgba(0, 0, 0, 0)' || color === 'transparent' || /\/ 0\)$/.test(color);
@@ -201,7 +204,8 @@ test('field-as-one/AC-3: only the chosen option of an open Select has a check ma
   const size = ['box-sizing', 'width', 'height', 'border-bottom-width'];
   const checkmark = await onElement<string[]>(
     select.locator('option').first(),
-    `(el) => ${JSON.stringify(size)}.map((prop) => getComputedStyle(el, '::checkmark').getPropertyValue(prop))`,
+    "(el, props) => props.map((prop) => getComputedStyle(el, '::checkmark').getPropertyValue(prop))",
+    size,
   );
   await page.keyboard.press('Escape');
   const combo = comboRole(page);
@@ -375,8 +379,9 @@ for (const large of [false, true]) {
     const select = looseSelect(page);
     await onElement(
       select,
-      "(el) => { const o = document.createElement('option'); o.value = 'long'; " +
-        `o.textContent = ${JSON.stringify(LONG)}; el.append(o); }`,
+      "(el, text) => { const o = document.createElement('option'); o.value = 'long'; " +
+        'o.textContent = text; el.append(o); }',
+      LONG,
     );
     await select.selectOption('long');
 
