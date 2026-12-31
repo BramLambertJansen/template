@@ -107,18 +107,20 @@ test('a long name in the narrow bar is cut off at 320 px, and at 375 px with tex
     route.fulfill({ path: path.join(import.meta.dirname, 'fixtures/shells/text-200.css'), contentType: 'text/css' }),
   );
   await signInAsAdmin(page);
-  for (const [width, large] of [
-    [320, false],
-    [375, true],
+  for (const [shell, width, large] of [
+    ['sidebar', 320, false],
+    ['sidebar', 375, true],
+    ['topbalk', 320, false],
+    ['topbalk', 375, true],
   ] as const) {
     await page.setViewportSize({ width, height: 900 });
-    // The side menu: its narrow bar. The example's own link at the end of the bar is not of an app.
-    await page.goto('/design-system?schil=sidebar&items=3');
+    // The example's own link at the end of the bar is not of an app.
+    await page.goto(`/design-system?schil=${shell}&items=3`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     if (large) await page.addStyleTag({ url: TEXT_200 });
     await page.locator('header').getByRole('link', { name: copy.shells.normalNavigation }).evaluate(hide);
     await page.locator('header [data-app-name]').getByText(APP_NAME, { exact: true }).evaluate(rename, LONG_NAME);
-    await nameFitsBar(page, `${String(width)} px${large ? ', text at 200 %' : ''}`);
+    await nameFitsBar(page, `${shell} at ${String(width)} px${large ? ', text at 200 %' : ''}`);
   }
 });
 

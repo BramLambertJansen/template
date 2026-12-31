@@ -614,8 +614,8 @@ src/core/web/ui/shell-menu.tsx: justify-start gap-3 px-4
 src/core/web/ui/shell-menu.tsx: uses collapsed
 src/core/web/ui/shell-menu.tsx: sr-only
 src/core/web/ui/shell-menu.tsx: uses cn
-src/core/web/ui/shell-menu.tsx: relative flex min-h-control min-w-control items-center gap-3 rounded-button focus-visible:outline-none
-src/core/web/ui/shell-menu.tsx: focus-visible:ring-2 focus-visible:ring-ring
+src/core/web/ui/shell-menu.tsx: relative flex min-h-control min-w-control items-center gap-3 rounded-control focus-visible:outline-none
+src/core/web/ui/shell-menu.tsx: focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
 src/core/web/ui/shell-menu.tsx: uses whole
 src/core/web/ui/shell-menu.tsx: uses cn
 src/core/web/ui/shell-menu.tsx: flex size-control shrink-0 items-center justify-center rounded-control bg-primary font-semibold text-primary-foreground

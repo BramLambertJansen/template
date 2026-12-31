@@ -87,8 +87,8 @@ function AppName({ name, href, whole, tile, text }: AppNameParts & { readonly na
         followInternalLink(event, undefined, () => void router.navigate({ href }));
       }}
       className={cn(
-        'relative flex min-h-control min-w-control items-center gap-3 rounded-button focus-visible:outline-none ' +
-          'focus-visible:ring-2 focus-visible:ring-ring',
+        'relative flex min-h-control min-w-control items-center gap-3 rounded-control focus-visible:outline-none ' +
+          'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         whole,
       )}
     >
