@@ -108,7 +108,8 @@ test.describe('shells at 375 px', () => {
     await menuButton(page).click();
     const sheet = page.getByRole('dialog', { name: coreTexts.mainMenu });
     await expect(sheet).toBeVisible();
-    await expect(sheet.getByRole('link')).toHaveText(NINE);
+    // The items are the links in the menu; the name of the app above it is a link to the start screen.
+    await expect(sheet.getByRole('navigation', { name: coreTexts.mainMenu }).getByRole('link')).toHaveText(NINE);
     await sheet.getByRole('link', { name: items.formulieren, exact: true }).click();
     await expect(sheet).toBeHidden();
     await expect(page).toHaveURL(/[?&]vak=formulieren(&|$)/);

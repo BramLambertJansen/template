@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useUiTexts } from './ui-language.tsx';
 import { Button } from './button.tsx';
+import { cn } from './cn.ts';
 import { DropdownMenu } from './dropdown-menu.tsx';
 import { navCounter } from './nav-counter.tsx';
 import { NavLink, useIsActiveHref } from './nav-link.tsx';
@@ -93,16 +94,24 @@ function useScrollRoomForBar() {
 
 // Left in the bar: below a bar width of 48rem the menu button with the name of the app, from there the tile, the name and
 // the items. A container, so the threshold follows the room the bar really has.
-function barStart(props: Pick<ShellProps, 'nav' | 'appName'>, onOpen: () => void): ReactNode {
-  const { nav, appName } = props;
+interface BarStartProps {
+  readonly nav: readonly NavItem<string>[];
+  readonly appName: string | undefined;
+  readonly homeHref: string;
+}
+
+function barStart(props: BarStartProps, onOpen: () => void): ReactNode {
+  const { nav, appName, homeHref } = props;
   const hasNav = nav.length > 0;
   if (!hasNav && appName === undefined) return undefined;
   return (
-    <div className="@container flex min-w-control flex-1 items-center gap-3">
+    // A container has no width of its own content: the least room of the menu button and the name is set here.
+    <div className={cn('@container flex flex-1 items-center gap-3', hasNav && appName ? 'min-w-25' : 'min-w-control')}>
       {hasNav ? shellMenuButton(onOpen, 'shrink-0 @3xl:hidden') : null}
       {/* The name gives way before the labels of the items; where it would cut them anyway, the tile stands alone. */}
       {shellAppName(appName, {
-        whole: 'shrink-100 @3xl:min-w-control',
+        href: homeHref,
+        whole: 'shrink-100',
         tile: 'hidden @3xl:flex',
         text: 'max-w-48 @3xl:@max-4xl:sr-only',
       })}
@@ -129,7 +138,7 @@ const BAR_LOOK = {
 // sheet.
 /** @purpose App layout with the navigation in a horizontal bar above the content. Also: page layout, shell, header menu. */
 export function TopbarShell(props: ShellProps) {
-  const { nav, userName, menuItems, topbarActions, routeKey, buildInfo, children } = props;
+  const { nav, appName, homeHref = '/', userName, menuItems, topbarActions, routeKey, buildInfo, children } = props;
   const [menuOpen, setMenuOpen] = useState(false);
   const bar = useScrollRoomForBar();
   const openMenu = () => {
@@ -146,11 +155,13 @@ export function TopbarShell(props: ShellProps) {
           look={BAR_LOOK}
           userName={userName}
           menuItems={menuItems}
-          start={barStart(props, openMenu)}
+          start={barStart({ nav, appName, homeHref }, openMenu)}
           actions={topbarActions}
         />
       }
-      nav={nav.length > 0 ? shellMenuSheet({ nav, open: menuOpen, onOpenChange: setMenuOpen }) : null}
+      nav={
+        nav.length > 0 ? shellMenuSheet({ nav, appName, homeHref, open: menuOpen, onOpenChange: setMenuOpen }) : null
+      }
     >
       {children}
     </ShellFrame>

@@ -419,11 +419,13 @@ src/core/web/ui/kind.ts: 2 = bg-chart-2
 src/core/web/ui/kind.ts: 3 = bg-chart-3
 src/core/web/ui/kind.ts: 4 = bg-chart-4
 src/core/web/ui/list-toolbar.tsx
+src/core/web/ui/list-toolbar.tsx: flex flex-col gap-1.5
+src/core/web/ui/list-toolbar.tsx: invisible hidden text-base font-semibold md:block
+src/core/web/ui/list-toolbar.tsx: secondary
 src/core/web/ui/list-toolbar.tsx: flex flex-col gap-4
-src/core/web/ui/list-toolbar.tsx: flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end
+src/core/web/ui/list-toolbar.tsx: flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start
 src/core/web/ui/list-toolbar.tsx: md:min-w-64 md:flex-1
 src/core/web/ui/list-toolbar.tsx: clearable = true
-src/core/web/ui/list-toolbar.tsx: secondary
 src/core/web/ui/list-toolbar.tsx: flex flex-wrap gap-2
 src/core/web/ui/list-toolbar.tsx: outline
 src/core/web/ui/list-toolbar.tsx: outline
@@ -545,7 +547,8 @@ src/core/web/ui/qr-code.tsx: fill-qr-dark
 src/core/web/ui/radio-group.tsx
 src/core/web/ui/radio-group.tsx: flex min-w-0 flex-col gap-1.5
 src/core/web/ui/radio-group.tsx: text-base font-semibold text-foreground
-src/core/web/ui/radio-group.tsx: flex min-h-control items-center gap-3 text-sm text-foreground
+src/core/web/ui/radio-group.tsx: flex flex-col
+src/core/web/ui/radio-group.tsx: flex min-h-control items-center gap-3 py-1 text-sm text-foreground
 src/core/web/ui/radio-group.tsx: size-5 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50
 src/core/web/ui/radio-group.tsx: text-sm text-muted-foreground
 src/core/web/ui/radio-group.tsx: text-sm font-medium text-destructive
@@ -611,7 +614,8 @@ src/core/web/ui/shell-menu.tsx: justify-start gap-3 px-4
 src/core/web/ui/shell-menu.tsx: uses collapsed
 src/core/web/ui/shell-menu.tsx: sr-only
 src/core/web/ui/shell-menu.tsx: uses cn
-src/core/web/ui/shell-menu.tsx: flex min-w-0 items-center gap-3
+src/core/web/ui/shell-menu.tsx: relative flex min-h-control min-w-control items-center gap-3 rounded-button focus-visible:outline-none
+src/core/web/ui/shell-menu.tsx: focus-visible:ring-2 focus-visible:ring-ring
 src/core/web/ui/shell-menu.tsx: uses whole
 src/core/web/ui/shell-menu.tsx: uses cn
 src/core/web/ui/shell-menu.tsx: flex size-control shrink-0 items-center justify-center rounded-control bg-primary font-semibold text-primary-foreground
@@ -619,7 +623,9 @@ src/core/web/ui/shell-menu.tsx: uses tile
 src/core/web/ui/shell-menu.tsx: uses cn
 src/core/web/ui/shell-menu.tsx: truncate text-lg font-semibold
 src/core/web/ui/shell-menu.tsx: uses text
+src/core/web/ui/shell-menu.tsx: sr-only
 src/core/web/ui/shell-menu.tsx: sheet
+src/core/web/ui/shell-menu.tsx: flex px-3 pt-3
 src/core/web/ui/sidebar-shell.tsx
 src/core/web/ui/sidebar-shell.tsx: gap-2 border-shell-b bg-background px-3 md:shrink-0 md:border-b-0 md:bg-transparent md:py-3
 src/core/web/ui/sidebar-shell.tsx: end = gap-1 md:ms-0 md:w-full md:flex-wrap md:justify-end
@@ -632,12 +638,19 @@ src/core/web/ui/sidebar-shell.tsx: justify-center
 src/core/web/ui/sidebar-shell.tsx: sr-only
 src/core/web/ui/sidebar-shell.tsx: tall:min-h-0 tall:flex-1 tall:overflow-y-auto
 src/core/web/ui/sidebar-shell.tsx: uses cn
+src/core/web/ui/sidebar-shell.tsx: flex flex-1 items-center gap-3 md:hidden
+src/core/web/ui/sidebar-shell.tsx: uses hasNav
+src/core/web/ui/sidebar-shell.tsx: uses appName
+src/core/web/ui/sidebar-shell.tsx: min-w-25
+src/core/web/ui/sidebar-shell.tsx: min-w-control
+src/core/web/ui/sidebar-shell.tsx: shrink-0
+src/core/web/ui/sidebar-shell.tsx: tile = hidden
+src/core/web/ui/sidebar-shell.tsx: uses cn
 src/core/web/ui/sidebar-shell.tsx: md:grid motion-safe:transition-shell-columns
 src/core/web/ui/sidebar-shell.tsx: uses collapsed
 src/core/web/ui/sidebar-shell.tsx: md:grid-cols-shell-sidebar-collapsed
 src/core/web/ui/sidebar-shell.tsx: md:grid-cols-shell-sidebar
 src/core/web/ui/sidebar-shell.tsx: headerInColumn = true
-src/core/web/ui/sidebar-shell.tsx: md:hidden
 src/core/web/ui/sidebar-shell.tsx: uses collapsed
 src/core/web/ui/sidebar-shell.tsx: contents md:hidden
 src/core/web/ui/sidebar-shell.tsx: contents
@@ -817,9 +830,14 @@ src/core/web/ui/topbar-shell.tsx: start
 src/core/web/ui/topbar-shell.tsx: ghost
 src/core/web/ui/topbar-shell.tsx: shrink-0 px-4 text-sm font-medium data-[active=true]:bg-primary data-[active=true]:bg-button-image
 src/core/web/ui/topbar-shell.tsx: data-[active=true]:text-primary-foreground forced-colors:data-[active=true]:border-2
-src/core/web/ui/topbar-shell.tsx: @container flex min-w-control flex-1 items-center gap-3
+src/core/web/ui/topbar-shell.tsx: uses cn
+src/core/web/ui/topbar-shell.tsx: @container flex flex-1 items-center gap-3
+src/core/web/ui/topbar-shell.tsx: uses hasNav
+src/core/web/ui/topbar-shell.tsx: uses appName
+src/core/web/ui/topbar-shell.tsx: min-w-25
+src/core/web/ui/topbar-shell.tsx: min-w-control
 src/core/web/ui/topbar-shell.tsx: shrink-0 @3xl:hidden
-src/core/web/ui/topbar-shell.tsx: whole = shrink-100 @3xl:min-w-control
+src/core/web/ui/topbar-shell.tsx: whole = shrink-100
 src/core/web/ui/topbar-shell.tsx: tile = hidden @3xl:flex
 src/core/web/ui/topbar-shell.tsx: text = max-w-48 @3xl:@max-4xl:sr-only
 src/core/web/ui/topbar-shell.tsx: header = relative z-sticky gap-3 bg-background p-3 md:tall:sticky md:tall:top-0 md:tall:after:pointer-events-none
