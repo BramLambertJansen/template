@@ -240,7 +240,7 @@ How this stays free of app types:
 ### Account actions (PR 3)
 
 A move: every answer, audit row, mail row and order of steps stays. The nine handlers of `src/api/routes/accounts.ts` (withdrawn) go to `src/core/api/account/actions.ts`, one factory per
-route in the form of `createMeRoute`, and the old file goes away. The list stays in `accounts.ts` there: it carries its own query, cursor and row parser, which no action uses; R-WORK-09 (one file per resource) is about the app. `src/core/api/account/services.ts` gets the two groups of services.
+route in the form of `createMeRoute`, and the old file goes away. The list stays in `accounts.ts` there: it carries its own query and row parser, which no action uses; R-WORK-09 (one file per resource) is about the app. `src/core/api/account/services.ts` gets the two groups of services.
 
 - **Routes.** `createAccountApi` makes one kit, `createRouteKit<KitPermission, AccountServices>`, and returns eleven routes: the two of PR 2 and the nine actions. `src/api/app.ts` keeps its one
   spread and drops the import and the nine names. A route that asks for `AccountServices` fits `createApp<AppServices>` because `AppServices` extends it; no `as`, no extra argument.
@@ -627,7 +627,7 @@ The fixed lists of app files in `test/scripts/starter-classes.test.ts` do not gr
 
 No exported "no policy" constant: it would be an easy way past the required field.
 
-**Examples in the docs.** `docs/golden-path.md` steps 8, 9 and 11, `starter/docs/golden-path.md` step 11 and `.claude/skills/new-screen/SKILL.md` step 5 point to the files feature: `src/web/features/files/queries.ts`, `files-page.tsx` and `upload-dialog.tsx` there, and `e2e/files.spec.ts`. The list with search and sorting keeps its source in core for the route (step 7 and the `cursorKeys` line of step 9), because the files feature has none; so do `test/api/accounts.int.test.ts` in step 6, the thin route form in step 10 and the comment in `scripts/kit/templates/page.tsx.tmpl`. These point to kit code to read, not to app files to copy.
+**Examples in the docs.** `docs/golden-path.md` steps 8, 9 and 11, `starter/docs/golden-path.md` step 11 and `.claude/skills/new-screen/SKILL.md` step 5 point to the files feature: `src/web/features/files/queries.ts`, `files-page.tsx` and `upload-dialog.tsx` there, and `e2e/files.spec.ts`. The list with search and sorting keeps its source in core for the route (step 7), because the files feature has none; so do `test/api/accounts.int.test.ts` in step 6, the thin route form in step 10 and the comment in `scripts/kit/templates/page.tsx.tmpl`. These point to kit code to read, not to app files to copy.
 
 ### What the app holds
 
