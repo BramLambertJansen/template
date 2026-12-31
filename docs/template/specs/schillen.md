@@ -22,6 +22,7 @@ tester (R-WORK-04).
 |---|---|---|
 | **A — frame and two shells** | `ShellFrame` with the fixed guarantees, `SidebarShell` (the current shell on the frame) and `TopbarShell`, shell tokens, the contract test, one notification place, examples on `/design-system` | AC-1 to AC-9, AC-15 to AC-19 |
 | **B — own shells and several per app** | the check that ties every shell to the contract test, the pattern for a second layout route, section in the golden path | AC-10 to AC-14 |
+| **C — the menu on top or on the side** | the choice of an app, the side menu that collapses, with groups, counters and the profile at the bottom, the top menu that stays in view | AC-20 to AC-31 |
 
 ## Goal
 
@@ -82,10 +83,10 @@ n/a — no external service.
   `src/core/web/ui/app-shell-print.test.tsx` and five tests in `src/web/features/design-system/`. The toast example on
   `/design-system` stays. Consequence: `/login` and `/uitnodiging` now also show notifications. Notifications always follow
   the theme of the document, also inside a part with its own `ThemeScope` (owner, 2026-11-24).
-- **`SidebarShell`**: the current `AppShell`, built on the frame, same props and same behavior. `AppShell` stays as an
-  export and points to it, so existing apps need not change anything.
+- **`SidebarShell`**: the current `AppShell`, built on the frame, same props and same behavior; part C later moves
+  its bar into the column from `md`. `AppShell` stays as an export and points to it, so existing apps need not change anything.
 - **`TopbarShell`** (new): no sidebar. From `md`, once the bar is at least 48rem wide, the navigation sits
-  horizontally in the top bar, the items on the left, `topbarActions` and the profile menu on the right. If the number of
+  horizontally in the top bar, the items in the middle (part C), `topbarActions` and the profile menu on the right. If the number of
   items does not fit (more than `TOPBAR_INLINE_ITEMS`, OV-1), the first items are in the bar and the rest in a "Meer" menu.
   Below `md`, or while the bar is narrower than 48rem, the bar shows the menu button with the same sheet as the
   `SidebarShell`. Props equal to `SidebarShell` (`nav`, `userName`, `menuItems`, `topbarActions`, `routeKey`, `children`).
@@ -94,7 +95,7 @@ n/a — no external service.
   if the bar is narrower than that threshold, it shows the menu button instead of the items. A threshold in `rem` scales
   with the text size, so the bar does not overflow at 200 % text.
 - **Shell tokens** (component tokens via the mechanism of the spec app-thema part A, at most six): `--shell-sidebar-width`, `--shell-topbar-height`,
-  `--shell-content-max`, `--shell-content-padding`, `--shell-nav-gap`, `--shell-border-width`. The fixed size
+  `--shell-content-max`, `--shell-content-padding`, `--shell-nav-gap`, `--shell-border-width`; part C adds a seventh (at most ten now, R-UI-01). The fixed size
   `md:grid-cols-[16rem_1fr]` goes away. Default values equal to now: `--shell-sidebar-width: 16rem`,
   `--shell-topbar-height: 3.5rem` (now `min-h-14`), `--shell-content-max: none`.
 - **Content width**: `main` gets `--shell-content-max` as its maximum width, centred; the default is no maximum, so
@@ -197,6 +198,47 @@ n/a — no external service.
   and the skill `new-screen` asks, for a new screen, which layout route it belongs in and points to the same section for a
   new layout route.
 
+**Part C** (piece 8 of the design track; both menus keep the props and the guarantees of parts A and B)
+
+- **The choice**: an app sets `menuPlace: 'side' | 'top'` in `src/web/lib/nav.ts`; `AppLayout` renders `SidebarShell` or
+  `TopbarShell` with the same `navItems`. The template keeps `side`. No screen file knows the menu, and no test of the template
+  pins it: a test of a screen finds the main menu through one helper for both names, a test of one shell asks for it with
+  `?schil=`. An existing app gets the new column with the update; `menuPlace`, `appName`, `group` and `counter` it adds by hand,
+  because `src/web/lib/nav.ts` and `app-layout.tsx` are its own (steps in the changelog). Which one fits, and how to switch, is a section in the golden path; the choice gets a line in the
+  style book of the app.
+- **One list for both menus**: `NavItem` gets two optional fields. `group` is the heading an item belongs to. `counter` is
+  `{ value, label }`: `label` says what is counted ("2 almost empty") and is part of the accessible name of the link; a value
+  of 0 or less shows nothing, above 99 it shows "99+" while `label` keeps the real number. An app fills `counter` in its layout from a query.
+- **Groups**: the side menu shows first the items without a group, then each group in the order in which it first appears, with
+  its heading; the group is a `role="group"` named by that heading. The top menu has no headings and keeps the order of the list.
+- **Column of the side menu** (from `md`): app name, items, collapse button, actions and profile menu. `ShellFrame` gets the
+  option `headerInColumn`: `aside` and `header` then stand together in one wrapper before the content. The header is thus rendered once: a bar
+  above the content on a narrow screen, the bottom of the column from `md`. The column stays in view, is as high as the
+  window, and only its list of items scrolls; in a window lower than 40rem the column scrolls as a whole. The wrapper is hidden when printing, and
+  `header` stands outside `aside`, so it stays the banner. Focus order: skip link, items, collapse button, actions, profile menu, `main`.
+- **Collapse**: a button in the column, "Collapse menu" with `aria-expanded`; collapsed it is called "Expand menu". The choice is stored in this
+  browser (`localStorage`, key `menu-collapsed`, next to the shell in `src/core/web/ui/`, shape of `src/core/web/lib/theme.ts`) and holds without storage until the page
+  reloads. It is a preference like dark mode, so not in the URL. Collapsed, an item shows its icon, or the first letter of its name without
+  one; the name stays the accessible name and shows as a tip on hover and on keyboard focus. The tip stays while the pointer is on it,
+  Escape hides it without moving the focus. Scrolling hides a tip of the pointer; a tip of the focus moves along with its item. Its place is computed
+  from the item (a computed `style`, which the rail and the CSP allow). `topbarActions` are hidden while collapsed, because an app may
+  put a wide button there; the profile menu stays. Without items there is no collapse button and the column is never collapsed. The sheet on a narrow
+  screen is never collapsed.
+- **Top menu**: at most `TOPBAR_INLINE_ITEMS` items, the rest under "More" (AC-3 stays). The bar stays in view from `md` in a
+  window at least 40rem high; a focused element never ends up behind it (`scroll-padding`, which follows the real height of the bar). The page color stands opaque behind the
+  whole height of the bar and fades only below it, so the app name keeps its contrast. The items stand on a slightly
+  see-through surface: at most so see-through that text on it reaches 4.5 on any color behind it; opaque where the browser cannot blur,
+  when the user asks for less transparency, and in high contrast mode.
+- **App name**: optional prop `appName` in `ShellProps`: at the top of the side menu, at the start of the top bar. Text, no link and no heading. `AppLayout` passes `APP_NAME`.
+- **Current page**: the pair of the primary button in both menus. The counter on the icon of a collapsed item uses the
+  warning pair, because white on the orange of the design reaches only 3.9.
+- **Narrow screen**: unchanged, the menu button with the sheet, now with groups and counters. The bottom menu is piece 13.
+- **Texts** in `src/core/web/copy`: "Collapse menu" / "Menu inklappen", "Expand menu" / "Menu uitklappen".
+- **Tokens**: `--shell-sidebar-collapsed-width: 4.5rem`.
+- **Example**: the choices of 3 and 9 items on `/design-system` stay as they are; a third choice `items=groups` shows nine items with groups and
+  counters. `e2e/shells.spec.ts` also runs in existing apps, whose example data is their own, so it does not use the third choice; `e2e/menu-template.spec.ts` (new) does.
+- **Counter under "More"**: `MenuItem` gets the same optional `counter`.
+
 ## Copy the shape of
 
 - `src/core/web/ui/app-shell.tsx` — the current shell: skip link, focus to the `h1`, sheet, `usePrintInLightTheme`.
@@ -269,6 +311,34 @@ n/a — no external service.
 - **schillen/AC-14** — Given a file outside `src/core/web/ui/`, `src/web/ui/` and test files that renders `ShellFrame`,
   then `pnpm check:shells` fails. Test: `test/rails/check-shells.test.ts`
 
+**Part C**
+
+- **schillen/AC-20** — Given `menuPlace` `side` or `top`, then `AppLayout` shows the same screen and the same items in
+  `SidebarShell` or `TopbarShell`, and an item a role may not see is in neither. Test: `src/web/features/layout/menu-place.test.tsx` (new)
+- **schillen/AC-21** — Given items with and without `group`, then the side menu shows first those without, then each group once,
+  named by its heading, with its items in the order of the list; the top menu shows the order of the list without headings. Test: `src/core/web/ui/sidebar.test.tsx` (new)
+- **schillen/AC-22** — Given an item with a counter, then its link has the name and the label of the counter as accessible name in the side menu, in the bar and under
+  "More" (a test per place); 0 shows nothing and 120 shows "99+". Test: `src/core/web/ui/sidebar.test.tsx` (new)
+- **schillen/AC-23** — Given the collapse button, when it is used, then its name and `aria-expanded` change, the focus stays on it, the names of the items stay
+  their accessible names, and a new mount starts collapsed; when storage refuses, collapsing still works. Test: `src/core/web/ui/sidebar-shell.test.tsx` (new)
+- **schillen/AC-24** — Given the side menu at 1280 px, when it collapses, then the column goes from 256 to 72 px, `main` gets the space, nothing in the column is wider than the column,
+  a reload keeps it, axe finds nothing in light and dark, and there is no horizontal scroll. Test: `e2e/shells.spec.ts`
+- **schillen/AC-25** — Given a collapsed item, on hover and on keyboard focus its name shows beside it, also when Tab scrolls the list to an item at its end; it stays
+  while the pointer moves onto it, and Escape hides it while the focus stays. Test: `e2e/shells.spec.ts`
+- **schillen/AC-26** — Given the side menu, then there is one profile menu: at 1280 px at the bottom of the column, still in view after scrolling the page to
+  its end, and at 375 px in the bar at the top. In a window of 1280 x 360 px, expanded and collapsed, every item, the collapse
+  button and the profile menu are fully visible once they have the focus. Test: `e2e/shells.spec.ts`
+- **schillen/AC-27** — Given the top menu at 1280 x 900 px, then the bar is still in view after scrolling, and an element that gets the focus with Shift+Tab is
+  not behind it, also with `--shell-topbar-height` at 5rem; at 1280 x 500 px the bar scrolls along. Test: `e2e/shells.spec.ts`
+- **schillen/AC-28** — Given the surface of the top menu with black or white behind it, then its text reaches 4.5 in light and dark; and the pair of the current
+  page and of the counters reach their limit in every theme. Test: `test/ui/contrast-menu.test.ts` (new)
+- **schillen/AC-29** — Given a shell without `appName`, `group` and `counter`, then no empty heading, tile or counter is shown; without items there is no collapse
+  button. Test: `src/core/web/ui/sidebar-shell.test.tsx` (new)
+- **schillen/AC-30** — Given the example with groups and counters, in both menus at 1280 px, light and dark, then axe finds nothing, a heading, counter
+  or app name never makes the page scroll sideways, and a long app name stays on one line without covering an item. Test: `e2e/menu-template.spec.ts` (new)
+- **schillen/AC-31** — Given high contrast mode or less transparency, then the surface of the top menu is opaque, and in high contrast mode the current page is
+  recognisable in both menus without its color. Test: `e2e/menu-template.spec.ts` (new)
+
 ## Edge cases
 
 | Situation | Behaviour |
@@ -317,7 +387,8 @@ n/a — no external service.
 - A shell with navigation at the bottom, a shell for a fixed-mounted device or a shell with two columns in the content: those
   are an app's own shells on the frame, not part of the template until two apps need the same one (lesson).
 - Breadcrumbs and page headers (existing components inside `main`).
-- A setting with which an end user chooses the shell.
+- A setting with which an end user chooses the shell; an end user only collapses the side menu.
+- The sliding shape behind the current item from the owner's design, and the name beside the initials in the profile button (it would change the accessible name every app tests on).
 
 ## Test plan
 
