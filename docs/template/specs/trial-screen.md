@@ -32,10 +32,11 @@ n/a — no external service.
 ## Copy the shape of
 
 - `src/web/routes/_app/design-system.tsx` — a guarded kit route with `validateSearch`, in a chunk of its own
-- `src/core/web/ui/nav-counter.tsx` — a number with a label for a screen reader
+- `src/core/web/ui/topbar-shell.tsx` — `useScrollRoomForBar()`: the real height of a bar as scroll padding
 - `src/core/web/ui/list.tsx` — `surface`, title and description of a row
 - `src/core/web/ui/button-recipe.ts` — hover, press, disabled and focus of something to press
 - `test/ui/contrast-menu.test.ts` — contrast of a new pair in every theme
+- `e2e/screen-check.spec.ts` — reading the pixels of a screenshot through a canvas
 
 ## Reuse and UX
 
@@ -43,61 +44,67 @@ n/a — no external service.
 
 Someone behind a bar puts an order on the name of a member, dozens of times an evening. The title is "Tonight".
 
-1. Tap a product: it is counted, on the row itself ("2"), and a bar appears at the bottom of the window with "3 products, €6.80", "Clear" and "Choose member". Another tap adds one more. "One less" stands beside a row that is counted.
+1. Tap a product: it is counted, on the row itself ("2"), and a bar appears at the bottom of the window with the number of products and the total, "Clear" and "Choose member". Another tap adds one more. "One less" stands beside a row that is counted.
 2. "Choose member" opens a dialog "Who is this for?" with one row per member.
-3. A member closes the dialog, puts the order at the top of "Latest orders", lowers the stock, raises revenue and number of orders, empties the bar, and shows the message "Ordered for Lisa Bakker" with "Undo". The focus goes to the heading of "Latest orders".
-4. "Undo" takes back exactly that order, also when a later one was placed. "Order again" and "Undo order" stand under "More options" of each order. "Order again" is unavailable, with the reason, when the stock does not allow it.
+3. A member closes the dialog, puts the order at the top of "Latest orders", lowers the stock, raises revenue and number of orders, empties the bar, and shows the message "Ordered for Lisa Bakker", which disappears by itself as every message does.
+4. "Undo" stands on each order in "Latest orders", for as long as it is there, and takes back exactly that order.
 
-Order on the page: title; revenue, orders and almost empty side by side; products with the kinds above them; latest orders. On a phone the products come directly after the revenue, because they are the task. Clear asks nothing: nothing is lost that three taps do not bring back.
+Clear asks nothing: nothing is lost that three taps do not bring back.
+
+**Where the focus goes.** After "Choose member" and a member, and after "Clear": the region "Products", where the next order starts. After "One less" down to zero: the row of that product. After "Undo": the region "Latest orders". A row that has reached its stock, or is out, stays reachable (`aria-disabled`) and says why, so a tap that uses up the stock moves no focus. The dialog without a member gives the focus back to its button.
+
+### Layout
+
+One order in the source for every width, two columns from `lg`: on the left revenue and products (with the kinds above them), on the right orders, almost empty and latest orders. On a phone that reads as revenue, products, orders, almost empty, latest orders, so the task comes directly after the one large figure. Only layout classes that `features/` allows.
 
 ### Parts of the kit
 
-- **`ActionRow`** (new): a row that is one button, with an optional `leading`, `title`, `description`, `trailing` and `count`. `count` shows as a pill and is part of the accessible name through `countLabel`. `disabled` dims by color, not by see-through, and the text stays readable. A second button never sits inside it: "One less" stands beside it. Nearest: `ListItem`, which is no button.
-- **`Meter`** (new): a name, a value in words and a bar that shows its share of `max`, with `tone` `1` to `4` for the color of a kind or `primary`. The empty part is hatched. It uses `role="meter"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext`; a value above `max` fills the bar and keeps its words; below 0 or not a number is a fault of the caller (`assert`). Nearest: `StatTile`, which shows no share.
+- **`ActionRow`** (new): a row that is one button, with an optional `leading`, `title`, `description`, `trailing` and `count`. `count` shows as a pill and is part of the accessible name through `countLabel`. `unavailable` dims by color, not by see-through, keeps the row reachable and does nothing on a press. A second button never sits inside it: "One less" stands beside it. Nearest: `ListItem`, which is no button.
+- **`Meter`** (new): a name, a value in words and a bar that shows its share of `max`, with `tone` `1` to `4` for the color of a kind or `primary`. The empty part is hatched; the lines are decoration, because the words carry the value. `role="meter"` with `aria-valuemin` 0, `aria-valuemax`, `aria-valuenow` (never above the maximum) and `aria-valuetext` (the real words). A `max` of 0 or less, a value below 0 or not a number is a fault of the caller (`assert`). Nearest: `StatTile`, which shows no share.
+- **`BulkActions`** gets `placement`: `inline` (default, unchanged) or `bottom`: it stays in view at the bottom of the window, gives the page scroll padding of its real height, and the messages of `ToastProvider` stand above it. Without anything selected the box is gone while its status line stays for a screen reader, so the first product is announced.
 - **`StatTile`** gets `look`: `plain` (default, unchanged) or `heavy`: the deep blue card with the large figure. At most one per screen, which `docs/ui-kit-basics.md` says.
 - **`Avatar`** gets `icon` and `kind` (`1` to `4`): a round icon in the color of its kind, for things instead of persons. Without them nothing changes.
-- **`useToast()`**: `success(message, { action: { label, run } })`. Such a message does not disappear by itself, runs the action once and closes. Without an action nothing changes.
-- Reused as they are: `BulkActions` for the bar, `Dialog`, `Button` with `aria-pressed` for the kinds, `List`, `ListItem`, `DropdownMenu`, `PageTitle`, `Card`, `Section`.
+- Reused as they are: `Dialog`, `Button` (with `aria-pressed` for the kinds), `List`, `ListItem` (the amount stands in its title, at the end of the line), `PageTitle`, `Card`, `Section`, `Stack`, `Inline`, `useToast`.
 
 ### New values
 
-In the semantic layer, light and dark, from the design of the owner: `--hero`, `--hero-foreground`, `--hero-glow`, `--hero-deep`; `--chart-1` to `--chart-4` with `--chart-foreground`, for icons and charts only; `--type-figure` with its leading. No existing value changes. No text stands on the glow of the heavy card. A color that misses its contrast gets slightly darker or lighter, and the PR names it.
+In the semantic layer. From the design of the owner: `--hero`, `--hero-foreground`, `--hero-glow`, `--hero-deep` in light and dark; `--chart-1` to `--chart-4` in light, for icons and charts only; `--type-figure` with its leading. Chosen here, because the design has none: `--chart-foreground` and the dark values of the kinds. No existing value changes. No text stands on the glow of the heavy card. A color that misses its contrast gets slightly darker or lighter, and the PR names it.
 
 ### Different from the design
 
 - "New order" on top is left out: tapping a product already starts one. "Update stock" and the bell are left out: they lead to nothing here.
-- Again and undo stand in a menu instead of behind a swipe, which stays for later.
-- The two bars side by side of tonight and yesterday are two `Meter`s, as the design has them on the phone.
+- "Undo" stands on the order itself, not in the message and not behind a swipe; "Order again" is left out. A message with a button, and swiping, are pieces of their own.
+- Revenue, orders and almost empty stand in two columns instead of three boxes side by side, so that one order serves phone and computer.
+- The two bars of tonight and yesterday are two `Meter`s, as the design has them on the phone.
 
 ## Acceptance criteria
 
-- **trial-screen/AC-1** — Given the screen, when someone taps a product twice and another once, then both rows show their number and the bar says three products and the right total; "One less" takes one off, and "Clear" empties everything and hides the bar. Test: `src/web/features/design-system/trial-screen.test.tsx`
-- **trial-screen/AC-2** — Given a product with one left, when it is counted once, then a further tap adds nothing and the row says that nothing is left; a product that is out says "Out" and cannot be chosen. Test: `src/web/features/design-system/trial-screen.test.tsx`
+- **trial-screen/AC-1** — Given the screen, when someone taps a product twice and another once, then both rows show their number and the bar says three products and the right total; "One less" takes one off, "Clear" empties everything and the bar goes away. Test: `src/web/features/design-system/trial-screen.test.tsx`
+- **trial-screen/AC-2** — Given a product with one left, when it is tapped twice quickly, then it is counted once, the row says that nothing is left and keeps the focus; a product that is out says "Out" and a tap counts nothing. Test: `src/web/features/design-system/trial-screen.test.tsx`
 - **trial-screen/AC-3** — Given chosen products, when a member is chosen, then the order stands on top with its products and amount, stock, revenue and number of orders have changed, the bar is gone and a message names the member. Closing the dialog without a member keeps the choice. Test: `src/web/features/design-system/trial-screen.test.tsx`
-- **trial-screen/AC-4** — Given two orders placed after each other, when the first is undone, from its message or its menu, then only that one goes and stock, revenue and number are as if it was never placed; undoing it a second time does nothing. Test: `src/web/features/design-system/trial-screen.test.tsx`
-- **trial-screen/AC-5** — Given only a keyboard, then an order can be placed and undone, each stop has visible focus, and after a member is chosen the focus is on "Latest orders". Test: `e2e/trial-screen.spec.ts`
+- **trial-screen/AC-4** — Given two orders placed after each other, when the first is undone, then only that one goes, and stock, revenue and number are as if it was never placed; products already chosen for a next order stay chosen. Test: `src/web/features/design-system/trial-screen.test.tsx`
+- **trial-screen/AC-5** — Given only a keyboard, then an order can be placed and undone, each stop has visible focus, and after each action the focus is where "Where the focus goes" says. Test: `e2e/trial-screen.spec.ts`
 - **trial-screen/AC-6** — Given a kind is chosen, then it stands in the address, only its products show, chosen products of another kind stay counted, and Back restores the earlier kind; an unknown kind shows all. Test: `e2e/trial-screen.spec.ts`
-- **trial-screen/AC-7** — Given a phone of 375 by 812, then the first product is in the first view; with products chosen the bar stays in view at every width and covers no element with focus, at 200 % text too. Test: `e2e/trial-screen.spec.ts`
-- **trial-screen/AC-8** — Given the heavy card at 320 and 1280 px and at 200 % text, light and dark, then every pixel behind its text gives that text a contrast of 4.5, large figures 3. Test: `e2e/trial-screen.spec.ts`
-- **trial-screen/AC-9** — Given a `Meter`, then name, value, maximum and the words are in the accessibility tree, also at 0 and above the maximum. Test: `src/core/web/ui/meter.test.tsx`
-- **trial-screen/AC-10** — Given a message with an action, then it stays until used or closed, two quick presses run the action once, and a message without one still disappears after its time. Test: `src/core/web/ui/toast-action.test.tsx`
-- **trial-screen/AC-11** — Given every theme, light and dark, then each kind reaches 3 against the card and the empty part of a meter, and the icon on it 3. Test: `test/ui/contrast-kinds.test.ts`
-- **trial-screen/AC-12** — Given the screen with an order in progress, then `checkScreen` finds nothing at its widths and in both themes. Test: `e2e/screens.spec.ts`
+- **trial-screen/AC-7** — Given a phone of 375 by 812, then the first product is in the first view; with products chosen the bar stays in view, also at 1280 px and at 200 % text, covers no element with focus, and a message covers neither the bar nor its buttons; a long name wraps while its amount stays on one line. Test: `e2e/trial-screen.spec.ts`
+- **trial-screen/AC-8** — Given the heavy card at 320 and 1280 px and at 200 % text, light and dark, when its text is hidden and the pixels inside the boxes of the text are read, then each gives that text a contrast of 4.5, the large figure 3; the same reading finds a fault when the text is put on the glow. Test: `e2e/trial-screen.spec.ts`
+- **trial-screen/AC-9** — Given a `Meter`, then name, value, maximum and the words are in the accessibility tree, at 0 and above the maximum too, where the value is the maximum and the words stay real; a maximum of 0, a value below 0 and one that is no number throw. Test: `src/core/web/ui/meter.test.tsx`
+- **trial-screen/AC-10** — Given `BulkActions` without `placement`, then its elements and classes are as before; given `bottom`, then without a selection only the status line is there, the same element that announces the first selection. Test: `src/core/web/ui/bulk-actions-bottom.test.tsx`
+- **trial-screen/AC-11** — Given every theme, light and dark, then each kind and `primary` reach 3 against the card and the surface of the empty part of a meter, the icon reaches 3 on its kind, and the text of an unavailable `ActionRow` reaches 4.5. Test: `test/ui/contrast-kinds.test.ts`
+- **trial-screen/AC-12** — Given an order in progress, then `checkScreen` finds nothing at its widths and in both themes, and in high contrast mode the filled part of a meter and the edge of a row are visible. Test: `e2e/trial-screen.spec.ts`
 
 ## Edge cases
 
-- Long names wrap to a second line; the amount stays in its column, on one line.
-- Quick double taps count twice, never beyond the stock.
-- Less motion: no shrink on press. High contrast: the filled part of a meter and the edge of a row stay visible.
+- Less motion: no shrink on press.
 - A reload starts again with the example data; leaving the screen loses the order in progress, without a question.
+- Amounts follow the language of the app: tests build them with the formatter of the kit.
 
 ## Also affects
 
-`/design-system` (an example of each new part and option, and the link to the screen), `docs/ui-kit-basics.md`, the list of tokens, `.kit/starter.json`, `e2e/screens.ts`. An app that already has its own `e2e/screens.ts` adds the entry by hand; the changelog gives it.
+`/design-system` (an example of each new part and option, the link to the screen, one swatch per new color), `docs/ui-kit-basics.md`, the list of tokens, `.kit/starter.json` (the route as kit and in `except` of the seed pattern for routes; the browser test as kit), `e2e/screens.ts`, `test/ui/bundle-budget.test.ts` (it finds the catalogue by the start of its name, which the new route shares), the class of the figure in `cn.ts`. An app that already has its own `e2e/screens.ts` has a red `check:catalog` after the update until it adds the entry, which the changelog gives in full.
 
 ## Out of scope
 
-Real data, swiping, a stock screen, messages behind a bell, the bottom menu and tables as cards on the phone (piece 13), other themes (piece 14), paging.
+Real data, a message with a button, ordering again, swiping, a stock screen, messages behind a bell, the bottom menu and tables as cards on the phone (piece 13), other themes (piece 14), paging.
 
 ## Test plan
 
