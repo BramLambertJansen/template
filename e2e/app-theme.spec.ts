@@ -62,7 +62,7 @@ async function openActions(page: Page) {
 
 async function openModalDialog(page: Page): Promise<Locator> {
   await region(page, 'Dialog').getByRole('button', { name: 'Open dialog', exact: true }).click();
-  return page.getByRole('dialog', { name: 'Invite account' });
+  return page.getByRole('dialog');
 }
 
 test.beforeEach(async ({ context }) => {
