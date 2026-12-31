@@ -90,6 +90,9 @@ const TEXT_PAIRS: readonly [string, string][] = [
   ['--foreground', '--popover'],
   ['--muted-foreground', '--popover'],
   ['--destructive', '--popover'],
+  // A TextLink in a dialog and in an info notice.
+  ['--primary', '--popover'],
+  ['--primary', '--secondary'],
 ];
 
 // Every variant of the Button variant map: text and surface. A new variant without a row here makes the test fail.
@@ -167,7 +170,7 @@ describe.each<Theme>(['light', 'dark'])('StatusBadge (%s)', (theme) => {
     expect(toneRatio(theme, tone)).toBeGreaterThanOrEqual(4.5);
   });
 
-  test.each(['--foreground', '--card-foreground', '--muted-foreground'])(
+  test.each(['--foreground', '--card-foreground', '--muted-foreground', '--primary', '--destructive'])(
     'text %s on the hover mix of a table row ≥ 4,5:1',
     (fg) => {
       const hover = utilityColors(indexCss, 'bg-row-hover')?.bg ?? 'missing';

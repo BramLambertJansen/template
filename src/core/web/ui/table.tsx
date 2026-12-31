@@ -33,7 +33,7 @@ export function TableHeader({ className, ...props }: ComponentProps<'thead'>) {
 
 /** @purpose Group of the data rows of a table. Also: tbody. */
 export function TableBody({ className, ...props }: ComponentProps<'tbody'>) {
-  return <tbody className={cn('[&_tr:hover]:bg-row-hover [&_tr:last-child]:border-0', className)} {...props} />;
+  return <tbody className={cn('[&_tr]:hover:bg-row-hover [&_tr:last-child]:border-0', className)} {...props} />;
 }
 
 /** @purpose One horizontal line of cells in a table. Also: tr, record. */

@@ -198,6 +198,49 @@ test('the focus ring of the first and last trigger of an accordion stays inside 
   }
 });
 
+// A new box with a copy of the primary example, after it. As text: e2e has no DOM types.
+const addCopy = (page: Page, box: string, { label, before = '' }: { label: string; before?: string }) =>
+  page.evaluate(`(() => {
+    const source = [...document.querySelectorAll('button')].find((b) => b.textContent === 'primary');
+    const box = document.createElement('div');
+    box.className = '${box}';
+    if ('${before}' !== '') box.append(Object.assign(document.createElement('p'), { textContent: '${before}'.repeat(20) }));
+    const copy = box.appendChild(source.cloneNode(true));
+    copy.textContent = '${label}';
+    copy.dataset.copy = '${box}';
+    source.closest('section').append(box);
+  })()`);
+
+test('a button label stays on one line next to long text in a row that does not wrap', async ({ page }) => {
+  await open(page, 'acties');
+  const alone = await look(button(page, 'primary'));
+  await addCopy(page, 'flex items-start gap-2', { label: 'Save', before: 'A long explanation next to an action. ' });
+  await expect(page.locator('[data-copy]')).toHaveCSS('height', alone['height'] ?? '');
+});
+
+test('a button with one long word breaks inside its row and column at 320 px with text at 200 %', async ({ page }) => {
+  await open(page, 'acties');
+  const text = await page.context().newCDPSession(page);
+  await text.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
+  await page.setViewportSize({ width: 320, height: 900 });
+  for (const box of ['flex gap-2', 'flex flex-col gap-2', 'grid gap-2'])
+    await addCopy(page, box, { label: 'Arbeidsongeschiktheidsverzekering' });
+  const sticking = () =>
+    page.evaluate<string[]>(
+      "[...document.querySelectorAll('[data-copy]')].filter((b) => b.getBoundingClientRect().right > b.parentElement.getBoundingClientRect().right + 0.5 || b.scrollWidth > b.clientWidth).map((b) => b.dataset.copy)",
+    );
+  await expect(page.locator('[data-copy]')).toHaveCount(3);
+  await expect.poll(sticking).toStrictEqual([]);
+});
+
+test('a row of a table is tinted under the pointer', async ({ page }) => {
+  await open(page, 'gegevens');
+  const row = page.getByRole('region', { name: 'Example table', exact: true }).locator('tbody tr').first();
+  const rest = (await look(row))['background-color'] ?? '';
+  await row.hover();
+  await expect(row).not.toHaveCSS('background-color', rest);
+});
+
 test('one long word in an h1 breaks at 320 px with text at 200 %', async ({ page }) => {
   await open(page, 'acties');
   const text = await page.context().newCDPSession(page);

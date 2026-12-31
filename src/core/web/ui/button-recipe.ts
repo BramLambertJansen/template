@@ -5,7 +5,9 @@ import { cva } from 'class-variance-authority';
 export const buttonBase =
   'inline-flex min-h-control items-center justify-center gap-2 rounded-button px-button-x text-base font-button case-button ' +
   // A long label wraps when it does not fit, also with large text on a phone (spec screen-check).
-  'py-1 text-center wrap-anywhere ' +
+  // `anywhere` only with large text on a phone: it lowers the smallest width to one letter, so elsewhere a button next
+  // to text would break its label. `break-word` alone does not break the text of a flex box.
+  'py-1 text-center large-text:wrap-anywhere ' +
   'transition-button motion-safe:active:scale-96 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-background [&_svg]:size-4 [&_svg]:shrink-0 ' +
   // Disabled and busy (aria-disabled): one flat look for every variant, without hover, press or lowered opacity. The

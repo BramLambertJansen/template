@@ -62,7 +62,7 @@ src/core/web/ui/bulk-actions.tsx: flex min-w-0 flex-wrap gap-2
 src/core/web/ui/bulk-actions.tsx: outline
 src/core/web/ui/button-recipe.ts
 src/core/web/ui/button-recipe.ts: inline-flex min-h-control items-center justify-center gap-2 rounded-button px-button-x text-base font-button case-button
-src/core/web/ui/button-recipe.ts: py-1 text-center wrap-anywhere
+src/core/web/ui/button-recipe.ts: py-1 text-center large-text:wrap-anywhere
 src/core/web/ui/button-recipe.ts: transition-button motion-safe:active:scale-96 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
 src/core/web/ui/button-recipe.ts: focus-visible:ring-offset-2 focus-visible:ring-offset-background [&_svg]:size-4 [&_svg]:shrink-0
 src/core/web/ui/button-recipe.ts: disabled:pointer-events-none disabled:border-transparent disabled:bg-secondary disabled:bg-none
@@ -570,7 +570,7 @@ src/core/web/ui/table.tsx: uses cn
 src/core/web/ui/table.tsx: bg-table-header [&_tr]:border-table-row
 src/core/web/ui/table.tsx: uses className
 src/core/web/ui/table.tsx: uses cn
-src/core/web/ui/table.tsx: [&_tr:hover]:bg-row-hover [&_tr:last-child]:border-0
+src/core/web/ui/table.tsx: [&_tr]:hover:bg-row-hover [&_tr:last-child]:border-0
 src/core/web/ui/table.tsx: uses className
 src/core/web/ui/table.tsx: uses cn
 src/core/web/ui/table.tsx: border-table-row
@@ -886,6 +886,7 @@ src/core/web/styles/index.css:  | @import './primitives.css';
 src/core/web/styles/index.css:  | @import './components.css';
 src/core/web/styles/index.css:  | @import './semantic.css';
 src/core/web/styles/index.css:  | @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+src/core/web/styles/index.css:  | @custom-variant large-text (@media (max-width: 16rem));
 src/core/web/styles/index.css: @font-face {
 src/core/web/styles/index.css: @font-face | font-family: 'Figtree Variable';
 src/core/web/styles/index.css: @font-face | font-style: normal;

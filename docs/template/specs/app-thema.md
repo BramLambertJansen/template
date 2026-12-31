@@ -69,7 +69,7 @@ n/a — no external service.
 - **Derived tokens are computed within a partial theme** (owner, 2026-11-24): a custom property with `var()` is computed
   on the element where it is set and is then inherited as a fixed value. That is why the defaults in `components.css` are on
   `:root, [data-app-theme]`, and an app puts its component overrides in `theme.css` on the same selector. That way
-  `--control-bg: var(--background)` inside a `ThemeScope` computes with the `--background` of that theme, and the same holds for
+  `--control-bg: var(--card)` inside a `ThemeScope` computes with the `--card` of that theme, and the same holds for
   `--control-h: max(var(--density-control), 2.75rem)`.
 - An app overrides component tokens in `src/web/styles/theme.css`, in the block `:root, [data-app-theme]` or in a
   theme block (part C) that comes after that block (equal specificity). Primitive tokens (`--p-*`) stay forbidden as a target;
@@ -154,9 +154,9 @@ it now, and an app or theme would plausibly differ there. That leaves four:
 
 | Component (count, limit) | Property | Today | Value name, default | Why needed |
 |---|---|---|---|---|
-| `button` (6 → 7, 10) | image on the `primary` variant at rest | none | `--button-background-image: none` | the design puts a highlight on the ink surface; a flat theme wants it off |
-| `dialog` (3 → 4, 10) | border width of the `modal` variant | 1px, fixed | `--dialog-border-width: 1px` | the design has no border; a theme without shadow needs one |
-| `toast` (2 → 3, 6) | border width, both tones | 1px, fixed | `--toast-border-width: 1px` | as for the dialog |
+| `button` (6 → 7, 10) | image on the `primary` variant at rest | none | `--button-background-image`: a highlight gradient since piece 7 (`none` at first) | the design puts a highlight on the ink surface; a flat theme wants it off |
+| `dialog` (3 → 4, 10) | border width of the `modal` variant | 1px, fixed | `--dialog-border-width: 0px` since piece 7 (`1px` at first) | the design has no border; a theme without shadow needs one |
+| `toast` (2 → 3, 6) | border width, both tones | 1px, fixed | `--toast-border-width: 0px` since piece 7 (`1px` at first) | as for the dialog |
 | headings (semantic, no limit) | typeface of `h1` to `h4` | the surrounding text's | `--font-family-heading: initial` | the design and its themes each pick a heading face |
 
 Unchanged counts: `control` 6 of 6, `card` 4 of 10, `shell` 6 of 10, `table` 4, `badge` 2, `tabs` 2, `notice` 2 of 6. The
@@ -350,7 +350,7 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 | An app sets `--focus-ring-width` or `--density-control` now | keeps working; below the lower bound the `max()` or the contrast test stops it (AC-5, AC-5b) |
 | An app had component overrides only on `:root` | they work for the whole document; inside a `ThemeScope` they only apply once they are on `:root, [data-app-theme]` (golden path and changelog mention this) |
 | Dialog or toast border set to 0 in a theme without shadow | the edge is weak or gone; the app's choice, the focus ring and text contrast stay |
-| `--button-background-image` on a disabled or busy button | dimmed with the button, as now |
+| `--button-background-image` on a disabled or busy button | no image: the flat look of a disabled button, without lowered opacity |
 | A class assembled from pieces (`'text-' + size`) | Tailwind generates no style for it either; a change in how it is assembled is not seen |
 | An app (starter) | gets no record and no test for it: its look is its own |
 

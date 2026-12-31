@@ -22,4 +22,10 @@ kind: changed
 - An app with its own `--card-shadow: none` or `--toast-shadow: none` now also loses the edge of those boxes: set
   `--card-border-width` or `--toast-border-width` (and `--dialog-border-width` next to `--dialog-shadow: none`).
 - A middle-dark `--primary` cannot carry the default highlight: set `--button-background-image: none`.
+- An app with its own `--radius` now gets pill buttons, badges and tabs, and cards at 1.4 times that radius. Way back:
+  `--button-radius`, `--badge-radius` and `--tabs-radius: calc(var(--radius) - 2px)`, and `--card-radius: var(--radius)`.
+- An app with its own `--background` no longer gets fields in that color: set `--control-bg: var(--background)`.
+- An app with its own `--destructive`, `--success` or `--warning` just above 4.5:1 can now fail the contrast test: that
+  text sits on a 9 to 10 % tint (`--destructive` is not mixed darker there). Pick a darker color in light, a lighter one
+  in dark.
 - Values an app sets itself keep winning. Names are not removed.

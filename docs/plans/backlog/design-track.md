@@ -107,7 +107,6 @@ Done when:
 - the catalogue shows with each component what it is for (the line of piece 1), and the owner approves the catalogue
 Route: full
 Lands: the owner
-Not yet built: the line in the catalogue, it needs `purpose` from `scripts/kit/catalog-index.ts`
 
 8. A menu on top or on the side
 Gives: an app picks one at the start and can switch later. The side menu collapses, has groups and counters, and the profile at the bottom.

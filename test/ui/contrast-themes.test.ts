@@ -45,6 +45,9 @@ function textPairs(tokens: Record<string, string>): Pair[] {
     ['--foreground', '--popover'],
     ['--muted-foreground', '--popover'],
     ['--destructive', '--popover'],
+    // A TextLink in a dialog and in an info notice.
+    ['--primary', '--popover'],
+    ['--primary', '--secondary'],
   ];
   return [...named, ...components, ...extra];
 }
@@ -66,7 +69,7 @@ const DRAWN: readonly (readonly [string, string, string])[] = [
       ({ tone, fg = 'missing', bg = 'missing' }) => [`${recipe} ${tone}`, fg, bg] as const,
     ),
   ),
-  ...['--foreground', '--muted-foreground'].map(
+  ...['--foreground', '--muted-foreground', '--primary', '--destructive'].map(
     (fg) => [`${fg} on a row hover`, `var(${fg})`, utilityColors(INDEX, 'bg-row-hover')?.bg ?? 'missing'] as const,
   ),
 ];

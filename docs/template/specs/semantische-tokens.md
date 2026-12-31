@@ -127,7 +127,8 @@ The semantic names avoid the Tailwind namespaces (`--font-*`, `--text-*`, `--fon
 ### Layer 1 — primitive (`primitives.css`)
 
 New are `--p-green-300` `oklch(0.871 0.15 154.449)`, `--p-green-700` `oklch(0.527 0.154 150.069)`, `--p-amber-300`
-`oklch(0.879 0.169 91.605)` and `--p-amber-700` `oklch(0.555 0.163 48.998)` (Tailwind v4 palette, OV-2).
+`oklch(0.879 0.169 91.605)` and `--p-amber-700` `oklch(0.555 0.163 48.998)` (Tailwind v4 palette, OV-2). Since piece 7 the light `--success` and `--warning` use
+`--p-green-750` and `--p-amber-750`, slightly darker, so that they stay readable on the grey page.
 
 ### Layer 3 — component (`components.css`)
 

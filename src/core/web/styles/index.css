@@ -7,6 +7,8 @@
 @import './semantic.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* Large text on a phone: a rem in a media query follows the text size of the browser (320 px at 200 % is 10rem). */
+@custom-variant large-text (@media (max-width: 16rem));
 
 /* Figtree (SIL OFL, fonts/OFL-figtree.txt; from @fontsource-variable/figtree 6.0.1), served by the app itself. */
 @font-face {

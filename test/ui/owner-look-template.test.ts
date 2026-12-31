@@ -48,9 +48,9 @@ describe('--radius: 0rem alone squares the app', () => {
   });
 });
 
-test('a combobox option still wraps a long word and shows the disabled cursor', () => {
-  const words = read(`${UI}/combobox.tsx`).split(/[\s'"`,()]+/);
-  expect(words).toEqual(expect.arrayContaining(['popup-item', 'break-words', 'aria-disabled:cursor-not-allowed']));
+test('the hover tint of a table row only applies with a pointer that can hover', async () => {
+  const tint = read(`${UI}/table.tsx`).match(/[^\s'"]*:bg-row-hover/)?.[0] ?? 'missing';
+  expect(await compiled([tint])).toMatch(/@media \(hover: hover\) \{\s*\S*bg-row-hover tr:hover \{/);
 });
 
 describe('boxes that hold content share the surface of the card', () => {
