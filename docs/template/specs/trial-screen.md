@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: approved
 namespace: trial-screen
 ---
 
@@ -39,6 +39,8 @@ n/a — no external service.
 - `e2e/screen-check.spec.ts` — reading the pixels of a screenshot through a canvas
 
 ## Reuse and UX
+
+Built from the parts of the kit; two are new and three get an option ("Parts of the kit"). The example data stands in the source, so the screen has no loading, busy, error or stale state; it has an empty one (no order left) and tells of success in a message.
 
 ### The task
 
