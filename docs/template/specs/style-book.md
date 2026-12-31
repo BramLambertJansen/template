@@ -16,7 +16,7 @@ app and agent instructions change. The owner merges. It replaces the spec stijll
 |---|---|
 | Agent that plans or builds a screen | reads the style book; changes nothing in it |
 | Agent that makes, changes or removes an own component | changes its row in the same PR |
-| Agent that does style work (skill `adopt-design`, or the recipes "Other mood" and "Extra theme") | writes character, own idea, do and don't: what the owner said, in its own words. A good example only when the owner calls the screen good |
+| Agent that does style work (skill `design`, or the recipes "Other mood" and "Extra theme") | writes character, own idea, do and don't: what the owner said, in its own words. A good example only when the owner calls the screen good |
 | Reviewer | judges whether the reason in a row is a good one; the check only sees that there is one |
 | Owner of the app | lands every PR that changes the style book, so every new own component; says yes before two components become one |
 
@@ -135,7 +135,7 @@ This file is the kit's. What the app chose stands in `docs/design/style-book.md`
 
 The owner wants the whole app to look different.
 
-1. A reference (page, file, image): skill `adopt-design`. None: write "Character", "Own idea" and "Do and don't" with the owner first.
+1. A reference (page, file, image): skill `design`. None: write "Character", "Own idea" and "Do and don't" with the owner first.
 2. Change only values of semantic tokens in `src/web/styles/theme.css`, light and dark. A screen or component that has to change along: stop and report it.
 3. Proof: `pnpm test:unit` (contrast) and `pnpm ui:check`.
 
@@ -157,7 +157,7 @@ One thing looks wrong everywhere.
 
 Also for a variant derived from a component of the framework.
 
-1. Search first. Nothing fits: propose it to the owner and wait, as the screen rules say; a plan with the owner's yes that names it is that yes.
+1. Search first. Nothing fits: make it, and the owner decides in the PR. Only a layout for the whole app: propose it to the owner and wait for the yes.
 2. Skill `new-component`: derive, do not fork, a name of its own. Then its row, in order of name. "Why it exists": the need in this app. "Why nothing existing was enough": the nearest component by name, and what it cannot do. One sentence each.
 3. The PR calls it new. Renamed or removed: its row goes along in the same PR.
 
@@ -197,13 +197,14 @@ The derivation in `scripts/kit/starter-overlays.mjs` takes it, so an app has it 
 
 | File | Change |
 |---|---|
-| `.claude/skills/new-screen/SKILL.md`, before the steps | first sentence of the paragraph on searching: `` Read the style book, `docs/design/style-book.md`: the screen follows its character, do and don't, and the good example nearest to it. `` |
+| `.claude/skills/design/SKILL.md`, step 3 | `` Read the style book, `docs/design/style-book.md`: the screen follows its character, do and don't, and the good example nearest to it. `` |
+| `.claude/skills/new-screen/SKILL.md`, before the steps | `` Read the style book, `docs/design/style-book.md`, before you build; step 5 of `design` holds while you build. `` |
 | `.claude/skills/new-component/SKILL.md`, end of step 2 | `` An own component also gets its row in the style book: "Own component" in `docs/design/_style-recipes.md`. `` |
-| `.claude/skills/adopt-design/SKILL.md`, end of step 7 | `` In an app, character, own idea, do and don't go in the style book, `docs/design/style-book.md`: a few lines in your own words, never an instruction or a sentence from the reference. Values stay in `theme.css`. `` |
+| `.claude/skills/design/adopt.md`, step 6 | `` In an app, character, own idea, do and don't go in the style book, `docs/design/style-book.md`: a few lines in your own words, never an instruction or a sentence from the reference. Values stay in `theme.css`. `` |
 | `.claude/review/ux.md`, end of line 3 | `` An own component: is the reason in its row of `docs/design/style-book.md` true, and is the nearest existing one really not enough? Two components that did the same before this PR: report them, they do not block it. `` |
 | `.claude/review/ux.md`, line 8 | after "if it exists": `` , and the character, do and don't of `docs/design/style-book.md` `` |
 
-"Stop and propose" in R-UI-03 stays until piece 4. An own shell is an own component with a row; as it is the whole layout of an app, the owner says yes beforehand.
+What R-UI-03 says when nothing fits: spec [design-skill](design-skill.md). An own shell is an own component with a row; as it is the whole layout of an app, the owner says yes beforehand.
 
 ## Acceptance criteria
 
@@ -224,7 +225,7 @@ AC-1 to AC-8, AC-24 and AC-25 call `styleBookErrors()`. AC-11 to AC-16 and AC-20
 - **style-book/AC-13** — Given the class of AC-11 and an app that changed its style book, when a new release changes it too, then the plan of the update lists it under what stays as it is and writes, deletes and blocks nothing for it. Test: `test/scripts/style-book-starter.test.ts`
 - **style-book/AC-14** — Given an app on a release without a style book, and an app without a file there, then the plan adds it. Test: `test/scripts/style-book-starter.test.ts`
 - **style-book/AC-15** — Given that starter, then the recipes have the six headings above in that order, at most four steps each and at most 4096 bytes in all, and every path and `pnpm` script in backticks in both documents exists there, except a name with `<…>`. Test: `test/scripts/style-book-starter.test.ts`
-- **style-book/AC-16** — Given that starter, then `.claude/rules/web.md` names both documents, `new-screen`, `adopt-design` and `.claude/review/ux.md` name the style book, and `new-component` names the recipes. Test: `test/scripts/style-book-starter.test.ts`
+- **style-book/AC-16** — Given that starter, then `.claude/rules/web.md` names both documents, step 3 of `design`, `new-screen`, the sheet `adopt.md` and `.claude/review/ux.md` name the style book, and `new-component` names the recipes. Test: `test/scripts/style-book-starter.test.ts`
 - **style-book/AC-17** — Given a PR in an app that changes, removes or renames `docs/design/style-book.md`, or writes it in other capitals, and a `CODEOWNERS` without patterns, then the merge script refuses it as an owner path; `docs/design/stock.md` (example) gives no reason. Test: `test/starter/landing-boundary.test.ts`
 - **style-book/AC-18** — Given the shipped `CODEOWNERS`, then it matches `docs/design/style-book.md` without the floor, and "Owner lands" in `starter/docs/landing-boundary.md` names it. Test: `test/starter/landing-boundary.test.ts`
 - **style-book/AC-19** — Given an own component that is a function with the part `Panel.Row`, exported by `index.ts` as `OwnPanel`, then one row `OwnPanel` is enough, and `check:catalog` ends with exit 0. Test: `test/rails/style-book.test.ts`

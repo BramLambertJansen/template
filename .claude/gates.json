@@ -125,7 +125,6 @@
     ]
   },
   "ownSkills": [
-    ".claude/skills/adopt-design/SKILL.md",
     ".claude/skills/council/SKILL.md",
     ".claude/skills/debug/SKILL.md",
     ".claude/skills/handoff/SKILL.md",

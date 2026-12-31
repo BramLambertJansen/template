@@ -6,7 +6,7 @@ This file is the kit's. What the app chose stands in `docs/design/style-book.md`
 
 The owner wants the whole app to look different.
 
-1. A reference (page, file, image): skill `adopt-design`. None: write "Character", "Own idea" and "Do and don't" with the owner first.
+1. A reference (page, file, image): skill `design`. None: write "Character", "Own idea" and "Do and don't" with the owner first.
 2. Change only values of semantic tokens in `src/web/styles/theme.css`, light and dark. A screen or component that has to change along: stop and report it.
 3. Proof: `pnpm test:unit` (contrast) and `pnpm ui:check`.
 
@@ -28,7 +28,7 @@ One thing looks wrong everywhere.
 
 Also for a variant derived from a component of the framework.
 
-1. Search first. Nothing fits: propose it to the owner and wait, as the screen rules say; a plan with the owner's yes that names it is that yes.
+1. Search first. Nothing fits: make it, and the owner decides in the PR. Only a layout for the whole app: propose it to the owner and wait for the yes.
 2. Skill `new-component`: derive, do not fork, a name of its own. Then its row, in order of name. "Why it exists": the need in this app. "Why nothing existing was enough": the nearest component by name, and what it cannot do. One sentence each.
 3. The PR calls it new. Renamed or removed: its row goes along in the same PR.
 

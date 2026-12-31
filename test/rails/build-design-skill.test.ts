@@ -6,20 +6,22 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { assemble, plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import {
+  developerSkills,
   flat,
   oldNameHits,
   read,
   readOrEmpty,
   scanInput,
   scanOldNames,
+  section,
   sharedFacts,
   sharedSkillProblems,
   taskFileProblems,
   type SharedFacts,
 } from '../support/build-skill-checks';
 
-// Spec build-skills, PR 4: `adopt-design` and `security-review` are one shared skill each, and an app gets what
-// `adopt-design` needs.
+// Spec build-skills, PR 4: `design` and `security-review` are one shared skill each, and an app gets what `design`
+// needs. CHANGED (spec design-skill): `design` takes the place of `adopt-design`; its AC-7 to AC-9 stand here too.
 const ROOT = path.join(import.meta.dirname, '../..');
 const SELF = 'test/rails/build-design-skill.test.ts';
 const DESIGN_TEMPLATE = 'docs/design/_template.md';
@@ -27,7 +29,7 @@ const MEASURE = 'scripts/kit/measure-design.mjs';
 const REVIEW_SKILL = '.claude/skills/security-review/SKILL.md';
 const INVALID_NAME = "Invalid --name: only lower case letters, digits and '-'.";
 // `ontwerp-overnemen` is an old name only as a skill: the spec of that name and its ids stay.
-const OLD_NAMES = { words: [], asSkill: ['ontwerp-overnemen'] };
+const OLD_NAMES = { words: [], asSkill: ['ontwerp-overnemen', 'adopt-design'] };
 
 /** "Texts in the starter, PR 4, literal"; line breaks are free. */
 const IN_ULTRA =
@@ -120,19 +122,21 @@ function assembledStarter(): string {
   return starter;
 }
 
-describe('build-skills', () => {
-  afterAll(() => {
-    for (const dir of temporary.splice(0)) rmSync(dir, { recursive: true, force: true });
-  });
+// At file level: the assembled starter is also read by the tests of spec design-skill below.
+afterAll(() => {
+  for (const dir of temporary.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
 
+describe('build-skills', () => {
   test('build-skills/AC-13: no tracked file outside history names ontwerp-overnemen as a skill', () => {
     const hit = (line: string) => oldNameHits(line, OLD_NAMES);
     expect(hit('Load `ontwerp-overnemen`.')).toStrictEqual(['1: ontwerp-overnemen']);
     expect(hit('a\n.claude/skills/ontwerp-overnemen/SKILL.md')).toStrictEqual(['2: ontwerp-overnemen']);
     expect(hit('(skill ontwerp-overnemen)')).toStrictEqual(['1: ontwerp-overnemen']);
     expect(
-      hit('spec `ontwerp-overnemen`, ontwerp-overnemen/AC-1, docs/template/specs/ontwerp-overnemen.md, `adopt-design`'),
+      hit('spec `ontwerp-overnemen`, ontwerp-overnemen/AC-1, docs/template/specs/ontwerp-overnemen.md, `design`'),
     ).toStrictEqual([]);
+    expect(hit('(skill adopt-design)')).toStrictEqual(['1: adopt-design']);
 
     const files = scanInput(SELF);
 
@@ -140,7 +144,7 @@ describe('build-skills', () => {
     expect(scanOldNames(files, OLD_NAMES)).toStrictEqual([]);
   });
 
-  test('build-skills/AC-13: adopt-design and security-review are shared skills that the starter lists', () => {
+  test('build-skills/AC-13: design and security-review are shared skills that the starter lists', () => {
     const none: SharedFacts = {
       trees: [],
       starterFolder: () => true,
@@ -157,20 +161,22 @@ describe('build-skills', () => {
 
     expect(facts.trees).toContain('.claude/skills/intake');
     expect([
-      ...sharedSkillProblems(['adopt-design'], facts),
+      ...sharedSkillProblems(['design'], facts),
       // AC-13: without the two developer.md files; the developer does not load the review skill.
       ...sharedSkillProblems(['security-review'], { ...facts, developers: {} }),
     ]).toStrictEqual([]);
   });
 
-  test('build-skills/AC-13: adopt-design and security-review have trial tasks in the form of the recipe', () => {
+  test('build-skills/AC-13: design and security-review have trial tasks in the form of the recipe', () => {
     const task = (n: number, loads: string) =>
       `## ${String(n)}. t\n- Prompt: \`p\`\n- Start state: template\n- Criterion: passed if x\n- Loads: ${loads}\n- Source: invented\n`;
     expect(taskFileProblems(`# T\n\n${task(1, 'yes')}\n${task(2, 'no')}`)).toStrictEqual([]);
     expect(taskFileProblems(`# T\n\n${task(1, 'yes')}\n${task(2, 'yes')}`)).toStrictEqual(['no task with "Loads: no"']);
 
-    const problems = ['adopt-design', 'security-review'].flatMap((name) =>
-      taskFileProblems(read(`plugins/evals/${name}/tasks.md`)).map((problem) => `${name}: ${problem}`),
+    // CHANGED (spec design-skill, AC-9): `design` has five tasks.
+    const most = (name: string) => (name === 'design' ? 5 : 3);
+    const problems = ['design', 'security-review'].flatMap((name) =>
+      taskFileProblems(read(`plugins/evals/${name}/tasks.md`), most(name)).map((problem) => `${name}: ${problem}`),
     );
 
     expect(problems).toStrictEqual([]);
@@ -244,5 +250,62 @@ describe('build-skills', () => {
 
     expect(namingProblems(agents, reviewer)).toStrictEqual([]);
     expect(flat(reviewer)).toContain(IN_UX);
+  });
+});
+
+/** design-skill/AC-8: what the app in `root` lacks of the skill `design`, or still has of the old one. */
+function designProblems(root: string): string[] {
+  const classes = readIn(root, '.kit/classes.json');
+  const kit = (file: string) => classes.includes(`"${file}": "kit"`);
+  const files = ['.claude/skills/design/SKILL.md', '.claude/skills/design/adopt.md'];
+  const listed = section(readIn(root, 'CLAUDE.kit.md'), 'Skills (`.claude/skills/`)').includes('`design`');
+  return [
+    ...files.filter((file) => !existsSync(path.join(root, file))).map((file) => `no ${file}`),
+    ...files.filter((file) => !kit(file)).map((file) => `not class kit: ${file}`),
+    ...(existsSync(path.join(root, '.claude/skills/adopt-design')) ? ['the folder adopt-design is there'] : []),
+    ...(listed ? [] : ['not under "Skills" in CLAUDE.kit.md']),
+    ...(developerSkills(readIn(root, '.claude/agents/developer.md')).includes('design')
+      ? []
+      : ['not in the table of the developer']),
+  ];
+}
+
+describe('design-skill', () => {
+  const SPEC = 'docs/template/specs/design-skill.md';
+
+  test('design-skill/AC-7: no tracked file outside history and its spec names adopt-design as a skill', () => {
+    const names = { words: [], asSkill: ['adopt-design'] };
+    const hit = (line: string) => oldNameHits(line, names);
+    expect(hit('Load `adopt-design`.')).toStrictEqual(['1: adopt-design']);
+    expect(hit('a\n.claude/skills/adopt-design/SKILL.md')).toStrictEqual(['2: adopt-design']);
+    expect(hit('(skill adopt-design)')).toStrictEqual(['1: adopt-design']);
+    expect(hit('adopt-design-skill.test.ts, plugins/evals/adopt-design/tasks.md')).toStrictEqual([]);
+
+    const files = scanInput(SELF);
+
+    expect(files).toContain('.claude/agents/developer.md');
+    expect(files.filter((file) => file === SPEC)).toStrictEqual([]);
+    expect(scanOldNames(files, names)).toStrictEqual([]);
+  });
+
+  test('design-skill/AC-8: the assembled starter has the skill and its sheet, and not the old folder', () => {
+    if (!inTemplate(ROOT)) return;
+
+    expect(designProblems(assembledStarter())).toStrictEqual([]);
+  });
+
+  test('design-skill/AC-9: five trial tasks in the form of the recipe, one that must not load', () => {
+    const task = (n: number, loads: string) =>
+      `## ${String(n)}. t\n- Prompt: \`p\`\n- Start state: template\n- Criterion: passed if x\n- Loads: ${loads}\n- Source: invented\n`;
+    const four = `# T\n\n${[1, 2, 3].map((n) => task(n, 'yes')).join('\n')}\n${task(4, 'no')}`;
+    expect(taskFileProblems(four)).toStrictEqual(['4 tasks']);
+    expect(taskFileProblems(four, 5)).toStrictEqual([]);
+    expect(taskFileProblems(`${four}\n${task(5, 'yes')}\n${task(6, 'yes')}`, 5)).toStrictEqual(['6 tasks']);
+
+    const tasks = read('plugins/evals/design/tasks.md');
+
+    expect(taskFileProblems(tasks, 5)).toStrictEqual([]);
+    expect([...tasks.matchAll(/^## \d+\. /gm)]).toHaveLength(5);
+    expect([...tasks.matchAll(/^- Loads: no$/gm)]).toHaveLength(1);
   });
 });

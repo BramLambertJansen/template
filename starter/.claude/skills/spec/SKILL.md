@@ -38,6 +38,7 @@ Choices: <question: option taken, why>, or none
 - "Living specs": search `docs/specs/` for the behaviour and for every test file that changes. A criterion that becomes untrue is updated in this PR; new behaviour beside it needs no new criterion.
 - An action that changes data: "Choices" says that it is logged (`ctx.audit`), or that it is not.
 - Reuse existing components and error codes; a new one only with a reason under "Choices". A missing owner decision is no choice: ask it first.
+- On a screen the table of parts (`### Parts`, skill `design`) stands below the brief and does not count for its lines; a new part names the nearest component and its lack there, and the reviewer checks that by a search.
 - Does not fit: split the work, each part with its own brief, or write a spec. Never drop a criterion to fit. A mechanism that other features build on gets a spec, also on full.
 - A line that changes after the review goes under "Choices" with its old and new text, and the reviewer reads it again.
 - Work of the ultra list in it, also when it shows up during the build: stop, go to ultra, write the spec from the brief.
@@ -48,7 +49,7 @@ The architect writes it. Reuse a fitting spec in `docs/specs/`; an ADR is needed
 
 1. Copy `docs/specs/_template.md` to `docs/specs/<name>.md`, `status: approved` (`proposed` only for a parked proposal). Mark the route: `ultra`, or `full` for a mechanism that others build on.
 2. Every heading stays with content; one that does not apply gets "n/a — reason". Texts verbatim. Acceptance criteria are testable: each ends with `Test:` and the test file that names `<namespace>/AC-n`, with `(new)` until it exists.
-3. "Copy the shape of": per line an existing path from `docs/golden-path.md` and what to take over. "Reuse and UX": name existing components, searched as "Facts" in `.claude/repo.md` says; a new one only with a reason.
+3. "Copy the shape of": per line an existing path from `docs/golden-path.md` and what to take over. "Reuse and UX": name existing components, searched as "Facts" in `.claude/repo.md` says; a new one only with a reason. On a screen the table of parts (skill `design`) stands here.
 4. "Routes and error codes": reuse existing codes; a new code gets a text. For every path parameter record shape, schema and validation before any external call.
 5. Open decisions go under "Open questions": `⚠ open` without a recommendation blocks `approved`; otherwise add `Recommendation:`. Assume nothing; ask the owner.
 6. Closing check:

@@ -18,7 +18,7 @@ This template is meant for building web apps with coding agents. The documentati
 | Build a resource with an owner per row | The [resource generator](golden-path.md#start-with-pnpm-newresource-name) creates the skeleton when the spec is missing and the base code when the spec is approved. |
 | Build an integration with an external service | Skill `new-integration`; [Golden path](golden-path.md#integration-with-an-external-service) |
 | Find and try out UI components | [UI catalog](design-system-catalogue.md) |
-| Adopt a design or house style | Skill `adopt-design`; mapping documents in [ontwerp/](design/_template.md); what the app chose in [style-book.md](design/style-book.md), how to change it in [_style-recipes.md](design/_style-recipes.md) |
+| Plan a screen, or adopt a design or house style | Skill `design` (for a design: the sheet `.claude/skills/design/adopt.md`); mapping documents in [ontwerp/](design/_template.md); what the app chose in [style-book.md](design/style-book.md), how to change it in [_style-recipes.md](design/_style-recipes.md) |
 | Use tables, tabs, galleries and filters | [Data display and navigation](ui-data-display.md) |
 | Split a form over several steps | [Step form](ui-step-form.md) |
 | Show a point in time relatively ("3 minuten geleden") | [Relative time](ui-relative-time.md) |

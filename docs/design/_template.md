@@ -1,16 +1,16 @@
 # Design: <source>
 
-Mapping document of the skill `adopt-design`. Copy this template to `docs/design/<source>.md` and link to it from the spec of the PR that adopts the style. Screenshots and
+Mapping document of the skill `design`. Copy this template to `docs/design/<source>.md` and link to it from the spec of the PR that adopts the style. Screenshots and
 measurement output do not go into the repo; name only the origin, the date and the path here.
 
 ## Source
 
-- Kind: HTML file / URL / image / none (existing style)
-- Origin: <from whom, from where; who holds the rights>
+- Kind: HTML file / URL / image
+- Origin: <from whom, from where; who holds the rights; no private link or link with a key>
 - Date: <YYYY-MM-DD>
 - Measured: yes (`node scripts/kit/measure-design.mjs`) / no (read statically or estimated from an image)
-- Output: `.runner-output/ontwerp/<source>/` (375.png, 1280.png, stijlen.json; not committed)
-- Mode: no input / existing style plus reference / styling refactor (only when the task literally asks for it)
+- Output: `.runner-output/design/<source>/` (375.png, 1280.png, styles.json; not committed)
+- Mode: existing style plus reference / styling refactor (only when the task literally asks for it)
 
 ## Tokens
 
@@ -26,10 +26,6 @@ value.
 | Element | Component | Variant |
 |---|---|---|
 | <e.g. primary button in the header> | `Button` | `default` |
-
-## Proposed variants
-
-Elements without a fitting component or variant, with the proposal through the skill `new-component`. None: "None".
 
 ## Fonts
 

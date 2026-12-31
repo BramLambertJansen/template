@@ -138,6 +138,20 @@ describe('intake/AC-4: the repo file of the template points to the script and th
 
     for (const name of names) expect(text).toContain(name);
   });
+
+  // The short form ("Facts") is not in the set that shared-skills/AC-5 collects.
+  test('intake/AC-4: every heading the skill points to stands in both repo files', () => {
+    const pointers = [...read(SKILL).matchAll(/\("([A-Z][^"]+)"(?: in the repo file)?\)/g)].map(
+      (match) => match[1] ?? '',
+    );
+
+    expect(pointers).toEqual(expect.arrayContaining(['Routes', 'Facts', 'Stop rules', 'Landing', 'Pull request']));
+    for (const heading of pointers) {
+      for (const file of [TEMPLATE_REPO_FILE, STARTER_REPO_FILE]) {
+        expect(section(read(file), `## ${heading}`), `${heading} in ${file}`).not.toBe('');
+      }
+    }
+  });
 });
 
 describe('intake/AC-5: the way down, and what the repo file of the starter points to', () => {

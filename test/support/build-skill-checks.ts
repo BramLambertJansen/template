@@ -63,6 +63,8 @@ const HISTORY_FILES = [
   'docs/glossary.md',
   'docs/template/specs/agents-leveren.md',
   'docs/template/specs/build-skills.md',
+  // CHANGED (spec design-skill): that spec tells the rename and names the old skill.
+  'docs/template/specs/design-skill.md',
   'test/scripts/ci-cause.test.ts',
 ];
 const HISTORY_PREFIXES = [
@@ -166,10 +168,13 @@ export function sharedSkillProblems(names: readonly string[], facts: SharedFacts
 
 const TASK_LABELS = ['Prompt', 'Start state', 'Criterion', 'Loads', 'Source'];
 
-/** What is wrong with a trial task file: two or three tasks, the five labels of the recipe, one that must not load. */
-export function taskFileProblems(text: string): string[] {
+/**
+ * What is wrong with a trial task file: two to `most` tasks, the five labels of the recipe, one that must not load.
+ * Only the skill `design` asks for more than three (spec design-skill, AC-9).
+ */
+export function taskFileProblems(text: string, most = 3): string[] {
   const tasks = text.split(/^## (?=\d+\. )/m).slice(1);
-  const count = tasks.length === 2 || tasks.length === 3 ? [] : [`${String(tasks.length)} tasks`];
+  const count = tasks.length >= 2 && tasks.length <= most ? [] : [`${String(tasks.length)} tasks`];
   const labels = tasks.flatMap((task, index) =>
     TASK_LABELS.filter((label) => !new RegExp(`^- ${label}:[ \\t]*\\S`, 'm').test(task)).map(
       (label) => `task ${String(index + 1)}: no "${label}"`,

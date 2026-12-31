@@ -33,7 +33,7 @@ writing; if a target already exists, nothing is written.
 ## Steps
 
 1. **Brief** (full, skill `spec`), or on ultra a **spec** with status `approved`: `docs/specs/<name>.md` from `docs/specs/_template.md` (routes, error codes, texts, ACs,
-   test plan).
+   test plan). A screen first goes through steps 1 to 4 of the skill `design`.
 2. **Migration** with RLS (enabled and forced), explicit grants and policies using `(select app.current_user_id())`, or a
    view owned by `app_definer`. Names that start with `kit_` are the kit's (skill `migration`, step 1). pgTAP per policy by name: `db/tests/`. A new function gets a row in
    `db/tests/app/functions.psql`. `db/tests/writability.sql` guards mandatory insert fields and read visibility for
@@ -72,7 +72,7 @@ writing; if a target already exists, nothing is written.
    No component fits: skill `new-component`. An own component goes in `src/web/ui/`, with its `/** @purpose … */` line
    above it, its export in
    `src/web/ui/index.ts` and its example in `src/web/features/app-examples/examples.tsx` (`/design-system`, tab
-   `Own components`) and its row in `docs/design/style-book.md`; `src/web/ui/kit.ts` is the kit's. A design to adopt: skill `adopt-design`.
+   `Own components`) and its row in `docs/design/style-book.md`; `src/web/ui/kit.ts` is the kit's.
 10. **Route** with guard: `src/web/routes/_app/<name>.tsx`; menu item per role in `src/web/lib/nav.ts`;
     `src/web/lib/nav-guard.test.tsx` requires per role that a visible item leads to a route the guard lets through.
 11. **E2E**: the screen gets an entry in `e2e/screens.ts` that opens it with data and returns what proves that (sign in with

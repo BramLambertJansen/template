@@ -108,8 +108,8 @@ not in `semantic.css`: `unknown`, often a typo; an override of a token without a
 - Font: `--font-family-sans` and `--font-family-mono` (by default the system stack). Type scale:
   `--type-{sm,base,lg,xl,2xl}`
   with `--type-*-leading`. Weight: `--weight-{normal,medium,semibold}`. Other sizes and weights (`text-xs`, `text-3xl`,
-  `font-bold`, `font-serif`) do not exist: `src/core/web/styles/index.css` resets them in `@theme`. Need more? Propose a
-  variant.
+  `font-bold`, `font-serif`) do not exist: `src/core/web/styles/index.css` resets them in `@theme`. Need more: an option of an
+  own component, or a new one (skill `new-component`).
 - Density: `--density-space` is the base of all spacing and sizes (`p-4`, `gap-2`, `w-*`, `size-*`: 4 × the base at
   `p-4`); `--density-control` is the height of controls and must be a length (`rem` or `px`), otherwise the
   lower bound is lost. `--control-h` (`src/core/web/styles/components.css:9`) keeps it at 44 px or more.
@@ -204,11 +204,11 @@ axis of its own: every theme works in both.
 Evidence: `src/core/web/lib/theme-app.test.ts`, `test/ui/themes.test.ts`, `test/ui/contrast-themes.test.ts` and
 `e2e/app-theme-template.spec.ts` (AC-14, AC-16).
 
-Adopting a design (HTML file, URL, image or nothing): the skill `adopt-design`
-(`.claude/skills/adopt-design/SKILL.md`, spec [ontwerp-overnemen](template/specs/ontwerp-overnemen.md)). Without
+Plan a screen, or adopt a design or house style (HTML file, URL, image or nothing): the skill `design`
+(for a design: the sheet `.claude/skills/design/adopt.md`, spec [ontwerp-overnemen](template/specs/ontwerp-overnemen.md)). Without
 a reference the existing style stays the base; with a reference,
 `node scripts/kit/measure-design.mjs <source> --name <name>` measures screenshots at 375 and 1280 px and the computed
-styles (`oklch`, `rem`) into `.runner-output/ontwerp/<name>/` (ignored by git; exit code 3 without Chromium).
+styles (`oklch`, `rem`) into `.runner-output/design/<name>/` (ignored by git; exit code 3 without Chromium).
 The translation into tokens and components is in `docs/design/<source>.md`, following
 [the template](design/_template.md). Then the reviewer in UX mode (`.claude/agents/reviewer.md`) checks the overview
 picture of each changed screen (`checkScreen`, `e2e/support/screen-check.ts`; "Pictures of a screen" in

@@ -1,6 +1,6 @@
 // Starter overlay of scripts/kit/measure-design.mjs (scripts/kit/starter-assemble.mjs): the template file without the
 // reference to a spec of the kit. Derived by scripts/kit/starter-overlays.mjs.
-// Measuring script for the skill adopt-design: screenshots at 375 and 1280 px and a
+// Measuring script for the skill design: screenshots at 375 and 1280 px and a
 // summary of the computed styles of a design reference, as a basis for theme tokens.
 // Usage: node scripts/kit/measure-design.mjs <source.html|https-url> --name <source> [--js] [--out <folder>]
 // Output in --out (default .runner-output/design/<name>/, ignored by git): 375.png, 1280.png and styles.json.
@@ -21,7 +21,7 @@ export const USAGE =
 export const INVALID_NAME = "Invalid --name: only lower case letters, digits and '-'.";
 export const ONLY_HTML = 'Only a local .html file or an https URL.';
 export const NO_CHROMIUM =
-  'No Chromium available: read the source statically (skill adopt-design) or run on a device with Playwright browsers.';
+  'No Chromium available: read the source statically (skill design) or run on a device with Playwright browsers.';
 /** @param {string} map */
 export const notIgnored = (map) =>
   `Output directory ${map} is not ignored by git; screenshots do not belong in the repo.`;

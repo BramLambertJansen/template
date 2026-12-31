@@ -51,6 +51,8 @@ Route: <lite|full|ultra>: <reason>
 Lands: <the owner or the main session>
 ```
 
+A piece with a new screen or part: below the list, and in that piece when you file it, the source, read-back and table of parts from the skill `design`, whole.
+
 ## After the yes
 
 "Issues" in the repo file says whether the pieces become issues or go in a file; a file also when the user asks for one, where they say or in `docs/plans/<name>.md`. File nothing before the yes.

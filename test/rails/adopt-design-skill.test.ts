@@ -3,14 +3,17 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { looksLikePath, pathExists } from '../../scripts/kit/check-docs.mjs';
 
-// Spec ontwerp-overnemen, deel 5a: text checks on the skill `adopt-design` and the mapping template (AC-1 and
+// Spec ontwerp-overnemen, deel 5a: text checks on the design skill and the mapping template (AC-1 and
 // AC-5).
 // Shape of security-review-skill.test.ts (frontmatter) and deliver-skill-text.test.ts (`test.each` over terms).
-// CHANGED (spec build-skills, PR 4): the skill has its English name, `adopt-design`; the spec and its ids keep theirs.
-const SKILL = '.claude/skills/adopt-design/SKILL.md';
+// CHANGED (spec build-skills, PR 4): the skill has its English name; the spec and its ids keep theirs.
+// CHANGED (spec design-skill): the skill is `design`, and taking over a design is the sheet `adopt.md` beside it.
+const SKILL = '.claude/skills/design/SKILL.md';
+const SHEET = '.claude/skills/design/adopt.md';
 const TEMPLATE = 'docs/design/_template.md';
 const read = (path: string) => (existsSync(path) ? readFileSync(path, 'utf8') : '');
 const skill = read(SKILL);
+const sheet = read(SHEET);
 const template = read(TEMPLATE);
 
 // Local on purpose: test files import nothing from each other, so the same short parser as in
@@ -36,7 +39,7 @@ function skillMessages(text: string): string[] {
   const meta = frontmatter(text);
   const description = meta['description'] ?? '';
   const messages: string[] = [];
-  if (meta['name'] !== 'adopt-design') messages.push('name is not adopt-design');
+  if (meta['name'] !== 'design') messages.push('name is not design');
   if (description.length < 40) messages.push('description shorter than 40 characters');
   // CHANGED (english-conversion-rulebook/AC-16): the skill is English, so the term is "image".
   for (const term of ['HTML', 'URL', 'image'])
@@ -47,12 +50,12 @@ function skillMessages(text: string): string[] {
 
 const VALID_FIXTURE = [
   '---',
-  'name: adopt-design',
+  'name: design',
   // CHANGED (english-conversion-rulebook/AC-16): English fixture description.
   'description: Translate a design reference (HTML, URL, image or nothing) into theme tokens and a mapping.',
   '---',
   '',
-  '# Adopt design',
+  '# Design',
 ].join('\n');
 
 describe('ontwerp-overnemen/AC-1: frontmatter and length of the skill', () => {
@@ -67,8 +70,8 @@ describe('ontwerp-overnemen/AC-1: frontmatter and length of the skill', () => {
   });
 
   test('ontwerp-overnemen/AC-1: a fixture without a name fails', () => {
-    const withoutName = VALID_FIXTURE.replace('name: adopt-design\n', '');
-    expect(skillMessages(withoutName)).toContain('name is not adopt-design');
+    const withoutName = VALID_FIXTURE.replace('name: design\n', '');
+    expect(skillMessages(withoutName)).toContain('name is not design');
   });
 
   test('ontwerp-overnemen/AC-1: a fixture with 201 lines fails, with 200 it does not', () => {
@@ -94,31 +97,29 @@ describe('ontwerp-overnemen/AC-1: frontmatter and length of the skill', () => {
 });
 
 describe('ontwerp-overnemen/AC-5: mapping template and paths', () => {
-  test('ontwerp-overnemen/AC-5: the template has the six headings in order', () => {
+  // CHANGED (spec design-skill): five headings, "Proposed variants" is gone; a new part stands in the table of the PR.
+  test('ontwerp-overnemen/AC-5: the template has the five headings in order', () => {
     const headings = [...template.matchAll(/^## .+$/gm)].map((match) => match[0].trim());
 
     // CHANGED (ontwerp-overnemen/AC-5, AC text holds): the template headings are English (ADR 0116); was the
     // six Dutch headings of the base eb57d97 in the same order ('## Tokens' unchanged).
-    expect(headings).toStrictEqual([
-      '## Source',
-      '## Tokens',
-      '## Components',
-      '## Proposed variants',
-      '## Fonts',
-      '## Deliberately left out',
-    ]);
+    expect(headings).toStrictEqual(['## Source', '## Tokens', '## Components', '## Fonts', '## Deliberately left out']);
   });
 
   // The same rule as check-docs (`pnpm ratchet`), also with files not yet committed: every path in backticks exists.
-  test('ontwerp-overnemen/AC-5: every path in backticks in the skill exists', () => {
+  test('ontwerp-overnemen/AC-5: every path in backticks in the skill and the sheet exists', () => {
     const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
       encoding: 'utf8',
     })
       .split('\n')
       .filter((line) => line !== '');
-    const paths = [...skill.matchAll(/`([^`\n]+)`/g)].map((match) => match[1] ?? '').filter(looksLikePath);
+    const paths = [skill, sheet]
+      .flatMap((text) => [...text.matchAll(/`([^`\n]+)`/g)])
+      .map((match) => match[1] ?? '')
+      .filter(looksLikePath);
 
     expect(skill.length).toBeGreaterThan(0);
+    expect(sheet.length).toBeGreaterThan(0);
     expect(paths.filter((path) => !pathExists(path, files))).toStrictEqual([]);
   });
 });

@@ -308,6 +308,27 @@ function adoptedNotes({ old, next, app }) {
   });
 }
 
+/** The names of the skills and agents of a release. @param {Release} release */
+function namesIn(release) {
+  return new Set(
+    [...release.files.keys()].flatMap((file) => {
+      const found = /^\.claude\/(?:skills\/([^/]+)\/SKILL\.md|agents\/([^/]+)\.md)$/.exec(file);
+      return found ? [String(found[1] ?? found[2])] : [];
+    }),
+  );
+}
+
+/** A skill or agent that is gone leaves the addition of the app without a reader. @param {Input} input @returns {Note[]} */
+function goneNotes({ old, next, app }) {
+  const kept = namesIn(next);
+  return [...namesIn(old)].flatMap((name) => {
+    const file = `docs/app-skills/${name}.md`;
+    if (kept.has(name) || !app.files.has(file)) return [];
+    const line = `${shown(file)}: the kit no longer has ${shown(name)}, so nothing reads this file any more. "When updating" says what took its place; move what still counts to it.`;
+    return [{ path: file, line }];
+  });
+}
+
 /** @param {Input} input @param {Action[]} actions */
 function generatedAfter({ old, next }, actions) {
   const named = new Set([...ALWAYS_MADE.flatMap((one) => one.files), ...SCHEMA_FILES]);
@@ -385,7 +406,7 @@ export function planUpdate(input) {
     to: next.tag,
     actions,
     blocks: [...found.blocks, ...checkBlocks(trees, found)].sort(byPath),
-    notes: [...found.notes, ...adoptedNotes(input)].sort(byPath),
+    notes: [...found.notes, ...adoptedNotes(input), ...goneNotes(input)].sort(byPath),
     seeds: found.seeds,
     generated: generatedAfter(input, actions),
   };

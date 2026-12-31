@@ -67,7 +67,7 @@ New rail in `eslint.config.js`, with the existing `restrict()` pattern; `'klasse
 - **Message** (verbatim): "In features/ and routes/ only layout classes as a plain string (flex, grid, gap, padding,
   width); colour, typography, border, shadow, arbitrary values, `!`, `dark:` and `style` come from components. Use
   `Text`, `Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/code-map.mjs --components <words>`). If
-  none fits, propose a variant (framework §7)."
+  none fits, make one with the skill `new-component` (framework §7)."
 
 Known limit (deliberately not covered): classes that reach a component through an own prop with another name (e.g.
 `cls="text-sm"`). Such a component lives in `src/web/ui` and falls under the review of that recipe.

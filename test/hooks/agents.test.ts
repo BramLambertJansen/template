@@ -90,7 +90,8 @@ describe('skills', () => {
         'new-component',
         'new-screen',
         'new-integration',
-        'adopt-design',
+        // CHANGED (spec design-skill): design in place of adopt-design.
+        'design',
         'plan',
         'security-review',
         'skill-sharpen',

@@ -223,7 +223,7 @@ describe('starter overlays do not drift from the template', () => {
   });
 });
 
-// Spec build-skills, "What an app gets for `adopt-design`": the measuring script without its spec path.
+// Spec build-skills, what an app gets for the skill `design`: the measuring script without its spec path.
 describe('the overlay of the measuring script', () => {
   const SOURCE = 'scripts/kit/measure-design.mjs';
   const source = readFileSync(path.join(REPO, SOURCE), 'utf8');
