@@ -209,7 +209,7 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   the markers `group` and `peer`. A string that is a variant value of the source index (`components()` in
   `scripts/kit/catalog.mjs`, field `variants`) counts too, so another default (`defaultVariants`) or another fixed choice
   (`variant="ghost"`) shows, although no class changes. A recorded string that is the value of a property carries the name of
-  that property, so two swapped variant keys show. Also recorded, each with its name: a constant passed to `cn` or `cva`,
+  that property, so two swapped variant keys show. Also recorded, each with its name: a constant or prop passed to `cn` or `cva`,
   and a number or boolean as JSX attribute or as default of a prop (`level={2}`, `framed = false`). So classes in constants, variant maps and lookups are seen. A harmless word such as
   `table` in another string is recorded too.
 - **Reused**: the in-test Tailwind compile of `test/ui/semantic-tokens-3b.test.ts:19-29` (the public `compile`), comment stripping as `rules()` in `test/ui/token-resolve.ts:27-33`,
