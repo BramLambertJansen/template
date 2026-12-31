@@ -233,8 +233,8 @@ the provider in an app ADR (`docs/operations/storage-adapter.md`).
 
 Per line an existing path from `docs/golden-path.md` (account management) and what you take over; `check-docs` checks the path.
 
-- `src/core/api/account/accounts.ts` — `defineRoute`, `tx`, cursor list; `src/core/api/account/actions.ts` — `NOT_FOUND` for a row that RLS hides.
-- `src/core/shared/account/contracts.ts` — zod contract with `.strict()`, cursor and inclusion in `src/shared/contracts/index.ts`.
+- `src/core/api/account/accounts.ts` — `defineRoute`, `tx`, list by page number; `src/core/api/account/actions.ts` — `NOT_FOUND` for a row that RLS hides.
+- `src/core/shared/account/contracts.ts` — zod contract with `.strict()`, page number and inclusion in `src/shared/contracts/index.ts`.
 - `src/api/services.ts` — connect `ctx.services.files`; the error translation already sits in `createFileService`.
 - `db/migrations/20261009194039_user_roles.sql` — RLS enabled and forced, grants and policies in the same migration.
 - `db/migrations/20261012200000_account_blocking.sql` — function of `app_definer` with `set search_path = ''`.
