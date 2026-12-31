@@ -194,7 +194,7 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   */
   ```
 
-- **Record of the default look**, from the source, without a browser: `test/ui/fixtures/default-look.txt` (new), derived
+- **Record of the default look**, from the source, without a browser: `test/ui/fixtures/default-look.txt`, derived
   anew by a template-only unit test and compared with `toMatchFileSnapshot`. Every line names its file, so a diff line says
   where the change is. Two parts:
   - per file of `src/core/web/ui` (tests left out; files sorted), a line for the file and one per string that holds a class,
@@ -301,22 +301,22 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 - **app-thema/AC-17** — Given a registry without themes (`defineThemes({})`), then the catalog renders no picker and
   `applyStoredTheme` sets no `data-app-theme`. Test: `src/core/web/lib/theme-app.test.ts`
 
-**Part D** (unit and e2e; "the record" is `test/ui/fixtures/default-look.txt` (new))
+**Part D** (unit and e2e; "the record" is `test/ui/fixtures/default-look.txt`)
 
 - **app-thema/AC-20** — Given the files of `src/core/web/ui` and the four core style files, then what is derived from them
-  equals the record, and the failure message is the one quoted in part D. Test: `test/ui/default-look-template.test.ts` (new)
+  equals the record, and the failure message is the one quoted in part D. Test: `test/ui/default-look-template.test.ts`
 - **app-thema/AC-21** — Given sample sources with a changed `hover:` class, a changed `placeholder:` class, another
   `defaultVariants` value, another `variant="…"` or a new component file (also one without classes), then the derived text differs in a line that names the file.
-  Test: `test/ui/default-look-template.test.ts` (new)
+  Test: `test/ui/default-look-template.test.ts`
 - **app-thema/AC-22** — Given sample styles with a changed token default or a changed `@utility` rule, then the derived text
-  differs in a line that names the style file and the token or utility. Test: `test/ui/default-look-template.test.ts` (new)
+  differs in a line that names the style file and the token or utility. Test: `test/ui/default-look-template.test.ts`
 - **app-thema/AC-23** — Given only a changed comment (source or CSS) or changed white
-  space, then the derived text is the same. Test: `test/ui/default-look-template.test.ts` (new)
+  space, then the derived text is the same. Test: `test/ui/default-look-template.test.ts`
 - **app-thema/AC-24** — Given a sample with a class in a constant, a variant map, an object lookup, a template literal, a
   condition and a JSX attribute, then every one is in the derived text; and given the core files split into words without a
-  syntax tree (as `classWords()` in `test/ui/component-tokens.test.ts`), then every word with a `-` or `:` that Tailwind knows is in the record. Test: `test/ui/default-look-template.test.ts` (new)
+  syntax tree (as `classWords()` in `test/ui/component-tokens.test.ts`), then every word with a `-` or `:` that Tailwind knows is in the record. Test: `test/ui/default-look-template.test.ts`
 - **app-thema/AC-25** — Given `.kit/starter.json`, then the assembled starter holds neither the test, its helper nor the
-  record. Test: `test/ui/default-look-template.test.ts` (new)
+  record. Test: `test/ui/default-look-template.test.ts`
 - **app-thema/AC-26** — Given `--button-background-image` set to a gradient, then only the `primary` `Button` shows it, at
   rest; on hover it shows none and the hover color of today. Test: `e2e/app-theme.spec.ts`
 - **app-thema/AC-27** — Given `--button-background-image` with a color stop below 4.5:1 against `--primary-foreground`, stops on
