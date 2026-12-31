@@ -253,12 +253,10 @@ describe('production bundle', () => {
     for (const part of ['::picker(select)', '::checkmark'])
       expect(inside.filter((rule) => rule.includes(part)).length, part).toBeGreaterThan(0);
     // The declaration, not the condition of the block: on the select itself and on its open list.
-    const styled = rules
-      .filter((rule) => rule.supported && rule.declarations.includes('appearance:base-select'))
-      .flatMap((rule) => rule.prelude.split(','));
-    expect(new Set(styled.map((selector) => selector.includes('::picker(select)')))).toStrictEqual(
-      new Set([true, false]),
-    );
+    const styled = rules.filter((rule) => rule.supported && rule.declarations.includes('appearance:base-select'));
+    const onList = styled.map((rule) => rule.prelude.includes('::picker(select)'));
+    expect(onList, 'on the select itself').toContain(false);
+    expect(onList, 'on the open list').toContain(true);
     const leaked = outside.map(written).filter((rule) => /::picker|::checkmark|base-select/.test(rule));
     expect(leaked).toStrictEqual([]);
     const own = outside.filter((rule) => /\.select-list(?![\w-])/.test(rule.prelude));
