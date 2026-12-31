@@ -15,15 +15,13 @@ kind: changed
 
 ### When updating
 
-`src/web/lib/nav.ts` and `src/web/features/layout/app-layout.tsx` are the app's own, so an app adds these by hand, each
-only when it wants it:
-
-- the menu on top: `export const menuPlace: 'side' | 'top' = 'side';` in `nav.ts`, and in `app-layout.tsx` render
+- `src/web/lib/nav.ts` and `src/web/features/layout/app-layout.tsx` are the app's own, so an app adds what follows by
+  hand, each only when it wants it.
+- The menu on top: `export const menuPlace: 'side' | 'top' = 'side';` in `nav.ts`, and in `app-layout.tsx` render
   `TopbarShell` instead of `SidebarShell` when it is `'top'`, with the same props;
-- the name of the app: `appName={APP_NAME}` (from `#shared/app.ts`) on the shell;
-- groups and counters: `group` and `counter` on the items of `navItems`;
-- an own e2e spec that finds the menu under one name (`coreTexts.mainMenu`) can use `mainMenu(page)` from
+- The name of the app: `appName={APP_NAME}` (from `#shared/app.ts`) on the shell.
+- Groups and counters: `group` and `counter` on the items of `navItems`.
+- An own e2e spec that finds the menu under one name (`coreTexts.mainMenu`) can use `mainMenu(page)` from
   `e2e/support/language.ts`, which holds for both menus.
-
-A test of an app that looks for the bar above the content from `md` in the side menu, or for the `aside` as the only child
-beside the content, has to follow: the column now holds the `aside` and the `header`.
+- A test of an app that looks for the bar above the content from `md` in the side menu, or for the `aside` as the only
+  child beside the content, has to follow: the column now holds the `aside` and the `header`.
