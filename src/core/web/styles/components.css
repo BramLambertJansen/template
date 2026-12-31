@@ -1,6 +1,6 @@
 /* Layer 3: component (framework §7). Sizes every recipe shares (44 px touch target and one focus ring) and the component
-   tokens of the first set (spec app-thema, part A): --<component>-<property>, at most six per component
-   (test/ui/component-tokens.test.ts). An app overrides them in src/web/styles/theme.css on the same selector.
+   tokens of the first set (spec app-thema, part A): --<component>-<property>, at most ten for button, dialog, card and
+   shell and six for every other component (test/ui/component-tokens.test.ts). An app overrides them in src/web/styles/theme.css on the same selector.
    Why `:root, [data-app-theme]`: a custom property with var() is computed on the element where it is set and then
    inherits as a fixed value; that way --control-bg inside a ThemeScope computes with that theme's --background. */
 :root,
@@ -20,6 +20,9 @@
   /* While the button has focus, the focus ring (ring-2) replaces the shadow: an app shadow is briefly gone then. */
   --button-shadow: none;
   --button-text-transform: none;
+  /* Image on the primary variant at rest; hover shows none. `none` or a linear-gradient whose colour stops
+     test/ui/contrast-component-tokens.test.ts can compute against --primary-foreground. */
+  --button-background-image: none;
 
   --control-radius: calc(var(--radius) - 2px);
   --control-border-width: 1px;
@@ -35,6 +38,8 @@
   --dialog-radius: var(--radius);
   --dialog-shadow: 0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.1);
   --dialog-max-width: 32rem;
+  /* The modal variant; the sheet only has its one edge. */
+  --dialog-border-width: 1px;
 
   --table-header-bg: var(--muted);
   --table-header-fg: var(--muted-foreground);
@@ -53,6 +58,7 @@
 
   --toast-radius: calc(var(--radius) - 2px);
   --toast-shadow: 0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1);
+  --toast-border-width: 1px;
 
   /* Shells (spec schillen): sizes of SidebarShell, TopbarShell and ShellFrame. The default is the layout from before the
      tokens; --shell-content-max none = no maximum width for main. From md the content padding is one and a half times

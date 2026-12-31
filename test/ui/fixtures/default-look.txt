@@ -55,7 +55,7 @@ src/core/web/ui/button-recipe.ts: inline-flex min-h-control items-center justify
 src/core/web/ui/button-recipe.ts: shadow-button py-1 text-center
 src/core/web/ui/button-recipe.ts: transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
 src/core/web/ui/button-recipe.ts: focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0
-src/core/web/ui/button-recipe.ts: bg-primary text-primary-foreground hover:bg-primary/90
+src/core/web/ui/button-recipe.ts: bg-primary bg-button-image text-primary-foreground hover:bg-primary/90 hover:bg-none
 src/core/web/ui/button-recipe.ts: bg-secondary text-secondary-foreground hover:bg-secondary/80
 src/core/web/ui/button-recipe.ts: border-button border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground
 src/core/web/ui/button-recipe.ts: bg-background text-foreground hover:bg-accent hover:text-accent-foreground
@@ -93,6 +93,7 @@ src/core/web/ui/cn.ts
 src/core/web/ui/cn.ts: card
 src/core/web/ui/cn.ts: dialog
 src/core/web/ui/cn.ts: card
+src/core/web/ui/cn.ts: dialog
 src/core/web/ui/cn.ts: dialog
 src/core/web/ui/cn.ts: dialog
 src/core/web/ui/cn.ts: table-row
@@ -141,7 +142,7 @@ src/core/web/ui/dialog.tsx: modal
 src/core/web/ui/dialog.tsx: sheet
 src/core/web/ui/dialog.tsx: dialog
 src/core/web/ui/dialog.tsx: alertdialog
-src/core/web/ui/dialog.tsx: m-auto w-dialog-modal max-w-dialog rounded-dialog border bg-popover text-popover-foreground
+src/core/web/ui/dialog.tsx: m-auto w-dialog-modal max-w-dialog rounded-dialog border-dialog bg-popover text-popover-foreground
 src/core/web/ui/dialog.tsx: my-0 ms-0 me-auto h-dvh max-h-none w-72 max-w-dialog-sheet border-e bg-sidebar text-sidebar-foreground
 src/core/web/ui/dialog.tsx: transition-dialog-sheet transition-discrete duration-normal ease-out
 src/core/web/ui/dialog.tsx: -translate-x-full open:translate-x-0 starting:open:-translate-x-full
@@ -469,8 +470,8 @@ src/core/web/ui/toast.tsx: success
 src/core/web/ui/toast.tsx: success
 src/core/web/ui/toast.tsx: error
 src/core/web/ui/toast.tsx: error
-src/core/web/ui/toast.tsx: pointer-events-auto flex items-start gap-2 rounded-toast border border-destructive bg-background px-3 py-2 text-sm font-medium text-destructive shadow-toast
-src/core/web/ui/toast.tsx: pointer-events-auto flex items-start gap-2 rounded-toast border border-border bg-background px-3 py-2 text-sm text-foreground shadow-toast
+src/core/web/ui/toast.tsx: pointer-events-auto flex items-start gap-2 rounded-toast border-toast border-destructive bg-background px-3 py-2 text-sm font-medium text-destructive shadow-toast
+src/core/web/ui/toast.tsx: pointer-events-auto flex items-start gap-2 rounded-toast border-toast border-border bg-background px-3 py-2 text-sm text-foreground shadow-toast
 src/core/web/ui/toast.tsx: min-w-0 flex-1 self-center break-words
 src/core/web/ui/toast.tsx: ghost
 src/core/web/ui/toast.tsx: icon
@@ -571,6 +572,7 @@ src/core/web/styles/semantic.css: :root | --sidebar-accent-foreground: var(--p-z
 src/core/web/styles/semantic.css: :root | --radius: 0.5rem;
 src/core/web/styles/semantic.css: :root | --font-family-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 src/core/web/styles/semantic.css: :root | --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+src/core/web/styles/semantic.css: :root | --font-family-heading: initial;
 src/core/web/styles/semantic.css: :root | --type-sm: 0.875rem;
 src/core/web/styles/semantic.css: :root | --type-sm-leading: 1.25rem;
 src/core/web/styles/semantic.css: :root | --type-base: 1rem;
@@ -629,6 +631,7 @@ src/core/web/styles/components.css: :root, [data-app-theme] | --button-padding-x
 src/core/web/styles/components.css: :root, [data-app-theme] | --button-border-width: 1px;
 src/core/web/styles/components.css: :root, [data-app-theme] | --button-shadow: none;
 src/core/web/styles/components.css: :root, [data-app-theme] | --button-text-transform: none;
+src/core/web/styles/components.css: :root, [data-app-theme] | --button-background-image: none;
 src/core/web/styles/components.css: :root, [data-app-theme] | --control-radius: calc(var(--radius) - 2px);
 src/core/web/styles/components.css: :root, [data-app-theme] | --control-border-width: 1px;
 src/core/web/styles/components.css: :root, [data-app-theme] | --control-bg: var(--background);
@@ -641,6 +644,7 @@ src/core/web/styles/components.css: :root, [data-app-theme] | --card-padding-y: 
 src/core/web/styles/components.css: :root, [data-app-theme] | --dialog-radius: var(--radius);
 src/core/web/styles/components.css: :root, [data-app-theme] | --dialog-shadow: 0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.1);
 src/core/web/styles/components.css: :root, [data-app-theme] | --dialog-max-width: 32rem;
+src/core/web/styles/components.css: :root, [data-app-theme] | --dialog-border-width: 1px;
 src/core/web/styles/components.css: :root, [data-app-theme] | --table-header-bg: var(--muted);
 src/core/web/styles/components.css: :root, [data-app-theme] | --table-header-fg: var(--muted-foreground);
 src/core/web/styles/components.css: :root, [data-app-theme] | --table-row-border: 1px;
@@ -653,6 +657,7 @@ src/core/web/styles/components.css: :root, [data-app-theme] | --notice-radius: c
 src/core/web/styles/components.css: :root, [data-app-theme] | --notice-border-width: 1px;
 src/core/web/styles/components.css: :root, [data-app-theme] | --toast-radius: calc(var(--radius) - 2px);
 src/core/web/styles/components.css: :root, [data-app-theme] | --toast-shadow: 0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1);
+src/core/web/styles/components.css: :root, [data-app-theme] | --toast-border-width: 1px;
 src/core/web/styles/components.css: :root, [data-app-theme] | --shell-sidebar-width: 16rem;
 src/core/web/styles/components.css: :root, [data-app-theme] | --shell-topbar-height: 3.5rem;
 src/core/web/styles/components.css: :root, [data-app-theme] | --shell-content-max: none;
@@ -780,6 +785,8 @@ src/core/web/styles/index.css: @layer base > [data-theme='dark'] | color-scheme:
 src/core/web/styles/index.css: @layer base > body {
 src/core/web/styles/index.css: @layer base > body | background-color: var(--background);
 src/core/web/styles/index.css: @layer base > body | color: var(--foreground);
+src/core/web/styles/index.css: @layer base > h1, h2, h3, h4 {
+src/core/web/styles/index.css: @layer base > h1, h2, h3, h4 | font-family: var(--font-family-heading);
 src/core/web/styles/index.css: @layer base > p {
 src/core/web/styles/index.css: @layer base > p | overflow-wrap: break-word;
 src/core/web/styles/index.css: @layer base > body:has(dialog[open]) {
@@ -798,6 +805,12 @@ src/core/web/styles/index.css: @utility shadow-button {
 src/core/web/styles/index.css: @utility shadow-button | box-shadow: var(--button-shadow);
 src/core/web/styles/index.css: @utility case-button {
 src/core/web/styles/index.css: @utility case-button | text-transform: var(--button-text-transform);
+src/core/web/styles/index.css: @utility bg-button-image {
+src/core/web/styles/index.css: @utility bg-button-image | background-image: var(--button-background-image);
+src/core/web/styles/index.css: @utility border-dialog {
+src/core/web/styles/index.css: @utility border-dialog | border-width: var(--dialog-border-width);
+src/core/web/styles/index.css: @utility border-toast {
+src/core/web/styles/index.css: @utility border-toast | border-width: var(--toast-border-width);
 src/core/web/styles/index.css: @utility border-control {
 src/core/web/styles/index.css: @utility border-control | border-width: var(--control-border-width);
 src/core/web/styles/index.css: @utility bg-control {

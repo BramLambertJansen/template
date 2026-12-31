@@ -36,6 +36,9 @@
     ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   --font-family-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  /* Typeface of h1 to h4 (base rule in index.css). Unset (initial), a heading inherits the text around it. The app
+     serves the files of its font itself. */
+  --font-family-heading: initial;
   --type-sm: 0.875rem;
   --type-sm-leading: 1.25rem;
   --type-base: 1rem;

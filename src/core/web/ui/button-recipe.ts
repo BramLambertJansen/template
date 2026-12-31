@@ -11,7 +11,7 @@ export const buttonBase =
 
 export const buttonVariantMap = {
   variant: {
-    primary: 'bg-primary text-primary-foreground hover:bg-primary/90',
+    primary: 'bg-primary bg-button-image text-primary-foreground hover:bg-primary/90 hover:bg-none',
     secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
     outline: 'border-button border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground',
     ghost: 'bg-background text-foreground hover:bg-accent hover:text-accent-foreground',

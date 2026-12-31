@@ -118,15 +118,15 @@ not in `semantic.css`: `unknown`, often a typo; an override of a token without a
   system stack in `--font-family-sans`. Only fonts whose licence allows self-hosting (for example OFL 1.1
   or Apache 2.0); the PR names font, version and licence. No external URL or CDN `@import` (the CSP does not allow it).
   A woff2 under 4 KB would be inlined by Vite as `data:`, which the CSP blocks.
-- Status: `--success`, `--warning` and their `-foreground` (`src/core/web/styles/semantic.css:20-23`, dark `:81-84`),
+- Status: `--success`, `--warning` and their `-foreground` (`src/core/web/styles/semantic.css:20-23`, dark `:86-89`),
   as `bg-*`, `text-*` and `border-*`. They work as text on `--background`/`--card` and as a surface with the
   foreground; a custom value must reach 4.5:1 in light and dark (`test/ui/contrast-status.test.ts`). `StatusBadge` and
   `Notice` have the tones `success` and `warning`; `Notice` then gives `role="status"`, only `error` is `role="alert"`.
 - Layers: `z-sticky` < `z-dropdown` < `z-overlay` < `z-modal` < `z-toast` (`--layer-*`,
-  `src/core/web/styles/components.css:62-66`).
+  `src/core/web/styles/components.css:77-81`).
   A `<dialog>` is in the top layer and needs no z-index; the skip link uses `focus:z-toast`.
 - Motion: `duration-fast` (150 ms, also the default of `transition-*`), `duration-normal` (200 ms), `ease-standard` and
-  `ease-out` (`--motion-*`, `src/core/web/styles/semantic.css:58-61`); `ease-in` and `ease-in-out` do not exist. With
+  `ease-out` (`--motion-*`, `src/core/web/styles/semantic.css:63-66`); `ease-in` and `ease-in-out` do not exist. With
   `prefers-reduced-motion` the global rule in `src/core/web/styles/index.css` sets every transition to 0 s (none then
   starts) and every animation to 0.01 ms, also when an app sets longer durations. Bare numbers (`z-50`, `duration-200`)
   do not belong in the kit
@@ -136,26 +136,31 @@ not in `semantic.css`: `unknown`, often a typo; an override of a token without a
 
 Spec: [app-thema](template/specs/app-thema.md), part A. Shape and color of the first set (Button, the input fields,
 Card, Dialog, Table, StatusBadge, Tabs, Notice, Toast) come from tokens `--<component>-<eigenschap>` in
-`src/core/web/styles/components.css:6-57`, at most six per component; the default refers to a semantic token or is
-a literal value (shadow, border width `1px`), so the look stays the same without an override. Classes: via
+`src/core/web/styles/components.css:6-72`, at most ten for button, dialog, card and shell and six for every other
+component; the default refers to a semantic token or is a literal value (shadow, border width `1px`, image `none`), so
+the look stays the same without an override. Classes: via
 `@theme inline` where Tailwind has a namespace (`rounded-button`, `shadow-card`, `font-badge`, `px-button-x`,
-`max-w-dialog`, `src/core/web/styles/index.css:90-109`), otherwise `@utility` (`border-button`, `case-button`,
-`bg-control`/`text-control`, `border-card-width` because `border-card` is the card color; `index.css:151-202`).
+`max-w-dialog`, `src/core/web/styles/index.css:89-115`), otherwise `@utility` (`border-button`, `case-button`,
+`bg-control`/`text-control`, `border-card-width` because `border-card` is the card color; `index.css:189-252`).
 `cn()` knows those classes (`src/core/web/ui/cn.ts`), so `px-0` or `rounded-tabs` after them wins.
 
 - An app overrides a component token in `theme.css` on `:root, [data-app-theme]`, not only `:root`: a token with
   `var()` is computed on the element where it is set, and this way it is also computed within a theme on a subtree.
 - Lower bounds: `--control-h` stays `max(var(--density-control), 2.75rem)`; the focus ring gets the input token
-  `--density-focus-ring` (`semantic.css:57`) with `--focus-ring-width: max(var(--density-focus-ring), 2px)`. A
+  `--density-focus-ring` (`semantic.css:60`) with `--focus-ring-width: max(var(--density-focus-ring), 2px)`. A
   color token of a component exists as a pair `--<component>-bg`/`-fg` and reaches 4.5:1
   (`test/ui/contrast-component-tokens.test.ts`).
 - `--button-shadow` is `none` by default. While a button has focus, the focus ring replaces the shadow; an
   app shadow is then gone for a moment, the focus ring never (`@utility shadow-button` in
   `src/core/web/styles/index.css`).
+- `--button-background-image` (on the `primary` variant at rest; hover shows none) is `none` or a `linear-gradient`
+  whose color stops the contrast test can compute against `--primary-foreground`.
+- `--font-family-heading` (`semantic.css`, not a component token) sets the typeface of `h1` to `h4`; unset, they
+  inherit. The app serves its font files.
 - The list with default and computed value is in the section "Componenttokens" (tab Basics) on `/design-system`
   (`src/web/features/design-system/component-tokens.ts`).
 
-Evidence: `test/ui/component-tokens.test.ts` (limit of six, source test per recipe, no `--p-*` as target, baseline of
+Evidence: `test/ui/component-tokens.test.ts` (limit of ten or six, source test per recipe, no `--p-*` as target, baseline of
 the tokens), `test/ui/contrast-component-tokens.test.ts`, `test/ui/component-tokens-catalog.test.ts` and
 `e2e/app-theme-template.spec.ts` (computed style against the baseline `e2e/fixtures/app-theme-baseline.json`;
 template only).
@@ -168,7 +173,7 @@ Spec: [app-thema](template/specs/app-thema.md), part B. In `src/core/web/ui` and
 `border-(--x)`, a hex or oklch color, `!` and `dark:`; also a `style` with a fixed value. Arbitrary variants
 (`[&_svg]:size-4`, `data-[state=open]:`) and a `style` with only computed values are allowed. A size the kit needs
 becomes a token with a class via `@theme` or `@utility` (such as `w-dialog-modal` and `fill-qr-dark`,
-`src/core/web/styles/index.css:232-262`); an existing violation goes only through the ratchet
+`src/core/web/styles/index.css:278-306`); an existing violation goes only through the ratchet
 (`eslint-suppressions.json`), never through a list in the rule. Deliberately out of reach (the spec names only these
 three carriers): classes from another file or a function, `clsx`/`twMerge` directly, `cn`/`cva` under another name,
 props such as `xxxClassName` and a `style` from a variable; there review stays the boundary. Evidence:
