@@ -16,6 +16,7 @@ import {
 import { createSecurityFixtures, routeLabel } from './fixtures.ts';
 import { OWNER_ROUTES, openOwnerProbe, probeClassificationProblems, type OwnerProbe } from './probe-owner.ts';
 import { routeClassification, resources, sampleForRoute } from './resources.ts';
+import { tableContractProblems } from './table-checks.ts';
 
 // Generic security suite, part 2 (spec security-suite, AC-8 to AC-11): ownership of A against B, on the database and via
 // the API, and the fail-closed classification. Runs against the probe resource (public.security_probes, built from the
@@ -99,13 +100,14 @@ describe('security/AC-9: ownership via the API with real accounts', { timeout: L
       expect(Object.keys(routeClassification).sort()).toStrictEqual(routes.map(routeLabel).sort());
       return;
     }
-    const t = createSecurityFixtures();
-    try {
-      for (const [name, entry] of Object.entries(resources)) {
-        const classification = Object.fromEntries(
-          ownerRoutes.filter(([, routeClass]) => routeClass.scope === 'owner' && routeClass.resource === name),
-        );
-        if (Object.keys(classification).length === 0) continue;
+    for (const [name, entry] of Object.entries(resources)) {
+      const classification = Object.fromEntries(
+        ownerRoutes.filter(([, routeClass]) => routeClass.scope === 'owner' && routeClass.resource === name),
+      );
+      if (Object.keys(classification).length === 0) continue;
+      // Own accounts per resource (spec table-pages, design 4): the requests of A and B do not add up in the rate limit.
+      const t = createSecurityFixtures();
+      try {
         const role = entry.role ?? 'user';
         const setup = {
           send: realSender(t, role),
@@ -118,9 +120,9 @@ describe('security/AC-9: ownership via the API with real accounts', { timeout: L
         };
         expect(await ownerApiProblems(setup)).toStrictEqual([]);
         expect(await spoofApiProblems(setup)).toStrictEqual([]);
+      } finally {
+        await t.close();
       }
-    } finally {
-      await t.close();
     }
   });
 });
@@ -159,6 +161,10 @@ describe('security/AC-11: fail-closed classification', { timeout: LANG }, () => 
       }),
     ).toStrictEqual([]);
     expect(probeClassificationProblems(tables)).toStrictEqual([]);
+  });
+
+  test('security/AC-11: every route of the registry with a page or a total of a table is one the suite can prove', () => {
+    expect(tableContractProblems(routes, routeClassification)).toStrictEqual([]);
   });
 
   test('security/AC-11: a route that is not in routeClassification is red with the name of the route', () => {

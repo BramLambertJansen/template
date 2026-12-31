@@ -1,7 +1,9 @@
-import { sql } from 'drizzle-orm';
+import { ilike, sql, type SQL } from 'drizzle-orm';
+import { pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import { defineRoute } from '../../src/api/kit.ts';
 import type { AppServices } from '../../src/api/services.ts';
+import { tablePage, type TablePage } from '../../src/core/api/db/table-page.ts';
 import type { TestDb, TestUser } from '../../src/core/api/db/testing.ts';
 import type { Tx } from '../../src/core/api/db/types.ts';
 import { AppError } from '../../src/core/api/errors.ts';
@@ -18,6 +20,8 @@ import {
   MAX_TIMESTAMP_LENGTH,
 } from '../../src/core/shared/limits.ts';
 import { defineListSearch } from '../../src/core/shared/list-search.ts';
+import { defineTableSearch, tablePageSchema } from '../../src/core/shared/table-search.ts';
+import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { defineContract } from '../../src/shared/contracts/kit.ts';
 import { errors } from '../../src/shared/errors.ts';
 import { APP_ORIGIN } from '../auth/harness.ts';
@@ -161,6 +165,144 @@ const remove = defineRoute(
 export const OWNER_ROUTES = [create, list, read, update, remove] as const;
 export const OWNER_ROUTES_ENDLESS = [create, listEndless, read, update, remove] as const;
 export const OWNER_ROUTES_LOOSE = [createLoose, list, read, update, remove] as const;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The same resource with a table in place of the cursor list (spec table-pages): defineTableSearch and tablePage as an app
+// writes them, on the existing table, and beside it the planted faults. Every fault has the contract of the kit.
+// ---------------------------------------------------------------------------------------------------------------------
+const probes = pgTable('security_probes', {
+  id: uuid('id').primaryKey(),
+  ownerId: text('owner_id').notNull(),
+  label: text('label').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull(),
+});
+
+const tableSearch = defineTableSearch({
+  sorts: ['label', 'newest'],
+  filters: { series: ['a', 'b'] },
+  pageSize: DEFAULT_PAGE_SIZE,
+});
+
+const tableContract = defineContract({
+  method: 'GET',
+  path: '/probes',
+  input: tableSearch.api,
+  output: tablePageSchema(rowSchema),
+  permission: 'app.use',
+});
+
+type TableInput = z.output<typeof tableSearch.api>;
+type Row = z.infer<typeof rowSchema>;
+
+const searchOf = ({ q }: TableInput): SQL | undefined =>
+  q === undefined ? undefined : ilike(probes.label, containsPattern(q));
+// The samples of the resource are securitytest-a and securitytest-b%_ (resources.ts).
+const seriesOf = ({ series }: TableInput): SQL | undefined =>
+  series === undefined ? undefined : ilike(probes.label, `securitytest-${series}%`);
+const own = sql`${probes.ownerId} = (select app.current_user_id())`;
+
+function probePage(tx: Tx, input: TableInput, where: readonly (SQL | undefined)[]): Promise<TablePage<Row>> {
+  return tablePage(tx, {
+    input,
+    from: probes,
+    select: { id: probes.id, label: probes.label },
+    where,
+    orderBy: {
+      label: [{ by: probes.label, direction: 'asc' }],
+      newest: [{ by: probes.createdAt, direction: 'desc' }],
+    },
+    key: probes.id,
+    item: (row) => rowSchema.parse(row),
+  });
+}
+
+// A planted fault goes past the type, as a leak would.
+const PAST_TYPE = 'planted fault of the suite: past the type';
+
+const tableRoutes = (handler: (tx: Tx, input: TableInput) => Promise<TablePage<Row>>) =>
+  [create, defineRoute(tableContract, ({ tx, input }) => handler(tx, input)), read, update, remove] as const;
+
+export const TABLE_ROUTES = tableRoutes((tx, input) => probePage(tx, input, [searchOf(input), seriesOf(input)]));
+
+// Correct, with the owner condition of its own: what the faults below look like under a policy that lets every row through.
+export const TABLE_ROUTES_OWN = tableRoutes((tx, input) =>
+  probePage(tx, input, [own, searchOf(input), seriesOf(input)]),
+);
+
+// AC-15: the rows are the own ones, the total comes from a count of its own without the owner condition.
+export const TABLE_FAULT_COUNT_ALL = tableRoutes(async (tx, input) => {
+  const page = await probePage(tx, input, [own, searchOf(input), seriesOf(input)]);
+  const conditions = [searchOf(input), seriesOf(input)].filter((part) => part !== undefined);
+  const where = conditions.length === 0 ? sql`` : sql`where ${sql.join(conditions, sql` and `)}`;
+  const [row] = await rowsOf(tx, sql`select count(*)::int as count from ${probes} ${where}`);
+  const { count } = z.object({ count: z.number() }).parse(row);
+  return { ...page, total: unsafeCast<TablePage<Row>['total']>({ count, more: false }, PAST_TYPE) };
+});
+
+// AC-23: the rows of someone else are dropped after the helper; the total still counts them.
+export const TABLE_FAULT_DROP_AFTER = tableRoutes(async (tx, input) => {
+  const page = await probePage(tx, input, [searchOf(input), seriesOf(input)]);
+  const mine = await rowsOf(tx, sql`select ${probes.id}::text as id from ${probes} where ${own}`);
+  const ids = new Set(mine.map((row) => row.id));
+  return {
+    ...page,
+    items: unsafeCast<TablePage<Row>['items']>(
+      page.items.filter((item) => ids.has(item.id)),
+      PAST_TYPE,
+    ),
+  };
+});
+
+// AC-16 and AC-17: the total of a second call that leaves out the search, or the filter.
+export const TABLE_FAULT_COUNT_NO_SEARCH = tableRoutes(async (tx, input) => {
+  const page = await probePage(tx, input, [searchOf(input), seriesOf(input)]);
+  return { ...page, total: (await probePage(tx, input, [seriesOf(input)])).total };
+});
+export const TABLE_FAULT_COUNT_NO_FILTER = tableRoutes(async (tx, input) => {
+  const page = await probePage(tx, input, [searchOf(input), seriesOf(input)]);
+  return { ...page, total: (await probePage(tx, input, [searchOf(input)])).total };
+});
+
+// AC-24: the filter of the contract does nothing.
+export const TABLE_FAULT_FILTER_IGNORED = tableRoutes((tx, input) => probePage(tx, input, [searchOf(input)]));
+
+// AC-18: from page 2 on the row is one of someone else, with the own total.
+export const TABLE_FAULT_LATER_PAGE = tableRoutes(async (tx, input) => {
+  const page = await probePage(tx, input, [own, searchOf(input), seriesOf(input)]);
+  if (page.page === 1) return page;
+  const [other] = await rowsOf(
+    tx,
+    sql`select ${probes.id}::text as id, ${probes.label} as label from ${probes} where not (${own}) order by ${probes.id} limit 1`,
+  );
+  return { ...page, items: unsafeCast<TablePage<Row>['items']>([rowSchema.parse(other)], PAST_TYPE) };
+});
+
+// A page after the last one gives the last page number with the rows of page 1.
+export const TABLE_FAULT_OTHER_AFTER_LAST = tableRoutes(async (tx, input) => {
+  const where = [searchOf(input), seriesOf(input)];
+  const page = await probePage(tx, input, where);
+  if (page.page === input.page) return page;
+  return { ...page, items: (await probePage(tx, { ...input, page: 1 }, where)).items };
+});
+
+// AC-24: the filter finds nothing, whatever its value.
+export const TABLE_FAULT_FILTER_EMPTY = tableRoutes((tx, input) =>
+  probePage(tx, input, [searchOf(input), input.series === undefined ? undefined : sql`false`]),
+);
+
+// AC-25: always the rows of page 1, with the page that was asked for.
+export const TABLE_FAULT_FIRST_PAGE = tableRoutes(async (tx, input) => {
+  const where = [searchOf(input), seriesOf(input)];
+  const first = await probePage(tx, { ...input, page: 1 }, where);
+  return { ...first, page: input.page };
+});
+
+// AC-19: a page after the last one gives no rows instead of the last page.
+export const TABLE_FAULT_EMPTY_AFTER_LAST = tableRoutes(async (tx, input) => {
+  const page = await probePage(tx, input, [searchOf(input), seriesOf(input)]);
+  if (page.page === input.page) return page;
+  return { ...page, page: input.page, items: unsafeCast<TablePage<Row>['items']>([], PAST_TYPE) };
+});
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The probe in generator shape (spec suite-volgt-contract, design 6): what `pnpm new:resource` makes, minus editing. The

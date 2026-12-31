@@ -76,12 +76,12 @@ const config = {
     {
       name: 'db-only-via-index',
       comment:
-        'Outside src/core/api/db only withUser(), withJob(), checkJobsDatabase(), purgeAppTables(), pingDatabase() and closeDatabase() from index.ts, createAuditFn() from audit.ts (writes only app.audit in the tx; no pool), readIntegrationSwitch() from integration-switch.ts (reads only the switch in the tx; spec koppelingsregister) and testing.ts in tests: no pool or driver. Also schema.ts: the generated tables, no connection.',
+        'Outside src/core/api/db only withUser(), withJob(), checkJobsDatabase(), purgeAppTables(), pingDatabase() and closeDatabase() from index.ts, createAuditFn() from audit.ts (writes only app.audit in the tx; no pool), tablePage() from table-page.ts (only reads with the tx it gets), readIntegrationSwitch() from integration-switch.ts (reads only the switch in the tx; spec koppelingsregister) and testing.ts in tests: no pool or driver. Also schema.ts: the generated tables, no connection.',
       severity: 'error',
       from: { pathNot: '^src/core/api/db/' },
       to: {
         path: '^src/core/api/db/',
-        pathNot: '^src/core/api/db/(index|schema|testing|types|audit|integration-switch)\\.ts$',
+        pathNot: '^src/core/api/db/(index|schema|testing|types|audit|integration-switch|table-page)\\.ts$',
       },
     },
     {
