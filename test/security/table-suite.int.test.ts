@@ -251,8 +251,27 @@ describe('table-pages: the suite on a table with a planted fault', { timeout: LO
   test('table-pages/AC-19: a page after the last one with no items is reported', async () => {
     const problems = await suiteOn(TABLE_FAULT_EMPTY_AFTER_LAST);
 
+    // Every walk that finds a row asks one page further: per list the rows it holds, plus one.
+    const walks: readonly (readonly [string, number])[] = [
+      ["A with q='%'", 1],
+      ["A with q='_'", 1],
+      ['A without parameters', 2],
+      ["A with q='securitytest-a'", 1],
+      ['B without parameters', 2],
+      ["B with q='securitytest-a'", 1],
+      ["A with sort='label'", 2],
+      ["B with sort='label'", 2],
+      ["A with sort='newest'", 2],
+      ["B with sort='newest'", 2],
+      ["B with series='a'", 1],
+      ["B with series='b'", 1],
+    ];
     expect(problems).toStrictEqual([
       `${NAME}: page 10000 of the list of B does not give the same answer as its last page 2`,
+      ...walks.map(
+        ([list, rows]) =>
+          `${NAME}: the list of ${list}: page ${String(rows + 1)} does not give the last page ${String(rows)} of the walk`,
+      ),
     ]);
   });
 });
@@ -266,6 +285,7 @@ const sort = z.enum(['label', 'newest']).default('label');
 const q = z.string().optional();
 const tableOutput = tablePageSchema(row);
 const tableInput = { q, sort, page: tablePageParam, limit };
+const items = z.array(row);
 const handmadeTotal = z.object({ count: z.number(), more: z.boolean() }).strict();
 
 const listRoute = (input: z.core.$ZodShape, output: z.ZodType): ContractRoute => ({
@@ -481,6 +501,11 @@ describe('table-pages/AC-22: tableContractProblems on a registry', () => {
     ],
     ['a read with a limit that answers a bare array', route('/top', { limit }, z.array(row))],
     ['a read with a limit that answers nothing', route('/touch', { limit }, z.null())],
+    ['a read with a limit that answers a plain object', route('/plain', { limit }, z.object({ items: z.array(row) }))],
+    [
+      'a read with a limit that answers a strict object',
+      route('/strict', { limit }, z.object({ items: z.array(row) }).strict()),
+    ],
   ])('table-pages/AC-22: %s is left alone', (_name, candidate) => {
     expect(onlyProblem(candidate, owner('read'))).toStrictEqual([]);
   });
@@ -504,6 +529,12 @@ describe('table-pages/AC-22: tableContractProblems on a registry', () => {
     [
       'a paged route whose answer is a union',
       route('/bad', { limit }, z.union([z.object({ items: z.array(row), total: handmadeTotal }), z.null()])),
+      admin,
+    ],
+    ['a paged route whose answer is a loose object', route('/bad', { limit }, z.looseObject({ items })), admin],
+    [
+      'a paged route whose answer lets other fields through by a catchall',
+      route('/bad', { limit }, z.object({ items }).catchall(z.number())),
       admin,
     ],
     ['a paged route whose answer is nullable', route('/bad', { cursor: q }, tablePageSchema(row).nullable()), admin],

@@ -129,10 +129,10 @@ function totalProblems(walked: Walked, description: string): string[] {
   return problems;
 }
 
-// The answer with another page than asked ends the walk: it must be the last page walked, as a page after it gives that.
+// The answer that ends the walk, with another page than asked or with no items: it must be the last page walked, as a
+// page after it gives that. Only page 1 of an empty table ends it with page 1.
 function endProblems(walked: Walked, asked: number, data: TableAnswer): string[] {
-  if (data.page === asked) return [];
-  if (asked === 1) return [`page 1 gives page ${String(data.page)}`];
+  if (asked === 1) return data.page === 1 ? [] : [`page 1 gives page ${String(data.page)}`];
   const last = walked.pages.length;
   if (data.page === last && isDeepStrictEqual(data.items, walked.pages.at(-1))) return [];
   return [`page ${String(asked)} does not give the last page ${String(last)} of the walk`];
@@ -238,9 +238,12 @@ export async function tableProblems(check: TableCheck): Promise<string[]> {
 const PAGING_FIELDS = ['page', 'cursor', 'limit'];
 
 // Only a read can answer a page, and a bare array or null can hold no total. A union, a wrapper or a transform hides
-// the fields, and with them a total.
+// the fields, and with them a total; an object that is loose or has a catchall lets one through undeclared.
 function hidesATotal({ method, output }: ListContract): boolean {
-  return method === 'GET' && !(output instanceof z.ZodArray || output instanceof z.ZodNull) && !('shape' in output);
+  if (method !== 'GET' || output instanceof z.ZodArray || output instanceof z.ZodNull) return false;
+  if (!(output instanceof z.ZodObject)) return true;
+  const { catchall } = output.def;
+  return catchall !== undefined && !(catchall instanceof z.ZodNever);
 }
 
 function tableRouteProblem(contract: ListContract, routeClass: RouteClass | undefined): string | undefined {
@@ -250,7 +253,7 @@ function tableRouteProblem(contract: ListContract, routeClass: RouteClass | unde
   const total = output.get('total') === tableTotal;
   const paged = PAGING_FIELDS.some((name) => input.has(name));
   if (paged && hidesATotal(contract)) {
-    return 'a paged answer must be an object whose fields can be read, otherwise a total cannot be seen';
+    return 'a paged answer must be an object whose fields can be read and that lets no other field through, otherwise a total cannot be seen';
   }
   if (!page && !total && !(paged && output.has('items') && output.has('total'))) return undefined;
   if (!page || !total) {

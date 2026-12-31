@@ -52,11 +52,12 @@ describe('table-pages: the walk of the suite', () => {
     ['a total that says there are more', () => ({ more: true }), 'walk: total.more is true'],
     [
       'two rows on a page of one',
-      (asked) => (asked === 1 ? { ids: ['a', 'b'] } : { ids: asked === 2 ? [] : ['b'] }),
+      (asked) => (asked === 1 ? { ids: ['a', 'b'] } : { ids: ['a', 'b'], page: 1 }),
       'walk: a page holds more rows than limit 1',
     ],
     ['other rows than those of the last page after it', (asked) => (asked === 3 ? { ids: ['a'] } : {}), NOT_LAST],
     ['no rows after the last page', (asked) => (asked === 3 ? { ids: [] } : {}), NOT_LAST],
+    ['no rows with the page asked for after the last', (asked) => (asked === 3 ? { ids: [], page: 3 } : {}), NOT_LAST],
     ['another page number than the last after it', (asked) => (asked === 3 ? { page: 1 } : {}), NOT_LAST],
   ])('table-pages: %s is reported', async (_name, change, expected) => {
     expect(await walkOf(fakeAsk(['a', 'b'], change))).toStrictEqual([expected]);
