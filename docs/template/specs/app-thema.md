@@ -291,7 +291,7 @@ the default look; the owner lands it). Only the press of a text button changes i
   its own that block wins, in the preview as after pasting.
 - **The table "Componenttokens"** shows values of `<html>`, so it must follow: the section sends an event on `document` after
   each change of the sheet, the table subscribes to it and takes the computed values as its snapshot.
-- **Files** (kit in an app, as the whole folder): `src/web/features/design-system/look-adjuster.tsx` (section and sheet),
+- **Files** (kit in an app, as the whole folder): `src/web/features/design-system/look-adjuster.tsx` (section and sheet), `look-watch.ts` (its event and the watch on `<html>`),
   `theme-lines.ts` (choices → lines) and `theme-color.ts` (hex ↔ `oklch`, contrast, text color, warning), the last two
   without DOM. The contrast sum exists only in tests now; it stays there too, as the independent check.
 - **All visible text verbatim** (English in every app, as the rest of the catalogue): heading "Adjust the look"; description "Try a
