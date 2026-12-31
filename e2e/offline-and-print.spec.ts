@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { signIn } from './support/own-account.ts';
-import { coreTexts } from './support/language.ts';
+import { coreTexts, menuHolder } from './support/language.ts';
 
 // Offline notice and print styles of the AppShell (spec offline-en-print, AC-14) against the real stack. emulateMedia
 // fires no beforeprint: only the layout here; app-shell-print.test.tsx tests the light theme when printing (AC-12).
@@ -24,7 +24,7 @@ async function expectPrintLayout(page: Page): Promise<void> {
     'display',
     'none',
   );
-  await expect(page.locator('aside').first()).toHaveCSS('display', 'none');
+  await expect(menuHolder(page)).toHaveCSS('display', 'none');
   await expect(page.locator('header').first()).toHaveCSS('display', 'none');
   await expect(page.getByText(OFFLINE, { exact: true })).toHaveCSS('display', 'none');
   await expect(page.locator('.z-toast').first()).toHaveCSS('display', 'none');

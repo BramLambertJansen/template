@@ -244,7 +244,7 @@ src/core/web/ui/dropdown-menu.tsx: asChild = true
 src/core/web/ui/dropdown-menu.tsx: sideOffset = 4
 src/core/web/ui/dropdown-menu.tsx: popup z-dropdown min-w-48 p-1.5
 src/core/web/ui/dropdown-menu.tsx: uses cn
-src/core/web/ui/dropdown-menu.tsx: popup-item flex min-h-control cursor-default items-center px-3 text-sm font-medium outline-none select-none
+src/core/web/ui/dropdown-menu.tsx: popup-item flex min-h-control cursor-default items-center gap-3 px-3 text-sm font-medium outline-none select-none
 src/core/web/ui/dropdown-menu.tsx: data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground
 src/core/web/ui/dropdown-menu.tsx: aria-[current=page]:font-semibold
 src/core/web/ui/dropdown-menu.tsx: data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 aria-busy:cursor-wait
@@ -397,12 +397,29 @@ src/core/web/ui/list.tsx: min-w-0 flex-1 break-words
 src/core/web/ui/list.tsx: text-sm font-medium text-foreground
 src/core/web/ui/list.tsx: text-sm text-muted-foreground
 src/core/web/ui/list.tsx: flex max-w-full flex-wrap gap-2
+src/core/web/ui/menu-collapsed.ts
+src/core/web/ui/nav-counter.tsx
+src/core/web/ui/nav-counter.tsx: end = ms-auto bg-secondary text-secondary-foreground
+src/core/web/ui/nav-counter.tsx: corner = absolute start-1/2 top-0 px-1 bg-warning text-warning-foreground
+src/core/web/ui/nav-counter.tsx: end
+src/core/web/ui/nav-counter.tsx: uses cn
+src/core/web/ui/nav-counter.tsx: inline-flex min-w-6 shrink-0 justify-center rounded-badge px-1.5 text-sm font-medium tabular-nums
+src/core/web/ui/nav-counter.tsx: uses PLACE
+src/core/web/ui/nav-counter.tsx: uses place
+src/core/web/ui/nav-counter.tsx: sr-only
+src/core/web/ui/nav-item.tsx
+src/core/web/ui/nav-item.tsx: fixed z-dropdown -translate-y-1/2 ps-3
+src/core/web/ui/nav-item.tsx: block rounded-control bg-primary px-3 py-1.5 text-sm font-medium whitespace-nowrap text-primary-foreground
+src/core/web/ui/nav-item.tsx: relative justify-center px-0
+src/core/web/ui/nav-item.tsx: flex size-5 items-center justify-center text-base font-semibold
+src/core/web/ui/nav-item.tsx: sr-only
 src/core/web/ui/nav-link.tsx
 src/core/web/ui/nav-link.tsx: uses cn
-src/core/web/ui/nav-link.tsx: flex min-h-control items-center gap-3 rounded-md px-3 text-sm font-medium text-sidebar-foreground
+src/core/web/ui/nav-link.tsx: flex min-h-control items-center gap-3 rounded-button px-4 text-sm font-medium text-sidebar-foreground
 src/core/web/ui/nav-link.tsx: hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2
-src/core/web/ui/nav-link.tsx: focus-visible:ring-ring aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground
-src/core/web/ui/nav-link.tsx: [&_svg]:size-4 [&_svg]:shrink-0
+src/core/web/ui/nav-link.tsx: focus-visible:ring-ring [&_svg]:size-5 [&_svg]:shrink-0
+src/core/web/ui/nav-link.tsx: aria-[current=page]:bg-primary aria-[current=page]:bg-button-image aria-[current=page]:text-primary-foreground
+src/core/web/ui/nav-link.tsx: aria-[current=page]:not-focus-visible:shadow-button forced-colors:aria-[current=page]:border-2
 src/core/web/ui/nav-link.tsx: uses className
 src/core/web/ui/notice.tsx
 src/core/web/ui/notice.tsx: rounded-notice border-notice p-4 text-sm
@@ -496,12 +513,14 @@ src/core/web/ui/select.tsx: pointer-events-none absolute end-3 top-1/2 size-4 -t
 src/core/web/ui/shell-frame.tsx
 src/core/web/ui/shell-frame.tsx: enabled = true
 src/core/web/ui/shell-frame.tsx: hidden
+src/core/web/ui/shell-frame.tsx: headerInColumn = false
 src/core/web/ui/shell-frame.tsx: value = true
 src/core/web/ui/shell-frame.tsx: uses cn
 src/core/web/ui/shell-frame.tsx: min-h-dvh
 src/core/web/ui/shell-frame.tsx: uses className
 src/core/web/ui/shell-frame.tsx: print:block
 src/core/web/ui/shell-frame.tsx: sr-only rounded-md bg-background text-sm text-foreground focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-toast focus:inline-flex focus:min-h-control focus:items-center focus:px-3 focus:ring-2 focus:ring-ring print:hidden
+src/core/web/ui/shell-frame.tsx: md:sticky md:top-0 md:z-dropdown md:flex md:h-dvh md:flex-col md:overflow-y-auto md:border-shell-e md:bg-sidebar print:hidden
 src/core/web/ui/shell-frame.tsx: flex min-w-0 flex-1 flex-col
 src/core/web/ui/shell-frame.tsx: px-shell-content pt-shell-content empty:hidden md:px-shell-content-wide print:hidden
 src/core/web/ui/shell-frame.tsx: tabIndex = -1
@@ -512,13 +531,59 @@ src/core/web/ui/shell-menu.tsx: ghost
 src/core/web/ui/shell-menu.tsx: icon
 src/core/web/ui/shell-menu.tsx: uses className
 src/core/web/ui/shell-menu.tsx: uses className
+src/core/web/ui/shell-menu.tsx: px-3 pt-1
+src/core/web/ui/shell-menu.tsx: ghost
+src/core/web/ui/shell-menu.tsx: uses cn
+src/core/web/ui/shell-menu.tsx: w-full [&_svg]:size-5
+src/core/web/ui/shell-menu.tsx: uses collapsed
+src/core/web/ui/shell-menu.tsx: px-0 motion-safe:active:scale-none
+src/core/web/ui/shell-menu.tsx: justify-start gap-3 px-4
+src/core/web/ui/shell-menu.tsx: uses collapsed
+src/core/web/ui/shell-menu.tsx: sr-only
+src/core/web/ui/shell-menu.tsx: uses cn
+src/core/web/ui/shell-menu.tsx: flex min-w-0 items-center gap-3
+src/core/web/ui/shell-menu.tsx: uses whole
+src/core/web/ui/shell-menu.tsx: uses cn
+src/core/web/ui/shell-menu.tsx: flex size-control shrink-0 items-center justify-center rounded-control bg-primary font-semibold text-primary-foreground
+src/core/web/ui/shell-menu.tsx: uses tile
+src/core/web/ui/shell-menu.tsx: uses cn
+src/core/web/ui/shell-menu.tsx: truncate text-lg font-semibold
+src/core/web/ui/shell-menu.tsx: uses text
 src/core/web/ui/shell-menu.tsx: sheet
 src/core/web/ui/sidebar-shell.tsx
-src/core/web/ui/sidebar-shell.tsx: md:grid md:grid-cols-shell-sidebar
-src/core/web/ui/sidebar-shell.tsx: hidden border-shell-e bg-sidebar md:block print:hidden
+src/core/web/ui/sidebar-shell.tsx: gap-2 border-shell-b bg-background px-3 md:shrink-0 md:border-b-0 md:bg-transparent md:py-3
+src/core/web/ui/sidebar-shell.tsx: end = gap-1 md:ms-0 md:w-full md:flex-wrap md:justify-end
+src/core/web/ui/sidebar-shell.tsx: end = gap-1 md:ms-0 md:w-full md:flex-col md:justify-center
+src/core/web/ui/sidebar-shell.tsx: hidden md:flex md:flex-1 md:flex-col tall:min-h-0 print:hidden
+src/core/web/ui/sidebar-shell.tsx: uses cn
+src/core/web/ui/sidebar-shell.tsx: flex p-3
+src/core/web/ui/sidebar-shell.tsx: uses collapsed
+src/core/web/ui/sidebar-shell.tsx: justify-center
+src/core/web/ui/sidebar-shell.tsx: sr-only
+src/core/web/ui/sidebar-shell.tsx: tall:min-h-0 tall:flex-1 tall:overflow-y-auto
+src/core/web/ui/sidebar-shell.tsx: uses cn
+src/core/web/ui/sidebar-shell.tsx: md:grid motion-safe:transition-shell-columns
+src/core/web/ui/sidebar-shell.tsx: uses collapsed
+src/core/web/ui/sidebar-shell.tsx: md:grid-cols-shell-sidebar-collapsed
+src/core/web/ui/sidebar-shell.tsx: md:grid-cols-shell-sidebar
+src/core/web/ui/sidebar-shell.tsx: headerInColumn = true
 src/core/web/ui/sidebar-shell.tsx: md:hidden
+src/core/web/ui/sidebar-shell.tsx: uses collapsed
+src/core/web/ui/sidebar-shell.tsx: contents md:hidden
+src/core/web/ui/sidebar-shell.tsx: contents
 src/core/web/ui/sidebar.tsx
-src/core/web/ui/sidebar.tsx: flex flex-col gap-shell-nav p-3 print:hidden
+src/core/web/ui/sidebar.tsx: resize
+src/core/web/ui/sidebar.tsx: resize
+src/core/web/ui/sidebar.tsx: collapsed = false
+src/core/web/ui/sidebar.tsx: uses cn
+src/core/web/ui/sidebar.tsx: relative flex flex-col gap-shell-nav p-3 print:hidden
+src/core/web/ui/sidebar.tsx: uses className
+src/core/web/ui/sidebar.tsx: group
+src/core/web/ui/sidebar.tsx: flex flex-col gap-shell-nav
+src/core/web/ui/sidebar.tsx: mx-2 my-2 border-t
+src/core/web/ui/sidebar.tsx: uses collapsed
+src/core/web/ui/sidebar.tsx: sr-only
+src/core/web/ui/sidebar.tsx: px-4 pt-4 pb-1 text-sm text-muted-foreground
 src/core/web/ui/stack.tsx
 src/core/web/ui/stack.tsx: xs = gap-1
 src/core/web/ui/stack.tsx: sm = gap-2
@@ -660,18 +725,34 @@ src/core/web/ui/toast.tsx: pointer-events-none fixed inset-x-4 bottom-4 z-toast 
 src/core/web/ui/toast.tsx: flex w-full flex-col gap-2
 src/core/web/ui/toast.tsx: flex w-full flex-col gap-2
 src/core/web/ui/topbar-shell.tsx
-src/core/web/ui/topbar-shell.tsx: hidden min-w-0 items-center gap-shell-nav @3xl:flex
-src/core/web/ui/topbar-shell.tsx: max-w-32 min-w-0 shrink
-src/core/web/ui/topbar-shell.tsx: truncate
+src/core/web/ui/topbar-shell.tsx: mx-auto hidden min-w-0 items-center gap-shell-nav rounded-button p-1.5 glass @3xl:flex
+src/core/web/ui/topbar-shell.tsx: min-w-0 shrink
+src/core/web/ui/topbar-shell.tsx: max-w-32 truncate
 src/core/web/ui/topbar-shell.tsx: start
 src/core/web/ui/topbar-shell.tsx: ghost
-src/core/web/ui/topbar-shell.tsx: shrink-0 data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground
+src/core/web/ui/topbar-shell.tsx: shrink-0 px-4 text-sm font-medium data-[active=true]:bg-primary data-[active=true]:bg-button-image
+src/core/web/ui/topbar-shell.tsx: data-[active=true]:text-primary-foreground forced-colors:data-[active=true]:border-2
+src/core/web/ui/topbar-shell.tsx: @container flex min-w-control flex-1 items-center gap-3
+src/core/web/ui/topbar-shell.tsx: shrink-0 @3xl:hidden
+src/core/web/ui/topbar-shell.tsx: whole = shrink-100 @3xl:min-w-control
+src/core/web/ui/topbar-shell.tsx: tile = hidden @3xl:flex
+src/core/web/ui/topbar-shell.tsx: text = max-w-48 @3xl:@max-4xl:sr-only
+src/core/web/ui/topbar-shell.tsx: header = relative z-sticky gap-3 bg-background p-3 md:tall:sticky md:tall:top-0 md:tall:after:pointer-events-none
+src/core/web/ui/topbar-shell.tsx: header = md:tall:after:absolute md:tall:after:inset-x-0 md:tall:after:top-full md:tall:after:h-6
+src/core/web/ui/topbar-shell.tsx: header = md:tall:after:bg-linear-to-b md:tall:after:from-background md:tall:after:to-transparent
+src/core/web/ui/topbar-shell.tsx: end = gap-1 rounded-button p-1.5 glass
 src/core/web/ui/topbar-shell.tsx: flex flex-col
-src/core/web/ui/topbar-shell.tsx: @container flex min-w-control flex-1 items-center
-src/core/web/ui/topbar-shell.tsx: @3xl:hidden
 src/core/web/ui/topbar.tsx
-src/core/web/ui/topbar.tsx: flex min-h-shell-topbar flex-wrap items-center gap-2 border-shell-b bg-background px-3 print:hidden
-src/core/web/ui/topbar.tsx: ms-auto flex items-center gap-1
+src/core/web/ui/topbar.tsx: header = gap-2 border-shell-b bg-background px-3
+src/core/web/ui/topbar.tsx: end = gap-1
+src/core/web/ui/topbar.tsx: uses cn
+src/core/web/ui/topbar.tsx: flex min-h-shell-topbar flex-wrap items-center print:hidden
+src/core/web/ui/topbar.tsx: uses look
+src/core/web/ui/topbar.tsx: uses header
+src/core/web/ui/topbar.tsx: uses cn
+src/core/web/ui/topbar.tsx: ms-auto flex items-center
+src/core/web/ui/topbar.tsx: uses look
+src/core/web/ui/topbar.tsx: uses end
 src/core/web/ui/topbar.tsx: ghost
 src/core/web/ui/topbar.tsx: icon
 src/core/web/ui/topbar.tsx: flex size-9 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground
@@ -872,6 +953,7 @@ src/core/web/styles/components.css: :root, [data-app-theme] | --toast-radius: va
 src/core/web/styles/components.css: :root, [data-app-theme] | --toast-shadow: 0 1px 2px oklch(0.3 0.04 262 / 0.08), 0 20px 40px -14px oklch(0.3 0.06 262 / 0.35);
 src/core/web/styles/components.css: :root, [data-app-theme] | --toast-border-width: 0px;
 src/core/web/styles/components.css: :root, [data-app-theme] | --shell-sidebar-width: 16rem;
+src/core/web/styles/components.css: :root, [data-app-theme] | --shell-sidebar-collapsed-width: 4.5rem;
 src/core/web/styles/components.css: :root, [data-app-theme] | --shell-topbar-height: 3.5rem;
 src/core/web/styles/components.css: :root, [data-app-theme] | --shell-content-max: none;
 src/core/web/styles/components.css: :root, [data-app-theme] | --shell-content-padding: calc(var(--density-space) * 4);
@@ -891,6 +973,7 @@ src/core/web/styles/index.css:  | @import './components.css';
 src/core/web/styles/index.css:  | @import './semantic.css';
 src/core/web/styles/index.css:  | @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 src/core/web/styles/index.css:  | @custom-variant large-text (@media (max-width: 16rem));
+src/core/web/styles/index.css:  | @custom-variant tall (@media (min-height: 40rem));
 src/core/web/styles/index.css: @font-face {
 src/core/web/styles/index.css: @font-face | font-family: 'Figtree Variable';
 src/core/web/styles/index.css: @font-face | font-style: normal;
@@ -1009,6 +1092,9 @@ src/core/web/styles/index.css: @theme inline | --default-transition-timing-funct
 src/core/web/styles/index.css: @layer base {
 src/core/web/styles/index.css: @layer base > *, ::before, ::after {
 src/core/web/styles/index.css: @layer base > *, ::before, ::after | border-color: var(--border);
+src/core/web/styles/index.css: @layer base > @media (min-width: 48rem) and (min-height: 40rem) {
+src/core/web/styles/index.css: @layer base > @media (min-width: 48rem) and (min-height: 40rem) > :root {
+src/core/web/styles/index.css: @layer base > @media (min-width: 48rem) and (min-height: 40rem) > :root | scroll-padding-top: var(--shell-scroll-top, auto);
 src/core/web/styles/index.css: @layer base > :root {
 src/core/web/styles/index.css: @layer base > :root | color-scheme: light;
 src/core/web/styles/index.css: @layer base > [data-theme='dark'] {
@@ -1107,6 +1193,25 @@ src/core/web/styles/index.css: @utility border-notice > @media (forced-colors: a
 src/core/web/styles/index.css: @utility border-notice > @media (forced-colors: active) | border-width: max(1px, var(--notice-border-width));
 src/core/web/styles/index.css: @utility grid-cols-shell-sidebar {
 src/core/web/styles/index.css: @utility grid-cols-shell-sidebar | grid-template-columns: var(--shell-sidebar-width) 1fr;
+src/core/web/styles/index.css: @utility grid-cols-shell-sidebar-collapsed {
+src/core/web/styles/index.css: @utility grid-cols-shell-sidebar-collapsed | grid-template-columns: var(--shell-sidebar-collapsed-width) 1fr;
+src/core/web/styles/index.css: @utility transition-shell-columns {
+src/core/web/styles/index.css: @utility transition-shell-columns | transition-property: grid-template-columns;
+src/core/web/styles/index.css: @utility transition-shell-columns | transition-timing-function: var(--tw-ease, var(--motion-ease-standard));
+src/core/web/styles/index.css: @utility transition-shell-columns | transition-duration: var(--tw-duration, var(--motion-normal));
+src/core/web/styles/index.css: @utility glass {
+src/core/web/styles/index.css: @utility glass | background-color: color-mix(in oklab, var(--popover) 74%, transparent);
+src/core/web/styles/index.css: @utility glass | backdrop-filter: blur(20px) saturate(1.7);
+src/core/web/styles/index.css: @utility glass | box-shadow: var(--card-shadow);
+src/core/web/styles/index.css: @utility glass > @supports not (backdrop-filter: blur(1px)) {
+src/core/web/styles/index.css: @utility glass > @supports not (backdrop-filter: blur(1px)) | background-color: var(--popover);
+src/core/web/styles/index.css: @utility glass > @media (prefers-reduced-transparency: reduce) {
+src/core/web/styles/index.css: @utility glass > @media (prefers-reduced-transparency: reduce) | background-color: var(--popover);
+src/core/web/styles/index.css: @utility glass > @media (prefers-reduced-transparency: reduce) | backdrop-filter: none;
+src/core/web/styles/index.css: @utility glass > @media (forced-colors: active) {
+src/core/web/styles/index.css: @utility glass > @media (forced-colors: active) | background-color: var(--popover);
+src/core/web/styles/index.css: @utility glass > @media (forced-colors: active) | backdrop-filter: none;
+src/core/web/styles/index.css: @utility glass > @media (forced-colors: active) | border-width: 1px;
 src/core/web/styles/index.css: @utility border-shell-b {
 src/core/web/styles/index.css: @utility border-shell-b | border-bottom-width: var(--shell-border-width);
 src/core/web/styles/index.css: @utility border-shell-e {

@@ -1,37 +1,91 @@
 import { useState } from 'react';
+import type { UiTexts } from '../copy/ui.ts';
+import { cn } from './cn.ts';
+import { storedMenuCollapsed, storeMenuCollapsed } from './menu-collapsed.ts';
 import { ShellFrame, type ShellProps } from './shell-frame.tsx';
-import { shellMenuButton, shellMenuSheet } from './shell-menu.tsx';
-import { Sidebar } from './sidebar.tsx';
+import { shellAppName, shellCollapseButton, shellMenuButton, shellMenuSheet } from './shell-menu.tsx';
+import { Sidebar, type NavItem } from './sidebar.tsx';
 import { Topbar } from './topbar.tsx';
+import { useUiTexts } from './ui-language.tsx';
 
-// Shell with a sidebar (spec schillen): sidebar on the left (from md, width --shell-sidebar-width), top bar with
-// profile menu, content. On narrow screens the menu button opens the same navigation in a sheet. Breakpoints in CSS, no
-// matchMedia (framework §7). Skip link, focus, offline notice and printing come from ShellFrame; toasts from
-// ToastProvider. Without nav items no nav, menu button or sheet; the column stays, so the layout matches the one with
-// items.
+// The bar: above the content on a narrow screen, from md the bottom of the column, with actions and profile menu in one
+// row, or under each other once the column is collapsed.
+const BOTTOM = 'gap-2 border-shell-b bg-background px-3 md:shrink-0 md:border-b-0 md:bg-transparent md:py-3';
+const BAR_LOOK = {
+  expanded: { header: BOTTOM, end: 'gap-1 md:ms-0 md:w-full md:flex-wrap md:justify-end' },
+  collapsed: { header: BOTTOM, end: 'gap-1 md:ms-0 md:w-full md:flex-col md:justify-center' },
+};
+
+interface ColumnProps {
+  readonly nav: readonly NavItem<string>[];
+  readonly appName: string | undefined;
+  readonly collapsed: boolean;
+  readonly onToggle: () => void;
+  readonly texts: UiTexts;
+}
+
+// The column from md: the name of the app, the items (only this list scrolls, in a window at least 40rem high) and the
+// button that collapses it. The frame puts the bar with actions and profile menu below it. A plain function, so the
+// shell stays the component in the catalogue.
+function column({ nav, appName, collapsed, onToggle, texts }: ColumnProps) {
+  return (
+    <aside className="hidden md:flex md:flex-1 md:flex-col tall:min-h-0 print:hidden">
+      {appName === undefined ? null : (
+        <div className={cn('flex p-3', collapsed && 'justify-center')}>
+          {shellAppName(appName, { text: collapsed ? 'sr-only' : undefined })}
+        </div>
+      )}
+      {nav.length === 0 ? null : (
+        <Sidebar
+          items={nav}
+          collapsed={collapsed}
+          className="tall:min-h-0 tall:flex-1 tall:overflow-y-auto"
+          below={(tip) => shellCollapseButton({ collapsed, onToggle, texts, tip })}
+        />
+      )}
+    </aside>
+  );
+}
+
+// Shell with a sidebar (spec schillen): from md a column on the left (width --shell-sidebar-width, collapsed
+// --shell-sidebar-collapsed-width) with the name of the app, the items, and at the bottom actions and profile menu. On
+// narrow screens the bar is above the content and its menu button opens the same navigation in a sheet, which is never
+// collapsed. Breakpoints in CSS, no matchMedia (framework §7). Skip link, focus, offline notice and printing come from
+// ShellFrame; toasts from ToastProvider. Without nav items no nav, menu button, sheet or collapse button; the column
+// stays, so the layout matches the one with items.
 /** @purpose App layout with the navigation in a column on the left and the content beside it. Also: page layout, shell, sidebar. */
-export function SidebarShell({ nav, userName, menuItems, topbarActions, routeKey, buildInfo, children }: ShellProps) {
+export function SidebarShell(props: ShellProps) {
+  const { nav, appName, userName, menuItems, topbarActions, routeKey, buildInfo, children } = props;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [stored, setStored] = useState(storedMenuCollapsed);
+  const texts = useUiTexts();
   const hasNav = nav.length > 0;
+  const collapsed = hasNav && stored;
+  const toggle = () => {
+    storeMenuCollapsed(!collapsed);
+    setStored(!collapsed);
+  };
   const openMenu = () => {
     setMenuOpen(true);
   };
   return (
     <ShellFrame
-      className="md:grid md:grid-cols-shell-sidebar"
+      className={cn(
+        'md:grid motion-safe:transition-shell-columns',
+        collapsed ? 'md:grid-cols-shell-sidebar-collapsed' : 'md:grid-cols-shell-sidebar',
+      )}
       routeKey={routeKey}
       buildInfo={buildInfo}
-      aside={
-        <aside className="hidden border-shell-e bg-sidebar md:block print:hidden">
-          {hasNav ? <Sidebar items={nav} /> : null}
-        </aside>
-      }
+      headerInColumn
+      aside={column({ nav, appName, collapsed, onToggle: toggle, texts })}
       header={
         <Topbar
+          look={BAR_LOOK[collapsed ? 'collapsed' : 'expanded']}
           userName={userName}
           menuItems={menuItems}
           start={hasNav ? shellMenuButton(openMenu, 'md:hidden') : undefined}
-          actions={topbarActions}
+          // An app may put a wide button here: it does not fit the collapsed column.
+          actions={<div className={collapsed ? 'contents md:hidden' : 'contents'}>{topbarActions}</div>}
         />
       }
       nav={hasNav ? shellMenuSheet({ nav, open: menuOpen, onOpenChange: setMenuOpen }) : null}

@@ -190,6 +190,14 @@ Removing goes the other way round: first give the holders another role (`app.ass
 permissions, seed account, `roleLabels` and `src/shared/roles.ts`, and add a migration with
 `select app.unregister_role('planner');`. If code and database drift apart, access is denied rather than granted.
 
+## The main menu: on top or on the side
+
+Both menus show the same list, `navItems` in `src/web/lib/nav.ts`. A new app starts on top, for at most five parts. More, or parts in groups:
+on the side (a column that collapses). Switch by setting `menuPlace` in that file to `'top'` or `'side'`, and write the
+choice as a line in the style book (`docs/design/style-book.md`). An item can have a `group` (side menu only) and a
+`counter` (`{ value, label }`, the label is part of the name of the link). A test of a screen finds the menu with
+`mainMenu(page)` from `e2e/support/language.ts`.
+
 ## A second shell
 
 A part of the app with its own layout gets its own layout route and shell. Choose `SidebarShell` or `TopbarShell`

@@ -3,9 +3,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useLogout, useMe } from '#core/web/account/queries.ts';
 import { ApiError } from '#core/web/lib/api-client.ts';
+import { APP_NAME } from '#shared/app.ts';
 import { can } from '#shared/permissions.ts';
 import { copy } from '#web/copy/ui.ts';
-import { navItems } from '#web/lib/nav.ts';
+import { menuPlace, navItems } from '#web/lib/nav.ts';
 import { actorFromMe, expireSession, meQuery } from '#web/lib/session.ts';
 import {
   Button,
@@ -104,7 +105,8 @@ function useLeaveWhenUnfinished(unfinished: boolean) {
   }, [unfinished, queryClient, navigate]);
 }
 
-// Layout for logged-in screens (spec accountbeheer): sidebar per role, theme switch and profile menu with
+// Layout for logged-in screens (spec accountbeheer): the main menu per role, on the side or on top (menuPlace in
+// src/web/lib/nav.ts, spec schillen part C), theme switch and profile menu with
 // "Mijn account" (spec eigen-account) above "Uitloggen". On /design-system ?schil=topbalk or ?schil=sidebar chooses the
 // shell with example navigation (spec schillen), only with design-system:read; elsewhere or without that permission
 // schil does not count.
@@ -129,30 +131,20 @@ export function AppLayout() {
   const choice = shellChoice(location.pathname, location.search, can(actor, 'design-system:read'));
   // Keyed on the user, so no form keeps what the previous one typed.
   const content = <Outlet key={me.data.id} />;
-  if (choice?.schil === 'topbalk') {
-    return (
-      <TopbarShell
-        nav={exampleNav(choice)}
-        userName={me.data.name}
-        menuItems={menuItems}
-        topbarActions={exampleActions()}
-        routeKey={location.pathname}
-        buildInfo={buildInfo}
-      >
-        {content}
-      </TopbarShell>
-    );
-  }
-  return (
-    <SidebarShell
-      nav={choice === null ? visibleNavItems(navItems, actor, can) : exampleNav(choice)}
-      userName={me.data.name}
-      menuItems={menuItems}
-      topbarActions={choice === null ? <ThemeToggle /> : exampleActions()}
-      routeKey={location.pathname}
-      buildInfo={buildInfo}
-    >
-      {content}
-    </SidebarShell>
+  // The same props for both menus, so no screen knows which one the app has.
+  const shellProps = {
+    nav: choice === null ? visibleNavItems(navItems, actor, can) : exampleNav(choice),
+    appName: APP_NAME,
+    userName: me.data.name,
+    menuItems,
+    topbarActions: choice === null ? <ThemeToggle /> : exampleActions(),
+    routeKey: location.pathname,
+    buildInfo,
+  };
+  const onTop = choice === null ? menuPlace === 'top' : choice.schil === 'topbalk';
+  return onTop ? (
+    <TopbarShell {...shellProps}>{content}</TopbarShell>
+  ) : (
+    <SidebarShell {...shellProps}>{content}</SidebarShell>
   );
 }

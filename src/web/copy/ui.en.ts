@@ -9,6 +9,14 @@ export const appUiTextsEn = {
   themeLabels: { strak: 'Crisp', zacht: 'Soft' },
   nav: { home: 'Home', dashboard: 'Dashboard', files: 'Files' },
   menu: { account: 'My account', logout: 'Sign out' },
+  // The example menu with groups and counters on /design-system?items=groups (spec schillen, part C).
+  exampleGroups: {
+    building: 'Building blocks',
+    pages: 'Pages',
+    newActions: '2 new actions',
+    tables: '120 tables',
+    cards: '7 cards to check',
+  },
   home: { title: 'Home' },
   dashboard: { title: 'Dashboard', accounts: 'Accounts', designSystem: 'Design system' },
   files: {

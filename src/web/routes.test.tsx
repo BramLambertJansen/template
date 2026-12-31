@@ -19,6 +19,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// The main menu, whichever it is (menuPlace in src/web/lib/nav.ts).
+const MAIN_MENU = new RegExp(`^(${uiTexts.mainMenu}|${uiTexts.mainNavigation})$`);
+const mainMenu = () => screen.getAllByRole('navigation', { name: MAIN_MENU })[0];
+
 type Me = { id: string; name: string; email: string; role: 'user' | 'admin' } | null;
 type MeResult = Me | 'mfa-required';
 
@@ -76,7 +80,7 @@ describe('routes of the app', () => {
     show('/', user);
 
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.home.title);
-    const nav = screen.getAllByRole('navigation', { name: uiTexts.mainMenu })[0];
+    const nav = mainMenu();
     // Spec bestandsopslag (files/AC-7): since part B every logged-in user also sees "Bestanden", last in
     // src/web/lib/nav.ts.
     expect(
@@ -100,7 +104,7 @@ describe('routes of the app', () => {
     expect(screen.getByRole('link', { name: copy.dashboard.accounts }).getAttribute('href')).toBe(
       accountPaths.accounts,
     );
-    const nav = screen.getAllByRole('navigation', { name: uiTexts.mainMenu })[0];
+    const nav = mainMenu();
     expect(
       within(nav ?? document.body)
         .getAllByRole('link')
@@ -113,7 +117,7 @@ describe('routes of the app', () => {
       show('/bestanden', me);
 
       expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.files.title);
-      const nav = screen.getAllByRole('navigation', { name: uiTexts.mainMenu })[0];
+      const nav = mainMenu();
       const link = within(nav ?? document.body).getByRole('link', { name: copy.nav.files });
       expect(link.getAttribute('href')).toBe('/bestanden');
       cleanup();
@@ -230,7 +234,7 @@ describe('/design-system (spec design-system)', () => {
 
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.dashboard.title);
     expect(screen.getByRole('link', { name: copy.dashboard.designSystem }).getAttribute('href')).toBe('/design-system');
-    const nav = screen.getAllByRole('navigation', { name: uiTexts.mainMenu })[0];
+    const nav = mainMenu();
     expect(within(nav ?? document.body).queryByRole('link', { name: copy.dashboard.designSystem })).toBeNull();
   });
 

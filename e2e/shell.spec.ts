@@ -3,7 +3,7 @@ import { accountPaths } from '../src/shared/account.ts';
 import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor, type TestAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
-import { coreTexts, escapeRegExp } from './support/language.ts';
+import { coreTexts, escapeRegExp, mainMenu } from './support/language.ts';
 
 // Accessible shell against the real stack: page title per screen (WCAG 2.4.2), skip link as the first
 // Tab stop (2.4.1) and the focus to the h1 after a route change (2.4.3).
@@ -50,10 +50,7 @@ test('title per screen, skip link and focus after navigating', async ({ page }) 
   await expect(page.getByRole('heading', { level: 1, name: copy.accounts.title })).toBeFocused();
   await expect(page).toHaveTitle(titleOf(copy.accounts.title));
 
-  await page
-    .getByRole('navigation', { name: coreTexts.mainMenu })
-    .getByRole('link', { name: copy.nav.dashboard })
-    .click();
+  await mainMenu(page).getByRole('link', { name: copy.nav.dashboard }).click();
   await expect(page.getByRole('heading', { level: 1, name: copy.dashboard.title })).toBeFocused();
 
   // A lazy route (/design-system, own chunk): there too the focus goes to the h1 as soon as the screen is there.

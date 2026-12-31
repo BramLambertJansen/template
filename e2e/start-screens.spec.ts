@@ -6,7 +6,7 @@ import { accountPaths } from '../src/shared/account.ts';
 import { errorTexts } from '../src/web/copy/errors.ts';
 import { copy, roleLabels } from '../src/web/copy/ui.ts';
 import { devTexts } from '../src/web/dev/texts.ts';
-import { coreTexts, profileMenu } from './support/language.ts';
+import { coreTexts, mainMenu, profileMenu } from './support/language.ts';
 
 // The start screens, the menu and the layout of the app after signing in (spec accountbeheer, AC-2, AC-3, AC-7 and AC-10;
 // spec eigen-account, AC-1 and AC-2), split from the account specs (spec account-module, "Closing (PR 7)"): they are of
@@ -71,10 +71,7 @@ test('accounts/AC-2 and accounts/AC-10: a user signs in, sees Home and signs out
 
   await expect(heading(page)).toHaveText(copy.home.title);
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('navigation', { name: coreTexts.mainMenu }).getByRole('link')).toHaveText([
-    copy.nav.home,
-    copy.nav.files,
-  ]);
+  await expect(mainMenu(page).getByRole('link')).toHaveText([copy.nav.home, copy.nav.files]);
   await expect(page.getByRole('button', { name: profileMenu })).toHaveText('GG');
   await axeAtBothWidths(page);
 
@@ -225,9 +222,7 @@ test('theme switch in the topbar: dark stays after a reload, axe in dark; a link
   await axeAtBothWidths(page);
 
   await page.setViewportSize({ width: 1280, height: 900 });
-  await expect(
-    page.getByRole('navigation', { name: coreTexts.mainMenu }).getByRole('link', { name: copy.dashboard.designSystem }),
-  ).toHaveCount(0);
+  await expect(mainMenu(page).getByRole('link', { name: copy.dashboard.designSystem })).toHaveCount(0);
   await page.getByRole('link', { name: copy.dashboard.designSystem }).click();
   await expect(page).toHaveURL(/\/design-system$/);
   await expect(page.getByRole('heading', { level: 1, name: copy.designSystem.title })).toBeVisible();

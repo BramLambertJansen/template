@@ -7,7 +7,7 @@ import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { axeAtBothWidths, signIn } from './support/own-account.ts';
 import { armFileChooser } from './support/file-chooser.ts';
-import { coreTexts, format } from './support/language.ts';
+import { coreTexts, format, mainMenu } from './support/language.ts';
 
 // File storage, part B (spec bestandsopslag, AC-7, AC-17, AC-22 and the UI messages of AC-8 and AC-9): /bestanden on
 // the real stack, CSP on and the local adapter behind /api/dev/files/<token>; axe at 375 and 1280 px. A user per test.
@@ -29,7 +29,7 @@ const pdf = (name: string, size: number) => ({ name, mimeType: PDF, buffer: Buff
 async function openFiles(page: Page): Promise<void> {
   await signIn(page, await createAccount('user'));
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.getByRole('navigation', { name: coreTexts.mainMenu }).getByRole('link', { name: copy.nav.files }).click();
+  await mainMenu(page).getByRole('link', { name: copy.nav.files }).click();
   await expect(page.getByRole('heading', { level: 1, name: copy.files.title })).toBeVisible();
 }
 

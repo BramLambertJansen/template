@@ -12,6 +12,8 @@ export const uiTextsNl = {
   mainMenu: 'Hoofdmenu',
   mainNavigation: 'Hoofdnavigatie',
   more: 'Meer',
+  collapseMenu: 'Menu inklappen',
+  expandMenu: 'Menu uitklappen',
   openMenu: 'Menu openen',
   profileMenuLabel: (initials: string) => `Profielmenu ${initials}`,
   close: 'Sluiten',

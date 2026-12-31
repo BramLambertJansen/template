@@ -1,3 +1,4 @@
+import { Blocks, Compass, CreditCard, PanelsTopLeft, Shapes, Table2, TextCursorInput, Zap } from 'lucide-react';
 import { z } from 'zod';
 import type { Permission } from '#shared/permissions.ts';
 import { copy } from '#web/copy/ui.ts';
@@ -17,12 +18,12 @@ export function showsBuildInfo(pathname: string): boolean {
 }
 
 // Search parameters besides q and vak in src/web/routes/_app/design-system.tsx; an unknown value drops out (.catch).
-// items is a number in the URL (the router reads "9" as a number).
+// items is a number in the URL (the router reads "9" as a number), or "groups": nine items with groups and counters
+// (spec schillen, part C), only through the URL.
 export const shellSearch = {
   schil: z.enum(['sidebar', 'topbalk']).optional().catch(undefined),
-  items: z.coerce
-    .number()
-    .pipe(z.union([z.literal(3), z.literal(9)]))
+  items: z
+    .union([z.literal('groups'), z.coerce.number().pipe(z.union([z.literal(3), z.literal(9)]))])
     .optional()
     .catch(undefined),
 };
@@ -31,7 +32,7 @@ const shellSearchSchema = z.object(shellSearch);
 
 export interface ShellChoice {
   readonly schil: 'sidebar' | 'topbalk';
-  readonly items: 3 | 9;
+  readonly items: 3 | 9 | 'groups';
 }
 
 // The choice on /design-system, only for whoever may see the catalogue; elsewhere or without a shell: null (ordinary
@@ -65,8 +66,26 @@ export function exampleHref(choice: ShellChoice, item: { readonly vak: string; r
   return `${SHELL_PATH}?${params.toString()}`;
 }
 
+const groups = copy.exampleGroups;
+
+// What ?items=groups adds to the nine items, in their order: two without a group, then two groups. One item has no
+// icon, so a collapsed column shows its first letter; a counter of 0 shows nothing.
+const GROUPED: readonly Partial<NavItem<Permission>>[] = [
+  { icon: PanelsTopLeft },
+  { icon: Shapes },
+  { icon: Zap, group: groups.building, counter: { value: 2, label: groups.newActions } },
+  { icon: TextCursorInput, group: groups.building, counter: { value: 0, label: '' } },
+  { group: groups.building },
+  { icon: Table2, group: groups.building, counter: { value: 120, label: groups.tables } },
+  { icon: CreditCard, group: groups.pages, counter: { value: 7, label: groups.cards } },
+  { icon: Compass, group: groups.pages },
+  { icon: Blocks, group: groups.pages },
+];
+
 export function exampleNav(choice: ShellChoice): NavItem<Permission>[] {
-  return EXAMPLE_ITEMS.slice(0, choice.items).map((item) => ({
+  const count = choice.items === 'groups' ? EXAMPLE_ITEMS.length : choice.items;
+  return EXAMPLE_ITEMS.slice(0, count).map((item, index) => ({
+    ...(choice.items === 'groups' ? GROUPED[index] : {}),
     label: item.label,
     href: exampleHref(choice, item),
     permission: 'design-system:read',
