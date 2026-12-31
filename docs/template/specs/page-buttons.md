@@ -151,8 +151,8 @@ export function useAccounts(search: AccountsSearch) {
 It gives the options of the query, with `placeholderData: keepPreviousData`. `useQuery` stays in `queries.ts` (R-WEB-02). It does three things:
 
 1. **An answer with another page is also stored under the key of that page**, before the query itself gets it. That key is the same search with the other `page`, left out for page 1. So the corrected address finds this very answer, fresh: no request, no older total, and the same rows, so a menu button keeps the focus.
-2. **An answer with another page leaves the cache when its key is left** (another page, search, filter or sort order, or the screen closes). It is removed, not only marked old: choosing that page again then has nothing cached, and goes the normal way of a page that was never opened, with "Loading…", and with the error view when it fails.
-3. **A request for a page the user has left is dropped.** The query function reads the `signal` of TanStack Query, which makes the library cancel it when nobody looks at that key any more, and it stores nothing once the signal is aborted. So a late answer cannot bring back what 1 and 2 cleared up.
+2. **An answer with another page leaves the cache when its key is left** (another page, search, filter or sort order, or the screen closes). It is removed, not only marked old: choosing that page again then has nothing cached, and goes the normal way of a page that was never opened, with "Loading…", and with the error view when it fails. "Left" means that the hash of the key changed or the screen closed: `queryKey(search)` is a new array on every render, and a cleanup on that would remove the answer in use and ask it again without end.
+3. **A request for a page the user has left is dropped.** The query function reads the `signal` of TanStack Query, which makes the library cancel it when nobody looks at that key any more, and it stores nothing once the signal is aborted. So a late answer cannot bring back what 1 and 2 cleared up. In development StrictMode mounts twice, so there each first load asks twice; a build does not.
 
 An answer with the page that was asked is cached as always (`staleTime` 30 s, `src/core/web/lib/query.ts`). `busy` stays `query.isPlaceholderData`, so a screen has no second condition to remember.
 
@@ -260,9 +260,9 @@ The existing `loading` is used for "Loading…".
 | What | Where |
 |---|---|
 | Shape, border, shadow, weight and colors | the `--button-*` values and colors in `src/web/styles/theme.css`; they change all buttons together, so the page buttons keep fitting in |
-| The seven texts, for example "1–25 of 180" | the `texts` that `src/web/main.tsx` gives to `UiLanguageProvider`: the set of the kit with its own function for that key |
+| The seven texts, for example "1–25 of 180" | a set made with `overrideTexts` in `src/web/copy` (R-WEB-05), which `src/web/main.tsx` passes on |
 | Rows per page of an own table and of the files | `src/shared/limits.ts`, one value per table |
-| Other page buttons altogether, on its own screens | an own component in `src/web/ui`; the answer, `useTablePage` and `setPage` do not depend on `PagedView` |
+| Other page buttons altogether, on its own screens | an own component in `src/web/ui`; the answer, `useTablePage` and `setPage` do not depend on `PagedView`. That component then does itself what `PagedView` does: correct the address, scroll to the top, keep the focus when a button disappears, and speak the range |
 
 **Fixed on purpose:** 44 px and the focus ring, the names for a screen reader, what happens to focus and address, which numbers show, and the change at `sm`. These are what the owner chose or what keeps it accessible. The account list always has the buttons of the kit and 25 rows per page, because its page and its API come with the kit. No option is added for that: no app has asked, and one on `createAccountContracts` can come later without breaking anything.
 
@@ -336,7 +336,7 @@ PR 3, the file list:
 - **page-buttons/AC-41** — Given page 1 in the cache with a total of 26 and marked as old, and page 2 that is now answered with page 1 and a total of 25, then the address is corrected, no request for page 1 is made, and "of 26" never shows from that answer on. Test: `src/core/web/lib/table-page.test.tsx` (new)
 - **page-buttons/AC-42** — Given a request for page 2 that is held back while the user goes on to page 3, when its answer comes, then page 3 stays, also when that answer holds page 3 with older rows, and choosing page 2 later asks it again. Test: `src/core/web/lib/table-page.test.tsx` (new)
 - **page-buttons/AC-43** — Given page 1 of 5, when next is clicked twice before the answer, then page 2 shows, the address has `page=2`, and one Back gives page 1. Test: `src/core/web/lib/table-page.test.tsx` (new)
-- **page-buttons/AC-44** — Given `?page=3` and a list without rows, then the empty text shows and the address stays; when a refetch brings the first row, then it shows and `page` is out of the address. Test: `src/core/web/lib/table-page.test.tsx` (new)
+- **page-buttons/AC-44** — Given `?page=3` and a list without rows, then the empty text shows, the address stays and page 3 is asked exactly once; when a refetch brings the first row, then it shows and `page` is out of the address. Test: `src/core/web/lib/table-page.test.tsx` (new)
 - **page-buttons/AC-45** — Given page 2 of the example, when the user opens another tab of the catalogue, then `page` is out of the address, and the example is on page 1 on coming back through the tab. Test: `e2e/ui-paged-view.spec.ts` (new)
 
 ### PR 2
