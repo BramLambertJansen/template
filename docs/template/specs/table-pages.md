@@ -142,7 +142,7 @@ Such a route must have `page` and `total`, both of the kit, and must be classifi
 | B, with `q` equal to a value of A | no row of A |
 | A, with that `q` | finds the row of A, otherwise the walk proves nothing (as today) |
 | A, with `q` = `%` and `_` | exactly the second row, so total 1; a count that skips the search says 2 |
-| B, per filter and per value | rows and total equal; at least one value of each filter leaves out a row, otherwise a problem that asks for other samples |
+| B, per filter and per value | rows and total equal; of each filter at least one value leaves out a row and at least one finds a row, otherwise a problem that asks for other samples |
 | B, page 10,000 | the last page of B: the same answer as asking that page |
 
 The checks on read, update, delete and spoofing run as today, with the rows of A read through this walk.
@@ -176,7 +176,7 @@ R-LAYER-06 gets, after `readIntegrationSwitch()` from integration-switch.ts, "an
 | A table that the suite takes for something else | the kind follows from the contract, and what fits no kind is red; AC-20 to AC-22 |
 | Somebody makes `items` or `total` by hand with `unsafeCast` | on a list of an owner the walk sees a wrong total; on an admin route the reviewer sees the `unsafeCast` with its reason |
 
-Not covered, on a route that is no list of an owner: a count under another name; `items` beside a handmade `total` without `page`, `cursor` or `limit` in the input; a paged list whose rows have another name than `items`. The suite cannot tell what a number means.
+Not covered, on a route that is no list of an owner: a count under another name; `items` beside a handmade `total` without `page`, `cursor` or `limit` in the input; a paged list whose rows have another name than `items`. The suite cannot tell what a number means. On every route: that a sort order gives the order its name promises; that is for the tests of the app.
 
 ## Choices
 
@@ -230,7 +230,7 @@ The route and the suite:
 - **table-pages/AC-23** — Given a table route that drops the rows of someone else from `items` after `tablePage`, past the type with `unsafeCast`, under that same policy, then the suite reports the total. Test: `test/security/table-suite.int.test.ts`
 - **table-pages/AC-16** — Given a table route whose count skips the search, then the suite reports it. Test: `test/security/table-suite.int.test.ts`
 - **table-pages/AC-17** — Given a table route whose count skips the filter, then the suite reports it and names the filter. Test: `test/security/table-suite.int.test.ts`
-- **table-pages/AC-24** — Given a table route with a filter of which no value leaves out a row, then the suite reports that this filter was not proven. Test: `test/security/table-suite.int.test.ts`
+- **table-pages/AC-24** — Given a table route with a filter of which no value leaves out a row, or no value finds one, then the suite reports that this filter was not proven. Test: `test/security/table-suite.int.test.ts`
 - **table-pages/AC-18** — Given a table route that shows a row of someone else on a later page only, then the suite reports it. Test: `test/security/table-suite.int.test.ts`
 - **table-pages/AC-25** — Given a table route that always gives the rows of page 1, with the page asked for as `page` in the answer, then the suite reports the repeated row. Test: `test/security/table-suite.int.test.ts`
 - **table-pages/AC-19** — Given a table route that answers a page after the last one with no items, then the suite reports it. Test: `test/security/table-suite.int.test.ts`
