@@ -4,7 +4,8 @@ kind: changed
 
 - The account list has page numbers (spec `docs/template/specs/page-buttons.md`): the answer of `GET /api/accounts`
   changed to `{ items, page, pageSize, total: { count, more } }`, it takes `page` and `limit`, and it refuses `cursor`.
-  The screen shows the range and the page buttons in place of the status line and "Load more".
+  The screen shows the range and the page buttons in place of the status line and "Load more". With more than 10,000
+  accounts found, the pages stop there: search or filter to reach the rest.
 
 ### When updating
 

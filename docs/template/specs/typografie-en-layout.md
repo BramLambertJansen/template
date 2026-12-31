@@ -61,7 +61,8 @@ Feature places:
 
 - `SessionRow`: the cell becomes `<Inline gap="sm">` with `<Text as="span" weight="medium">{apparaat}</Text>` and, only for
   the current session, `<Text as="span" tone="muted">{texts.current}</Text>`; `ml-2` is dropped (spacing through `Inline`).
-- `accounts-page.tsx`: `<Text size="sm" tone="muted" aria-live="polite">` with the same content as now.
+- `accounts-page.tsx`: the status line comes from `PagedView` (spec [page-buttons](page-buttons.md)), which draws it with
+  `Text`.
 
 ## Copy the shape of
 
@@ -106,10 +107,10 @@ Unit and component tests next to the code (`*.test.tsx`), with the AC id in the 
   "Dit apparaat" as separate text, and the JSX of `sessions-section.tsx` no longer holds a `font-*`, `text-*` or `ml-*`
   class; the existing tests on "Dit apparaat" (`account-part2.test.tsx`, `e2e/own-account-part2.spec.ts`)
   stay green unchanged. Test: `src/core/web/account/own-account/sessions-typography.test.tsx`
-- **typografie-en-layout/AC-9** — Given the account list with results, then the status line still has
-  `aria-live="polite"` and the text "Bezig met laden…" or "N accounts getoond." (with " Er zijn er meer." when there is a next
-  page), and `accounts-page.tsx` no longer contains `text-sm` or `text-muted-foreground`.
-  Test: `src/web/accounts-status-line.test.tsx`
+- **typografie-en-layout/AC-9** — Given the account list with results, then the range of `PagedView` is a `role="status"`
+  with "Loading…" or "1 to 2 of 2" in the language of the app (since spec [page-buttons](page-buttons.md)), and
+  `accounts-page.tsx` uses `PagedView` and contains no `text-sm` or `text-muted-foreground`.
+  Test: `src/web/accounts-status-line.test.tsx`, `test/ui/typography-and-layout.test.ts`
 - **typografie-en-layout/AC-10** — `Text`, `Heading`, `Stack` and `Inline` are in `src/web/ui/index.ts`, each has a
   reachable example on `/design-system` with every finite string variant, and `pnpm check:catalog` is green. `Heading`
   shows all three levels (numeric variant; not enforced by the catalog, but by the component index test or an
@@ -124,8 +125,8 @@ Unit and component tests next to the code (`*.test.tsx`), with the AC id in the 
   `StatusBadge` as a shape example; `PageTitle` stays the only `h1`. No new component besides these four.
 - States: n/a — pure presentation, no loading/empty/error/busy. The existing states of the account list and the
   session table stay unchanged (same `AsyncView`, same texts).
-- Visible text in the feature screens: unchanged ("Dit apparaat", "Bezig met laden…", "N accounts getoond.",
-  " Er zijn er meer."); no new copy in `src/web/copy`.
+- Visible text in the feature screens: unchanged ("Dit apparaat"; the status line of the account list is now the range of
+  spec [page-buttons](page-buttons.md)); no new copy in `src/web/copy`.
 - Example texts on `/design-system`, literally:
   - section title "Text, Heading, Stack en Inline", explanation in `example-targets.ts`: "Typografie en afstand uit componenten:
     tekstgrootte, toon en gewicht, koppen per niveau en verticale of horizontale stapels.";

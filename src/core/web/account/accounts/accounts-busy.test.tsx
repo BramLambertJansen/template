@@ -58,7 +58,8 @@ function show() {
     const bert = { id: 'b-1', name: 'Bert', email: 'bert@x.test', role: 'user', status: 'active' };
     const rest = { createdAt: '2026-10-21T08:00:00Z', lastLoginAt: null, invitation: null };
     const items = [{ ...bert, ...rest, deactivated: false, blocked: false }];
-    return json(200, { items, page: 1, pageSize: 25, total: { count: 30, more: false } });
+    // Three pages, so that a second click on "next" that goes too far asks page 3.
+    return json(200, { items, page: 1, pageSize: 25, total: { count: 60, more: false } });
   });
   const root = createRootRoute();
   const route = createRoute({
