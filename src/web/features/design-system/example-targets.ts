@@ -171,7 +171,7 @@ const groups: readonly ExampleTarget[] = [
     text: 'Look at the real navigation and topbar around this page; open the main menu on mobile. Turn off the network (developer tools, Offline) for the offline notice, or print for the print view.',
   },
   {
-    names: ['SidebarShell', 'TopbarShell', 'TopbarNav', 'ShellFrame', 'MenuButton', 'MenuSheet'],
+    names: ['SidebarShell', 'TopbarShell', 'TopbarNav', 'ShellFrame', 'MenuButton', 'MenuSheet', 'AppName'],
     id: 'example-schillen',
     section: 'schillen',
     text: 'Choose Sidebar or Topbar and 3 or 9 items: the whole page switches shell. Normal navigation switches it back.',

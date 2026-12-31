@@ -130,6 +130,10 @@ Filter IDs get their own prefix, also when their value is search or sort. No chi
 A running search debounce uses the current `onQueryChange` when it ends, also if the parent changes a filter or the
 sorting in the meantime. A new callback alone does not restart the wait and sends no extra search.
 
+`searchError` shows what is wrong with the search term below the field, marks the field invalid and links it beside
+`searchHint` (`src/core/web/ui/list-toolbar.tsx:89`). From `md` the parts of a row are aligned at the top; the clear
+button gets the room of a label above it (`src/core/web/ui/list-toolbar.tsx:96`).
+
 ## Carousel
 
 Withdrawn from this batch at the request of the owner (2026-10-15): the touch regression (tap on a slide action after a

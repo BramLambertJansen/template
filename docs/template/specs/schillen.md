@@ -230,11 +230,12 @@ n/a — no external service.
   see-through surface: at most so see-through that text on it reaches 4.5 on any color behind it; opaque where the browser cannot blur,
   when the user asks for less transparency, and in high contrast mode. Actions and profile menu stand together on one pill of that surface, so
   each button keeps the background the app gave it.
-- **App name**: optional prop `appName` in `ShellProps`: at the top of the side menu, at the start of the top bar. Text, no link and no heading. `AppLayout` passes `APP_NAME`.
+- **App name**: optional prop `appName` in `ShellProps`: at the top of the side menu, in its narrow bar (without the tile), at the start of the top bar and above the items in the sheet (`src/core/web/ui/shell-menu.tsx:79`). No heading. `AppLayout` passes `APP_NAME`.
+  It is a link to the start screen: `/`, or the optional prop `homeHref` (`src/core/web/ui/shell-frame.tsx:255`), at least 44 px by 44 px with a focus ring, outside the `nav` and without `aria-current`; its accessible name is "(name), to the start screen" (`homeLink` in the language sets). A click follows the router, so unsaved input asks first and a sheet closes. Without menu items the narrow bar still shows it.
   In the top bar the name gives way before the labels of the items; where the bar shows its items but is narrower than 56rem, only the tile with the first letter shows and the name stays for screen readers.
 - **Current page**: the pair of the primary button in both menus. The counter on the icon of a collapsed item uses the
   warning pair, because white on the orange of the design reaches only 3.9.
-- **Narrow screen**: unchanged, the menu button with the sheet, now with groups and counters. The bottom menu is piece 13.
+- **Narrow screen**: the menu button with the sheet, with groups and counters, and the name of the app (above). The bar does not overlap at 320 px: the name is cut off with an ellipsis, and the actions wrap to a next line when they do not fit beside the button and the name. The bottom menu is piece 13.
 - **Texts** in `src/core/web/copy`: "Collapse menu" / "Menu inklappen", "Expand menu" / "Menu uitklappen".
 - **Tokens**: `--shell-sidebar-collapsed-width: 4.5rem`.
 - **Example**: the choices of 3 and 9 items on `/design-system` stay as they are; a third choice `items=groups` shows nine items with groups and

@@ -82,7 +82,8 @@ describe('schillen/AC-20: both menus show the same screen and items', () => {
     for (const place of ['side', 'top'] as const) {
       const shown = await show(place, 'user');
       expect(shown.items, place).not.toContain('/admin');
-      expect(screen.getByText(APP_NAME), place).toBeDefined();
+      // The name stands in every menu of the shell, so more than once.
+      expect(screen.getAllByText(APP_NAME).length, place).toBeGreaterThan(0);
       expect(screen.getByRole('heading', { level: 1 }).textContent, place).toBe(copy.home.title);
       cleanup();
     }

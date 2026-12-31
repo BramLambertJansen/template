@@ -185,7 +185,8 @@ test('narrow screen: the main menu slides over the screen from the left; Esc, th
   const sheet = page.getByRole('dialog', { name: coreTexts.mainMenu });
 
   await opener.click();
-  await expect(sheet.getByRole('link', { name: copy.nav.home })).toBeVisible();
+  // Exact: the name of the app above the items is a link too.
+  await expect(sheet.getByRole('link', { name: copy.nav.home, exact: true })).toBeVisible();
   // Against the left edge, full height, with a strip of the page on the right. Poll: sliding in takes 200 ms (a
   // measurement during the transition gave x = -288 in CI).
   await expect.poll(async () => sheet.boundingBox()).toMatchObject({ x: 0, y: 0, height: 900 });
@@ -200,7 +201,7 @@ test('narrow screen: the main menu slides over the screen from the left; Esc, th
   await expect(sheet).toBeHidden();
 
   await opener.click();
-  await sheet.getByRole('link', { name: copy.nav.home }).click();
+  await sheet.getByRole('link', { name: copy.nav.home, exact: true }).click();
   await expect(sheet).toBeHidden();
   expect(csp).toStrictEqual([]);
 });

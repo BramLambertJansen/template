@@ -1,6 +1,6 @@
 # Design track: the new look of the template
 
-Agreed with the owner on 30 December 2026: fifteen pieces, this order. Each piece starts with its own plan card. How a piece is built is decided in its brief or spec. The spec
+Agreed with the owner on 30 December 2026: fifteen pieces, this order; pieces 16 to 20 came on 31 December and go before 12. Each piece starts with its own plan card. How a piece is built is decided in its brief or spec. The spec
 [style-book](../../template/specs/style-book.md) replaces the style ladder (issue #1880): its part on own components and style is piece 2, the rest lapsed.
 
 ```text
@@ -192,10 +192,99 @@ Lands: the owner
 
 Pieces 1, 3 and 9 can start together. Piece 6 can run beside 2 and 4. After 7, pieces 8 and 10 can run side by side. Until piece 13 a wide table scrolls inside its own frame, as today.
 
+## Points of the owner after seeing the new look
+
+Of 31 December 2026. Pieces 16 to 20 come after piece 10 and before 12: the default look may still change now, and no longer after the first real app; and pieces 12 to 15 build on these components.
+The owner said yes to this order on 31 December 2026. Each piece still starts with its own plan card.
+
+Each point has one place. **Base** is the design itself, in `src/core/web`: every app gets it. **Rule** is for whoever designs or builds a screen: in the skill `design`, or in the component when that can hold it.
+**Repair** is a fault in a component that exists.
+
+| # | Point of the owner | Today | Kind | Piece |
+|---|---|---|---|---|
+| 1 | A real tab container; now it is buttons or pills that switch a page or section | `Tabs` works as tabs, but draws each tab as a button | base and rule | 19 |
+| 2 | The dropdown as in the design, one styled one that is always used | `Select` is the native one, so the browser draws its list | base and rule | 18 |
+| 3 | Pressing a large button shrinks it too much; for small ones it is fine | every button shrinks to 96 % | base | 17 |
+| 4 | A click on the logo goes to home | the name of the app is text in both menus | base | 16 |
+| 5 | Search above a table or gallery always lines up with what stands beside it, also with a hint or a message below it | `ListToolbar` lines up the bottoms, so a hint pushes the field up | repair | 16 |
+| 6 | Actions in a table row are an icon, or three dots that open when they are no standard action; not written out | the account list has a button "Actions for (name)" | base and rule | 19 |
+| 7 | Less space between radio buttons | each row is as high as a field, with a gap on top | repair | 16 |
+| 8 | An animated skeleton while loading | the text "Loading…" | base and rule | 20 |
+| 9 | A field with a button beside it feels as one; an icon, no text | the button "Clear choice" stands loose beside the field | base and rule | 18 |
+| 10 | "Choose a file" lines up | the content of the field stands too high | repair | 16 |
+| 11 | Messages move more when they come and go, and may have a timer | they appear and disappear at once; success goes after 5 seconds, an error stays | base | 20 |
+| 12 | The accordion lines up, and its heading does not act as a button | each heading is a button with its own shape, which clashes with the frame | base | 19 |
+
+Compared with the owner's design on 31 December 2026. Points 1, 2, 6, 7, 8, 9 and 12 are already right there: the code follows the design. Points 3, 4, 10 and 11 change in the design too, and
+point 5 gets an example there; the owner changes it. Look at the design again at the start of each piece. In the design every row action is behind the three dots, also edit and delete: the card of piece
+19 asks which it becomes.
+
+What becomes a rule, for the skill `design` unless a component holds it:
+
+- Tabs switch between parts of one page. Pills filter or choose. A button does something. A link goes somewhere.
+- A row shows at most the standard actions (open, edit, delete) as icons, each with a name for a screen reader; the rest is behind three dots. A component for row actions holds this.
+- What belongs to one field (clear, show, search) stands inside that field, as an icon with a name.
+- A list, table or card that loads shows its own shape as a skeleton; a button that works shows it is busy.
+- One dropdown for every choice from a list; the native one only inside the kit.
+
+```text
+16. What stands crooked
+Gives: points 4, 5, 7 and 10: the logo goes home, search and filters stand in line, radio buttons stand closer, the file field is straight.
+Blocked by: piece 10
+Done when:
+- labels and fields of search, filters and sorting start on one line, with a hint, with a message and on every width where they stand side by side
+- a tap target stays 44 pixels with radio buttons closer together
+Route: full
+Lands: the owner
+
+17. A toolkit that is easy to adjust
+Gives: an app sets what is still fixed: how see-through the top menu is, the stripes and height of the bar, how much a button shrinks, and how many items stand before "More". The catalogue lets you
+change color, rounding and space live and gives the lines for the theme. Point 3: a large button shrinks less by default.
+Blocked by: piece 16
+Done when:
+- each of the four is set in one place outside the core, with an example
+- what the catalogue gives, pasted in the theme, looks the same
+Route: ultra: core and the check on the default look
+Lands: the owner
+
+18. A field as one
+Gives: points 2 and 9: one styled dropdown for every choice from a list, and a field with its button inside.
+Blocked by: piece 16
+Done when:
+- keyboard, screen reader, phone and forms work as with the native one; typing a letter finds an option
+- no screen shows a list drawn by the browser
+- the picker with search and the password field use the same shape, with an icon that has a name
+Route: ultra: it is in every form, also sign-in and account management
+Lands: the owner
+
+19. Tabs, folding parts and row actions
+Gives: points 1, 6 and 12: tabs with a line that slides along, an accordion that is one whole, row actions as an icon or three dots, and the rules above in the skill.
+Blocked by: piece 10
+Done when:
+- tabs, pills and buttons can be told apart at a glance in the catalogue
+- the account list and the file list use the component for row actions, and a test does an action with the keyboard alone
+Route: ultra: a skill
+Lands: the owner
+
+20. Loading and messages
+Gives: points 8 and 11: skeletons in the shape of a list, table or card, and messages that slide in and out with a visible timer.
+Blocked by: piece 17
+Done when:
+- nothing jumps when the content comes; a fast answer shows no flash of a skeleton
+- a screen reader hears "Loading" once
+- the timer waits while the mouse or the focus is on the message
+- with less motion asked for, nothing moves
+Route: full
+Lands: the owner
+```
+
+Still to choose, on the card of the piece: whether an error message also goes by itself (piece 20; someone who reads slowly can miss it, WCAG 2.2.1), and whether the phone shows the styled dropdown or
+the list of the phone itself (piece 18).
+
 ## Releases to the starter
 
 After 2, after 11 and after 14. None between 7 and 11: `main` then has the new colors with the old menu. The release after 11 also waits for 10, so that the first real apps start with page numbers and
-need not rebuild their API. Every update text names the components, options and values that are new or changed; the one after 11 also says per component
+need not rebuild their API, and for 16 to 20, so that their look does not change afterwards. Every update text names the components, options and values that are new or changed; the one after 11 also says per component
 what an app has to look at.
 
 ## What was decided

@@ -34,26 +34,29 @@ export function RadioGroup(props: RadioGroupProps) {
   return (
     <fieldset id={groupId} disabled={disabled} className="flex min-w-0 flex-col gap-1.5">
       <legend className="text-base font-semibold text-foreground">{label}</legend>
-      {options.map((option) => (
-        <label key={option.value} className="flex min-h-control items-center gap-3 text-sm text-foreground">
-          <input
-            type="radio"
-            name={name ?? groupId}
-            value={option.value}
-            checked={value === option.value}
-            disabled={option.disabled}
-            ref={option.value === anchor ? ref : undefined}
-            onChange={(event) => {
-              onValueChange(event.currentTarget.value);
-            }}
-            onBlur={onBlur}
-            aria-invalid={error !== undefined}
-            aria-describedby={describedBy}
-            className="size-5 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
-          />
-          {option.label}
-        </label>
-      ))}
+      {/* The options follow each other without the gap of the group: their own height already sets them apart. */}
+      <div className="flex flex-col">
+        {options.map((option) => (
+          <label key={option.value} className="flex min-h-control items-center gap-3 py-1 text-sm text-foreground">
+            <input
+              type="radio"
+              name={name ?? groupId}
+              value={option.value}
+              checked={value === option.value}
+              disabled={option.disabled}
+              ref={option.value === anchor ? ref : undefined}
+              onChange={(event) => {
+                onValueChange(event.currentTarget.value);
+              }}
+              onBlur={onBlur}
+              aria-invalid={error !== undefined}
+              aria-describedby={describedBy}
+              className="size-5 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
       {description === undefined ? null : (
         <p id={`${groupId}-hulp`} className="text-sm text-muted-foreground">
           {description}
