@@ -109,7 +109,7 @@ test('someone who moved the focus before unblocking finished keeps it there, als
   }
 });
 
-test('"Load more" keeps the focus while it loads and after it, as long as there is a next page', async () => {
+test('a chosen page button keeps the focus while the page loads and after it, as long as it is there', async () => {
   const total = { count: 60, more: false };
   const release = show(() => ({ items: [account('a-1', 'Anna', false)], page: 1, pageSize: 25, total }));
   const next = await screen.findByRole('link', { name: uiTexts.nextPage });
