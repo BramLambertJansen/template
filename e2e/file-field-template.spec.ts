@@ -137,17 +137,25 @@ test('after the cross the same file can be chosen again and is sent', async ({ p
   await expect(dialog(page)).toBeHidden();
 });
 
-test('a file field that its caller hides shows no text and no icon either', async ({ page }) => {
+test('a file field that its caller hides shows no text and no icon either, and takes no space', async ({ page }) => {
   await openDialog(page);
-  const setClass = (name: string, on: boolean) =>
-    page.evaluate(`document.querySelector('dialog[open] input[type=file]').classList.toggle('${name}', ${String(on)})`);
+  const run = (code: string) =>
+    page.evaluate<number>(
+      `(() => { const input = document.querySelector('dialog[open] input[type=file]'); return ${code}; })()`,
+    );
   const icon = dialog(page).locator('input[type=file] ~ div > svg');
   await expect(icon).toBeVisible();
-  for (const name of ['sr-only', 'hidden']) {
-    await setClass(name, true);
+  for (const [hide, show] of [
+    ["input.classList.add('sr-only')", "input.classList.remove('sr-only')"],
+    ["input.classList.add('hidden')", "input.classList.remove('hidden')"],
+    ['input.hidden = true', 'input.hidden = false'],
+  ] as const) {
+    await run(hide);
     await expect(emptyText(page)).toBeHidden();
     await expect(icon).toBeHidden();
-    await setClass(name, false);
+    expect(await run('input.parentElement.offsetWidth')).toBeLessThanOrEqual(1);
+    expect(await run('input.parentElement.offsetHeight')).toBeLessThanOrEqual(1);
+    await run(show);
     await expect(emptyText(page)).toBeVisible();
   }
 });

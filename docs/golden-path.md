@@ -156,7 +156,7 @@ deleting your own documents. It differs from `new:resource` on three points: the
 - Screen: `src/web/features/files/` (upload in one mutation: start, `uploadFile` to the signed URL, `complete`; the
   form schema `upload-schema.ts` lives in the feature, because a `File` is not JSON). The file field is `Input` with
   `type="file"` in a `Field` (FormField requires a text value). The field shows the file names and a cross that empties the
-  input and fires `change` with no files (`src/core/web/ui/input.tsx:47`); layout classes in `className` go on the input, not
+  input and fires `change` with no files (`src/core/web/ui/input.tsx:49`); layout classes in `className` go on the input, not
   on its wrapper.
 
 **Linking a file to a resource of your own** (OV-12): give the table of that resource a column

@@ -29,17 +29,19 @@ function useFileNames() {
       if (event.target !== wrapper.current?.querySelector('input')?.form) return;
       timer = window.setTimeout(readNames, 0);
     };
-    document.addEventListener('reset', readAfterReset);
+    document.addEventListener('reset', readAfterReset, true);
     return () => {
-      document.removeEventListener('reset', readAfterReset);
+      document.removeEventListener('reset', readAfterReset, true);
       window.clearTimeout(timer);
     };
   }, [readNames]);
   return { wrapper, names, readNames };
 }
 
-// The text and the icon hide along with an input that the caller hides behind a button of its own.
-const hiddenWithInput = 'peer-[.hidden]:hidden peer-[.sr-only]:hidden peer-[[hidden]]:hidden';
+// A caller can hide the input behind a button of its own: the wrapper then takes no space either, and next to an input
+// that stays focusable (sr-only) the text and the icon go.
+const wrapperOfHidden = 'has-[>input.hidden]:hidden has-[>input[hidden]]:hidden has-[>input.sr-only]:sr-only';
+const goneWithInput = 'peer-[.sr-only]:hidden';
 
 // The file field (spec bestandsopslag, OV-11): the real input stays the visible box, with its native button and text
 // hidden; our text and icon lie on top without pointer events. In high contrast (forced colors) the browser may colour
@@ -56,7 +58,7 @@ function FileInput({ className, disabled, onChange, ...props }: Omit<ComponentPr
     input.focus();
   };
   return (
-    <div ref={wrapper} className="relative w-full min-w-0">
+    <div ref={wrapper} className={cn('relative w-full min-w-0', wrapperOfHidden)}>
       <input
         {...props}
         type="file"
@@ -77,7 +79,7 @@ function FileInput({ className, disabled, onChange, ...props }: Omit<ComponentPr
         aria-hidden="true"
         className={cn(
           'pointer-events-none absolute inset-y-0 start-0 end-control flex items-center border-control border-transparent px-control-x peer-disabled:opacity-50 forced-colors:hidden',
-          hiddenWithInput,
+          goneWithInput,
         )}
       >
         <span className={cn('truncate text-base', names === '' ? 'text-muted-foreground' : 'text-control')}>
@@ -87,7 +89,7 @@ function FileInput({ className, disabled, onChange, ...props }: Omit<ComponentPr
       <div
         className={cn(
           'absolute inset-y-0 end-0 flex w-control items-center justify-center peer-disabled:opacity-50',
-          hiddenWithInput,
+          goneWithInput,
           removable ? undefined : 'pointer-events-none',
         )}
       >

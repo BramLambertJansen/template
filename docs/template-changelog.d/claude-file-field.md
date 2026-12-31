@@ -16,6 +16,6 @@ kind: changed
 - Code that empties the input itself (`ref.current.value = ''`) fires no event: the field follows on its next render. If
   nothing renders then, the old name stays; give the field a new `key` instead.
 - An input that you hide behind a button of your own (`hidden`, `className="hidden"` or `"sr-only"`) hides its text and
-  icon too; another way of hiding goes on an element around the field.
+  icon too and takes no space; another way of hiding goes on an element around the field.
 - Code of the app that imports `inputFileButton` no longer compiles.
 - A language set of the app that replaces the core texts as a whole needs `noFileChosen` and `removeFile`.
