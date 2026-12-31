@@ -236,7 +236,7 @@ n/a — no external service.
 - **Texts** in `src/core/web/copy`: "Collapse menu" / "Menu inklappen", "Expand menu" / "Menu uitklappen".
 - **Tokens**: `--shell-sidebar-collapsed-width: 4.5rem`.
 - **Example**: the choices of 3 and 9 items on `/design-system` stay as they are; a third choice `items=groups` shows nine items with groups and
-  counters. `e2e/shells.spec.ts` also runs in existing apps, whose example data is their own, so it does not use the third choice; `e2e/menu-template.spec.ts` (new) does.
+  counters, only through the URL: the switch on the page also goes to existing apps, which do not have its text. `e2e/shells.spec.ts` also runs in existing apps, whose example data is their own, so it does not use the third choice; `e2e/menu-template.spec.ts` (new) does.
 - **Counter under "More"**: `MenuItem` gets the same optional `counter`.
 
 ## Copy the shape of
