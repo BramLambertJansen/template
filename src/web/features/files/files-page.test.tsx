@@ -117,9 +117,52 @@ async function rowOf(name: string) {
   return within(row);
 }
 
+// The button with the three dots of a row, and its menu, which Radix renders outside the row.
+const dotsOf = async (name: string) => (await rowOf(name)).getByRole('button', { name: copy.files.rowActions(name) });
+
+async function openMenu(button: HTMLElement): Promise<HTMLElement[]> {
+  fireEvent.keyDown(button, { key: 'Enter' });
+  await screen.findByRole('menu');
+  return screen.getAllByRole('menuitem');
+}
+
+async function chooseDelete(name: string): Promise<void> {
+  await openMenu(await dotsOf(name));
+  fireEvent.click(screen.getByRole('menuitem', { name: copy.files.delete }));
+}
+
+test('tabs-and-row-actions/AC-36: a row has the icon button Download and the dots with only Delete in their menu', async () => {
+  show();
+  const buttons = (await rowOf('quote.pdf')).getAllByRole('button');
+  const download = (await rowOf('quote.pdf')).getByRole('button', { name: copy.files.download });
+  const dots = await dotsOf('quote.pdf');
+
+  expect(buttons).toStrictEqual([download, dots]);
+  expect(buttons.map((button) => button.textContent)).toStrictEqual(['', '']);
+  expect(download.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(1);
+  expect(dots.getAttribute('aria-haspopup')).toBe('menu');
+  expect((await openMenu(dots)).map((item) => item.textContent)).toStrictEqual([copy.files.delete]);
+});
+
+test('tabs-and-row-actions/AC-38: while a download runs only its icon is busy and Delete can still be chosen', async () => {
+  const { release } = show({ hold: true });
+  const download = (await rowOf('quote.pdf')).getByRole('button', { name: copy.files.download });
+  fireEvent.click(download);
+
+  await waitFor(() => {
+    expect(download.getAttribute('aria-disabled')).toBe('true');
+  });
+  expect((await dotsOf('quote.pdf')).getAttribute('aria-disabled')).toBeNull();
+  const other = (await rowOf('invoice.pdf')).getByRole('button', { name: copy.files.download });
+  expect(other.getAttribute('aria-disabled')).toBeNull();
+  await chooseDelete('quote.pdf');
+  expect(await screen.findByRole('alertdialog', { name: copy.files.deleteDialog.title })).toBeTruthy();
+  await release('/download', reply(503, { code: 'STORAGE_UNAVAILABLE', requestId: 'req-dl' }));
+});
+
 test('web-kit-correctheid/AC-7: a failed deletion is shown in the dialog; for another file that error is gone', async () => {
   show();
-  (await rowOf('quote.pdf')).getByRole('button', { name: copy.files.delete }).click();
+  await chooseDelete('quote.pdf');
   const dialog = await screen.findByRole('alertdialog', { name: copy.files.deleteDialog.title });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.files.delete }));
 
@@ -127,7 +170,7 @@ test('web-kit-correctheid/AC-7: a failed deletion is shown in the dialog; for an
   expect(within(dialog).getByText(errorTexts.INTERNAL_ERROR).getAttribute('role')).toBe('alert');
 
   fireEvent.click(within(dialog).getByRole('button', { name: uiTexts.cancel }));
-  (await rowOf('invoice.pdf')).getByRole('button', { name: copy.files.delete }).click();
+  await chooseDelete('invoice.pdf');
   const again = await screen.findByRole('alertdialog', { name: copy.files.deleteDialog.title });
   expect(within(again).queryByText(errorTexts.INTERNAL_ERROR)).toBeNull();
   expect(within(again).queryByText('req-del')).toBeNull();
@@ -144,7 +187,7 @@ test('page-buttons/AC-38: /bestanden?q=x&page=2 asks page 2 without q', async ()
 
 test('page-buttons/AC-39: after deleting the only file the empty state shows and has the focus', async () => {
   show({ files: [A], deleteWorks: true });
-  (await rowOf('quote.pdf')).getByRole('button', { name: copy.files.delete }).click();
+  await chooseDelete('quote.pdf');
   const dialog = await screen.findByRole('alertdialog', { name: copy.files.deleteDialog.title });
 
   fireEvent.click(within(dialog).getByRole('button', { name: copy.files.delete }));
@@ -183,7 +226,9 @@ test('page-buttons/AC-49: a download that fails after another user signed in giv
 test('page-buttons/AC-50: while a chosen page loads the buttons in the rows are busy, and work again after it', async () => {
   const { calls, release } = show({ files: [A], hold: true });
   const row = await rowOf('quote.pdf');
-  const buttons = [copy.files.download, copy.files.delete].map((name) => row.getByRole('button', { name }));
+  const buttons = [copy.files.download, copy.files.rowActions('quote.pdf')].map((name) =>
+    row.getByRole('button', { name }),
+  );
   fireEvent.click(screen.getByRole('link', { name: uiTexts.nextPage }));
 
   await waitFor(() => {
@@ -191,7 +236,11 @@ test('page-buttons/AC-50: while a chosen page loads the buttons in the rows are 
   });
   // Busy, not disabled: a disabled button would lose the focus.
   expect(buttons.map((button) => button.hasAttribute('disabled'))).toStrictEqual([false, false]);
-  for (const button of buttons) fireEvent.click(button);
+  for (const button of buttons) {
+    fireEvent.click(button);
+    fireEvent.keyDown(button, { key: 'Enter' });
+  }
+  expect(screen.queryByRole('menu')).toBeNull();
   expect(screen.queryByRole('alertdialog')).toBeNull();
   expect(calls.filter((call) => call.includes('/download'))).toStrictEqual([]);
 
@@ -201,6 +250,6 @@ test('page-buttons/AC-50: while a chosen page loads the buttons in the rows are 
   await waitFor(() => {
     expect(calls).toContain(`GET /api/files/${B.id}/download`);
   });
-  fireEvent.click(after.getByRole('button', { name: copy.files.delete }));
+  await chooseDelete('invoice.pdf');
   expect(await screen.findByRole('alertdialog', { name: copy.files.deleteDialog.title })).toBeTruthy();
 });

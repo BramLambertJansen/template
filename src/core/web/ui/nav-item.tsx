@@ -1,7 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
-import type { FocusEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { cn } from './cn.ts';
 import { navCounter, type NavCounter } from './nav-counter.tsx';
 import { NavLink } from './nav-link.tsx';
+import { TIP_BUBBLE, tipFocusHandlers, tipHoverHandlers, type NavTip } from './tip.tsx';
 
 // One item of the main menu (spec schillen, part C): its data, and how the Sidebar draws it, wide or collapsed. Plain
 // functions, like those of shell-menu.tsx: Sidebar is the component in the catalogue.
@@ -16,35 +18,14 @@ export interface NavItem<Permission extends string> {
   readonly counter?: NavCounter | undefined;
 }
 
-export type TipCause = 'hover' | 'focus';
-
-// The tip of a collapsed column, which the Sidebar holds: one for the whole column. `id` names what it stands at (the
-// href of an item).
-export interface NavTip {
-  readonly tip: { readonly id: string; readonly top: number; readonly left: number } | null;
-  readonly show: (id: string, item: Element, by: TipCause) => void;
-  readonly leave: (by: TipCause) => void;
+// What an element of the column takes so that its tip shows on hover and on keyboard focus. The Sidebar holds one tip for
+// the whole column; its id is the href of an item.
+export function navTipHandlers(tip: NavTip, id: string) {
+  return { ...tipHoverHandlers(tip, id), ...tipFocusHandlers(tip, id) };
 }
 
-// What an element of the column takes so that its tip shows on hover and on keyboard focus.
-export function navTipHandlers({ show, leave }: NavTip, id: string) {
-  return {
-    onPointerEnter: (event: { readonly currentTarget: Element }) => {
-      show(id, event.currentTarget, 'hover');
-    },
-    onPointerLeave: () => {
-      leave('hover');
-    },
-    onFocus: (event: FocusEvent) => {
-      if (event.currentTarget.matches(':focus-visible')) show(id, event.currentTarget, 'focus');
-    },
-    onBlur: () => {
-      leave('focus');
-    },
-  };
-}
-
-// The tip itself, inside its element, so the pointer can move onto it.
+// The tip itself, beside its item and computed from it, so the scrolling list does not cut it off. It stands inside the
+// element, so the pointer can move onto it.
 export function navTipBubble({ tip }: NavTip, id: string, label: string): ReactNode {
   if (tip?.id !== id) return null;
   return (
@@ -54,9 +35,7 @@ export function navTipBubble({ tip }: NavTip, id: string, label: string): ReactN
       className="fixed z-dropdown -translate-y-1/2 ps-3"
       style={{ top: tip.top, left: tip.left }}
     >
-      <span className="block rounded-control bg-primary px-3 py-1.5 text-sm font-medium whitespace-nowrap text-primary-foreground">
-        {label}
-      </span>
+      <span className={cn(TIP_BUBBLE, 'block px-3 py-1.5')}>{label}</span>
     </span>
   );
 }

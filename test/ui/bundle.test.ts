@@ -74,14 +74,17 @@ interface CssRule {
   readonly declarations: readonly string[];
   // Inside `@supports (appearance:base-select)`, at any depth.
   readonly supported: boolean;
+  // Inside `@supports (anchor-scope: …)`, at any depth (spec tabs-and-row-actions).
+  readonly anchored: boolean;
 }
 
 const BASE_SELECT = /^@supports\s*\(\s*appearance\s*:\s*base-select\s*\)$/;
+const ANCHOR_SCOPE = /^@supports\s*\(\s*anchor-scope\s*:[^()]*\)$/;
 
 /** The rules of a built stylesheet, each with its declarations and whether that @supports block holds it. */
 function cssRules(css: string): CssRule[] {
   const rules: CssRule[] = [];
-  const open: { prelude: string; declarations: string[]; supported: boolean }[] = [];
+  const open: { prelude: string; declarations: string[]; supported: boolean; anchored: boolean }[] = [];
   let text = '';
   const declare = () => {
     if (text.trim() !== '') open.at(-1)?.declarations.push(text.trim());
@@ -96,6 +99,7 @@ function cssRules(css: string): CssRule[] {
         prelude,
         declarations: [],
         supported: open.at(-1)?.supported === true || BASE_SELECT.test(prelude),
+        anchored: open.at(-1)?.anchored === true || ANCHOR_SCOPE.test(prelude),
       });
     } else if (token === '}') {
       declare();
@@ -263,6 +267,27 @@ describe('production bundle', () => {
     expect(
       [...new Set(own.flatMap((rule) => rule.declarations))].filter((d) => d !== '-webkit-appearance:none'),
     ).toStrictEqual(['appearance:none']);
+  }, 30_000);
+
+  // A browser without anchor positioning draws the plain line; the dev server of the browser tests shows neither case.
+  test('tabs-and-row-actions/AC-13: the CSS holds the sliding line only inside @supports, and the plain line outside it', async () => {
+    const stylesheets = (await productionChunks()).filter((chunk) => chunk.fileName.endsWith('.css'));
+    expect(stylesheets.length).toBeGreaterThan(0);
+    const tabs = cssRules(stylesheets.map((chunk) => chunk.code).join('\n')).filter((rule) =>
+      /\.tabs-line(?![\w-])/.test(rule.prelude),
+    );
+    const inside = tabs.filter((rule) => rule.anchored);
+    const outside = tabs.filter((rule) => !rule.anchored);
+    const declared = (rules: readonly CssRule[]) => rules.flatMap((rule) => rule.declarations);
+
+    for (const property of ['anchor-name:', 'anchor-scope:'])
+      expect(declared(inside).filter((d) => d.startsWith(property)).length, property).toBeGreaterThan(0);
+    const sliding = inside.filter((rule) => /::?after/.test(rule.prelude));
+    expect(declared(sliding).filter((d) => d.includes('anchor(')).length).toBeGreaterThan(0);
+    expect(declared(outside).filter((d) => d.includes('anchor'))).toStrictEqual([]);
+    // The plain line: on the tab itself, with the thickness of the token.
+    const plain = outside.filter((rule) => !/::?(after|before)/.test(rule.prelude));
+    expect(declared(plain).filter((d) => d.includes('var(--tabs-indicator-width')).length).toBeGreaterThan(0);
   }, 30_000);
 
   test('account-module/AC-20: the check names server code and drizzle-orm (control)', () => {

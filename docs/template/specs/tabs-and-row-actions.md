@@ -164,64 +164,64 @@ Browser criteria run on `/design-system`, unless the criterion says otherwise. T
 
 **Tabs**
 
-- **tabs-and-row-actions/AC-1** — Given the tabs of the catalogue, then no tab, chosen, not chosen or hovered, has a background, border or shadow; the row has a line of 1px over its full width; and the thick line is 3px high and starts and ends where the chosen tab does. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-2** — Given that motion is allowed, when a tab further on is chosen, then the line is seen between the old and the new place, its end arrives before its start, and it ends under the new tab; when a tab further back is chosen, its start arrives before its end. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-3** — Given reduced motion, when a tab is chosen, then the line is under it in the next frame. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-4** — Given three tabs with short words, then they are equally wide, together 420px at 1280 px and the full width of their container at 375 px. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-5** — Given eight tabs at 375 px, with text at 100 % and at 200 %, then no word wraps or is cut off inside its tab, the row scrolls inside itself and the page does not scroll sideways; when End and Enter are pressed, the last tab and the line under it are in view. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-6** — Given high contrast mode and `--tabs-indicator-width: 0px`, then the line under the chosen tab is 3px and its color differs from the background. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-7** — Given `dir="rtl"`, when another tab is chosen, then the line ends exactly under it. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-8** — Given several `Tabs` on the page and one inside a panel of another, then each row has one line, under its own chosen tab. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-9** — Given `Tabs` with a value that no tab has, then there is no thick line. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-46** — Given `Tabs` with a value that no tab has, when a tab is chosen, then the line is under it at once, without sliding, also when motion is allowed. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-54** — Given that the chosen tab disappears, then the line is under the tab that takes over. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-47** — Given that the chosen tab becomes disabled, then the line is under the tab that takes over. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-48** — Given the default look, then every tab is at least 48px high. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-53** — Given a disabled tab, then it is half visible and has no fill or line of its own. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-10** — Given a nested `[data-app-theme]` that sets the four tokens, then the tabs inside it have that thickness, color, radius of the ring and width, and tabs outside it do not. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-11** — Given keyboard focus on the first, the last and the chosen tab, then the ring lies wholly inside the tab and the thick line does not cover it. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-12** — Given a choice further on, then the tablist has `data-forward="true"`; given one further back, `"false"`; also when the parent changes the value. Test: `src/core/web/ui/tabs-line.test.tsx` (new)
+- **tabs-and-row-actions/AC-1** — Given the tabs of the catalogue, then no tab, chosen, not chosen or hovered, has a background, border or shadow; the row has a line of 1px over its full width; and the thick line is 3px high and starts and ends where the chosen tab does. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-2** — Given that motion is allowed, when a tab further on is chosen, then the line is seen between the old and the new place, its end arrives before its start, and it ends under the new tab; when a tab further back is chosen, its start arrives before its end. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-3** — Given reduced motion, when a tab is chosen, then the line is under it in the next frame. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-4** — Given three tabs with short words, then they are equally wide, together 420px at 1280 px and the full width of their container at 375 px. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-5** — Given eight tabs at 375 px, with text at 100 % and at 200 %, then no word wraps or is cut off inside its tab, the row scrolls inside itself and the page does not scroll sideways; when End and Enter are pressed, the last tab and the line under it are in view. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-6** — Given high contrast mode and `--tabs-indicator-width: 0px`, then the line under the chosen tab is 3px and its color differs from the background. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-7** — Given `dir="rtl"`, when another tab is chosen, then the line ends exactly under it. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-8** — Given several `Tabs` on the page and one inside a panel of another, then each row has one line, under its own chosen tab. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-9** — Given `Tabs` with a value that no tab has, then there is no thick line. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-46** — Given `Tabs` with a value that no tab has, when a tab is chosen, then the line is under it at once, without sliding, also when motion is allowed. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-54** — Given that the chosen tab disappears, then the line is under the tab that takes over. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-47** — Given that the chosen tab becomes disabled, then the line is under the tab that takes over. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-48** — Given the default look, then every tab is at least 48px high and has at least 12px of room on both sides of its words. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-53** — Given a disabled tab, then it is half visible and has no fill or line of its own. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-10** — Given a nested `[data-app-theme]` that sets the four tokens, then the tabs inside it have that thickness, color, radius of the ring and width, and tabs outside it do not. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-11** — Given keyboard focus on the first, the last and the chosen tab, then the ring lies wholly inside the tab and the thick line does not cover it. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-12** — Given a choice further on, then the tablist has `data-forward="true"`; given one further back, `"false"`; also when the parent changes the value. Test: `src/core/web/ui/tabs-line.test.tsx`
 - **tabs-and-row-actions/AC-13** — Given the production build, then its CSS holds the sliding line only inside `@supports (anchor-scope: …)`, and the plain line of the chosen tab outside it. Test: `test/ui/bundle.test.ts`
 - **tabs-and-row-actions/AC-14** — Given every theme of the app, light and dark, then `--tabs-indicator-color` has a contrast of at least 3:1 with `--background` and with `--card`. Test: `test/ui/contrast-themes.test.ts`
 - **tabs-and-row-actions/AC-52** — Given the default look, light and dark, then `--tabs-indicator-color` has a contrast of at least 3:1 with `--background` and with `--card`. Test: `test/ui/contrast.test.ts`
 
 **Accordion**
 
-- **tabs-and-row-actions/AC-15** — Given the accordion of the catalogue, then each heading is as wide as the box inside its border, has no background, also on hover, and the text of a title starts on the same line as the content below it. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-16** — Given an item, when it opens, then its chevron has turned half a turn, and back when it closes; with reduced motion at once. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-17** — Given an item, then its button has the title as its whole name and text, without a plus or minus, and one icon that is `aria-hidden`. Test: `src/core/web/ui/accordion-look.test.tsx` (new)
+- **tabs-and-row-actions/AC-15** — Given the accordion of the catalogue, then each heading is as wide as the box inside its border, has no background, also on hover, and the text of a title starts on the same line as the content below it. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-16** — Given an item, when it opens, then its chevron has turned half a turn, and back when it closes; with reduced motion at once. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-17** — Given an item, then its button has the title as its whole name and text, without a plus or minus, and one icon that is `aria-hidden`. Test: `src/core/web/ui/accordion-look.test.tsx`
 - **tabs-and-row-actions/AC-18** — Given keyboard focus on the first and the last heading, then the ring lies inside the round box. Test: `e2e/owner-look-template.spec.ts`
-- **tabs-and-row-actions/AC-19** — Given a long title at 320 px with text at 200 %, then it wraps, the chevron keeps its size, and neither the box nor the page scrolls sideways. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-20** — Given a disabled item, then its heading has no fill and no line of its own, is half visible and can have the focus. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-49** — Given the default look, then every heading is at least 64px high. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-50** — Given three items of which the first is open, then a line of 1px runs over the full width between the items, and there is none below the last one or between the open heading and its content. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-51** — Given high contrast mode, then the lines between the items show, in a color that differs from the background. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
+- **tabs-and-row-actions/AC-19** — Given a long title at 320 px with text at 200 %, then it wraps, the chevron keeps its size, and neither the box nor the page scrolls sideways. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-20** — Given a disabled item, then its heading has no fill and no line of its own, is half visible and can have the focus. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-49** — Given the default look, then every heading is at least 64px high. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-50** — Given three items of which the first is open, then a line of 1px runs over the full width between the items, and there is none below the last one or between the open heading and its content. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-51** — Given high contrast mode, then the lines between the items show, in a color that differs from the background. Test: `e2e/tabs-and-row-actions-template.spec.ts`
 
 **Row actions**
 
-- **tabs-and-row-actions/AC-21** — Given `shown` and `menu`, then each action of `shown` is a button with its `label` as name and no visible text, and after them comes one button with the name `label` and `aria-haspopup="menu"` that opens exactly `menu`, in that order. Test: `src/core/web/ui/row-actions.test.tsx` (new)
-- **tabs-and-row-actions/AC-22** — Given only `shown`, then there are no dots. Test: `src/core/web/ui/row-actions.test.tsx` (new)
-- **tabs-and-row-actions/AC-23** — Given one action, in `menu`, then there are only the dots, and the action is in their menu. Test: `src/core/web/ui/row-actions.test.tsx` (new)
-- **tabs-and-row-actions/AC-24** — Given neither, or two empty lists, then nothing is rendered. Test: `src/core/web/ui/row-actions.test.tsx` (new)
-- **tabs-and-row-actions/AC-25** — Given `busy`, then every button has `aria-disabled` and not `disabled`; a click, Enter and Space on an icon do nothing; and a pointer press, Enter, Space and ArrowDown on the dots open nothing. Test: `src/core/web/ui/row-actions.test.tsx` (new)
-- **tabs-and-row-actions/AC-26** — Given an open menu, when `busy` comes, then a click on an item does nothing. Test: `src/core/web/ui/row-actions.test.tsx` (new)
-- **tabs-and-row-actions/AC-27** — Given `busy` on one action of `shown`, then only that button is busy, and the dots open. Test: `src/core/web/ui/row-actions.test.tsx` (new)
-- **tabs-and-row-actions/AC-28** — Given the pointer on a button, or keyboard focus on it, then its tip shows: the `label` of an icon, and the core text `rowActions` at the dots; without both it does not, also not after a click of the mouse when the pointer has left. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-29** — Given a tip, by hover and by keyboard focus, when Escape is pressed, then it is gone and the focus stays. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-40** — Given the tip of the dots, when the menu opens, then the tip is gone while it is open. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-42** — Given a tip by hover, when the pointer goes from the button onto the tip, then the tip stays, also a second later; when it leaves both, the tip is gone. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-43** — Given two rows below each other in the default look, when the pointer goes from the dots of the lower row straight up to the dots of the upper one and clicks, then the menu of the upper row opens. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-44** — Given the default look, with text at 100 % and at 200 %, then a tip overlaps no button of a neighboring row, and there is no gap between the tip and its button. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-45** — Given a tip, then its text stands on one line, and at the dots the accessible name of the button contains it. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-30** — Given a button at the top, at the start and at the end of the window, at 320 and 1280 px, and in a table that scrolls sideways, then its tip lies wholly inside the window, does not cover the button and is not cut off. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-31** — Given a menu item that opens a `ConfirmDialog`, when the dialog is cancelled, then the focus is on the dots, both when it was opened with the keyboard and with the mouse. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-32** — Given `RowActions` at 320 px, then each button is at least 44 by 44 px. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-41** — Given high contrast mode, then the tip has a visible edge. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
-- **tabs-and-row-actions/AC-33** — Given the examples of `Tabs`, `Accordion` and `RowActions`, the last with its tip and then its menu open, in light and in dark, then `scanAxe` finds nothing and no CSP violation is reported. Test: `e2e/tabs-and-row-actions-template.spec.ts` (new)
+- **tabs-and-row-actions/AC-21** — Given `shown` and `menu`, then each action of `shown` is a button with its `label` as name and no visible text, and after them comes one button with the name `label` and `aria-haspopup="menu"` that opens exactly `menu`, in that order. Test: `src/core/web/ui/row-actions.test.tsx`
+- **tabs-and-row-actions/AC-22** — Given only `shown`, then there are no dots. Test: `src/core/web/ui/row-actions.test.tsx`
+- **tabs-and-row-actions/AC-23** — Given one action, in `menu`, then there are only the dots, and the action is in their menu. Test: `src/core/web/ui/row-actions.test.tsx`
+- **tabs-and-row-actions/AC-24** — Given neither, or two empty lists, then nothing is rendered. Test: `src/core/web/ui/row-actions.test.tsx`
+- **tabs-and-row-actions/AC-25** — Given `busy`, then every button has `aria-disabled` and not `disabled`; a click, Enter and Space on an icon do nothing; and a pointer press, Enter, Space and ArrowDown on the dots open nothing. Test: `src/core/web/ui/row-actions.test.tsx`
+- **tabs-and-row-actions/AC-26** — Given an open menu, when `busy` comes, then a click on an item does nothing. Test: `src/core/web/ui/row-actions.test.tsx`
+- **tabs-and-row-actions/AC-27** — Given `busy` on one action of `shown`, then only that button is busy, and the dots open. Test: `src/core/web/ui/row-actions.test.tsx`
+- **tabs-and-row-actions/AC-28** — Given the pointer on a button, or keyboard focus on it, then its tip shows: the `label` of an icon, and the core text `rowActions` at the dots; without both it does not, also not after a click of the mouse when the pointer has left. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-29** — Given a tip, by hover and by keyboard focus, when Escape is pressed, then it is gone and the focus stays. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-40** — Given the tip of the dots, when the menu opens, then the tip is gone while it is open. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-42** — Given a tip by hover, when the pointer goes from the button onto the tip, then the tip stays, also a second later; when it leaves both, the tip is gone. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-43** — Given two rows below each other in the default look, when the pointer goes from the dots of the lower row straight up to the dots of the upper one and clicks, then the menu of the upper row opens. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-44** — Given the default look, with text at 100 % and at 200 %, then a tip overlaps no button of a neighboring row, and there is no gap between the tip and its button. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-45** — Given a tip, then its text stands on one line, and at the dots the accessible name of the button contains it. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-30** — Given a button at the top, at the start and at the end of the window, at 320 and 1280 px, and in a table that scrolls sideways, then its tip lies wholly inside the window, does not cover the button and is not cut off. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-31** — Given a menu item that opens a `ConfirmDialog`, when the dialog is cancelled, then the focus is on the dots, both when it was opened with the keyboard and with the mouse. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-32** — Given `RowActions` at 320 px, then each button is at least 44 by 44 px. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-41** — Given high contrast mode, then the tip has a visible edge. Test: `e2e/tabs-and-row-actions-template.spec.ts`
+- **tabs-and-row-actions/AC-33** — Given the examples of `Tabs`, `Accordion` and `RowActions`, the last with its tip and then its menu open, in light and in dark, then `scanAxe` finds nothing and no CSP violation is reported. Test: `e2e/tabs-and-row-actions-template.spec.ts`
 
 **The two lists**
 
-- **tabs-and-row-actions/AC-34** — Given the account list, then a row has one button, with an icon, the name "Actions for {name}" and no visible text, and the own row has none. Test: `src/core/web/account/accounts/account-row-actions.test.tsx` (new)
+- **tabs-and-row-actions/AC-34** — Given the account list, then a row has one button, with an icon, the name "Actions for {name}" and no visible text, and the own row has none. Test: `src/core/web/account/accounts/account-row-actions.test.tsx`
 - **tabs-and-row-actions/AC-35** — Given an admin who uses only the keyboard, when they open the menu of a row, choose "Delete" and cancel, then the focus is on the menu button of that row. Test: `e2e/account-delete.spec.ts`
 - **tabs-and-row-actions/AC-36** — Given the file list, then a row has the icon button "Download" and the button "Actions for {filename}" with only "Delete" in its menu. Test: `src/web/features/files/files-page.test.tsx`
 - **tabs-and-row-actions/AC-37** — Given a file and only the keyboard, when the user presses Enter on "Download", then the file is downloaded; when they then open the menu, choose "Delete" and press Escape in the dialog, the file is still there and the focus is on the menu button. Test: `e2e/files.spec.ts`
@@ -269,7 +269,7 @@ Browser criteria run on `/design-system`, unless the criterion says otherwise. T
   - [design-skill](design-skill.md): the text of step 5, and the size in AC-1 by OV-2.
   - [app-thema](app-thema.md): the `tabs` group has four tokens, and in "Piece 7 changes the recipe" the words "selected tab as a filled pill" become "selected tab as a filled pill (since spec tabs-and-row-actions a sliding line)".
   - No criterion of [ui-data-display](ui-data-display.md), [accountbeheer](accountbeheer.md), [accountbeheer-uitbreiding](accountbeheer-uitbreiding.md) or [account-module](account-module.md) becomes untrue.
-- **Starter:** `e2e/tabs-and-row-actions-template.spec.ts` (new) goes in the `exclude` of `e2e` in `.kit/starter.json`.
+- **Starter:** `e2e/tabs-and-row-actions-template.spec.ts` goes in the `exclude` of `e2e` in `.kit/starter.json`.
 - **Docs:** `docs/ui-data-display.md` (tabs, `rowActions`, a part on `RowActions` with the rule on `label`, and its line numbers in `tabs.tsx`), `docs/ui-collections.md` (accordion), `docs/ui-kit-basics.md` (component tokens), `docs/design-system-catalogue.md`, and in the design track the rule on row actions, piece 19, and piece 20, which then names that the rule on skeletons goes into the skill `design` with it (OV-3).
 - **Catalogue:** an example of `RowActions` in "Data display" with an icon and dots, only dots, and a busy switch; the two new tokens in `src/web/features/design-system/component-tokens.ts`.
 - **Bundle:** the budget in `src/web/bundle-budget.ts` is not raised; its test is green today. The entry gains almost nothing: the tip is already in it.

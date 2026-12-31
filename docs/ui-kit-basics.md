@@ -158,7 +158,7 @@ not in `semantic.css`: `unknown`, often a typo; an override of a token without a
 
 Spec: [app-thema](template/specs/app-thema.md), part A. Shape and color of the first set (Button, the input fields,
 Card, Dialog, Table, StatusBadge, Tabs, Notice, Toast) come from tokens `--<component>-<eigenschap>` in
-`src/core/web/styles/components.css:6-80`, at most ten for button, dialog, card and shell and six for every other
+`src/core/web/styles/components.css:6-113`, at most ten for button, dialog, card and shell and six for every other
 component; the default refers to a semantic token or is a literal value (shadow, border width, image). Classes: via
 `@theme inline` where Tailwind has a namespace (`rounded-button`, `shadow-card`, `font-badge`, `px-button-x`,
 `max-w-dialog`, `src/core/web/styles/index.css:120-146`), otherwise `@utility` (`border-button`, `case-button`,

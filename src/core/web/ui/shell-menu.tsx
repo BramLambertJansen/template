@@ -5,8 +5,9 @@ import { Button } from './button.tsx';
 import { cn } from './cn.ts';
 import { Dialog } from './dialog.tsx';
 import { followInternalLink } from './internal-link.ts';
-import { navTipBubble, navTipHandlers, type NavTip } from './nav-item.tsx';
+import { navTipBubble, navTipHandlers } from './nav-item.tsx';
 import { Sidebar, type NavItem } from './sidebar.tsx';
+import type { NavTip } from './tip.tsx';
 import type { UiTexts } from '../copy/ui.ts';
 import { useUiTexts } from './ui-language.tsx';
 

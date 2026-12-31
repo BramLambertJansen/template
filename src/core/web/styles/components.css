@@ -60,9 +60,13 @@
   --badge-radius: calc(var(--radius) * 999);
   --badge-font-weight: var(--weight-semibold);
 
-  /* A border under the selected tab; default 0 (the filled pill marks the choice). */
-  --tabs-indicator-width: 0px;
-  --tabs-radius: calc(var(--radius) * 999);
+  /* The thick line under the chosen tab (utility tabs-line); high contrast mode draws at least 3px. The radius rounds the
+     focus ring of a tab. The row of tabs is at least --tabs-row-width, or the page where that is narrower: 100% spreads
+     the tabs, 0px keeps each as wide as its words. */
+  --tabs-indicator-width: 3px;
+  --tabs-indicator-color: var(--primary);
+  --tabs-radius: calc(var(--radius) * 0.6);
+  --tabs-row-width: 26.25rem;
 
   --notice-radius: var(--radius);
   --notice-border-width: 0px;

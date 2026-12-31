@@ -87,7 +87,7 @@ n/a — no external service.
 - **First set** (OV-1): `button` (radius, font-weight, padding-x, border-width, shadow, text-transform), `control` (h,
   radius, border-width, bg, fg, padding-x), `card` (radius, shadow, border-width, padding-y), `dialog` (radius, shadow,
   max-width), `table` (header-bg, header-fg, row-border, cell-padding-y), `badge` (radius, font-weight), `tabs`
-  (indicator-width, radius), `notice` (radius, border-width), `toast` (radius, shadow). `--card-padding-y` replaces the
+  (indicator-width, radius; since spec [tabs-and-row-actions](tabs-and-row-actions.md) also indicator-color, row-width), `notice` (radius, border-width), `toast` (radius, shadow). `--card-padding-y` replaces the
   current `py-6` in `card.tsx` with the same value. The shell gets its tokens in the spec schillen.
 - **What a component token can never do**: a control lower than 44 px (the existing `max()` in `--control-h` stays), a
   focus ring narrower than 2 px, or a color pair below the contrast of R-UI-06. For the focus ring there will be an input token
@@ -179,7 +179,7 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   measured anew and the values in `tokens-for-app-theme.json` rewritten; no token name was removed): `Button` shadow on `primary` only (now on every variant), text size, icon size and gap, press shrink, disabled look, outline as
   inner shadow, focus outline; field label weight and border color on hover; card title size; dialog padding, title size and
   backdrop; header weight, row height, hover and the outer frame of `Table`; padding and soft tints of `StatusBadge` and
-  `Notice`; padding and surface of `Toast`; selected tab as a filled pill; heading letter spacing; the popup of
+  `Notice`; padding and surface of `Toast`; selected tab as a filled pill (since spec tabs-and-row-actions a sliding line); heading letter spacing; the popup of
   `DropdownMenu` and `Combobox`; other bordered boxes (`StatTile`, framed `Section`, `List`, `EmptyState`,
   `EditableSection`, `Accordion`, `Gallery`) follow the card or control values that exist.
 - **Override example** (item of the plan: an app starts with a working one). The two sample themes already override

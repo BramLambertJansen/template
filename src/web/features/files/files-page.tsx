@@ -1,4 +1,5 @@
 import { useSearch } from '@tanstack/react-router';
+import { Download } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
 import { useSameUser } from '#core/web/account/queries.ts';
@@ -10,9 +11,9 @@ import {
   ConfirmDialog,
   DataTable,
   EmptyState,
-  Inline,
   PagedView,
   PageHeader,
+  RowActions,
   useErrorText,
   useFormat,
   useToast,
@@ -32,7 +33,7 @@ function useColumns(): readonly DataTableColumn<FileItem>[] {
   ];
 }
 
-function RowActions({
+function FileActions({
   file,
   busy,
   onDelete,
@@ -54,20 +55,19 @@ function RowActions({
     });
   };
   return (
-    <Inline gap="sm">
-      <Button variant="ghost" busy={busy || download.isPending} onClick={start}>
-        {copy.files.download}
-      </Button>
-      <Button
-        variant="ghost"
-        busy={busy}
-        onClick={() => {
-          onDelete(file);
-        }}
-      >
-        {copy.files.delete}
-      </Button>
-    </Inline>
+    <RowActions
+      label={copy.files.rowActions(file.filename)}
+      busy={busy}
+      shown={[{ label: copy.files.download, icon: Download, onSelect: start, busy: download.isPending }]}
+      menu={[
+        {
+          label: copy.files.delete,
+          onSelect: () => {
+            onDelete(file);
+          },
+        },
+      ]}
+    />
   );
 }
 
@@ -173,7 +173,7 @@ export function FilesPage() {
                 getRowId={(file) => file.id}
                 columns={columns}
                 actionsLabel={copy.files.actions}
-                rowActions={(file) => <RowActions file={file} busy={files.isPlaceholderData} onDelete={setDeleting} />}
+                rowActions={(file) => <FileActions file={file} busy={files.isPlaceholderData} onDelete={setDeleting} />}
                 busy={files.isPlaceholderData}
               />
             </div>

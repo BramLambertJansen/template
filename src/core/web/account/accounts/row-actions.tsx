@@ -1,9 +1,9 @@
-import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useRef } from 'react';
 import type { AccountItem } from '../../../shared/account/contracts.ts';
 import { accountTexts } from '../../copy/account.ts';
-import { Button } from '../../ui/button.tsx';
-import { DropdownMenu, type MenuItem } from '../../ui/dropdown-menu.tsx';
+import type { MenuItem } from '../../ui/dropdown-menu.tsx';
 import { useErrorText } from '../../ui/error-texts.tsx';
+import { RowActions } from '../../ui/row-actions.tsx';
 import type { AccountTexts } from '../types.ts';
 import { useAccount } from '../provider.tsx';
 import { useActivate, useReinvite, useUnblock } from './queries.ts';
@@ -60,22 +60,6 @@ export function itemsIn(texts: AccountTexts['accounts']) {
 
 // With the kit texts, for tests; the row uses the texts in force.
 export const itemsFor = itemsIn(accountTexts.accounts);
-
-// The menu button is busy while the list refreshes (search, filter, after a mutation) or an action is running, not
-// `disabled`: a disabled button loses focus in the browser (focus fixup), and it does not return when it is enabled
-// again. That is how the focus sometimes fell on body after closing a dialog (accounts/AC-16, focus order). Button
-// `busy` sets aria-disabled and stops click, Enter and space; Radix also opens the menu on pointerdown and arrow down:
-// a preventDefault in the child's own handler skips that of Radix (composeEventHandlers).
-function keepMenuShut(blocked: boolean) {
-  return {
-    onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
-      if (blocked) event.preventDefault();
-    },
-    onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
-      if (blocked && event.key === 'ArrowDown') event.preventDefault();
-    },
-  };
-}
 
 export function AccountActions({
   account,
@@ -157,13 +141,11 @@ export function AccountActions({
   if (items.length === 0) return null;
   return (
     <>
-      <DropdownMenu
-        trigger={
-          <Button ref={trigger} variant="outline" busy={busy || pending} {...keepMenuShut(busy || pending)}>
-            {texts.accounts.rowActions(account.name)}
-          </Button>
-        }
-        items={items.map((item) => ({ ...item, disabled: busy || pending }))}
+      <RowActions
+        label={texts.accounts.rowActions(account.name)}
+        menu={items}
+        busy={busy || pending}
+        menuButtonRef={trigger}
       />
       {/* The other dialogs live in their host, not in the row (spec accountbeheer-uitbreiding, privacy). */}
       {resetLink.dialog}

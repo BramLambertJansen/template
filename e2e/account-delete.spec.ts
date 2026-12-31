@@ -73,6 +73,40 @@ test('privacy/AC-18: canceling deletes nothing; the focus returns to the Actions
   await expect(menuButton).toBeFocused();
 });
 
+test('tabs-and-row-actions/AC-35: with the keyboard only, Delete and then Cancel leave the focus on the menu button', async ({
+  page,
+}) => {
+  const admin = await createAccount('admin', { totp: true });
+  const target = await createAccount('user', { name: 'Kees Keyboard' });
+  await signIn(page, admin);
+  await page.goto(accountPaths.accounts);
+  await page.getByLabel(copy.accounts.search, { exact: true }).fill(target.email);
+  const row = page.getByRole('row').filter({ hasText: target.email });
+  await expect(row).toHaveCount(1);
+  const menuButton = row.getByRole('button', { name: copy.accounts.rowActions('Kees Keyboard'), exact: true });
+  // Busy while the search runs.
+  await expect(menuButton).not.toHaveAttribute('aria-disabled', 'true');
+
+  await menuButton.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitem').first()).toBeFocused();
+  // Delete is the last one; the arrow stops there.
+  const actions = await page.getByRole('menuitem').count();
+  for (let step = 1; step < actions; step += 1) await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: copy.accounts.delete, exact: true })).toBeFocused();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('alertdialog', {
+    name: copy.accounts.deleteDialog.title('Kees Keyboard'),
+    exact: true,
+  });
+  await expect(dialog.getByRole('button', { name: coreTexts.cancel, exact: true })).toBeFocused();
+  await page.keyboard.press('Enter');
+
+  await expect(dialog).toBeHidden();
+  await expect(row).toHaveCount(1);
+  await expect(menuButton).toBeFocused();
+});
+
 test('privacy/AC-18: for the own account Delete is not in the menu', async ({ page }) => {
   const admin = await createAccount('admin', { totp: true, name: 'Eva Own' });
   await signIn(page, admin);

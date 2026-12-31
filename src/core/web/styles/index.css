@@ -476,12 +476,101 @@
   border-bottom-width: var(--table-row-border);
 }
 
-/* Only the selected tab has this class. High contrast mode drops its fill: there the line marks it. */
-@utility border-tabs-indicator {
-  border-bottom-width: var(--tabs-indicator-width);
+/* The tablist of Tabs: a row as wide as its words, at least --tabs-row-width, on a line of 1px, with a thick line under
+   the chosen tab. Both lines are borders: high contrast mode drops backgrounds. A browser without anchor positioning
+   draws the thick line on the chosen tab itself; with it, ::after of the list takes its place from that tab and slides,
+   the edge in the direction of travel (data-forward) twice as fast as the other. */
+@utility tabs-line {
+  --indicator: var(--tabs-indicator-width);
+  position: relative;
+  display: flex;
+  width: max-content;
+  min-width: min(100%, var(--tabs-row-width));
+  isolation: isolate;
+
+  /* The line of 1px: as wide as the row, or as the wrapper (a container) where the row is shorter. Behind the tabs, so
+     the thick line of a tab covers it. */
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    bottom: 0;
+    inset-inline-start: 0;
+    width: max(100%, 100cqi);
+    border-bottom-width: 1px;
+  }
 
   @media (forced-colors: active) {
-    border-bottom-width: max(3px, var(--tabs-indicator-width));
+    --indicator: max(3px, var(--tabs-indicator-width));
+  }
+
+  & > [aria-selected='true'] {
+    border-bottom: var(--indicator) solid var(--tabs-indicator-color);
+  }
+
+  @supports (anchor-scope: --x) {
+    anchor-scope: --tabs-chosen;
+    padding-bottom: var(--indicator);
+
+    & > [aria-selected='true'] {
+      anchor-name: --tabs-chosen;
+      border-bottom-width: 0;
+    }
+
+    /* Without a chosen tab the insets are invalid, so auto: an empty line of no width, which appears at once. */
+    &::after {
+      content: '';
+      position: absolute;
+      position-anchor: --tabs-chosen;
+      bottom: 0;
+      inset-inline-start: anchor(start);
+      inset-inline-end: anchor(end);
+      border-bottom: var(--indicator) solid var(--tabs-indicator-color);
+      transition-property: inset-inline-start, inset-inline-end;
+      transition-duration: calc(var(--motion-normal) * 2), var(--motion-normal);
+      transition-timing-function: var(--motion-ease-standard);
+    }
+
+    &[data-forward='false']::after {
+      transition-duration: var(--motion-normal), calc(var(--motion-normal) * 2);
+    }
+  }
+}
+
+/* A button of a row with its tip (RowActions): directly above it, without a gap, the ends in one line. With anchor
+   positioning the tip is fixed, so the scrolling frame of a table does not cut it off, and it turns to below or to the
+   other side where there is no room. It is gone while the menu of the button is open. */
+@utility tip-above {
+  position: relative;
+  anchor-scope: --tip-above;
+
+  & > button {
+    anchor-name: --tip-above;
+  }
+
+  & > [aria-expanded='true'] ~ span {
+    display: none;
+  }
+
+  & > span {
+    position: absolute;
+    bottom: 100%;
+    inset-inline-end: 0;
+    z-index: var(--layer-dropdown);
+    /* High contrast mode drops the fill: there this outline is the edge. Inwards, so it takes no room. */
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+
+    @supports (anchor-scope: --x) {
+      position: fixed;
+      position-anchor: --tip-above;
+      position-area: block-start span-inline-start;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
+      inset: auto;
+    }
   }
 }
 

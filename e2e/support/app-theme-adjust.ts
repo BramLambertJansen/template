@@ -46,6 +46,8 @@ interface Part {
   readonly name: string;
   readonly tab: string;
   readonly locate: (page: Page) => Locator;
+  // Measures the ::after of the element, not the element.
+  readonly after?: boolean;
 }
 
 const PARTS: readonly Part[] = [
@@ -54,7 +56,8 @@ const PARTS: readonly Part[] = [
     tab: 'Actions',
     locate: (page) => region(page, 'Button').getByRole('button', { name: 'primary', exact: true }),
   },
-  { name: 'tab', tab: 'Actions', locate: (page) => sectionTabs(page).getByRole('tab', { selected: true }) },
+  // Spec tabs-and-row-actions: the chosen tab has no color of its own; the line under it has the main color.
+  { name: 'tab', tab: 'Actions', locate: (page) => sectionTabs(page), after: true },
   {
     name: 'input',
     tab: 'Forms',
@@ -85,9 +88,30 @@ async function measure(page: Page, parts: readonly Part[]): Promise<Record<strin
   const result: Record<string, Styles> = {};
   for (const part of parts) {
     await openTab(page, part.tab);
-    result[part.name] = await styles(part.locate(page), EXTRA);
+    const element = part.locate(page);
+    // styles() also waits for the transitions, those of a pseudo-element included.
+    const own = await styles(element, EXTRA);
+    result[part.name] = part.after === true ? await afterStyles(element) : own;
   }
   return result;
+}
+
+// As a text: e2e has no DOM types.
+const AFTER = `(() => {
+  const style = getComputedStyle(window.__element, '::after');
+  const names = ['content', 'left', 'width', 'border-top-width', 'border-bottom-width', 'border-top-color',
+    'border-bottom-color'];
+  return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)]));
+})()`;
+
+async function afterStyles(locator: Locator): Promise<Styles> {
+  await locator.evaluate((element: unknown) => {
+    Reflect.set(globalThis, '__element', element);
+  });
+  const read = await locator.page().evaluate<Styles>(AFTER);
+  // Without a line the comparison of two looks would say nothing.
+  expect(read['content']).not.toBe('none');
+  return read;
 }
 
 // inScope: without the menu of the app, which stands outside the ThemeScope of the page.

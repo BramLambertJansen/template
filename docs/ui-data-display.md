@@ -104,7 +104,23 @@ Also when tabs are loaded later or come back after an empty or fully disabled st
 tab becomes active. That choice is then kept when reordering. An unknown explicit value is not replaced then either
 (`src/core/web/ui/tabs-empty-recovery.test.tsx`).
 After deliberately leaving a visible, reachable field, a blur without a next focus target is respected too
-(`src/core/web/ui/tabs.tsx:87`); a later change by the parent then does not pull focus back.
+(`src/core/web/ui/tabs.tsx:98`); a later change by the parent then does not pull focus back.
+
+Look: words on a line of 1px with a thick line under the chosen tab, which slides (utility `tabs-line`,
+`src/core/web/styles/index.css:478`). The row is as wide as its words, at least `min(100%, --tabs-row-width)`, and
+scrolls when it does not fit. Change it in `theme.css` with `--tabs-indicator-width`, `--tabs-indicator-color`,
+`--tabs-radius` (the focus ring) and `--tabs-row-width` (`100%` spreads the tabs, `0px` keeps them as wide as their
+words). A browser without anchor positioning draws the line on the chosen tab, without sliding.
+
+## RowActions
+
+The actions of one table row (`src/core/web/ui/row-actions.tsx:64`), for `rowActions` of `DataTable`. `shown` holds the
+most used action as an icon with its `label` as name and tip; `menu` stands behind three dots, delete too. `label` is
+the accessible name of the dots: start it with the core text `rowActions` ("Actions for Anna"), which is also their tip,
+so that someone who says what they see reaches the button. Two actions of a row never share a label.
+`busy` makes the whole row busy, `busy` on one action only its icon; buttons stay focusable. An item of the menu puts
+the focus on the dots before it runs, so a dialog it opens gives the focus back there; `menuButtonRef` points to that
+button. Without any action nothing is rendered.
 
 ## Gallery
 

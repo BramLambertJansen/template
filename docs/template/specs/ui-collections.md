@@ -98,7 +98,7 @@ uncontrolled defaultValue. The representation is a readonly array of open item i
 All items may be closed. With single a new item closes the previous one; with multiple the other items stay the same.
 A controlled instance waits for the parent value and keeps no competing open state.
 
-Every trigger is a Button in a fitting heading; headingLevel is 2, 3 or 4, default 3. No h1 in an accordion.
+Every trigger is a plain button over the full width in a fitting heading (spec tabs-and-row-actions); headingLevel is 2, 3 or 4, default 3. No h1 in an accordion.
 Triggers get aria-expanded and aria-controls; panels their own ids and aria-labelledby. No region landmark per panel,
 to avoid a large number of extra regions. Closed content stays mounted but hidden and not reachable with Tab.
 Enter/Space operates the trigger; Tab follows the native order. Collapsing leaves focus on the trigger; disabled cannot

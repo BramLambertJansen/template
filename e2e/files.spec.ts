@@ -1,6 +1,6 @@
 import pg from 'pg';
 import { z } from 'zod';
-import { expect, test, type Page, type Request } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Request } from '@playwright/test';
 import { errorTexts } from '../src/web/copy/errors.ts';
 import { copy, fileTypeLabels } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
@@ -39,6 +39,14 @@ const fileField = (page: Page) => dialog(page).getByLabel(copy.files.uploadDialo
 const submitButton = (page: Page) =>
   dialog(page).getByRole('button', { name: copy.files.uploadDialog.submit, exact: true });
 const deleteConfirm = (page: Page) => page.getByRole('alertdialog', { name: copy.files.deleteDialog.title });
+const dots = (within: Locator, filename: string) =>
+  within.getByRole('button', { name: copy.files.rowActions(filename), exact: true });
+
+// Delete stands behind the three dots of the row (spec tabs-and-row-actions).
+async function chooseDelete(page: Page, within: Locator, filename: string): Promise<void> {
+  await dots(within, filename).click();
+  await page.getByRole('menuitem', { name: copy.files.delete, exact: true }).click();
+}
 
 // Uploads via the screen with the mouse: dialog, choose a file, confirm; waits for the new row, the toast and the dialog
 // to close. Safe to call several times in one test (lesson #1572): toasts stack, so the toast is not unique after the
@@ -230,7 +238,7 @@ test('files/AC-17: deleting after confirmation: gone from the list, toast "File 
   expect(id).not.toBe('');
 
   const row = page.getByRole('row').filter({ hasText: 'gone.pdf' });
-  await row.getByRole('button', { name: copy.files.delete }).click();
+  await chooseDelete(page, row, 'gone.pdf');
   const confirm = deleteConfirm(page);
   await expect(confirm).toContainText(copy.files.deleteDialog.description('gone.pdf'));
   await scanAxe(page);
@@ -293,7 +301,7 @@ test('page-buttons/AC-37: deleting the only file of page 2 gives page 1, without
   await expect(pageButtons).toBeVisible();
   expect(pageInAddress()).toBe('2');
 
-  await table.getByRole('button', { name: copy.files.delete }).click();
+  await chooseDelete(page, table, 'file-01.pdf');
   await deleteConfirm(page).getByRole('button', { name: copy.files.delete }).click();
 
   await expect(range(1, 25, 25)).toBeVisible();
@@ -307,9 +315,37 @@ test('files/AC-17: canceling in the confirmation leaves the file in place', asyn
   await openFiles(page);
   await uploadViaUi(page, pdf('stays.pdf', 1024));
 
-  await page.getByRole('row').filter({ hasText: 'stays.pdf' }).getByRole('button', { name: copy.files.delete }).click();
+  await chooseDelete(page, page.getByRole('row').filter({ hasText: 'stays.pdf' }), 'stays.pdf');
   await deleteConfirm(page).getByRole('button', { name: coreTexts.cancel }).click();
 
   await expect(deleteConfirm(page)).toBeHidden();
   await expect(page.getByRole('row').filter({ hasText: 'stays.pdf' })).toBeVisible();
+});
+
+test('tabs-and-row-actions/AC-37: with the keyboard only, Download gives the file and Escape on Delete leaves it, focus on the dots', async ({
+  page,
+}) => {
+  await openFiles(page);
+  await uploadViaUi(page, pdf('keys.pdf', 2048));
+  const row = page.getByRole('row').filter({ hasText: 'keys.pdf' });
+  const button = row.getByRole('button', { name: copy.files.download, exact: true });
+
+  await button.focus();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
+  expect(download.suggestedFilename()).toBe('keys.pdf');
+
+  // Per row the focus goes from Download to the dots.
+  await expect(button).not.toHaveAttribute('aria-disabled', 'true');
+  await button.focus();
+  await page.keyboard.press('Tab');
+  await expect(dots(row, 'keys.pdf')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitem', { name: copy.files.delete, exact: true })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(deleteConfirm(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await expect(deleteConfirm(page)).toBeHidden();
+  await expect(row).toBeVisible();
+  await expect(dots(row, 'keys.pdf')).toBeFocused();
 });

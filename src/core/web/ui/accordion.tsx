@@ -1,6 +1,7 @@
+import { ChevronDown } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { assert } from '#core/shared/assert.ts';
-import { Button } from './button.tsx';
+import { cn } from './cn.ts';
 
 export interface AccordionItemData {
   readonly id: string;
@@ -43,26 +44,34 @@ function AccordionItem({
   return (
     <div className="min-w-0 border-b last:border-b-0">
       <Heading>
-        <Button
+        <button
           ref={trigger}
+          type="button"
           id={`${base}-trigger`}
-          variant="ghost"
-          className="w-full justify-between whitespace-normal text-start break-words aria-disabled:cursor-not-allowed"
+          // The radius of the card, so the ring inside the heading follows the round corners of the box.
+          className={
+            'flex min-h-16 w-full items-center justify-between gap-3 rounded-card px-5 py-4 text-start text-base ' +
+            'font-semibold not-aria-disabled:hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 ' +
+            'focus-visible:outline-ring aria-disabled:cursor-not-allowed aria-disabled:opacity-50'
+          }
           aria-expanded={state.open}
           aria-controls={`${base}-panel`}
           aria-disabled={item.disabled || undefined}
           onClick={state.toggle}
         >
           <span className="min-w-0 break-words">{item.title}</span>
-          <span aria-hidden="true">{state.open ? '−' : '+'}</span>
-        </Button>
+          <ChevronDown
+            aria-hidden="true"
+            className={cn('size-5 shrink-0 text-muted-foreground transition-transform', state.open && 'rotate-180')}
+          />
+        </button>
       </Heading>
       <div
         ref={panel}
         id={`${base}-panel`}
         aria-labelledby={`${base}-trigger`}
         hidden={!state.open}
-        className="min-w-0 px-5 py-4 break-words"
+        className="min-w-0 px-5 pb-5 break-words"
         onFocusCapture={() => {
           focused.current = true;
         }}
@@ -105,8 +114,7 @@ export function Accordion({
     onValueChange?.(next);
   };
   return (
-    // p-1: the pill of a trigger and its focus ring stay inside the round corners of the box.
-    <div className="surface min-w-0 rounded-card border-card-width bg-card p-1 text-card-foreground">
+    <div className="surface min-w-0 rounded-card border-card-width bg-card text-card-foreground">
       {items.map((item) => (
         <AccordionItem
           key={item.id}

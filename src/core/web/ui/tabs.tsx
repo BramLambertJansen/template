@@ -1,7 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode, type KeyboardEvent } from 'react';
 import { assert } from '#core/shared/assert.ts';
-import { Button } from './button.tsx';
-import { cn } from './cn.ts';
 
 export interface TabItem {
   readonly id: string;
@@ -72,11 +70,23 @@ function useTabs(props: TabsProps) {
   return { root, trigger, panel, visible, focusId, activate, navigate, tracked, setRoving };
 }
 
+// The line under the chosen tab (utility tabs-line) slides with the edge in the direction of travel first; CSS cannot
+// know that direction. Set while rendering, so it is there in the same commit as the new choice.
+function useForward(items: readonly TabItem[], chosen: string | undefined): boolean {
+  const [last, setLast] = useState({ chosen, forward: true });
+  if (chosen === last.chosen) return last.forward;
+  const place = (id: string | undefined) => items.findIndex((item) => item.id === id);
+  const next = { chosen, forward: place(chosen) > place(last.chosen) };
+  setLast(next);
+  return next.forward;
+}
+
 /** @purpose Switches between views of the same page, one visible at a time. Also: tab bar, segmented control, sections. */
 export function Tabs(props: TabsProps) {
   const ids = props.items.map((item) => item.id);
   assert(ids.every((id) => id !== '') && new Set(ids).size === ids.length, 'Tabs need unique non-empty ids');
   const state = useTabs(props);
+  const forward = useForward(props.items, state.visible);
   return (
     <div
       ref={state.root}
@@ -96,35 +106,40 @@ export function Tabs(props: TabsProps) {
       }}
     >
       {props.items.length === 0 ? null : (
-        <div role="tablist" aria-label={props.label} className="flex max-w-full gap-2 overflow-x-auto py-2">
-          {props.items.map((item) => (
-            <Button
-              key={item.id}
-              id={state.trigger(item.id)}
-              role="tab"
-              variant="ghost"
-              disabled={item.disabled}
-              aria-selected={state.visible === item.id}
-              aria-controls={state.panel(item.id)}
-              tabIndex={state.focusId === item.id ? 0 : -1}
-              className={cn(
-                'shrink-0 rounded-tabs',
-                state.visible === item.id &&
-                  'border-tabs-indicator border-b-primary-foreground bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground',
-              )}
-              onFocus={() => {
-                state.setRoving(item.id);
-              }}
-              onKeyDown={(event) => {
-                state.navigate(event, item.id);
-              }}
-              onClick={() => {
-                state.activate(item.id);
-              }}
-            >
-              {item.label}
-            </Button>
-          ))}
+        // The row scrolls in this wrapper; both lines are part of the tablist, so they move with it.
+        <div className="@container overflow-x-auto py-2">
+          <div role="tablist" aria-label={props.label} data-forward={forward} className="tabs-line">
+            {props.items.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                id={state.trigger(item.id)}
+                role="tab"
+                disabled={item.disabled}
+                aria-selected={state.visible === item.id}
+                aria-controls={state.panel(item.id)}
+                tabIndex={state.focusId === item.id ? 0 : -1}
+                // The ring lies inside the tab: the scrolling row would cut it off outside.
+                className={
+                  'min-h-control min-w-max flex-1 rounded-tabs px-3 text-base font-medium whitespace-nowrap ' +
+                  'text-muted-foreground enabled:hover:text-foreground aria-selected:text-foreground ' +
+                  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ' +
+                  'disabled:cursor-not-allowed disabled:opacity-50'
+                }
+                onFocus={() => {
+                  state.setRoving(item.id);
+                }}
+                onKeyDown={(event) => {
+                  state.navigate(event, item.id);
+                }}
+                onClick={() => {
+                  state.activate(item.id);
+                }}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
       )}
       {props.items.map((item) => (
