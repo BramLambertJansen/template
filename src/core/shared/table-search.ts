@@ -81,3 +81,5 @@ export function tablePageSchema<Item extends z.ZodType>(item: Item) {
     })
     .strict();
 }
+
+export type TableAnswer = z.output<ReturnType<typeof tablePageSchema<z.ZodType>>>;

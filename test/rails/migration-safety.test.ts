@@ -914,7 +914,8 @@ test('migration-safety/AC-25: the migration of pnpm new:resource is green', asyn
     const migration = result.files.find(({ filePath }) => /^db\/migrations\/\d{14}_invoices\.sql$/.test(filePath));
 
     expect(migration?.content).toContain('create table public.invoices');
-    expect(migration?.content).toContain('create index invoices_owner_id_idx');
+    // Spec page-buttons: the index of the sort orders takes the place of the one on owner_id alone.
+    expect(migration?.content).toContain('create index invoices_owner_created_idx');
     expect(
       migrationSafetyLines([{ name: path.posix.basename(migration?.filePath ?? ''), sql: migration?.content ?? '' }]),
     ).toStrictEqual([]);

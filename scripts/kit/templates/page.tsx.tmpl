@@ -1,14 +1,14 @@
 import { useSearch } from '@tanstack/react-router';
 import type { z } from 'zod';
-import { uniqueById, useListSearch } from '#core/web/lib/list-search.ts';
+import { useListSearch } from '#core/web/lib/list-search.ts';
 import { __nameCamel__Item, __nameCamel__Search } from '#shared/contracts/__name__.ts';
 import { copy } from '#web/copy/ui.ts';
 import {
   AsyncView,
   DataTable,
   ListToolbar,
+  PagedView,
   PageHeader,
-  Text,
   useFormat,
   type DataTableColumn,
   type SelectOption,
@@ -16,10 +16,9 @@ import {
 import { use__Name__ } from './queries.ts';
 
 // Resource __name__ (spec docs/specs/__name__.md), made by pnpm new:resource.
-// The list with search and sort in the search params (spec lijstpagina), via AsyncView (loading, empty, error) and DataTable
-// with loadMore (spec resource-generator): one list pattern, shape src/web/features/files/files-page.tsx. `refresh` keeps the
-// loaded rows when "Meer laden" or a repeated fetch fails with a server error. Columns, filters and actions
-// follow from the spec.
+// The table with search, sort and page in the search params (spec page-buttons), via AsyncView (loading, empty, error),
+// PagedView and DataTable: one table pattern, shape src/web/features/design-system/paged-view-example.tsx. A failed
+// refresh keeps the rows, with the notice of AsyncView. Columns, filters and actions follow from the spec.
 const sortOptions: readonly SelectOption[] = [
   { value: 'newest', label: copy.__nameCamel__.sorts.newest },
   { value: 'oldest', label: copy.__nameCamel__.sorts.oldest },
@@ -54,36 +53,20 @@ export function __Name__Page() {
       />
       <AsyncView
         query={query}
-        isEmpty={(data) => data.pages.every((page) => page.items.length === 0)}
+        isEmpty={(data) => data.items.length === 0}
         emptyText={filtered ? copy.__nameCamel__.emptyFiltered : copy.__nameCamel__.empty}
-        refresh={{ refreshingLabel: copy.__nameCamel__.refreshing, staleLabel: copy.__nameCamel__.stale }}
       >
-        {(data) => {
-          const rows = uniqueById(data.pages.flatMap((page) => page.items));
-          return (
-            <div className="flex min-w-0 flex-col gap-4">
-              <Text size="sm" tone="muted" aria-live="polite">
-                {query.isPlaceholderData
-                  ? copy.__nameCamel__.loading
-                  : copy.__nameCamel__.shown(rows.length, query.hasNextPage)}
-              </Text>
-              <DataTable
-                label={copy.__nameCamel__.title}
-                rows={rows}
-                getRowId={(item) => item.id}
-                columns={columns}
-                busy={query.isPlaceholderData}
-                loadMore={{
-                  hasMore: query.hasNextPage,
-                  loading: query.isFetchingNextPage,
-                  onLoadMore: () => void query.fetchNextPage(),
-                  label: copy.__nameCamel__.more,
-                  loadingLabel: copy.__nameCamel__.loadingMore,
-                }}
-              />
-            </div>
-          );
-        }}
+        {(data) => (
+          <PagedView label={copy.__nameCamel__.title} result={data} busy={query.isPlaceholderData}>
+            <DataTable
+              label={copy.__nameCamel__.title}
+              rows={data.items}
+              getRowId={(item) => item.id}
+              columns={columns}
+              busy={query.isPlaceholderData}
+            />
+          </PagedView>
+        )}
       </AsyncView>
     </div>
   );

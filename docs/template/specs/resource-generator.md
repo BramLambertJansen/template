@@ -16,6 +16,10 @@ Every new resource inherits what `pnpm new:resource` creates. Therefore the outp
 the menu item and the texts in the right list, the templates point to the example for updating and deleting an own row, and
 the generated list has one pattern that survives a failed "Meer laden".
 
+Changed by [page-buttons](page-buttons.md), design 5: the generated list is a table with page numbers (`PagedView` around
+`DataTable`), no longer `loadMore` with `refresh`. What this spec says about the generated list and its texts, outside
+AC-5, is the earlier form, which resources generated then keep.
+
 ## Roles and who sees what
 
 No new role or permission. The generator still creates `<naam>:read` and `<naam>:write` for the roles from `--rollen`
@@ -94,12 +98,10 @@ n/a — no external service.
 - **resource-generator/AC-4** — Given a `nav.ts` without `export const navItems` or a `ui.ts` without `export const copy = {`,
   when the generator makes the plan, then it throws `NewResourceError` with the path and the declaration it looked for in the message, and
   it writes nothing. Test: `test/rails/new-resource-anchor.test.ts`
-- **resource-generator/AC-5** — Given `pnpm new:resource notities`, then the page renders the list with `DataTable` and
-  `loadMore`: `hasMore` from `hasNextPage`, `loading` from `isFetchingNextPage`, and `onLoadMore` calls `fetchNextPage`. `rows`
-  comes from `uniqueById(data.pages.flatMap(…))`, `busy` is `query.isPlaceholderData`, and the line with `aria-live` and `loading` or
-  `shown` stays. The page
-  imports no `Table`, `TableRow` or `Button`. `AsyncView` gets the option `refresh` with the texts `refreshing` and `stale`, and the
-  copy block has `loadingMore`, `refreshing` and `stale`. Test: `test/rails/new-resource-list-form.test.ts`
+- **resource-generator/AC-5** — Given `pnpm new:resource notities`, then the page renders the list with `PagedView` around
+  `DataTable`: `rows` is `data.items` and `busy` is `query.isPlaceholderData`. It has no `loadMore`, `uniqueById`, own
+  status line or `refresh`, imports no `Table`, `TableRow` or `Button`, and the copy block has no texts for loading more
+  or refreshing. Test: `test/rails/new-resource-list-form.test.ts`
 - **resource-generator/AC-6** — Given `AsyncView` with `refresh` and a `useInfiniteQuery` whose first page is loaded,
   when `fetchNextPage` fails with HTTP 500, then the rows of the first page are still there and a `role="alert"` shows the notice
   `stale` with "Opnieuw proberen". This is a protection test of existing behavior that the template now relies on.

@@ -226,7 +226,8 @@ test.describe('shells at 1280 px', () => {
     await page.getByRole('menuitem', { name: items.kaarten, exact: true }).click();
     await expect(page).toHaveURL(/[?&]q=Card(&|$)/);
     await expect(page).toHaveURL(/[?&]schil=topbalk(&|$)/);
-    await expect(page.locator('a[aria-current="page"]:visible')).toHaveCount(0);
+    // Only the menu: the search on "Card" also shows the example with page numbers, which marks its own page.
+    await expect(topNav(page).locator('a[aria-current="page"]:visible')).toHaveCount(0);
     await expect(more(page)).toHaveAttribute('data-active', 'true');
     await more(page).click();
     await expect(page.getByRole('menuitem', { name: items.kaarten, exact: true })).toHaveAttribute(

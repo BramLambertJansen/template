@@ -10,7 +10,8 @@ import { expectAbsent } from '../support/absence.ts';
 
 // Acceptance tests lijstpagina/AC-8 (docs/specs/lijstpagina.md, 'Generator'): the output of pnpm new:resource holds a
 // list with search and sort in the search params. That this output passes the fast checks of the starter is proven by
-// check:new-resource.
+// check:new-resource. CHANGED by spec page-buttons ("Also affects", PR 1): the generated list is a table with page
+// numbers, so AC-8 is now search, sorting and page in the search params, and AC-23 names tablePage, not the cursor.
 
 const NEEDED = [
   '.prettierrc.json',
@@ -57,11 +58,12 @@ beforeAll(async () => {
 });
 
 describe('contract (lijstpagina/AC-8)', () => {
-  test('the list input is a strict search/sort schema from defineListSearch, no separate cursor', () => {
+  test('the list input is a strict search/sort/page schema from defineTableSearch, no cursor', () => {
     const contract = content('src/shared/contracts/kit-probe-notities.ts');
 
-    expect(contract).toContain("from '#core/shared/list-search.ts'");
-    expect(contract).toMatch(/defineListSearch\(\s*\{/);
+    expect(contract).toContain("from '#core/shared/table-search.ts'");
+    expect(contract).toMatch(/defineTableSearch\(\s*\{/);
+    expect(contract).toMatch(/tablePageSchema\(\s*kitProbeNotitiesItem\s*\)/);
     expect(contract).toMatch(/sorts:\s*\[\s*'newest',\s*'oldest'\s*\]/);
     expect(contract).toMatch(/kitProbeNotitiesSearch\.api/);
     expect(contract).not.toMatch(/input:\s*z\.object\(\{\s*cursor/);
@@ -78,14 +80,13 @@ describe('web route (lijstpagina/AC-8)', () => {
 });
 
 describe('queries (lijstpagina/AC-8)', () => {
-  test('the search is in the query key and in the request; cursor only via the page param', () => {
+  test('the search, with its page, goes to useTablePage as key and request', () => {
     const queries = content('src/web/features/kit-probe-notities/queries.ts');
 
     expect(queries).toMatch(/list:\s*\(\s*\w+/);
-    expect(queries).toMatch(/queryKey:\s*kitProbeNotitiesKeys\.list\(\s*\w+/);
-    expect(queries).toContain('placeholderData');
-    expect(queries).toContain('getNextPageParam');
-    expect(queries).toMatch(/\.\.\.\s*search/);
+    expect(queries).toMatch(/useQuery\(\s*useTablePage\(/);
+    expect(queries).toMatch(/queryKey:\s*kitProbeNotitiesKeys\.list\b/);
+    expect(queries).toContain("from '#core/web/lib/table-page.ts'");
   });
 });
 
@@ -98,10 +99,12 @@ describe('page (lijstpagina/AC-8)', () => {
     expect(page).not.toMatch(/cursor/);
   });
 
-  test('deduplicates the merged pages by id, first occurrence wins', () => {
+  test('shows the rows of one page with page numbers, nothing merged', () => {
     const page = content('src/web/features/kit-probe-notities/kit-probe-notities-page.tsx');
 
-    expect(page).toMatch(/uniqueById\(data\.pages\.flatMap/);
+    expect(page).toContain('<PagedView');
+    expect(page).toMatch(/rows=\{data\.items\}/);
+    expectAbsent(page, /uniqueById|data\.pages/, { recognizes: ['uniqueById(rows)', 'data.pages.flatMap'] });
   });
 });
 
@@ -126,16 +129,6 @@ const searchModule = z.object({
 const worktree = path.join(import.meta.dirname, `.tmp-lijst-${String(process.pid)}`);
 let search: z.infer<typeof searchModule>['kitProbeNotitiesSearch'] | undefined;
 let item: z.infer<typeof searchModule>['kitProbeNotitiesItem'] | undefined;
-const copyModule = z.object({
-  copy: z.object({
-    kitProbeNotities: z.object({
-      loading: z.string(),
-      shown: z.custom<(count: number, more: boolean) => string>((v) => typeof v === 'function'),
-    }),
-  }),
-});
-let copyNotes: z.infer<typeof copyModule>['copy']['kitProbeNotities'] | undefined;
-
 describe('generated contract, really loaded (lijstpagina/AC-8)', () => {
   beforeAll(async () => {
     const root = temporary('new-resource-lijst-mod-');
@@ -154,10 +147,6 @@ describe('generated contract, really loaded (lijstpagina/AC-8)', () => {
     // ADR 0046 point 32: permissions.ts is no longer a gate change but a file the script writes itself.
     expect(p.files.map((b) => b.filePath)).toContain('src/shared/permissions.ts');
     write('src/shared/permissions.ts', p.files.find((b) => b.filePath === 'src/shared/permissions.ts')?.content ?? '');
-    write('src/web/copy/ui.ts', p.files.find((b) => b.filePath === 'src/web/copy/ui.ts')?.content ?? '');
-    const copyMod: unknown = await import(pathToFileURL(path.join(worktree, 'src/web/copy/ui.ts')).href);
-    const copyParsed = copyModule.safeParse(copyMod);
-    copyNotes = copyParsed.success ? copyParsed.data.copy.kitProbeNotities : undefined;
     const mod: unknown = await import(
       pathToFileURL(path.join(worktree, 'src/shared/contracts/kit-probe-notities.ts')).href
     );
@@ -202,9 +191,14 @@ describe('generated contract, really loaded (lijstpagina/AC-8)', () => {
   });
 
   test('web: invalid values fall back to the default, without an error', () => {
-    const result = search?.web.safeParse({ sort: 'nonsense', q: 'x'.repeat(101), onzin: 1 });
+    const result = search?.web.safeParse({ sort: 'nonsense', q: 'x'.repeat(101), onzin: 1, page: 'abc' });
     expect(result?.success).toBe(true);
     expect(result?.data).toStrictEqual({});
+  });
+
+  test('web: the page is in the search params, page 1 is left out', () => {
+    expect(search?.web.safeParse({ page: 3 }).data).toStrictEqual({ page: 3 });
+    expect(search?.web.safeParse({ page: 1 }).data).toStrictEqual({});
   });
 });
 
@@ -224,11 +218,13 @@ describe('generated spec (phase 1, lijstpagina/AC-8)', () => {
   test('asks about search and sorting', () => {
     expect(spec).toMatch(/search/i);
     expect(spec).toMatch(/sort|sorting/i);
-    expect(spec).toContain('`/api/kit-probe-notities?q=&sort=&cursor=`');
+    expect(spec).toContain('`/api/kit-probe-notities?q=&sort=&page=`');
   });
 
-  test('cursor bound to the sort: a foreign cursor gives VALIDATION', () => {
-    expect(spec).toMatch(/cursor[^\n]*(sorting|sort)[^\n]*VALIDATION|VALIDATION[^\n]*cursor[^\n]*(sorting|sort)/i);
+  // CHANGED (spec page-buttons): a page number takes the place of the cursor bound to the sort.
+  test('names no cursor', () => {
+    expect(spec).not.toBe('');
+    expectAbsent(spec, /cursor/i, { recognizes: ['cursor', 'Cursor', 'decodeListCursor', 'cursorKeys'] });
   });
 
   test('escaping of %, _ and \\ when searching', () => {
@@ -264,20 +260,26 @@ describe('no Dutch sort or field name in the generated code', () => {
   });
 });
 
+// CHANGED (spec page-buttons, design 5): the range under the table is the status line now; PagedView says it, with the
+// texts of the kit.
 describe('status line of the generated page (lijstpagina/AC-8)', () => {
-  test('an aria-live="polite" line with loading or the number of rows shown, like the accounts page', () => {
+  test('the page leaves the range and the loading state to PagedView', () => {
     const page = content('src/web/features/kit-probe-notities/kit-probe-notities-page.tsx');
 
-    expect(page).toMatch(/aria-live=["{]+polite/);
-    expect(page).toMatch(
-      /isPlaceholderData\s*\?\s*copy\.kitProbeNotities\.loading\s*:\s*copy\.kitProbeNotities\.shown\(\s*[\w.]+\.length\s*,\s*\w+\.hasNextPage\s*\)/,
-    );
+    expect(page).toMatch(/<PagedView[^>]*busy=\{query\.isPlaceholderData\}/);
+    expectAbsent(page, /aria-live|\.shown\(|\.loading\b/, {
+      recognizes: ['aria-live="polite"', 'copy.kitProbeNotities.shown(1)', 'copy.kitProbeNotities.loading'],
+    });
   });
 
-  test("copy: 'Bezig met laden…' and '{n} … getoond.' with ' Er zijn er meer.' when there are more pages", () => {
-    expect(copyNotes?.loading).toBe('Bezig met laden…');
-    expect(copyNotes?.shown(3, false)).toMatch(/^3 \S+ getoond\.$/);
-    expect(copyNotes?.shown(3, true)).toBe(`${copyNotes?.shown(3, false) ?? ''} Er zijn er meer.`);
+  test('copy: no own loading or shown text', () => {
+    const block = content('src/web/copy/ui.ts').split(/^\s*kitProbeNotities:\s*\{/m)[1] ?? '';
+
+    expect(block).toContain("'Zoeken'");
+    expectAbsent(block.split(/^ {2}\},?$/m)[0] ?? '', /\b(loading|shown):/, {
+      recognizes: ['loading:', 'shown:'],
+      allows: ['loadingMore:'],
+    });
   });
 });
 
@@ -300,29 +302,25 @@ function properties(literal: ts.ObjectLiteralExpression): string[] {
   return literal.properties.map((property) => property.name?.getText() ?? '');
 }
 
+// CHANGED (spec page-buttons): uniqueById and useInfiniteQuery leave the generated list; it asks one page at a time.
 describe('shape of the generated page and queries (lijstpagina/AC-8)', () => {
-  test('uniqueById comes from core and is called on the merged page items', () => {
+  test('nothing is merged: the page imports no uniqueById', () => {
     const source = makeTree('src/web/features/kit-probe-notities/kit-probe-notities-page.tsx');
-    const imported = find(source, ts.isImportDeclaration).some(
-      (i) => i.moduleSpecifier.getText().includes('#core/web/lib/list-search.ts') && i.getText().includes('uniqueById'),
-    );
-    const calls = find(source, ts.isCallExpression).filter((c) => c.expression.getText() === 'uniqueById');
+    const imports = find(source, ts.isImportDeclaration).map((i) => i.getText());
 
-    expect(imported).toBe(true);
-    expect(find(source, ts.isFunctionDeclaration).some((f) => f.name?.text === 'uniqueById')).toBe(false);
-    expect(calls.some((c) => c.getText().includes('flatMap'))).toBe(true);
+    expect(imports.length).toBeGreaterThan(0);
+    expect(imports.filter((text) => text.includes('uniqueById'))).toStrictEqual([]);
   });
 
-  test('useInfiniteQuery: queryKey, placeholderData, initialPageParam and getNextPageParam', () => {
+  test('useQuery with useTablePage: search, queryKey and fetchPage', () => {
     const source = makeTree('src/web/features/kit-probe-notities/queries.ts');
-    const call = find(source, ts.isCallExpression).find((c) => c.expression.getText() === 'useInfiniteQuery');
+    const call = find(source, ts.isCallExpression).find((c) => c.expression.getText() === 'useTablePage');
     const options = call?.arguments[0];
 
+    expect(call?.parent.getText() ?? '').toMatch(/^useQuery\(/);
     expect(options !== undefined && ts.isObjectLiteralExpression(options)).toBe(true);
     if (options === undefined || !ts.isObjectLiteralExpression(options)) return;
-    expect(properties(options)).toEqual(
-      expect.arrayContaining(['queryKey', 'queryFn', 'placeholderData', 'initialPageParam', 'getNextPageParam']),
-    );
+    expect(properties(options)).toEqual(expect.arrayContaining(['search', 'queryKey', 'fetchPage']));
   });
 
   test('the key factory list() takes a search as parameter and puts it in the key', () => {
@@ -339,25 +337,28 @@ describe('shape of the generated page and queries (lijstpagina/AC-8)', () => {
     expect(find(list.initializer.body, ts.isIdentifier).map((i) => i.text)).toContain(parameter);
   });
 
-  test('the GET call spreads the search and sends the cursor only as page parameter', () => {
+  test('the GET call sends the whole search that fetchPage gets, page included', () => {
     const source = makeTree('src/web/features/kit-probe-notities/queries.ts');
     const call = find(source, ts.isCallExpression).find((c) =>
       c.getText().startsWith("api.call('GET /kit-probe-notities'"),
     );
-    const argument = call?.arguments[1];
+    const arrow = call?.parent;
 
-    expect(find(argument ?? source, ts.isSpreadAssignment)).not.toHaveLength(0);
-    expect(argument?.getText()).toContain('cursor');
+    expect(arrow !== undefined && ts.isArrowFunction(arrow)).toBe(true);
+    if (arrow === undefined || !ts.isArrowFunction(arrow)) return;
+    expect(call?.arguments[1]?.getText()).toBe(arrow.parameters[0]?.name.getText());
   });
 });
 
 // List query helpers (lijstpagina/AC-23, lesson #662): the template points to the shared helpers instead of its own
 // escape.
 describe('route and spec point to the list query helpers (lijstpagina/AC-23)', () => {
-  test('the generated route names decodeListCursor, containsPattern and list-query.ts', () => {
+  // CHANGED (spec page-buttons, "Also affects" AC-23): tablePage takes the place of decodeListCursor.
+  test('the generated route names tablePage, containsPattern and list-query.ts', () => {
     const route = content('src/api/routes/kit-probe-notities.ts');
 
-    expect(route).toContain('decodeListCursor');
+    expect(route).toContain('tablePage');
+    expect(route).not.toContain('decodeListCursor');
     expect(route).toContain('containsPattern');
     expect(route).toContain('#core/api/route/list-query.ts');
   });
@@ -368,7 +369,8 @@ describe('route and spec point to the list query helpers (lijstpagina/AC-23)', (
 
   // CHANGED (lijstpagina/AC-23, AC text holds): the spec skeleton is English since part Y (K2, K5);
   // the pinned sentence is the translated form of the same span. The AC quotes the Dutch sentence, so its text follows.
-  test('the generated spec keeps the sentence "In `q`, `%`, `_` and `\\` are escaped" and names containsPattern with it, and decodeListCursor with the cursor', async () => {
+  // CHANGED (spec page-buttons): without a cursor the paragraph no longer names decodeListCursor.
+  test('the generated spec keeps the sentence "In `q`, `%`, `_` and `\\` are escaped" and names containsPattern with it', async () => {
     const root = temporary('new-resource-lijst-ac23-');
     for (const filePath of NEEDED) cpSync(filePath, path.join(root, filePath), { recursive: true });
     mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
@@ -379,6 +381,6 @@ describe('route and spec point to the list query helpers (lijstpagina/AC-23)', (
 
     expect(spec).toContain(sentence);
     expect(paragraph).toContain('containsPattern');
-    expect(paragraph).toMatch(/cursor[^\n]*decodeListCursor|decodeListCursor[^\n]*cursor/i);
+    expect(paragraph).not.toContain('decodeListCursor');
   });
 });

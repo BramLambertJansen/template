@@ -120,7 +120,7 @@ function DataTableExample() {
       <Section
         id="example-data-table"
         title="DataTable"
-        description="A table with search, filtering, sorting, selection and load more."
+        description="A table with search, filtering, sorting, selection and load more. A table with pages uses PagedView."
         framed
       >
         <p>

@@ -75,6 +75,7 @@ export {
   type DataTableSelection,
   type DataTableLoadMore,
 } from '#core/web/ui/data-table.tsx';
+export { PagedView, type PagedViewProps } from '#core/web/ui/paged-view.tsx';
 export { Tabs, type TabsProps, type TabItem } from '#core/web/ui/tabs.tsx';
 export { Gallery, type GalleryProps, type GalleryItem } from '#core/web/ui/gallery.tsx';
 export { Avatar, type AvatarProps } from '#core/web/ui/avatar.tsx';
