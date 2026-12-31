@@ -35,7 +35,8 @@ and a failed next page: [ui-kit-correctness.md](ui-kit-correctness.md).
 
 ## Busy actions
 
-`Button.busy` and `busyLabel` show the action in progress. `aria-disabled` keeps focus and dims the button like a disabled one;
+`Button.busy` and `busyLabel` show the action in progress. `aria-disabled` keeps focus and gives the button the flat look of
+a disabled one (muted text on the secondary surface with an inset line, no lowered opacity, no hover or press);
 capture handlers refuse click and Enter/Space before the action or native submit/navigation can take place.
 `asChild` also keeps its element during the label change. Pass a suitable supplied busy label,
 also when the normal button has exclusively an icon. Native `disabled` remains available.
@@ -105,7 +106,8 @@ not in `semantic.css`: `unknown`, often a typo; an override of a token without a
 `/design-system` (`src/web/features/design-system/tokens-examples.tsx`), with
 `TokenSwatch` and `TypeSample` from `src/web/ui`; those are only for the catalog.
 
-- Font: `--font-family-sans` and `--font-family-mono` (by default the system stack). Type scale:
+- Font: `--font-family-sans` (by default Figtree, which the kit ships in `src/core/web/styles/fonts/`, then the system
+  stack) and `--font-family-mono` (by default the system stack). Type scale:
   `--type-{sm,base,lg,xl,2xl}`
   with `--type-*-leading`. Weight: `--weight-{normal,medium,semibold}`. Other sizes and weights (`text-xs`, `text-3xl`,
   `font-bold`, `font-serif`) do not exist: `src/core/web/styles/index.css` resets them in `@theme`. Need more: an option of an
@@ -118,15 +120,15 @@ not in `semantic.css`: `unknown`, often a typo; an override of a token without a
   system stack in `--font-family-sans`. Only fonts whose licence allows self-hosting (for example OFL 1.1
   or Apache 2.0); the PR names font, version and licence. No external URL or CDN `@import` (the CSP does not allow it).
   A woff2 under 4 KB would be inlined by Vite as `data:`, which the CSP blocks.
-- Status: `--success`, `--warning` and their `-foreground` (`src/core/web/styles/semantic.css:20-23`, dark `:86-89`),
+- Status: `--success`, `--warning` and their `-foreground` (`src/core/web/styles/semantic.css:20-23`, dark `:88-91`),
   as `bg-*`, `text-*` and `border-*`. They work as text on `--background`/`--card` and as a surface with the
   foreground; a custom value must reach 4.5:1 in light and dark (`test/ui/contrast-status.test.ts`). `StatusBadge` and
   `Notice` have the tones `success` and `warning`; `Notice` then gives `role="status"`, only `error` is `role="alert"`.
 - Layers: `z-sticky` < `z-dropdown` < `z-overlay` < `z-modal` < `z-toast` (`--layer-*`,
-  `src/core/web/styles/components.css:77-81`).
+  `src/core/web/styles/components.css:85-89`).
   A `<dialog>` is in the top layer and needs no z-index; the skip link uses `focus:z-toast`.
 - Motion: `duration-fast` (150 ms, also the default of `transition-*`), `duration-normal` (200 ms), `ease-standard` and
-  `ease-out` (`--motion-*`, `src/core/web/styles/semantic.css:63-66`); `ease-in` and `ease-in-out` do not exist. With
+  `ease-out` (`--motion-*`, `src/core/web/styles/semantic.css:65-68`); `ease-in` and `ease-in-out` do not exist. With
   `prefers-reduced-motion` the global rule in `src/core/web/styles/index.css` sets every transition to 0 s (none then
   starts) and every animation to 0.01 ms, also when an app sets longer durations. Bare numbers (`z-50`, `duration-200`)
   do not belong in the kit
@@ -136,25 +138,28 @@ not in `semantic.css`: `unknown`, often a typo; an override of a token without a
 
 Spec: [app-thema](template/specs/app-thema.md), part A. Shape and color of the first set (Button, the input fields,
 Card, Dialog, Table, StatusBadge, Tabs, Notice, Toast) come from tokens `--<component>-<eigenschap>` in
-`src/core/web/styles/components.css:6-72`, at most ten for button, dialog, card and shell and six for every other
-component; the default refers to a semantic token or is a literal value (shadow, border width `1px`, image `none`), so
-the look stays the same without an override. Classes: via
+`src/core/web/styles/components.css:6-80`, at most ten for button, dialog, card and shell and six for every other
+component; the default refers to a semantic token or is a literal value (shadow, border width, image). Classes: via
 `@theme inline` where Tailwind has a namespace (`rounded-button`, `shadow-card`, `font-badge`, `px-button-x`,
-`max-w-dialog`, `src/core/web/styles/index.css:89-115`), otherwise `@utility` (`border-button`, `case-button`,
-`bg-control`/`text-control`, `border-card-width` because `border-card` is the card color; `index.css:189-252`).
+`max-w-dialog`, `src/core/web/styles/index.css:120-146`), otherwise `@utility` (`border-button`, `case-button`,
+`bg-control`/`text-control`, `border-card-width` because `border-card` is the card color; `index.css:230-374`).
 `cn()` knows those classes (`src/core/web/ui/cn.ts`), so `px-0` or `rounded-tabs` after them wins.
 
 - An app overrides a component token in `theme.css` on `:root, [data-app-theme]`, not only `:root`: a token with
   `var()` is computed on the element where it is set, and this way it is also computed within a theme on a subtree.
 - Lower bounds: `--control-h` stays `max(var(--density-control), 2.75rem)`; the focus ring gets the input token
-  `--density-focus-ring` (`semantic.css:60`) with `--focus-ring-width: max(var(--density-focus-ring), 2px)`. A
+  `--density-focus-ring` (`semantic.css:62`) with `--focus-ring-width: max(var(--density-focus-ring), 2px)`. A
   color token of a component exists as a pair `--<component>-bg`/`-fg` and reaches 4.5:1
   (`test/ui/contrast-component-tokens.test.ts`).
-- `--button-shadow` is `none` by default. While a button has focus, the focus ring replaces the shadow; an
-  app shadow is then gone for a moment, the focus ring never (`@utility shadow-button` in
-  `src/core/web/styles/index.css`).
+- `--button-shadow` (on the `primary` variant only) is a highlight and a soft shadow by default. While a button has
+  focus, the focus ring replaces the shadow; the shadow is then gone for a moment, the focus ring never
+  (`@utility shadow-button` in `src/core/web/styles/index.css`).
 - `--button-background-image` (on the `primary` variant at rest; hover shows none) is `none` or a `linear-gradient`
-  whose color stops, and the steps between them, keep 4.5:1 against `--primary-foreground`; the contrast test computes both.
+  whose color stops, and the steps between them, keep 4.5:1 against `--primary-foreground`; the contrast test computes
+  both. The default is a highlight mixed from `--primary`; a middle-dark `--primary` cannot carry it: set `none`.
+- Boxes (`Card`, `Table`, `List`, `Accordion`, tiles, framed sections, empty states) share the card's surface
+  (`@utility surface`): inside a card or a dialog they have a 1px border and no shadow. Cards, dialogs, toasts and
+  notices have no border by default; high contrast mode draws one.
 - `--font-family-heading` (`semantic.css`, not a component token) sets the typeface of `h1` to `h4`; unset, they
   inherit. The app serves its font files.
 - The list with default and computed value is in the section "Componenttokens" (tab Basics) on `/design-system`
@@ -173,7 +178,7 @@ Spec: [app-thema](template/specs/app-thema.md), part B. In `src/core/web/ui` and
 `border-(--x)`, a hex or oklch color, `!` and `dark:`; also a `style` with a fixed value. Arbitrary variants
 (`[&_svg]:size-4`, `data-[state=open]:`) and a `style` with only computed values are allowed. A size the kit needs
 becomes a token with a class via `@theme` or `@utility` (such as `w-dialog-modal` and `fill-qr-dark`,
-`src/core/web/styles/index.css:278-306`); an existing violation goes only through the ratchet
+`src/core/web/styles/index.css:397-427`); an existing violation goes only through the ratchet
 (`eslint-suppressions.json`), never through a list in the rule. Deliberately out of reach (the spec names only these
 three carriers): classes from another file or a function, `clsx`/`twMerge` directly, `cn`/`cva` under another name,
 props such as `xxxClassName` and a `style` from a variable; there review stays the boundary. Evidence:

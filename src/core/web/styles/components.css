@@ -12,53 +12,61 @@
   --focus-ring-width: max(var(--density-focus-ring), 2px);
   --focus-ring-offset: 2px;
 
-  --button-radius: calc(var(--radius) - 2px);
-  --button-font-weight: var(--weight-medium);
-  --button-padding-x: calc(var(--density-space) * 4);
+  /* A pill: far more than half the height, and 0 when --radius is 0. */
+  --button-radius: calc(var(--radius) * 999);
+  --button-font-weight: var(--weight-semibold);
+  --button-padding-x: calc(var(--density-space) * 5);
   /* Only variants with a border (outline) use it. */
   --button-border-width: 1px;
-  /* While the button has focus, the focus ring (ring-2) replaces the shadow: an app shadow is briefly gone then. */
-  --button-shadow: none;
+  /* The shadow of the primary variant. While the button has focus, the focus ring (ring-2) replaces it. */
+  --button-shadow: inset 0 1px 0 oklch(1 0 0 / 0.18), 0 8px 16px -10px oklch(0.2 0.03 264 / 0.6);
   --button-text-transform: none;
   /* Image on the primary variant at rest; hover shows none. `none` or a linear-gradient whose colour stops
-     test/ui/contrast-component-tokens.test.ts can compute against --primary-foreground. */
-  --button-background-image: none;
+     test/ui/contrast-component-tokens.test.ts can compute against --primary-foreground. The default highlight needs a
+     dark enough --primary; a middle-dark one sets `none`. */
+  --button-background-image: linear-gradient(
+    color-mix(in oklab, var(--primary) 82%, var(--p-white)),
+    var(--primary) 85%
+  );
 
-  --control-radius: calc(var(--radius) - 2px);
+  --control-radius: calc(var(--radius) * 0.8);
   --control-border-width: 1px;
-  --control-bg: var(--background);
+  --control-bg: var(--card);
   --control-fg: var(--foreground);
-  --control-padding-x: calc(var(--density-space) * 3);
+  --control-padding-x: calc(var(--density-space) * 4);
 
-  --card-radius: var(--radius);
-  --card-shadow: 0 1px 2px 0 oklch(0 0 0 / 0.05);
-  --card-border-width: 1px;
+  --card-radius: calc(var(--radius) * 1.4);
+  --card-shadow: 0 1px 2px oklch(0.3 0.04 262 / 0.05), 0 12px 28px -20px oklch(0.3 0.06 262 / 0.28);
+  /* No border: the shadow is the edge. High contrast mode draws one anyway (index.css). */
+  --card-border-width: 0px;
   --card-padding-y: calc(var(--density-space) * 6);
 
-  --dialog-radius: var(--radius);
-  --dialog-shadow: 0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.1);
+  --dialog-radius: calc(var(--radius) * 1.4);
+  --dialog-shadow: 0 1px 2px oklch(0.3 0.04 262 / 0.08), 0 20px 40px -14px oklch(0.3 0.06 262 / 0.35);
   --dialog-max-width: 32rem;
   /* The modal variant; the sheet only has its one edge. */
-  --dialog-border-width: 1px;
+  --dialog-border-width: 0px;
 
-  --table-header-bg: var(--muted);
+  --table-header-bg: var(--card);
   --table-header-fg: var(--muted-foreground);
   --table-row-border: 1px;
-  --table-cell-padding-y: calc(var(--density-space) * 2);
+  --table-cell-padding-y: calc(var(--density-space) * 2.5);
+  /* The least height of a row; an app lowers it for compact tables. */
+  --table-row-height: 4.5rem;
 
-  --badge-radius: calc(var(--radius) - 2px);
-  --badge-font-weight: var(--weight-medium);
+  --badge-radius: calc(var(--radius) * 999);
+  --badge-font-weight: var(--weight-semibold);
 
-  /* A border under the selected tab; default 0 (the background marks the choice). */
+  /* A border under the selected tab; default 0 (the filled pill marks the choice). */
   --tabs-indicator-width: 0px;
-  --tabs-radius: calc(var(--radius) - 2px);
+  --tabs-radius: calc(var(--radius) * 999);
 
-  --notice-radius: calc(var(--radius) - 2px);
-  --notice-border-width: 1px;
+  --notice-radius: var(--radius);
+  --notice-border-width: 0px;
 
-  --toast-radius: calc(var(--radius) - 2px);
-  --toast-shadow: 0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1);
-  --toast-border-width: 1px;
+  --toast-radius: var(--radius);
+  --toast-shadow: 0 1px 2px oklch(0.3 0.04 262 / 0.08), 0 20px 40px -14px oklch(0.3 0.06 262 / 0.35);
+  --toast-border-width: 0px;
 
   /* Shells (spec schillen): sizes of SidebarShell, TopbarShell and ShellFrame. The default is the layout from before the
      tokens; --shell-content-max none = no maximum width for main. From md the content padding is one and a half times

@@ -42,7 +42,7 @@ export function StatTile({ label, value, description, trend, link }: StatTilePro
     <div
       role="group"
       aria-labelledby={labelId}
-      className="flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-6 text-card-foreground shadow-sm"
+      className="surface flex min-w-0 flex-col gap-2 rounded-card border-card-width bg-card p-6 text-card-foreground"
     >
       <p id={labelId} className="text-sm font-medium text-muted-foreground">
         {label}

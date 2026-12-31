@@ -69,7 +69,7 @@ n/a — no external service.
 - **Derived tokens are computed within a partial theme** (owner, 2026-11-24): a custom property with `var()` is computed
   on the element where it is set and is then inherited as a fixed value. That is why the defaults in `components.css` are on
   `:root, [data-app-theme]`, and an app puts its component overrides in `theme.css` on the same selector. That way
-  `--control-bg: var(--background)` inside a `ThemeScope` computes with the `--background` of that theme, and the same holds for
+  `--control-bg: var(--card)` inside a `ThemeScope` computes with the `--card` of that theme, and the same holds for
   `--control-h: max(var(--density-control), 2.75rem)`.
 - An app overrides component tokens in `src/web/styles/theme.css`, in the block `:root, [data-app-theme]` or in a
   theme block (part C) that comes after that block (equal specificity). Primitive tokens (`--p-*`) stay forbidden as a target;
@@ -154,9 +154,9 @@ it now, and an app or theme would plausibly differ there. That leaves four:
 
 | Component (count, limit) | Property | Today | Value name, default | Why needed |
 |---|---|---|---|---|
-| `button` (6 → 7, 10) | image on the `primary` variant at rest | none | `--button-background-image: none` | the design puts a highlight on the ink surface; a flat theme wants it off |
-| `dialog` (3 → 4, 10) | border width of the `modal` variant | 1px, fixed | `--dialog-border-width: 1px` | the design has no border; a theme without shadow needs one |
-| `toast` (2 → 3, 6) | border width, both tones | 1px, fixed | `--toast-border-width: 1px` | as for the dialog |
+| `button` (6 → 7, 10) | image on the `primary` variant at rest | none | `--button-background-image`: a highlight gradient since piece 7 (`none` at first) | the design puts a highlight on the ink surface; a flat theme wants it off |
+| `dialog` (3 → 4, 10) | border width of the `modal` variant | 1px, fixed | `--dialog-border-width: 0px` since piece 7 (`1px` at first) | the design has no border; a theme without shadow needs one |
+| `toast` (2 → 3, 6) | border width, both tones | 1px, fixed | `--toast-border-width: 0px` since piece 7 (`1px` at first) | as for the dialog |
 | headings (semantic, no limit) | typeface of `h1` to `h4` | the surrounding text's | `--font-family-heading: initial` | the design and its themes each pick a heading face |
 
 Unchanged counts: `control` 6 of 6, `card` 4 of 10, `shell` 6 of 10, `table` 4, `badge` 2, `tabs` 2, `notice` 2 of 6. The
@@ -174,7 +174,8 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   as today, also inside `ThemeScope`. That covers `Heading`, `PageTitle`, the titles of `Section` (there is no
   `SectionHeading` component), `CardTitle` and `Dialog`, and an app's own headings. It is a semantic typeface token next to
   `--font-family-sans`, not a component token, hence its name. The app serves its font files (spec semantische-tokens).
-- **Piece 7 changes the recipe, no value**: `Button` shadow on `primary` only (now on every variant), text size, icon size and gap, press shrink, disabled look, outline as
+- **Piece 7 changes the recipe** (built; it also changed default values by the owner's decision, so AC-1 and AC-18 were
+  measured anew and the values in `tokens-for-app-theme.json` rewritten; no token name was removed): `Button` shadow on `primary` only (now on every variant), text size, icon size and gap, press shrink, disabled look, outline as
   inner shadow, focus outline; field label weight and border color on hover; card title size; dialog padding, title size and
   backdrop; header weight, row height, hover and the outer frame of `Table`; padding and soft tints of `StatusBadge` and
   `Notice`; padding and surface of `Toast`; selected tab as a filled pill; heading letter spacing; the popup of
@@ -248,7 +249,8 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 
 - **app-thema/AC-1** — Given no chosen app theme and no style variant, then the computed style of every component in the first
   set equals the baseline measurement in `e2e/fixtures/app-theme-baseline.json` (new) (radius, shadow, weight, padding, border width and
-  colors at 375 and 1280 px, light and dark). Test: `e2e/app-theme-template.spec.ts`
+  colors at 375 and 1280 px, light and dark). The baseline is that of the current default look; a change of the look by
+  owner decision measures it anew (last: design track piece 7). Test: `e2e/app-theme-template.spec.ts`
 - **app-thema/AC-2** — Given a style variant with `--button-radius`, then every `Button` variant has that radius and no
   other component changes; given a style variant with `--control-radius`, then `Input`, `Select`, `Textarea`, `Combobox`, `DateInput` and
   `PasswordInput` have the same radius. Test: `e2e/app-theme.spec.ts`, `e2e/app-theme-template.spec.ts`
@@ -272,7 +274,8 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 - **app-thema/AC-19** — Given the token declarations from the baseline measurement (`test/ui/fixtures/tokens-for-app-theme.json`, all
   three layers, including `--control-h`, `--focus-ring-*` and `--qr-*`), then every token still exists after the build with the same name
   and the same resolved value, light and dark; the text of the declaration may change (such as
-  `--focus-ring-width: max(var(--density-focus-ring), 2px)`, still resolved to `2px`). Test: `test/ui/component-tokens.test.ts`
+  `--focus-ring-width: max(var(--density-focus-ring), 2px)`, still resolved to `2px`). A token name is never removed; a
+  default value may change by owner decision, and the fixture is then rewritten (last: design track piece 7). Test: `test/ui/component-tokens.test.ts`
 
 **Part B**
 
@@ -347,7 +350,7 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 | An app sets `--focus-ring-width` or `--density-control` now | keeps working; below the lower bound the `max()` or the contrast test stops it (AC-5, AC-5b) |
 | An app had component overrides only on `:root` | they work for the whole document; inside a `ThemeScope` they only apply once they are on `:root, [data-app-theme]` (golden path and changelog mention this) |
 | Dialog or toast border set to 0 in a theme without shadow | the edge is weak or gone; the app's choice, the focus ring and text contrast stay |
-| `--button-background-image` on a disabled or busy button | dimmed with the button, as now |
+| `--button-background-image` on a disabled or busy button | no image: the flat look of a disabled button, without lowered opacity |
 | A class assembled from pieces (`'text-' + size`) | Tailwind generates no style for it either; a change in how it is assembled is not seen |
 | An app (starter) | gets no record and no test for it: its look is its own |
 

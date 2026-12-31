@@ -155,6 +155,16 @@ test('kit-names/AC-37: the module and the list of reserved names are in the asse
   expect(files.map((file) => [file, classes.get(file)])).toStrictEqual(files.map((file) => [file, 'kit']));
 });
 
+test("the assembled starter holds the kit's typeface, both files and the licence, with class kit", () => {
+  if (!inTemplate(REPO)) return;
+  const { classes } = plan(REPO);
+  const files = ['OFL-figtree.txt', 'figtree-latin-ext-wght-normal.woff2', 'figtree-latin-wght-normal.woff2'].map(
+    (file) => `src/core/web/styles/fonts/${file}`,
+  );
+
+  expect(files.map((file) => [file, classes.get(file)])).toStrictEqual(files.map((file) => [file, 'kit']));
+});
+
 describe('starter manifest: the check itself', () => {
   const empty: Manifest = { files: ['scripts/a.mjs'], exceptions: [] };
   const sources =

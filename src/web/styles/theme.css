@@ -17,14 +17,19 @@
    setAppTheme, a part of the app with <ThemeScope theme="…">. The template ships two samples; an app removes them
    or replaces them. test/ui/contrast-themes.test.ts checks the contrast of every theme, light and dark. */
 
-/* Strak: angular, no shadow, a monochrome primary colour. */
+/* Strak: angular, borders instead of shadows, a flat monochrome primary colour. */
 [data-app-theme='strak'] {
   --radius: 0rem;
   --primary: var(--p-zinc-900);
   --primary-foreground: var(--p-white);
+  --button-shadow: none;
+  --button-background-image: none;
   --card-shadow: none;
+  --card-border-width: 1px;
   --dialog-shadow: none;
+  --dialog-border-width: 1px;
   --toast-shadow: none;
+  --toast-border-width: 1px;
 }
 
 [data-app-theme='strak'][data-theme='dark'],
@@ -33,9 +38,9 @@
   --primary-foreground: var(--p-zinc-950);
 }
 
-/* Zacht: rounder, a softer shadow and a tinted background (input fields follow along via --control-bg). */
+/* Zacht: rounder, softer shadows and a lighter background. */
 [data-app-theme='zacht'] {
-  --radius: 0.875rem;
+  --radius: 1.5rem;
   --background: var(--p-zinc-50);
   --card-shadow: 0 4px 16px -4px oklch(0 0 0 / 0.08);
   --dialog-shadow: 0 16px 40px -12px oklch(0 0 0 / 0.15);

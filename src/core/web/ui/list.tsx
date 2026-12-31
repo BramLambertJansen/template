@@ -7,7 +7,10 @@ export interface ListProps {
 /** @purpose Vertical list of items with dividers between them. Also: rows, collection, records without columns, feed. */
 export function List({ children, ...props }: ListProps) {
   return (
-    <ul {...props} className="flex min-w-0 flex-col divide-y rounded-lg border">
+    <ul
+      {...props}
+      className="surface flex min-w-0 flex-col divide-y rounded-card border-card-width bg-card text-card-foreground"
+    >
       {children}
     </ul>
   );
@@ -21,7 +24,7 @@ export interface ListItemProps {
 /** @purpose One entry of a list with a title, description, icon and buttons. Also: row, record line. */
 export function ListItem({ title, description, leading, actions }: ListItemProps) {
   return (
-    <li className="flex min-w-0 flex-wrap items-center gap-3 p-4">
+    <li className="flex min-w-0 flex-wrap items-center gap-3 px-6 py-4">
       {leading === undefined ? null : (
         <span aria-hidden="true" className="shrink-0">
           {leading}

@@ -15,14 +15,14 @@ const tone = (value: string) =>
   );
 
 test.each([
-  ['success', 'Changes saved.', ['border-success', 'text-success']],
-  ['warning', 'Your session expires in 5 minutes.', ['border-warning', 'text-warning']],
+  ['success', 'Changes saved.', ['border-success', 'soft-success']],
+  ['warning', 'Your session expires in 5 minutes.', ['border-warning', 'soft-warning']],
 ] as const)('semantische-tokens/AC-12: Notice tone=%s renders role="status" with %s', (value, text, classes) => {
   render(<Notice tone={tone(value)}>{text}</Notice>);
   const notice = screen.getByRole('status');
   expect(notice.textContent).toBe(text);
   expect([...notice.classList]).toEqual(expect.arrayContaining([...classes]));
-  expect(notice.classList.contains('bg-muted')).toBe(false);
+  expect(notice.classList.contains('bg-secondary')).toBe(false);
 });
 
 test('semantische-tokens/AC-12: error stays role="alert" and without tone the classes stay the same as info', () => {
@@ -35,12 +35,11 @@ test('semantische-tokens/AC-12: error stays role="alert" and without tone the cl
     [
       'rounded-notice',
       'border-notice',
-      'px-3',
-      'py-2',
+      'p-4',
       'text-sm',
       'border-border',
-      'bg-muted',
-      'text-foreground',
+      'bg-secondary',
+      'text-secondary-foreground',
     ].sort(),
   );
 });

@@ -37,9 +37,10 @@ n/a — no API route or error code. The screen route `src/web/routes/_app/design
 - **designsystem-toolbox/AC-4** — Given a non-empty `q` (on opening or while typing), then the Accordion item "Lijst met alle componenten" is open; with an empty `q` on opening it is closed. Test: `src/web/features/design-system/toolbox.test.tsx`
 - **designsystem-toolbox/AC-5** — Every section from the table below shows its usage sentence verbatim below the title, with the example in a framed area (`framed`). Test: `src/web/features/design-system/toolbox.test.tsx`
 - **designsystem-toolbox/AC-6** — Per tab at 375 and 1280 px, light and dark: `scanAxe` without errors, no horizontal scrolling, no CSP violation; design-system/AC-5 stays. Test: `e2e/design-system.spec.ts`
-- **designsystem-toolbox/AC-7** — `pnpm check:catalog` and `test/ui/bundle-budget.test.ts` stay green unchanged; `scripts/kit/` does not change. Test: `src/web/features/design-system/toolbox.test.tsx`
+- **designsystem-toolbox/AC-7** — `pnpm check:catalog` and `test/ui/bundle-budget.test.ts` stay green unchanged; the first build does not change `scripts/kit/` (piece 7 of the design track does, for AC-10). Test: `src/web/features/design-system/toolbox.test.tsx`
 - **designsystem-toolbox/AC-8** — Opening, switching tabs and "Toon" make no extra `/api/` call (design-system/AC-10 stays). Test: `e2e/design-system.spec.ts`
-- **designsystem-toolbox/AC-9** — The list with all components has the columns Component, Tabblad, Varianten and Voorbeeld; source path (`src/…/x.tsx`) and import name appear nowhere on the page, and searching for a source path finds nothing (B3). Test: `src/web/features/design-system/component-index.test.tsx`
+- **designsystem-toolbox/AC-9** — The list with all components has the columns Component, Tab, What it is for, Variants and Example; source path (`src/…/x.tsx`) and import name appear nowhere on the page, and searching for a source path finds nothing (B3). Test: `src/web/features/design-system/component-index.test.tsx`
+- **designsystem-toolbox/AC-10** — The column "What it is for" shows the `@purpose` line of the component (a dash without one), and searching for a word of that line finds it. Test: `src/web/features/design-system/component-index.test.tsx`
 
 ## Reuse and UX
 
@@ -48,7 +49,7 @@ n/a — no API route or error code. The screen route `src/web/routes/_app/design
 - **Structure and text verbatim:**
   1. PageHeader "Design system" (existing).
   2. Introduction (Text, muted): "The toolbox of this app: all components and styles that screens are built with, with live examples in the real theme. Everything here is sample data; nothing changes real data."
-  3. Section "Component index": text "Find a component by name or variant. Show opens the right tab and jumps to the example." (replaces the current paragraph); field "Search components" (`q`); status "{n} of {m} components". The table is in the Accordion item "List of all components". Columns: Component, Tab (label of the tab), Variants, Example (button "Show {name}"). Search looks at name and variants. No columns Source and Reuse (B3).
+  3. Section "Component index": text "Find a component by name, variant or what it is for. Show opens the right tab and jumps to the example." (replaces the current paragraph); field "Search components" (`q`); status "{n} of {m} components". The table is in the Accordion item "List of all components". Columns: Component, Tab (label of the tab), What it is for (the `@purpose` line), Variants, Example (button "Show {name}"). Search looks at name, purpose and variants. No columns Source and Reuse (B3).
   4. Tabs, label "Components by kind", search parameter `vak`. Section titles stay as they are now, except the split of "PageHeader and Notice".
 - **Tabs, sections and usage sentence:**
 

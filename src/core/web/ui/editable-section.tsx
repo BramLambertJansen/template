@@ -35,7 +35,10 @@ export function EditableSection({ title, editing, editLabel, onEdit, summary, ch
     };
   }, [editing]);
   return (
-    <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-4 rounded-md border p-4">
+    <section
+      aria-labelledby={headingId}
+      className="surface flex min-w-0 flex-col gap-4 rounded-card border-card-width bg-card p-6 text-card-foreground"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3
           id={headingId}

@@ -93,7 +93,7 @@ test('semantische-tokens/AC-20: a DescriptionList with the classes for density, 
     term.nextElementSibling?.textContent ?? '',
   ]);
   const expected: readonly (readonly [string, readonly string[]])[] = [
-    ['min-h-control', ['2.75rem']],
+    ['min-h-control', ['3rem']],
     ['z-sticky', ['--layer-sticky', '10']],
     ['z-dropdown', ['--layer-dropdown', '20']],
     ['z-overlay', ['--layer-overlay', '30']],
@@ -102,7 +102,7 @@ test('semantische-tokens/AC-20: a DescriptionList with the classes for density, 
     ['duration-fast', ['--motion-fast', '150ms']],
     ['duration-normal', ['--motion-normal', '200ms']],
     ['ease-standard', ['--motion-ease-standard', 'cubic-bezier(0.4, 0, 0.2, 1)']],
-    ['ease-out', ['--motion-ease-out', 'cubic-bezier(0, 0, 0.2, 1)']],
+    ['ease-out', ['--motion-ease-out', 'cubic-bezier(0.23, 1, 0.32, 1)']],
   ];
   expect(rows.map(([term]) => term)).toStrictEqual(expected.map(([term]) => term));
   for (const [term, parts] of expected) {

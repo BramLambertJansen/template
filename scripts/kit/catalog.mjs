@@ -6,18 +6,19 @@ import ts from 'typescript';
 import { coverage } from './catalog-graph.ts';
 import { barrelExports, hiddenKitNames, isUiFile, kitExports, relativeFile, uiSource } from './catalog-source.ts';
 import { keysOf } from './code-map.mjs';
-import { purposeReport } from './component-search.mjs';
+import { purposeOf, purposeReport } from './component-search.mjs';
 import { screenTableErrors } from './screen-table.mjs';
 import { STYLE_BOOK, styleBookErrors } from './style-book.mjs';
 
 /** @param {string} [root] */
 export function components(root = '.', source = uiSource(root)) {
   const exports = barrelExports(source);
-  return source.components.map(({ name, source, isPublic, variants, symbol }) => ({
+  return source.components.map(({ name, source, isPublic, variants, symbol, top }) => ({
     name,
     source,
     isPublic,
     variants,
+    purpose: purposeOf(top),
     importNames: exports.get(symbol) ?? [],
   }));
 }

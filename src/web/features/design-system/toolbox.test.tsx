@@ -77,7 +77,7 @@ describe('designsystem-toolbox/AC-1: structure of the page', () => {
     const index = screen.getByRole('region', { name: 'Component index' });
     expect(
       within(index).getByText(
-        'Find a component by name or variant. Show opens the right tab and jumps to the example.',
+        'Find a component by name, variant or what it is for. Show opens the right tab and jumps to the example.',
       ),
     ).toBeTruthy();
     expect(within(index).getByRole('button', { name: 'List of all components' }).getAttribute('aria-expanded')).toBe(

@@ -11,11 +11,12 @@ const tone = (value: string) =>
   unsafeCast<StatusBadgeProps['tone']>(value, 'the tones success/warning exist only after the build of 3b');
 
 test.each([
-  ['success', 'Finished', ['bg-success', 'text-success-foreground']],
-  ['warning', 'Expires soon', ['bg-warning', 'text-warning-foreground']],
+  ['success', 'Finished', ['soft-success']],
+  ['warning', 'Expires soon', ['soft-warning']],
 ] as const)('semantische-tokens/AC-11: StatusBadge tone=%s has %s', (value, label, classes) => {
   render(<StatusBadge tone={tone(value)}>{label}</StatusBadge>);
   const badge = screen.getByText(label);
   expect([...badge.classList]).toEqual(expect.arrayContaining([...classes]));
-  for (const neutral of ['bg-muted', 'text-muted-foreground']) expect(badge.classList.contains(neutral)).toBe(false);
+  for (const neutral of ['bg-secondary', 'text-secondary-foreground'])
+    expect(badge.classList.contains(neutral)).toBe(false);
 });

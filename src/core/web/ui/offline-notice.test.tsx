@@ -150,10 +150,10 @@ test('offline-en-print/AC-9: no button, link or tabindex; classes per state equa
   const { container } = render(<OfflineNotice />);
   expect(container.querySelector('button, a, [tabindex]')).toBeNull();
   const offlineClasses = [...screen.getByRole('status').classList];
-  expect(offlineClasses).toEqual(expect.arrayContaining(['border-warning', 'text-warning', 'print:hidden']));
+  expect(offlineClasses).toEqual(expect.arrayContaining(['border-warning', 'soft-warning', 'print:hidden']));
 
   goOnline();
   expect(container.querySelector('button, a, [tabindex]')).toBeNull();
   const restoredClasses = [...screen.getByRole('status').classList];
-  expect(restoredClasses).toEqual(expect.arrayContaining(['border-success', 'text-success', 'print:hidden']));
+  expect(restoredClasses).toEqual(expect.arrayContaining(['border-success', 'soft-success', 'print:hidden']));
 });

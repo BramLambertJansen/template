@@ -117,17 +117,18 @@ The semantic names avoid the Tailwind namespaces (`--font-*`, `--text-*`, `--fon
 
 | Group | Token (default; light / dark where they differ) |
 |---|---|
-| Font family | `--font-family-sans`: `ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'`; `--font-family-mono`: `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace` |
-| Text scale | `--type-sm` `0.875rem` / `--type-sm-leading` `1.25rem`; `--type-base` `1rem` / `1.5rem`; `--type-lg` `1.125rem` / `1.75rem`; `--type-xl` `1.25rem` / `1.75rem`; `--type-2xl` `1.5rem` / `2rem` (equal to the current Tailwind values: no visual change) |
+| Font family | `--font-family-sans`: `'Figtree Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'`; `--font-family-mono`: `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace` |
+| Text scale | `--type-sm` `0.875rem` / `--type-sm-leading` `1.25rem`; `--type-base` `1rem` / `1.5rem`; `--type-lg` `1.125rem` / `1.75rem`; `--type-xl` `1.25rem` / `1.75rem`; `--type-2xl` `2rem` / `2.25rem` (the others equal the Tailwind values; `2xl` since piece 7) |
 | Weight | `--weight-normal` `400`, `--weight-medium` `500`, `--weight-semibold` `600` |
-| Density | `--density-control` `2.75rem` (height of controls), `--density-space` `0.25rem` (spacing base) |
-| Status | `--success` `var(--p-green-700)` / `var(--p-green-300)`; `--success-foreground` `var(--p-white)` / `var(--p-zinc-950)`; `--warning` `var(--p-amber-700)` / `var(--p-amber-300)`; `--warning-foreground` `var(--p-white)` / `var(--p-zinc-950)` (OV-2) |
-| Motion | `--motion-fast` `150ms`, `--motion-normal` `200ms`, `--motion-ease-standard` `cubic-bezier(0.4, 0, 0.2, 1)`, `--motion-ease-out` `cubic-bezier(0, 0, 0.2, 1)` |
+| Density | `--density-control` `3rem` (height of controls), `--density-space` `0.25rem` (spacing base) |
+| Status | `--success` `var(--p-green-750)` / `var(--p-green-300)`; `--success-foreground` `var(--p-white)` / `var(--p-zinc-950)`; `--warning` `var(--p-amber-750)` / `var(--p-amber-300)`; `--warning-foreground` `var(--p-white)` / `var(--p-zinc-950)` (OV-2) |
+| Motion | `--motion-fast` `150ms`, `--motion-normal` `200ms`, `--motion-ease-standard` `cubic-bezier(0.4, 0, 0.2, 1)`, `--motion-ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` |
 
 ### Layer 1 — primitive (`primitives.css`)
 
 New are `--p-green-300` `oklch(0.871 0.15 154.449)`, `--p-green-700` `oklch(0.527 0.154 150.069)`, `--p-amber-300`
-`oklch(0.879 0.169 91.605)` and `--p-amber-700` `oklch(0.555 0.163 48.998)` (Tailwind v4 palette, OV-2).
+`oklch(0.879 0.169 91.605)` and `--p-amber-700` `oklch(0.555 0.163 48.998)` (Tailwind v4 palette, OV-2). Since piece 7 the light `--success` and `--warning` use
+`--p-green-750` and `--p-amber-750`, slightly darker, so that they stay readable on the grey page.
 
 ### Layer 3 — component (`components.css`)
 
@@ -171,7 +172,10 @@ New are `--p-green-300` `oklch(0.871 0.15 154.449)`, `--p-green-700` `oklch(0.52
 
 ### Fonts in the app (3a)
 
-- By default the template ships no font file: the system stack above applies (OV-1).
+- The kit ships one typeface, Figtree (variable, weights 300 to 900, latin and latin-ext, from
+  `@fontsource-variable/figtree` 6.0.1, SIL OFL 1.1): files and licence in `src/core/web/styles/fonts/`, `@font-face` in
+  `src/core/web/styles/index.css`, first in `--font-family-sans` before the system stack (design track piece 7; this
+  replaces OV-1 (a)). No package dependency.
 - An app puts woff2 files in `src/web/styles/fonts/`, with `@font-face` in `theme.css` (relative `url()`,
   `font-display: swap`). It overrides `--font-family-sans` and/or `--font-family-mono` with its own family before the
   system stack. Vite includes the file under `/assets/` (with a hash and `immutable` cache, `src/core/api/http/web.ts`).
@@ -265,12 +269,14 @@ Every AC id is in the test name.
   `--density-space` (for example `calc(var(--density-space) * 4)`), and for `min-h-control` `var(--control-h)`.
   `components.css` defines `--control-h: max(var(--density-control), 2.75rem)`. Test: `test/ui/semantic-tokens.test.ts`
 - **semantische-tokens/AC-6** — On `/design-system`, with `theme.css` without an override, the computed `min-height` of a
-  `Button` is 44 px and the computed `font-size` of `body` is 16 px. That holds in light and dark (Playwright). Test: `e2e/app-theme-template.spec.ts`
+  `Button` is 48 px (the default `--density-control`; the floor stays 44 px) and the computed `font-size` of `body` is 16 px. That holds in light and dark (Playwright). Test: `e2e/app-theme-template.spec.ts`
 - **semantische-tokens/AC-7** — The font guard (in the test as a pure function, applied to `src/**/*.css` and
   `src/web/styles/fonts/`):
   - no CSS file contains `@import url(` or a `url(` with `http:`, `https:` or `//`;
   - every `src` `url()` in a `@font-face` is relative and ends in `.woff2`;
-  - every `.woff2` file under `src/web/styles/fonts/` has in the same folder a file that starts with `LICENSE` or `OFL`. Test: `test/ui/semantic-tokens.test.ts`
+  - every `.woff2` file under `src/web/styles/fonts/` and `src/core/web/styles/fonts/` has in the same folder a file
+    that starts with `LICENSE` or `OFL`; the assembled starter holds the kit's two files and licence
+    (`test/scripts/starter-manifest.test.ts`). Test: `test/ui/semantic-tokens.test.ts`
 
   The same function fails on three fixtures: a `@font-face` with `https://fonts.gstatic.com/…`, an `@import url(…)` and
   a `.woff2` without a licence file. `contentSecurityPolicy()` stays unchanged; the existing tests stay unchanged
@@ -289,14 +295,16 @@ Every AC id is in the test name.
   - `--success-foreground` on `--success` and `--warning-foreground` on `--warning` ≥ 4,5:1. Test: `test/ui/contrast-status.test.ts`
 
   An extra check proves that the test can fail: `--p-amber-300` on `--p-white` does not reach 4,5:1.
-- **semantische-tokens/AC-11** — `StatusBadge` with `tone="success"` has `bg-success text-success-foreground`, with
-  `tone="warning"` `bg-warning text-warning-foreground`. The badge test in `contrast.test.ts` finds the tones `['neutral',
+- **semantische-tokens/AC-11** — `StatusBadge` with `tone="success"` has `soft-success`, with `tone="warning"`
+  `soft-warning`, with `tone="destructive"` `soft-destructive`: a tint of the status color as surface and the text in
+  that color (mixed with `--foreground` for success and warning; `src/core/web/styles/index.css`, piece 7). The badge test in `contrast.test.ts` finds the tones `['neutral',
   'accent', 'destructive', 'success', 'warning']` in that order, and every pair reaches ≥ 4,5:1 in light and dark. (The
   existing assertion on three tones is changed; the PR names the reason.) Test: `test/ui/contrast.test.ts`
 - **semantische-tokens/AC-12** — `Notice` with `tone="success"` renders `role="status"` with `border-success` and
-  `text-success`, with `tone="warning"` `role="status"` with `border-warning` and `text-warning`. `tone="error"` stays
-  `role="alert"`, and without `tone` the classes of `info` stay unchanged. `contrast.test.ts` reads the text/surface pairs
-  of every Notice tone from `notice.tsx` (as for StatusBadge) and requires ≥ 4,5:1 in light and dark. A new tone
+  `soft-success`, with `tone="warning"` `role="status"` with `border-warning` and `soft-warning`. `tone="error"` stays
+  `role="alert"` with `soft-destructive`, and without `tone` it is `info`, on `--secondary`. The test reads the
+  text/surface pairs of every Notice tone from `notice.tsx` and the utilities (tints mixed in oklab, as for StatusBadge)
+  and requires ≥ 4,5:1 in light and dark. A new tone
   without a pair makes the test fail. Test: `test/ui/contrast-status.test.ts`
 - **semantische-tokens/AC-13** — `components.css` defines the five `--layer-*` tokens with the values from the design,
   strictly ascending: sticky < dropdown < overlay < modal < toast. The compilation with `z-sticky z-dropdown z-overlay z-modal
@@ -378,7 +386,7 @@ Every AC id is in the test name.
 - Tokens for `leading-*`/`tracking-*`, breakpoints, container widths, shadows (already reset) and animations
   (`animate-*`).
 - New `Text` variants (`success`/`warning` tone, larger sizes, mono). `TypeSample` is only for the catalog.
-- A font file shipped in the template (OV-1) and changes to `vite.config.ts` or the CSP.
+- Changes to `vite.config.ts` or the CSP. (The kit ships a typeface since piece 7, see "Fonts in the app".)
 - Changes to `AGENTS.md` and `CLAUDE.md`.
 
 ## Test plan
@@ -403,10 +411,11 @@ the recommendation.
 - **OV-1** — Which font applies by default in the template? Options: (a) the system stack without a font file, (b) a
   shipped OFL font (for example Inter and JetBrains Mono as woff2 in `src/web/styles/fonts/`).
   Recommendation: (a). That gives no binary files, no licence management in the template and no growth of the
-  CSS budget; every app chooses its own font, as decided.
+  CSS budget; every app chooses its own font, as decided. Replaced on design track piece 7: the kit ships Figtree.
 - **OV-2** — Concrete status colors. Recommendation: `--success` green-700 (light) / green-300 (dark) and `--warning`
   amber-700 / amber-300, with white (light) / zinc-950 (dark) as foreground. Computed from sRGB: approx. 5,0:1 as text on white
   and as white on the surface; in dark well above 10:1. That way the same token works as text (Notice) and as surface (StatusBadge).
+  Since design track piece 7 in light green-750 / amber-750, because the page is grey and AC-10 also holds there.
 - **OV-3** — Text scale and weights. Recommendation: only what is used now (`sm`, `base`, `lg`, `xl`, `2xl`;
   `normal`, `medium`, `semibold`), with the current Tailwind values. `text-xs`, `text-3xl` and larger, and `font-bold`
   disappear. An app that needs more proposes a variant.

@@ -5,7 +5,7 @@ import { cn } from './cn.ts';
 // Heading within a screen. No level 1: the only h1 is PageTitle (also sets the page title and gets the focus after
 // navigation).
 const headingVariants = cva('font-semibold', {
-  variants: { level: { 2: 'text-xl', 3: 'text-lg', 4: 'text-base' } },
+  variants: { level: { 2: 'text-xl tracking-heading', 3: 'text-lg', 4: 'text-base' } },
 });
 
 export interface HeadingProps {

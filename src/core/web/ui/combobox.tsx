@@ -132,7 +132,7 @@ function ComboboxPopup({
   const uiTexts = useUiTexts();
   const label = props['aria-label'] ?? state.input.current?.labels?.[0]?.textContent ?? undefined;
   return (
-    <div className="absolute start-0 top-full z-dropdown mt-2 max-h-64 w-full overflow-y-auto rounded-md border bg-background p-1 text-foreground shadow-md">
+    <div className="popup absolute start-0 top-full z-dropdown mt-2 max-h-64 w-full overflow-y-auto p-1.5">
       <ul id={`${base}-options`} role="listbox" aria-label={label} aria-labelledby={props['aria-labelledby']}>
         {state.filtered.map((option) => (
           <li
@@ -142,7 +142,7 @@ function ComboboxPopup({
             aria-selected={option.value === props.value}
             aria-disabled={option.disabled || undefined}
             data-active={option.value === state.active}
-            className="flex min-h-control cursor-pointer items-center rounded-sm px-3 py-2 text-sm break-words aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-selected:font-semibold data-[active=true]:bg-accent data-[active=true]:text-accent-foreground"
+            className="popup-item flex min-h-control cursor-pointer items-center px-3 py-2 text-sm font-medium break-words aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-selected:font-semibold data-[active=true]:bg-accent data-[active=true]:text-accent-foreground"
             onPointerDown={(event) => {
               event.preventDefault();
             }}

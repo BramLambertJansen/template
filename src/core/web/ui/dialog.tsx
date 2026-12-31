@@ -120,7 +120,7 @@ function header({ id, title, description, sheet, closeLast, children }: HeaderPr
   return (
     <div className={cn('flex items-start justify-between gap-4', sheet && 'items-center border-b px-4 py-2')}>
       <div className={cn('flex flex-col gap-1.5', closeLast && 'pe-12')}>
-        <h2 id={`${id}-titel`} className={sheet ? 'text-base font-semibold' : 'text-lg leading-none font-semibold'}>
+        <h2 id={`${id}-titel`} className={sheet ? 'text-base font-semibold' : 'text-xl font-semibold tracking-heading'}>
           {title}
         </h2>
         {description === undefined ? null : (
@@ -206,13 +206,13 @@ export function Dialog({
     >
       {/* A modal starts empty every time (forms); a sheet stays mounted, so it can also slide closed. */}
       {open || sheet ? (
-        <div className={sheet ? 'flex h-full flex-col' : 'flex flex-col gap-4 p-6'}>
+        <div className={sheet ? 'flex h-full flex-col' : 'flex flex-col gap-4 px-7 py-6'}>
           {header({ id, title, description, sheet, closeLast, children: closeLast ? null : close() })}
           <div className={sheet ? 'min-h-0 flex-1 overflow-y-auto' : 'contents'}>{children}</div>
           {footer === undefined ? null : (
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{footer}</div>
           )}
-          {closeLast ? close('absolute end-6 top-6') : null}
+          {closeLast ? close('absolute end-7 top-6') : null}
         </div>
       ) : null}
     </dialog>

@@ -17,6 +17,23 @@ function renderTable(regionRef?: ReturnType<typeof createRef<HTMLDivElement>>) {
   );
 }
 
+test('a cell stays on one line, and wraps with a minimum width when it holds a sentence', () => {
+  render(
+    <Table label="People">
+      <TableBody>
+        <TableRow>
+          <TableCell>Anna</TableCell>
+          <TableCell wrap>Works on Mondays and answers the phone.</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>,
+  );
+  const [name, sentence] = screen.getAllByRole('cell').map((cell) => [...cell.classList]);
+  expect(name).toContain('whitespace-nowrap');
+  expect(sentence).toContain('min-w-64');
+  expect(sentence).not.toContain('whitespace-nowrap');
+});
+
 test('regionRef points to the focusable region wrapper with name and focus ring', () => {
   const ref = createRef<HTMLDivElement>();
   renderTable(ref);

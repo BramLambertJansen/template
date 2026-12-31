@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { drawn, toneColors } from './oklch-contrast.ts';
+import { resolveTokens } from './token-resolve.ts';
 
 // Spec semantische-tokens, part 3b: contrast of the status tokens (AC-10) and of every Notice tone (AC-12), in light and
 // dark, with the same calculation as contrast.test.ts (OKLCH → sRGB → WCAG luminance). A missing token counts as an error.
@@ -79,20 +81,18 @@ const STATUS_PAIRS = [
   ['--warning-foreground', '--warning'],
 ] as const;
 
-// AC-12: the tones of Notice with their text/surface pair, from the recipe text itself. A tone without a bg/text colour gives no
-// pair and makes the test fail.
-const SIZES = new Set(['sm', 'base', 'lg', 'xl', '2xl']);
-const toneBlock = /tone:\s*\{([^}]*)\}/.exec(read('core/web/ui/notice.tsx'))?.[1] ?? '';
-const noticeTones = [...toneBlock.matchAll(/^\s+(\w+): '([^']*)'/gm)].map((match) => {
-  const classes = (match[2] ?? '').split(/\s+/);
-  const text = classes.find((c) => c.startsWith('text-') && !SIZES.has(c.slice(5)));
-  const surface = classes.find((c) => c.startsWith('bg-'));
-  return {
-    tone: match[1] ?? '',
-    fg: text === undefined ? undefined : `--${text.slice(5)}`,
-    bg: surface === undefined ? undefined : `--${surface.slice(3)}`,
-  };
-});
+// AC-12: the tones of Notice with their text/surface pair, from the recipe text itself and, for a soft tone, from its
+// utility. A tone without a text and a surface colour makes the test fail.
+const noticeTones = toneColors(read('core/web/ui/notice.tsx'), read('core/web/styles/index.css'));
+
+function weakTones(theme: Theme): string[] {
+  const values = resolveTokens(css, theme);
+  return noticeTones.flatMap(({ tone, fg, bg }) => {
+    if (fg === undefined || bg === undefined) return [`${tone}: no pair`];
+    const value = contrast(drawn(values, fg), drawn(values, bg));
+    return value >= 4.5 ? [] : [`${tone}: ${value.toFixed(2)}:1`];
+  });
+}
 
 describe.each<Theme>(['light', 'dark'])('status contrast (%s)', (theme) => {
   test(`semantische-tokens/AC-10: success and warning on background and card, and the foreground on the surface ≥ 4,5:1 (${theme})`, () => {
@@ -101,15 +101,7 @@ describe.each<Theme>(['light', 'dark'])('status contrast (%s)', (theme) => {
 
   test(`semantische-tokens/AC-12: every Notice tone reaches ≥ 4,5:1 (${theme})`, () => {
     expect(noticeTones.map(({ tone }) => tone)).toStrictEqual(['info', 'error', 'success', 'warning']);
-    expect(
-      noticeTones.filter(({ fg, bg }) => fg === undefined || bg === undefined).map(({ tone }) => tone),
-    ).toStrictEqual([]);
-    expect(
-      belowAa(
-        theme,
-        noticeTones.map(({ fg, bg }) => [fg ?? '', bg ?? ''] as const),
-      ),
-    ).toStrictEqual([]);
+    expect(weakTones(theme)).toStrictEqual([]);
   });
 });
 

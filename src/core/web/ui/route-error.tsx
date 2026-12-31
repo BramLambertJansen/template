@@ -37,7 +37,7 @@ export function RouteError({ error, reset, preview = false }: ErrorComponentProp
   }
   return (
     <Container className="flex flex-col items-start gap-3 p-6">
-      <PageTitle title={uiTexts.errorTitle} preview={preview} className="text-2xl font-semibold" />
+      <PageTitle title={uiTexts.errorTitle} preview={preview} className="text-2xl font-semibold tracking-title" />
       <p role="alert" className="text-destructive">
         {errorText(error)}
       </p>
@@ -62,7 +62,7 @@ export function NotFound({ preview = false }: { readonly preview?: boolean; read
   const uiTexts = useUiTexts();
   return (
     <Container className="p-6">
-      <PageTitle title={uiTexts.notFoundTitle} preview={preview} className="text-2xl font-semibold" />
+      <PageTitle title={uiTexts.notFoundTitle} preview={preview} className="text-2xl font-semibold tracking-title" />
     </Container>
   );
 }

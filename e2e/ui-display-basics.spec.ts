@@ -46,7 +46,7 @@ for (const width of [375, 1280]) {
         const row = index.getByRole('row').filter({ has: page.getByRole('cell', { name, exact: true }) });
         await expect(row).toHaveCount(1);
         if (property !== '') {
-          const cell = row.getByRole('cell').nth(2);
+          const cell = row.getByRole('cell').nth(3);
           await expect(cell).toContainText(`${property}:`);
           for (const value of values) await expect(cell).toContainText(value);
         }

@@ -39,7 +39,13 @@ export function Section({ title, children, landmark = true, id: targetId, descri
           <Text tone="muted">{description}</Text>
         </div>
       )}
-      {framed ? <div className="flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-4">{children}</div> : children}
+      {framed ? (
+        <div className="surface flex min-w-0 flex-col gap-4 rounded-card border-card-width bg-card p-6 text-card-foreground">
+          {children}
+        </div>
+      ) : (
+        children
+      )}
     </section>
   );
 }

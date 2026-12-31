@@ -81,7 +81,7 @@ export function TopbarShell({ nav, userName, menuItems, topbarActions, routeKey,
           menuItems={menuItems}
           start={
             hasNav ? (
-              <div className="@container flex min-w-0 flex-1 items-center">
+              <div className="@container flex min-w-control flex-1 items-center">
                 {shellMenuButton(openMenu, '@3xl:hidden')}
                 <TopbarNav items={nav} />
               </div>

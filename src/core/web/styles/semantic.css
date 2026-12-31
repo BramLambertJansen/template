@@ -1,39 +1,41 @@
 /* Layer 2: semantic (shadcn names, framework §7). The template's default; an app adjusts only this layer,
    in src/web/styles/theme.css. The contrast test (contrast.test.ts) reads this file. */
 :root {
-  --background: var(--p-white);
-  --foreground: var(--p-zinc-950);
+  --background: var(--p-ink-100);
+  --foreground: var(--p-ink-900);
   --card: var(--p-white);
-  --card-foreground: var(--p-zinc-950);
+  --card-foreground: var(--p-ink-900);
   --popover: var(--p-white);
-  --popover-foreground: var(--p-zinc-950);
-  --primary: var(--p-blue-700);
+  --popover-foreground: var(--p-ink-900);
+  --primary: var(--p-ink-900);
   --primary-foreground: var(--p-white);
-  --secondary: var(--p-zinc-100);
-  --secondary-foreground: var(--p-zinc-900);
-  --muted: var(--p-zinc-100);
-  --muted-foreground: var(--p-zinc-600);
-  --accent: var(--p-zinc-100);
-  --accent-foreground: var(--p-zinc-900);
+  --secondary: var(--p-ink-150);
+  --secondary-foreground: var(--p-ink-900);
+  --muted: var(--p-ink-100);
+  --muted-foreground: var(--p-ink-600);
+  --accent: var(--p-indigo-100);
+  --accent-foreground: var(--p-indigo-700);
   --destructive: var(--p-red-700);
   --destructive-foreground: var(--p-white);
-  --success: var(--p-green-700);
+  --success: var(--p-green-750);
   --success-foreground: var(--p-white);
-  --warning: var(--p-amber-700);
+  --warning: var(--p-amber-750);
   --warning-foreground: var(--p-white);
-  --border: var(--p-zinc-200);
-  --input: var(--p-zinc-500);
-  --ring: var(--p-blue-600);
-  --sidebar: var(--p-zinc-50);
-  --sidebar-foreground: var(--p-zinc-900);
-  --sidebar-accent: var(--p-zinc-200);
-  --sidebar-accent-foreground: var(--p-zinc-950);
-  --radius: 0.5rem;
+  --border: var(--p-ink-200);
+  --input: var(--p-ink-500);
+  --ring: var(--p-indigo-600);
+  --sidebar: var(--p-white);
+  --sidebar-foreground: var(--p-ink-900);
+  --sidebar-accent: var(--p-indigo-100);
+  --sidebar-accent-foreground: var(--p-indigo-700);
+  /* Every radius is computed from this one value (components.css): 0rem squares the whole app. */
+  --radius: 1.25rem;
 
-  /* Typography (index.css maps these to font-*, text-* and font-<weight>). Default the system stack and the
-     Tailwind sizes; only sm to 2xl and normal/medium/semibold exist. */
+  /* Typography (index.css maps these to font-*, text-* and font-<weight>). Figtree comes with the kit (styles/fonts),
+     with the system stack behind it; only sm to 2xl and normal/medium/semibold exist. */
   --font-family-sans:
-    ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    'Figtree Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+    'Noto Color Emoji';
   --font-family-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
   /* Typeface of h1 to h4 (base rule in index.css). Unset (initial), a heading inherits the text around it. The app
@@ -47,14 +49,14 @@
   --type-lg-leading: 1.75rem;
   --type-xl: 1.25rem;
   --type-xl-leading: 1.75rem;
-  --type-2xl: 1.5rem;
-  --type-2xl-leading: 2rem;
+  --type-2xl: 2rem;
+  --type-2xl-leading: 2.25rem;
   --weight-normal: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
 
   /* Density: height of controls (never below 44 px, see --control-h) and the base of all spacing (p-4, gap-2). */
-  --density-control: 2.75rem;
+  --density-control: 3rem;
   --density-space: 0.25rem;
   /* Width of the focus ring (never below 2 px, see --focus-ring-width in components.css). */
   --density-focus-ring: 2px;
@@ -63,35 +65,35 @@
   --motion-fast: 150ms;
   --motion-normal: 200ms;
   --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --motion-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 [data-theme='dark'] {
-  --background: var(--p-zinc-950);
-  --foreground: var(--p-zinc-50);
-  --card: var(--p-zinc-900);
-  --card-foreground: var(--p-zinc-50);
-  --popover: var(--p-zinc-900);
-  --popover-foreground: var(--p-zinc-50);
-  --primary: var(--p-blue-300);
-  --primary-foreground: var(--p-zinc-950);
-  --secondary: var(--p-zinc-800);
-  --secondary-foreground: var(--p-zinc-50);
-  --muted: var(--p-zinc-800);
-  --muted-foreground: var(--p-zinc-400);
-  --accent: var(--p-zinc-800);
-  --accent-foreground: var(--p-zinc-50);
+  --background: var(--p-ink-950);
+  --foreground: var(--p-ink-50);
+  --card: var(--p-ink-875);
+  --card-foreground: var(--p-ink-50);
+  --popover: var(--p-ink-850);
+  --popover-foreground: var(--p-ink-50);
+  --primary: var(--p-ink-50);
+  --primary-foreground: var(--p-ink-900);
+  --secondary: var(--p-ink-750);
+  --secondary-foreground: var(--p-ink-50);
+  --muted: var(--p-ink-800);
+  --muted-foreground: var(--p-ink-300);
+  --accent: var(--p-indigo-800);
+  --accent-foreground: var(--p-indigo-200);
   --destructive: var(--p-red-300);
   --destructive-foreground: var(--p-zinc-950);
   --success: var(--p-green-300);
   --success-foreground: var(--p-zinc-950);
   --warning: var(--p-amber-300);
   --warning-foreground: var(--p-zinc-950);
-  --border: var(--p-zinc-800);
-  --input: var(--p-zinc-500);
-  --ring: var(--p-blue-400);
-  --sidebar: var(--p-zinc-900);
-  --sidebar-foreground: var(--p-zinc-50);
-  --sidebar-accent: var(--p-zinc-800);
-  --sidebar-accent-foreground: var(--p-zinc-50);
+  --border: var(--p-ink-700);
+  --input: var(--p-ink-400);
+  --ring: var(--p-indigo-300);
+  --sidebar: var(--p-ink-875);
+  --sidebar-foreground: var(--p-ink-50);
+  --sidebar-accent: var(--p-indigo-800);
+  --sidebar-accent-foreground: var(--p-indigo-200);
 }

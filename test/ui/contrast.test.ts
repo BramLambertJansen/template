@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { buttonVariantMap } from '../../src/core/web/ui/button-recipe.ts';
+import { drawn, toneColors, utilityColors } from './oklch-contrast.ts';
+import { resolveTokens } from './token-resolve.ts';
 
 // Contrast (framework §7, WCAG 2.2 AA): 4,5:1 for text, 3:1 for UI borders and the focus ring, in light and dark, across
 // all variant maps of the recipes. Reads the tokens from the CSS (the only source), with the theme of the app added.
@@ -82,6 +84,15 @@ const TEXT_PAIRS: readonly [string, string][] = [
   ['--primary', '--card'],
   ['--sidebar-foreground', '--sidebar'],
   ['--sidebar-accent-foreground', '--sidebar-accent'],
+  // A disabled button, and ghost and outline buttons, which are transparent on a card and a popover.
+  ['--muted-foreground', '--secondary'],
+  ['--foreground', '--card'],
+  ['--foreground', '--popover'],
+  ['--muted-foreground', '--popover'],
+  ['--destructive', '--popover'],
+  // A TextLink in a dialog and in an info notice.
+  ['--primary', '--popover'],
+  ['--primary', '--secondary'],
 ];
 
 // Every variant of the Button variant map: text and surface. A new variant without a row here makes the test fail.
@@ -99,6 +110,8 @@ const UI_PAIRS: readonly [string, string][] = [
   ['--input', '--card'],
   ['--ring', '--background'],
   ['--ring', '--card'],
+  ['--input', '--popover'],
+  ['--ring', '--popover'],
 ];
 
 describe.each<Theme>(['light', 'dark'])('contrast (%s)', (theme) => {
@@ -129,18 +142,49 @@ describe('the contrast test itself', () => {
   });
 });
 
-// ui-kit-basics/AC-6: every tone of StatusBadge (existing tokens) reaches 4,5:1, in light and dark. The tones come from the
-// recipe text itself, so that a new tone without enough contrast fails here.
-const badgeTones = [
-  ...read('core/web/ui/status-badge.tsx').matchAll(/^\s+(\w+): '(?:[^']*\s)?bg-([\w-]+) text-([\w-]+)'/gm),
-].map((match) => [match[1] ?? '', `--${match[3] ?? ''}`, `--${match[2] ?? ''}`] as const);
+// ui-kit-basics/AC-6: every tone of StatusBadge reaches 4,5:1, in light and dark. The tones come from the recipe text
+// itself, with the colours of its utilities (soft tones, mixed in oklab), so that a new tone without enough contrast
+// fails here.
+const indexCss = read('core/web/styles/index.css');
+const badgeTones = toneColors(read('core/web/ui/status-badge.tsx'), indexCss);
+
+// The colour a value draws, with the theme of the app.
+const paint = (theme: Theme, value: string) => drawn(resolveTokens(css, theme), value);
+
+const toneRatio = (theme: Theme, { fg = 'missing', bg = 'missing' }: { fg?: string; bg?: string }) =>
+  contrast(paint(theme, fg), paint(theme, bg));
 
 describe.each<Theme>(['light', 'dark'])('StatusBadge (%s)', (theme) => {
-  test('semantische-tokens/AC-11: all five tones are found, in order', () => {
-    expect(badgeTones.map(([tone]) => tone)).toStrictEqual(['neutral', 'accent', 'destructive', 'success', 'warning']);
+  test('semantische-tokens/AC-11: all five tones are found, in order, each with a text and a surface', () => {
+    expect(badgeTones.map(({ tone }) => tone)).toStrictEqual([
+      'neutral',
+      'accent',
+      'destructive',
+      'success',
+      'warning',
+    ]);
+    expect(badgeTones.filter(({ fg, bg }) => fg === undefined || bg === undefined)).toStrictEqual([]);
   });
 
-  test.each(badgeTones)('tone %s: %s on %s ≥ 4,5:1', (_tone, fg, bg) => {
-    expect(ratio(theme, fg, bg)).toBeGreaterThanOrEqual(4.5);
+  test.each(badgeTones)('tone $tone ≥ 4,5:1', (tone) => {
+    expect(toneRatio(theme, tone)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test.each(['--foreground', '--card-foreground', '--muted-foreground', '--primary', '--destructive'])(
+    'text %s on the hover mix of a table row ≥ 4,5:1',
+    (fg) => {
+      const hover = utilityColors(indexCss, 'bg-row-hover')?.bg ?? 'missing';
+      expect(contrast(paint(theme, `var(${fg})`), paint(theme, hover))).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  test('a tone without a pair and a deliberately wrong mix are refused', () => {
+    const sample = "tone: {\n  bare: 'px-2',\n  weak: 'soft-weak',\n}";
+    const weak =
+      '@utility soft-weak { background-color: color-mix(in oklab, var(--success) 60%, var(--card)); ' +
+      'color: var(--success); }';
+    const [bare, mixed] = toneColors(sample, weak);
+    expect(bare).toStrictEqual({ tone: 'bare' });
+    expect(toneRatio(theme, mixed ?? {})).toBeLessThan(4.5);
   });
 });

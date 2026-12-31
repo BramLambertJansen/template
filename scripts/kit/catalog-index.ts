@@ -7,12 +7,13 @@ import { isUiFile, relativeFile } from './catalog-source.ts';
 
 // The fields of ComponentMetadata (src/web/ui/component-metadata.ts); the generator keeps its own until it is renamed.
 function componentMetadata(root: string) {
-  return components(root).map(({ name, source, isPublic, variants, importNames }) => ({
+  return components(root).map(({ name, source, isPublic, variants, importNames, purpose }) => ({
     name,
     source,
     public: isPublic,
     importNames,
     variants,
+    purpose,
   }));
 }
 

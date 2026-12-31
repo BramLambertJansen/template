@@ -18,10 +18,10 @@ import { components, type ComponentMetadata } from '#web/ui/component-metadata.t
 
 const LIST_ID = 'alle-componenten';
 
-// Searches on what the list shows, name and variants; source path and import name are not on the page
-// (designsystem-toolbox/AC-9).
+// Searches on what the list shows, name, purpose and variants; source path and import name are not on the page
+// (designsystem-toolbox/AC-9, AC-10).
 function matches(item: ComponentMetadata, query: string): boolean {
-  return `${item.name} ${Object.entries(item.variants)
+  return `${item.name} ${item.purpose ?? ''} ${Object.entries(item.variants)
     .flatMap(([name, values]) => [name, ...values])
     .join(' ')}`
     .toLocaleLowerCase('en')
@@ -44,7 +44,7 @@ export function ComponentIndex({
   const items = components.filter((item) => matches(item, query));
   return (
     <Section title="Component index">
-      <p>Find a component by name or variant. Show opens the right tab and jumps to the example.</p>
+      <p>Find a component by name, variant or what it is for. Show opens the right tab and jumps to the example.</p>
       <Field id="component-search" label="Search components">
         <Input
           id="component-search"
@@ -86,6 +86,7 @@ function IndexTable({
         <TableRow>
           <TableHead>Component</TableHead>
           <TableHead>Tab</TableHead>
+          <TableHead>What it is for</TableHead>
           <TableHead>Variants</TableHead>
           <TableHead>Example</TableHead>
         </TableRow>
@@ -97,6 +98,7 @@ function IndexTable({
             <TableRow key={`${item.source}:${item.name}`}>
               <TableCell>{item.name}</TableCell>
               <TableCell>{target === undefined ? '—' : sectionLabel(target.section)}</TableCell>
+              <TableCell wrap>{item.purpose ?? '—'}</TableCell>
               <TableCell>
                 {Object.entries(item.variants)
                   .map(([name, values]) => `${name}: ${values.join(', ')}`)

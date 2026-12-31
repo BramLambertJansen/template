@@ -4,6 +4,8 @@ export interface ComponentMetadata {
   readonly public: boolean;
   readonly importNames: readonly string[];
   readonly variants: Readonly<Record<string, readonly string[]>>;
+  /** The `@purpose` line; null for a component that only the kit itself uses. */
+  readonly purpose: string | null;
 }
 
 function requireCatalogueBuild(): readonly ComponentMetadata[] {

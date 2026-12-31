@@ -33,7 +33,7 @@ describe('one main inside a shell', () => {
     expect(screen.getAllByRole('main')).toHaveLength(1);
     const card = screen.getByText('content').closest('main > div');
     expect(card?.className).not.toContain('min-h-dvh');
-    expect(card?.className).not.toContain('bg-muted');
+    expect(card?.className).not.toContain('bg-background');
   });
 
   test('web-kit-correctheid/AC-2: without a frame NotFound and CenteredCard keep their own main', () => {

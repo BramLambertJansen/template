@@ -62,7 +62,7 @@ function AccordionItem({
         id={`${base}-panel`}
         aria-labelledby={`${base}-trigger`}
         hidden={!state.open}
-        className="min-w-0 px-3 py-4 break-words"
+        className="min-w-0 px-5 py-4 break-words"
         onFocusCapture={() => {
           focused.current = true;
         }}
@@ -105,7 +105,8 @@ export function Accordion({
     onValueChange?.(next);
   };
   return (
-    <div className="min-w-0 rounded-lg border">
+    // p-1: the pill of a trigger and its focus ring stay inside the round corners of the box.
+    <div className="surface min-w-0 rounded-card border-card-width bg-card p-1 text-card-foreground">
       {items.map((item) => (
         <AccordionItem
           key={item.id}

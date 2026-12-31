@@ -38,13 +38,21 @@ test('searching for a variant finds the reusable component', () => {
   expect(screen.getByRole('row', { name: /^Button / })).toBeTruthy();
 });
 
+test('designsystem-toolbox/AC-10: a word of the purpose line finds the component, with that line in its row', () => {
+  render(<ControlledIndex />);
+  fireEvent.change(screen.getByLabelText('Search components'), { target: { value: 'kebab' } });
+  const row = screen.getByRole('row', { name: /^DropdownMenu / });
+  expect(within(row).getByText(/^Opens a list of actions .* kebab\.$/)).toBeTruthy();
+  expect(screen.getByRole('status').textContent).toMatch(/^1 of \d+ components$/);
+});
+
 // designsystem-toolbox/AC-9: source path and import name appear only in facts.mjs components (ADR 0048, revised in
 // #501).
 test('designsystem-toolbox/AC-9: searching shows the found component without source path or import name', () => {
   render(<ControlledIndex />);
   fireEvent.change(screen.getByLabelText('Search components'), { target: { value: 'routeerror' } });
   const headers = screen.getAllByRole('columnheader').map((header) => header.textContent);
-  expect(headers).toStrictEqual(['Component', 'Tab', 'Variants', 'Example']);
+  expect(headers).toStrictEqual(['Component', 'Tab', 'What it is for', 'Variants', 'Example']);
   const row = screen.getByRole('row', { name: /^RouteError Notices and status/ });
   expect(within(row).queryByText('src/core/web/ui/route-error.tsx')).toBeNull();
   expect(within(row).queryByText(/Public|Internal/)).toBeNull();

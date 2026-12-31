@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { themes } from '../../src/web/styles/themes.ts';
 import { readSrc, themeBlocks, type ThemeBlocks } from './app-themes.ts';
-import { contrast } from './oklch-contrast.ts';
+import { contrast, drawn, toneColors, utilityColors } from './oklch-contrast.ts';
 import { resolveTokens, TOKEN_FILES, type Mode } from './token-resolve.ts';
 
 // Spec app-thema/AC-12: every colour pair reaches the contrast in every theme from theme.css, light and dark. A theme is
@@ -40,6 +40,14 @@ function textPairs(tokens: Record<string, string>): Pair[] {
     // text-link/AC-4: the link colour of TextLink.
     ['--primary', '--background'],
     ['--primary', '--card'],
+    // A disabled button, and ghost and outline buttons on a popover.
+    ['--muted-foreground', '--secondary'],
+    ['--foreground', '--popover'],
+    ['--muted-foreground', '--popover'],
+    ['--destructive', '--popover'],
+    // A TextLink in a dialog and in an info notice.
+    ['--primary', '--popover'],
+    ['--primary', '--secondary'],
   ];
   return [...named, ...components, ...extra];
 }
@@ -49,7 +57,28 @@ const UI_PAIRS: readonly Pair[] = [
   ['--input', '--card'],
   ['--ring', '--background'],
   ['--ring', '--card'],
+  ['--input', '--popover'],
+  ['--ring', '--popover'],
 ];
+
+// What recipes draw with utilities: the soft tones of StatusBadge and Notice, and text on the hover of a table row.
+const INDEX = readSrc('core/web/styles/index.css');
+const DRAWN: readonly (readonly [string, string, string])[] = [
+  ...['status-badge', 'notice'].flatMap((recipe) =>
+    toneColors(readSrc(`core/web/ui/${recipe}.tsx`), INDEX).map(
+      ({ tone, fg = 'missing', bg = 'missing' }) => [`${recipe} ${tone}`, fg, bg] as const,
+    ),
+  ),
+  ...['--foreground', '--muted-foreground', '--primary', '--destructive'].map(
+    (fg) => [`${fg} on a row hover`, `var(${fg})`, utilityColors(INDEX, 'bg-row-hover')?.bg ?? 'missing'] as const,
+  ),
+];
+
+function drawnProblems(name: string, tokens: Record<string, string>, mode: Mode): string[] {
+  return DRAWN.filter(([, fg, bg]) => contrast(drawn(tokens, fg), drawn(tokens, bg)) < 4.5).map(
+    ([what]) => `theme ${name} (${mode}): ${what} < 4,5:1`,
+  );
+}
 
 function modeProblems(name: string, theme: ThemeBlocks, mode: Mode): string[] {
   const tokens = themed(theme, mode);
@@ -57,7 +86,11 @@ function modeProblems(name: string, theme: ThemeBlocks, mode: Mode): string[] {
     pairs
       .filter(([fg, bg]) => contrast(tokens[fg] ?? '', tokens[bg] ?? '') < min)
       .map(([fg, bg]) => `theme ${name} (${mode}): ${fg} on ${bg} < ${shown}`);
-  return [...check(textPairs(tokens), 4.5, '4,5:1'), ...check(UI_PAIRS, 3, '3:1')];
+  return [
+    ...check(textPairs(tokens), 4.5, '4,5:1'),
+    ...check(UI_PAIRS, 3, '3:1'),
+    ...drawnProblems(name, tokens, mode),
+  ];
 }
 
 function contrastProblems(css: string): string[] {

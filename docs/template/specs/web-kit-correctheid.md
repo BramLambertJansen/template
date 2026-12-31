@@ -34,7 +34,7 @@ n/a — existing components and screens, no new API, permission or error code.
   (`/design-system` as user) or the screen uses a CenteredCard (`/email-bevestigen`), then there is exactly one
   main on the page. Test: `src/web/routes.test.tsx`
 - **web-kit-correctheid/AC-2** — Given NotFound or CenteredCard inside a ShellFrame, then they render a div (and
-  CenteredCard without `min-h-dvh` and `bg-muted`); without a frame they stay their own main. Test:
+  CenteredCard without `min-h-dvh` and `bg-background`); without a frame they stay their own main. Test:
   `src/core/web/ui/inside-frame.test.tsx`
 - **web-kit-correctheid/AC-3** — Given ConfirmDialog with `error`, then the dialog holds a Notice (`role="alert"`)
   with the text for the error code and, for a server error with a requestId, the error reference; with `error` null no message.
