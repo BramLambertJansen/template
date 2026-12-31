@@ -215,6 +215,10 @@ Each point has one place. **Base** is the design itself, in `src/core/web`: ever
 | 11 | Messages move more when they come and go, and may have a timer | they appear and disappear at once; success goes after 5 seconds, an error stays | base | 20 |
 | 12 | The accordion lines up, and its heading does not act as a button | each heading is a button with its own shape, which clashes with the frame | base | 19 |
 
+Compared with the owner's design on 31 December 2026. Points 1, 2, 6, 7, 8, 9 and 12 are already right there: the code follows the design. Points 3, 4, 10 and 11 change in the design too, and
+point 5 gets an example there; the owner changes it. Look at the design again at the start of each piece. In the design every row action is behind the three dots, also edit and delete: the card of piece
+19 asks which it becomes.
+
 What becomes a rule, for the skill `design` unless a component holds it:
 
 - Tabs switch between parts of one page. Pills filter or choose. A button does something. A link goes somewhere.
