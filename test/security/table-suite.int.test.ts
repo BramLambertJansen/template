@@ -438,6 +438,9 @@ const table = (path: `/${string}`): ContractRoute => ({
     permission: 'app.use',
   }),
 });
+const change = (method: 'POST' | 'PATCH' | 'DELETE', input: z.core.$ZodShape, output: z.ZodType): ContractRoute => ({
+  contract: defineContract({ method, path: '/bad', input: z.object(input).strict(), output, permission: 'app.use' }),
+});
 const owner = (action: 'list' | 'read'): RouteClass => ({ scope: 'owner', resource: 'r', action });
 const admin: RouteClass = { scope: 'admin' };
 
@@ -470,6 +473,14 @@ describe('table-pages/AC-22: tableContractProblems on a registry', () => {
       'a route with a paging field and a total but no items',
       route('/sums', { limit }, z.object({ total: z.number() })),
     ],
+    ['a change with a field named limit that answers nothing', change('PATCH', { limit }, z.null())],
+    ['a removal with a page field of its own', change('DELETE', { page: q }, z.null())],
+    [
+      'a change with a page field of its own that answers a row or nothing',
+      change('PATCH', { page: q }, row.nullable()),
+    ],
+    ['a read with a limit that answers a bare array', route('/top', { limit }, z.array(row))],
+    ['a read with a limit that answers nothing', route('/touch', { limit }, z.null())],
   ])('table-pages/AC-22: %s is left alone', (_name, candidate) => {
     expect(onlyProblem(candidate, owner('read'))).toStrictEqual([]);
   });
@@ -506,6 +517,11 @@ describe('table-pages/AC-22: tableContractProblems on a registry', () => {
       ),
       admin,
     ],
+    [
+      'a change that answers a paged list with a total made by hand',
+      change('POST', { limit }, z.object({ items: z.array(row), total: handmadeTotal })),
+      admin,
+    ],
     ['the page of the kit without the total', route('/bad', { page: tablePageParam }, z.object({})), admin],
     ['the total of the kit without the page', route('/bad', {}, z.object({ total: tableTotal })), admin],
     ['a table of the kit classified as own-account', table('/bad'), { scope: 'own-account' }],
@@ -514,7 +530,7 @@ describe('table-pages/AC-22: tableContractProblems on a registry', () => {
     const problems = onlyProblem(candidate, routeClass);
 
     expect(problems).toHaveLength(1);
-    expect(problems[0]).toContain("route 'GET /bad': ");
+    expect(problems[0]).toContain(`route '${candidate.contract.method} /bad': `);
   });
 
   test('table-pages/AC-22: the real registry gives none', () => {

@@ -237,14 +237,19 @@ export async function tableProblems(check: TableCheck): Promise<string[]> {
 // ---------------------------------------------------------------------------------------------------------------------
 const PAGING_FIELDS = ['page', 'cursor', 'limit'];
 
+// Only a read can answer a page, and a bare array or null can hold no total. A union, a wrapper or a transform hides
+// the fields, and with them a total.
+function hidesATotal({ method, output }: ListContract): boolean {
+  return method === 'GET' && !(output instanceof z.ZodArray || output instanceof z.ZodNull) && !('shape' in output);
+}
+
 function tableRouteProblem(contract: ListContract, routeClass: RouteClass | undefined): string | undefined {
   const input = shapeOf(contract.input);
   const output = shapeOf(contract.output);
   const page = input.get('page') === tablePageParam;
   const total = output.get('total') === tableTotal;
   const paged = PAGING_FIELDS.some((name) => input.has(name));
-  // A union, a wrapper or a transform hides the fields, and with them a total.
-  if (paged && !('shape' in contract.output)) {
+  if (paged && hidesATotal(contract)) {
     return 'a paged answer must be an object whose fields can be read, otherwise a total cannot be seen';
   }
   if (!page && !total && !(paged && output.has('items') && output.has('total'))) return undefined;
