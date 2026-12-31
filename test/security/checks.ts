@@ -800,8 +800,15 @@ async function validBase(ctx: Context, target: Parameters<typeof send>[2]): Prom
   ];
 }
 
+// What the walks found stays, also when the check after them stops halfway.
 async function spoofResourceProblems(o: OwnerSetup, name: string): Promise<string[]> {
   const ctx = await prepareOwner(o, name);
+  const problems = await guarded(name, () => spoofProblems(ctx));
+  return [...problems, ...ctx.found];
+}
+
+async function spoofProblems(ctx: Context): Promise<string[]> {
+  const { o, name } = ctx;
   const { spoof } = ctx.entry.sample;
   const update = ctx.entry.sample.update ?? {};
   if (spoof === undefined)
@@ -823,7 +830,7 @@ async function spoofResourceProblems(o: OwnerSetup, name: string): Promise<strin
   }
   if (!isDeepStrictEqual(before, await rowsOfA(ctx)))
     problems.push(`${name}: a spoof via the input changed or added a row of A`);
-  return [...problems, ...ctx.found];
+  return problems;
 }
 
 // AC-10 (via the API): owner_id, id and created_at in the input are unknown fields: 400 VALIDATION, and nothing changes.

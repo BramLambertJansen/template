@@ -15,9 +15,11 @@ import {
   TABLE_FAULT_COUNT_NO_SEARCH,
   TABLE_FAULT_DROP_AFTER,
   TABLE_FAULT_EMPTY_AFTER_LAST,
+  TABLE_FAULT_FILTER_EMPTY,
   TABLE_FAULT_FILTER_IGNORED,
   TABLE_FAULT_FIRST_PAGE,
   TABLE_FAULT_LATER_PAGE,
+  TABLE_FAULT_OTHER_AFTER_LAST,
   TABLE_ROUTES,
   TABLE_ROUTES_OWN,
   openOwnerProbe,
@@ -150,6 +152,12 @@ describe('table-pages/AC-14: the suite on the correct table route', { timeout: L
     expect(sent('sort')).toEqual(expect.arrayContaining(['label', 'newest']));
     expect(sent('series')).toEqual(expect.arrayContaining(['a', 'b']));
     expect(sent('q')).toEqual(expect.arrayContaining(['securitytest-a', '%', '_']));
+    const asked = (who: 'A' | 'B', field: string): unknown[] =>
+      requests.flatMap((request) => (request.who === who ? [request.input[field]] : []));
+    for (const who of ['A', 'B'] as const) {
+      expect(asked(who, 'sort'), who).toEqual(expect.arrayContaining(['label', 'newest']));
+    }
+    expect(asked('A', 'q')).toEqual(expect.arrayContaining(['%', '_']));
     for (const who of ['A', 'B'] as const) {
       const count = requests.filter((request) => request.who === who).length;
       expect(count, who).toBeGreaterThan(0);
@@ -211,6 +219,22 @@ describe('table-pages: the suite on a table with a planted fault', { timeout: LO
     ]);
   });
 
+  test('table-pages/AC-24: a filter of which no value finds a row is reported as not proven', async () => {
+    const problems = await suiteOn(TABLE_FAULT_FILTER_EMPTY);
+
+    expect(problems).toStrictEqual([
+      `${NAME}: no value of filter 'series' finds a row, so the filter is not proven; let sample.create or sample.createSecond match a value (test/security/app/resources.ts)`,
+    ]);
+  });
+
+  test('table-pages: a page after the last one with other rows than the last page is reported', async () => {
+    const problems = await suiteOn(TABLE_FAULT_OTHER_AFTER_LAST);
+
+    expect(problems).toContain(
+      `${NAME}: the list of B with sort='label': page 3 does not give the last page 2 of the walk`,
+    );
+  });
+
   test('table-pages/AC-18: a row of someone else on a later page only is reported', async () => {
     const problems = await listOnly(TABLE_FAULT_LATER_PAGE);
 
@@ -270,20 +294,30 @@ async function contractOutcome(route: ContractRoute): Promise<{ problems: string
   return { problems, sent };
 }
 
-const refusedForms: [form: string, field: string, route: ContractRoute][] = [
+const NOT_PAGE = 'is not the page of defineTableSearch';
+const NOT_TOTAL = 'is not the total of tablePageSchema';
+const NO_TOTAL = 'is missing beside the page: a table answers with a total';
+const NO_FILTER = 'is no optional choice filter, so the suite cannot test it';
+const NO_SORT = 'is no choice of sort orders with a default';
+const NO_ONE = 'does not take 1';
+
+const refusedForms: [form: string, field: string, reason: string, route: ContractRoute][] = [
   [
     'a page that is not of the kit',
     'page',
+    NOT_PAGE,
     listRoute({ ...tableInput, page: z.coerce.number().default(1) }, tableOutput),
   ],
   [
     'a total that is not of the kit',
     'total',
+    NOT_TOTAL,
     listRoute(tableInput, z.object({ items: z.array(row), page: z.number(), total: handmadeTotal })),
   ],
   [
     'a cursor list with a total of its own',
     'total',
+    NOT_TOTAL,
     listRoute(
       { cursor: q, limit },
       z.object({ items: z.array(row), nextCursor: z.string().nullable(), total: z.number() }),
@@ -292,23 +326,57 @@ const refusedForms: [form: string, field: string, route: ContractRoute][] = [
   [
     'the page of the kit without a total',
     'total',
+    NO_TOTAL,
     listRoute(tableInput, z.object({ items: z.array(row), page: z.number() })),
   ],
-  ['the total of the kit without a page', 'page', listRoute({ q, sort, limit }, tableOutput)],
-  ['cursor beside page', 'cursor', listRoute({ ...tableInput, cursor: q }, tableOutput)],
-  ['a text field as filter', 'owner', listRoute({ ...tableInput, owner: q }, tableOutput)],
-  ['a choice filter that is mandatory', 'status', listRoute({ ...tableInput, status: z.enum(['on']) }, tableOutput)],
-  ['the page and total of the kit without limit', 'limit', listRoute({ q, sort, page: tablePageParam }, tableOutput)],
+  [
+    'the total of the kit without a page',
+    'page',
+    'is missing beside the total: a table is asked by page',
+    listRoute({ q, sort, limit }, tableOutput),
+  ],
+  ['cursor beside page', 'cursor', 'does not go with page', listRoute({ ...tableInput, cursor: q }, tableOutput)],
+  ['a text field as filter', 'owner', NO_FILTER, listRoute({ ...tableInput, owner: q }, tableOutput)],
+  [
+    'a choice filter that is mandatory',
+    'status',
+    NO_FILTER,
+    listRoute({ ...tableInput, status: z.enum(['on']) }, tableOutput),
+  ],
+  [
+    'the page and total of the kit without limit',
+    'limit',
+    NO_ONE,
+    listRoute({ q, sort, page: tablePageParam }, tableOutput),
+  ],
+  [
+    'a limit that refuses 1',
+    'limit',
+    NO_ONE,
+    listRoute({ ...tableInput, limit: z.coerce.number().int().min(5).default(5) }, tableOutput),
+  ],
+  ['a table without sort', 'sort', NO_SORT, listRoute({ q, page: tablePageParam, limit }, tableOutput)],
+  [
+    'a sort without a default',
+    'sort',
+    NO_SORT,
+    listRoute({ ...tableInput, sort: z.enum(['label', 'newest']) }, tableOutput),
+  ],
 ];
 
 describe('table-pages/AC-20: a list contract that is neither a cursor list nor a table', () => {
-  test.each(refusedForms)(
-    'table-pages/AC-20: %s gives one problem with the route and the field, before any request',
-    async (_form, field, route) => {
+  test.each(
+    refusedForms.map(([form, field, reason, route]): [string, string, ContractRoute] => [
+      form,
+      `${NAME}: the list contract '${LIST}', field '${field}': ${reason} (spec table-pages)`,
+      route,
+    ]),
+  )(
+    'table-pages/AC-20: %s gives one problem with the route, the field and the reason, before any request',
+    async (_form, expected, route) => {
       const { problems, sent } = await contractOutcome(route);
 
-      expect(problems).toHaveLength(1);
-      expect(problems[0]).toContain(`${NAME}: the list contract '${LIST}', field '${field}': `);
+      expect(problems).toStrictEqual([expected]);
       expect(sent).toBe(0);
     },
   );
@@ -398,6 +466,10 @@ describe('table-pages/AC-22: tableContractProblems on a registry', () => {
       'a route with a page of its own and no total',
       route('/books', { page: z.coerce.number() }, z.object({ items: z.array(row), page: z.number() })),
     ],
+    [
+      'a route with a paging field and a total but no items',
+      route('/sums', { limit }, z.object({ total: z.number() })),
+    ],
   ])('table-pages/AC-22: %s is left alone', (_name, candidate) => {
     expect(onlyProblem(candidate, owner('read'))).toStrictEqual([]);
   });
@@ -406,6 +478,32 @@ describe('table-pages/AC-22: tableContractProblems on a registry', () => {
     [
       'a paged list with a total made by hand',
       route('/bad', { limit }, z.object({ items: z.array(row), total: handmadeTotal })),
+      admin,
+    ],
+    [
+      'a list with a page of its own and a total made by hand',
+      route('/bad', { page: z.coerce.number() }, z.object({ items: z.array(row), total: handmadeTotal })),
+      admin,
+    ],
+    [
+      'a cursor list with a total made by hand',
+      route('/bad', { cursor: q }, z.object({ items: z.array(row), total: handmadeTotal })),
+      admin,
+    ],
+    [
+      'a paged route whose answer is a union',
+      route('/bad', { limit }, z.union([z.object({ items: z.array(row), total: handmadeTotal }), z.null()])),
+      admin,
+    ],
+    ['a paged route whose answer is nullable', route('/bad', { cursor: q }, tablePageSchema(row).nullable()), admin],
+    ['a paged route whose answer is read only', route('/bad', { limit }, tableOutput.readonly()), admin],
+    [
+      'a paged route whose answer is transformed',
+      route(
+        '/bad',
+        { limit },
+        z.object({ total: z.number() }).transform((value) => value),
+      ),
       admin,
     ],
     ['the page of the kit without the total', route('/bad', { page: tablePageParam }, z.object({})), admin],

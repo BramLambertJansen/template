@@ -100,13 +100,14 @@ describe('security/AC-9: ownership via the API with real accounts', { timeout: L
       expect(Object.keys(routeClassification).sort()).toStrictEqual(routes.map(routeLabel).sort());
       return;
     }
-    const t = createSecurityFixtures();
-    try {
-      for (const [name, entry] of Object.entries(resources)) {
-        const classification = Object.fromEntries(
-          ownerRoutes.filter(([, routeClass]) => routeClass.scope === 'owner' && routeClass.resource === name),
-        );
-        if (Object.keys(classification).length === 0) continue;
+    for (const [name, entry] of Object.entries(resources)) {
+      const classification = Object.fromEntries(
+        ownerRoutes.filter(([, routeClass]) => routeClass.scope === 'owner' && routeClass.resource === name),
+      );
+      if (Object.keys(classification).length === 0) continue;
+      // Own accounts per resource (spec table-pages, design 4): the requests of A and B do not add up in the rate limit.
+      const t = createSecurityFixtures();
+      try {
         const role = entry.role ?? 'user';
         const setup = {
           send: realSender(t, role),
@@ -119,9 +120,9 @@ describe('security/AC-9: ownership via the API with real accounts', { timeout: L
         };
         expect(await ownerApiProblems(setup)).toStrictEqual([]);
         expect(await spoofApiProblems(setup)).toStrictEqual([]);
+      } finally {
+        await t.close();
       }
-    } finally {
-      await t.close();
     }
   });
 });

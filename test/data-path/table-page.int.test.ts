@@ -12,8 +12,9 @@ import { rowsOf } from '../security/helpers.ts';
 // Spec table-pages, AC-6 to AC-12: tablePage on the real database, on tables of its own with the RLS of the generator,
 // each test in a transaction that rolls back. Runs only via `pnpm test:db`.
 const LONG = 120_000;
-const TABLE = 'table_page_rows';
-const KINDS = 'table_page_kinds';
+// Names the helper does not use for its own subqueries.
+const TABLE = 'paged_rows';
+const KINDS = 'paged_kinds';
 
 const rows = pgTable(TABLE, {
   id: uuid('id').primaryKey(),

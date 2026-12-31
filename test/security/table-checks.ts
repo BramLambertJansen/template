@@ -129,13 +129,23 @@ function totalProblems(walked: Walked, description: string): string[] {
   return problems;
 }
 
+// The answer with another page than asked ends the walk: it must be the last page walked, as a page after it gives that.
+function endProblems(walked: Walked, asked: number, data: TableAnswer): string[] {
+  if (data.page === asked) return [];
+  if (asked === 1) return [`page 1 gives page ${String(data.page)}`];
+  const last = walked.pages.length;
+  if (data.page === last && isDeepStrictEqual(data.items, walked.pages.at(-1))) return [];
+  return [`page ${String(asked)} does not give the last page ${String(last)} of the walk`];
+}
+
 export async function walkTable(ask: (page: number) => Promise<Answer>, description: string): Promise<TableWalk> {
   const walked: Walked = { pages: [], answers: [], totals: [], ids: new Set(), problems: [] };
   for (let asked = 1; asked <= MAX_PAGES; asked += 1) {
     const { json, data } = await askPage(() => ask(asked), `${description}, page ${String(asked)}`);
     walked.totals.push(data.total);
     if (data.page !== asked || data.items.length === 0) {
-      return { ...walked, problems: [...walked.problems, ...totalProblems(walked, description)] };
+      const end = endProblems(walked, asked, data).map((problem) => `${description}: ${problem}`);
+      return { ...walked, problems: [...walked.problems, ...end, ...totalProblems(walked, description)] };
     }
     if (data.items.length > 1) walked.problems.push(`${description}: a page holds more rows than limit 1`);
     for (const id of idsOf(data.items)) {
@@ -148,7 +158,7 @@ export async function walkTable(ask: (page: number) => Promise<Answer>, descript
     walked.pages.push(data.items);
     walked.answers.push(json);
   }
-  return { ...walked, problems: [`${description}: does not end after ${String(MAX_PAGES)} pages`] };
+  return { ...walked, problems: [...walked.problems, `${description}: does not end after ${String(MAX_PAGES)} pages`] };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -182,12 +192,19 @@ async function filterProblems(check: TableCheck): Promise<string[]> {
   const problems: string[] = [];
   for (const [filter, values] of check.filters) {
     let leftOut = false;
+    let finds = false;
     for (const value of values) {
       const ids = idsOf((await check.walk('B', { [filter]: value })).pages.flat());
       if (ids.some((id) => !check.ids.B.includes(id))) {
         problems.push(`${check.name}: the list of B with ${filter}='${value}' holds a row that is not B's`);
       }
       if (ids.length < check.ids.B.length) leftOut = true;
+      if (ids.length > 0) finds = true;
+    }
+    if (!finds) {
+      problems.push(
+        `${check.name}: no value of filter '${filter}' finds a row, so the filter is not proven; let sample.create or sample.createSecond match a value (test/security/app/resources.ts)`,
+      );
     }
     if (!leftOut) {
       problems.push(
@@ -226,6 +243,10 @@ function tableRouteProblem(contract: ListContract, routeClass: RouteClass | unde
   const page = input.get('page') === tablePageParam;
   const total = output.get('total') === tableTotal;
   const paged = PAGING_FIELDS.some((name) => input.has(name));
+  // A union, a wrapper or a transform hides the fields, and with them a total.
+  if (paged && !('shape' in contract.output)) {
+    return 'a paged answer must be an object whose fields can be read, otherwise a total cannot be seen';
+  }
   if (!page && !total && !(paged && output.has('items') && output.has('total'))) return undefined;
   if (!page || !total) {
     return 'a paged answer with a total needs both the page of defineTableSearch and the total of tablePageSchema';

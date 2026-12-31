@@ -277,6 +277,19 @@ export const TABLE_FAULT_LATER_PAGE = tableRoutes(async (tx, input) => {
   return { ...page, items: unsafeCast<TablePage<Row>['items']>([rowSchema.parse(other)], PAST_TYPE) };
 });
 
+// A page after the last one gives the last page number with the rows of page 1.
+export const TABLE_FAULT_OTHER_AFTER_LAST = tableRoutes(async (tx, input) => {
+  const where = [searchOf(input), seriesOf(input)];
+  const page = await probePage(tx, input, where);
+  if (page.page === input.page) return page;
+  return { ...page, items: (await probePage(tx, { ...input, page: 1 }, where)).items };
+});
+
+// AC-24: the filter finds nothing, whatever its value.
+export const TABLE_FAULT_FILTER_EMPTY = tableRoutes((tx, input) =>
+  probePage(tx, input, [searchOf(input), input.series === undefined ? undefined : sql`false`]),
+);
+
 // AC-25: always the rows of page 1, with the page that was asked for.
 export const TABLE_FAULT_FIRST_PAGE = tableRoutes(async (tx, input) => {
   const where = [searchOf(input), seriesOf(input)];
