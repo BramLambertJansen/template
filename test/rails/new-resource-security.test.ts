@@ -176,7 +176,11 @@ describe('the print list (security-suite PR 4, option a)', () => {
     const parsed = z.object({ declaration: z.array(z.string()) }).safeParse(expected);
 
     expect(parsed.data?.declaration).toStrictEqual([RESOURCES, ORACLE]);
-    expect(expected.gates).toStrictEqual(['src/shared/permissions.test.ts', 'src/web/routes.test.tsx']);
+    expect(expected.gates).toStrictEqual([
+      'src/shared/permissions.test.ts',
+      'src/web/routes.test.tsx',
+      'e2e/screens.ts',
+    ]);
   });
 
   test('docs/golden-path.md names test/security/app/resources.ts', () => {

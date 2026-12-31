@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -15,6 +15,7 @@ import {
   plan,
   routeTree,
 } from '../../scripts/kit/new-resource.mjs';
+import { screenTableErrors } from '../../scripts/kit/screen-table.mjs';
 import { expectAbsent } from '../support/absence.ts';
 
 // pnpm new:resource (ADR 0047): name, phases, roles, refusing without writing, gate changes that can be set with Edit,
@@ -34,6 +35,7 @@ const NEEDED = [
   'src/web/copy/ui.ts',
   'src/web/lib/nav.ts',
   'src/web/routes.test.tsx',
+  'e2e/screens.ts',
   // Spec privacy (privacy/AC-2): new:resource puts a line in the privacy register.
   'docs/operations/privacyregister.md',
 ];
@@ -233,6 +235,7 @@ describe('plan', () => {
     expect(p.gates.map(({ filePath }) => filePath)).toStrictEqual([
       'src/shared/permissions.test.ts',
       'src/web/routes.test.tsx',
+      'e2e/screens.ts',
     ]);
     expect(content('src/shared/permissions.ts')).toMatchObject({ fresh: false });
     expect(content('src/shared/permissions.ts')?.content).toContain("'kit-probe-invoices:read': { roles: ['user'] },");
@@ -251,7 +254,11 @@ describe('plan', () => {
     const expected = filePlan(names('kit-probe-invoices'), '20000101000000');
 
     expect(expected.changed).toEqual(expect.arrayContaining(['src/shared/permissions.ts', 'src/api/app.ts']));
-    expect(expected.gates).toStrictEqual(['src/shared/permissions.test.ts', 'src/web/routes.test.tsx']);
+    expect(expected.gates).toStrictEqual([
+      'src/shared/permissions.test.ts',
+      'src/web/routes.test.tsx',
+      'e2e/screens.ts',
+    ]);
   });
 
   test('the menu test with --roles admin: only the expectation of the admin', async () => {
@@ -310,6 +317,64 @@ test('the route tree without Vite equals the committed one (same options as vite
 
   expect(readFileSync(path.join(root, 'src/web/routeTree.gen.ts'), 'utf8')).toBe(
     readFileSync('src/web/routeTree.gen.ts', 'utf8'),
+  );
+});
+
+test.each([
+  { roles: ['admin'], first: 'admin' },
+  { roles: ['user', 'admin'], first: 'user' },
+])(
+  'screen-check/AC-32: the plan adds the entry of the new screen, opened with a row by the $first',
+  async ({ roles, first }) => {
+    const root = copy(approved);
+    cpSync('src/web/routes', path.join(root, 'src/web/routes'), { recursive: true });
+    const p = await plan(root, 'kit-probe-invoices', { roles });
+    for (const { filePath, content } of p.files.filter((file) => file.filePath.startsWith('src/web/routes/')))
+      writeFileSync(path.join(root, filePath), content);
+    await routeTree(root);
+    const change = p.gates.find(({ filePath }) => filePath === 'e2e/screens.ts');
+    if (change === undefined) throw new Error('no change of the table of screens');
+    const before = readFileSync(path.join(root, 'e2e/screens.ts'), 'utf8');
+    const after = applyIt(before, change);
+    const judge = (table: string) =>
+      screenTableErrors({
+        routeTree: readFileSync(path.join(root, 'src/web/routeTree.gen.ts'), 'utf8'),
+        routeFile: (file) => readFileSync(path.join(root, 'src/web', `${file}.tsx`), 'utf8'),
+        table,
+        runner: true,
+      });
+
+    // An app can have other screens that still miss their entry (kit-app-parts/AC-92); only this one may differ.
+    const missing = '/kit-probe-invoices: no entry in e2e/screens.ts; add one that opens this screen with data in it';
+    expect(judge(before)).toContain(missing);
+    expect(judge(after)).toStrictEqual(judge(before).filter((line) => line !== missing));
+    const entry = after.slice(after.indexOf("'/kit-probe-invoices':"));
+    expect(entry).toContain(`signInAs(page, '${first}')`);
+    expect(entry).toContain('/api/kit-probe-invoices');
+    expect(entry).toContain("goto('/kit-probe-invoices')");
+    expect(entry).toContain('return page.');
+  },
+);
+
+test('screen-check/AC-32: an app without the table of screens gets no change and no note for it', async () => {
+  const root = copy(approved);
+  rmSync(path.join(root, 'e2e/screens.ts'));
+
+  const p = await plan(root, 'kit-probe-invoices', { roles: ['user'] });
+
+  expect(p.gates.map(({ filePath }) => filePath)).not.toContain('e2e/screens.ts');
+  expect(p.byHand.join('\n')).not.toContain('screens.ts');
+});
+
+test('screen-check/AC-32: a table without signInAs gets a note to import it', async () => {
+  const root = copy(approved);
+  const table = path.join(root, 'e2e/screens.ts');
+  writeFileSync(table, readFileSync(table, 'utf8').replaceAll('signInAs', 'openAs'));
+
+  const p = await plan(root, 'kit-probe-invoices', { roles: ['user'] });
+
+  expect(p.byHand).toContain(
+    'e2e/screens.ts: the new entry uses signInAs; add it to the imports, from e2e/support/own-account.ts.',
   );
 });
 

@@ -1,6 +1,7 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { accountPaths } from '../../src/shared/account.ts';
+import type { Role } from '../../src/shared/roles.ts';
 import { createAuth } from '../../src/core/api/auth/index.ts';
 import { ensureAccount } from '../../src/core/api/dev/ensure-account.ts';
 
@@ -45,7 +46,7 @@ export interface TestAccount {
 }
 
 export async function createAccount(
-  role: 'user' | 'admin',
+  role: Role,
   options: { readonly totp?: boolean; readonly name?: string } = {},
 ): Promise<TestAccount> {
   const id = randomUUID().slice(0, 8);

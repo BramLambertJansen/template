@@ -23,7 +23,6 @@
   ["e2e/lijstpagina-sort.spec.ts", "e2e/list-page-sort.spec.ts", "kit"],
   ["e2e/lijstpagina.spec.ts", "e2e/list-page.spec.ts", "kit"],
   ["e2e/offline-en-print.spec.ts", "e2e/offline-and-print.spec.ts", "seed"],
-  ["e2e/ontwerp-ux.spec.ts", "e2e/design-ux.spec.ts", "kit"],
   ["e2e/schillen.spec.ts", "e2e/shells.spec.ts", "kit"],
   ["e2e/semantische-tokens-beweging.spec.ts", "e2e/semantic-tokens-motion.spec.ts", "kit"],
   ["e2e/semantische-tokens.spec.ts", "e2e/semantic-tokens.spec.ts", "kit"],

@@ -210,9 +210,9 @@ a reference the existing style stays the base; with a reference,
 `node scripts/kit/measure-design.mjs <source> --name <name>` measures screenshots at 375 and 1280 px and the computed
 styles (`oklch`, `rem`) into `.runner-output/ontwerp/<name>/` (ignored by git; exit code 3 without Chromium).
 The translation into tokens and components is in `docs/design/<source>.md`, following
-[the template](design/_template.md). Then the reviewer in UX mode (`.claude/agents/reviewer.md`) checks the screenshots
-from `uxScreenshot(page, testInfo, naam)` (`e2e/support/ux.ts`, 375 and 1280 px, in the output folder of the test)
-against the UX checklist (`.claude/review/ux.md`) and against that mapping document.
+[the template](design/_template.md). Then the reviewer in UX mode (`.claude/agents/reviewer.md`) checks the overview
+picture of each changed screen (`checkScreen`, `e2e/support/screen-check.ts`; "Pictures of a screen" in
+`docs/golden-path.md`) against the UX checklist (`.claude/review/ux.md`) and against that mapping document.
 
 Evidence: `test/ui/semantic-tokens.test.ts`, `test/ui/semantic-tokens-3b.test.ts`,
 `test/ui/contrast-status.test.ts`, `e2e/semantic-tokens.spec.ts`, `e2e/semantic-tokens-motion.spec.ts` and

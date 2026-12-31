@@ -155,6 +155,9 @@ checksum, a failed download and a tool that stays missing.
   `apt-get` suffice. The GitHub API is not needed (see Fallback).
 - No local stack: in a cloud session `pnpm gate:slow` and `pnpm test:db` run in CI. The GitHub proxy does not restrict which branch is pushed to, so the ruleset on `main` is the boundary there.
 - No secrets in the environment; `.env*` stays out of view (`AGENTS.md`, Repo and boundaries).
+- The pictures of screens from CI ("Pictures of a screen" in `docs/golden-path.md`) are not for a cloud session: the
+  download of an artifact goes to GitHub's storage, `*.blob.core.windows.net`, which the default allowlist refuses. The
+  owner gets the page of the run.
 
 ## Minimum Claude Code version
 

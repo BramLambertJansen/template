@@ -7,6 +7,7 @@ import { coverage } from './catalog-graph.ts';
 import { barrelExports, hiddenKitNames, isUiFile, kitExports, relativeFile, uiSource } from './catalog-source.ts';
 import { keysOf } from './code-map.mjs';
 import { purposeReport } from './component-search.mjs';
+import { screenTableErrors } from './screen-table.mjs';
 import { STYLE_BOOK, styleBookErrors } from './style-book.mjs';
 
 /** @param {string} [root] */
@@ -86,11 +87,31 @@ function hookErrors(source, shown) {
   });
 }
 
+/** @param {string} file @returns {string | null} */
+const textOf = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : null);
+
+/** The table of screens against the route tree (spec screen-check); without a route tree typecheck fails already. */
+function screenErrors() {
+  const routeTree = textOf('src/web/routeTree.gen.ts');
+  if (routeTree === null) return [];
+  return screenTableErrors({
+    routeTree,
+    routeFile: (file) => textOf(`src/web/${file}.tsx`) ?? textOf(`src/web/${file}.ts`),
+    table: textOf('e2e/screens.ts'),
+    runner: existsSync('e2e/screens.spec.ts'),
+  });
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const source = uiSource();
   const purpose = purposeReport(source, keysOf);
-  const book = existsSync(STYLE_BOOK) ? readFileSync(STYLE_BOOK, 'utf8') : null;
-  const errors = [...catalogueErrors('.', source), ...purpose.errors, ...styleBookErrors(purpose.own, book, keysOf)];
+  const book = textOf(STYLE_BOOK);
+  const errors = [
+    ...catalogueErrors('.', source),
+    ...purpose.errors,
+    ...styleBookErrors(purpose.own, book, keysOf),
+    ...screenErrors(),
+  ];
   if (errors.length > 0) {
     console.error(`✗ check:catalog\n${errors.map((error) => `  - ${error}`).join('\n')}`);
     process.exit(1);

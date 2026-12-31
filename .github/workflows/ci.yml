@@ -161,6 +161,15 @@ jobs:
           include-hidden-files: true
           retention-days: 7
           if-no-files-found: ignore
+      # The pictures that checkScreen makes. Every screen is in the second half: no picture there is a fault.
+      - if: matrix.script == 'ui:check' && success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screens-${{ strategy.job-index }}
+          path: .runner-output/test-results/screens/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: ${{ matrix.ui == '2/2' && 'error' || 'ignore' }}
 
   # The mandatory check gate:slow (ruleset, scripts/github-ruleset.sh): green only when every shard succeeded. always(),
   # so that a red, skipped or cancelled shard turns red here instead of skipping gate:slow. Only a skip that the classifier

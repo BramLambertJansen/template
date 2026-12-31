@@ -47,6 +47,7 @@ const SEED_ACCOUNT_TESTS: Record<string, string> = {
 
 // The app files that hold the account module ("What the app holds").
 const APP_FILES = [
+  'e2e/screens.ts',
   'src/api/app.ts',
   'src/api/domain/mail-language.ts',
   'src/api/server.ts',

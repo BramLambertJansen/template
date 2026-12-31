@@ -39,6 +39,8 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
      `docs/operations/privacyregister.md` (a line for the table, equal to its row in `app.retention`; spec privacy, AC-2);
    - existing tests, as a printed change that the main session applies with Edit: `src/shared/permissions.test.ts` and
      `src/web/routes.test.tsx` (menu per role); the output also names what to change by hand (`e2e/start-screens.spec.ts`). Reasons in the PR;
+   - the entry of the new screen in the table of screens, as a printed change of `e2e/screens.ts`: it signs in with the first
+     role of `--roles`, makes one row and returns the first row; fill in there the fields that the spec adds;
    - the declaration for the security suite, as a printed change (`--- test/security/app/resources.ts`): one line per route in
      `APP_ROUTES` (scope `owner`) and one line in `APP_RESOURCES`, with the samples as `INVULLEN`. `createSecond` is
      mandatory for the cursor check: A and B each get two different rows. `role` picks an allowed test role
@@ -274,8 +276,9 @@ layout component is invisible to it and it reports that as an error; give the ro
    `src/web/features/layout/app-layout.tsx`).
 6. **A navigation list of its own** as an export in `src/web/lib/nav.ts` (next to `navItems`), filtered in the layout component with
    `visibleNavItems`. A link to the other part is only in the list together with the permission of that part.
-7. **E2E** with `scanAxe` at 375 and 1280 px in `e2e/<name>.spec.ts` (shape: `e2e/shell.spec.ts`). `ui:check` runs the spec
-   too, but does not discover a new layout route by itself.
+7. **E2E**: each screen of the shell gets its entry in `e2e/screens.ts`, and the layout itself a test in
+   `e2e/<name>.spec.ts` with `checkScreen(name, shows)` (shape: `e2e/shell.spec.ts` for the rest). `ui:check` runs the spec
+   too, but does not discover a new layout route without an address by itself.
 
 ## Steps
 
@@ -328,8 +331,33 @@ layout component is invisible to it and it reports that as an error; give the ro
 10. **Route** with guard: `src/web/routes/_app/bestanden.tsx` (a screen of the account module has a thin route file instead:
     `src/web/routes/_app/admin/accounts.tsx`, spec [account-module](template/specs/account-module.md)); menu item per role in `src/web/lib/nav.ts`;
     `src/web/lib/nav-guard.test.tsx` requires per role that a visible item leads to a route that the guard lets through.
-11. **E2E** per AC with axe at 375 and 1280 px: `e2e/files.spec.ts`. After an action that a test repeats, wait for its
+11. **E2E**: the screen gets an entry in `e2e/screens.ts` that opens it with data and returns what proves that (sign in with
+    `signInAs` of `e2e/support/own-account.ts`; import nothing but types from `@playwright/test` there). `e2e/screens.spec.ts`
+    runs `checkScreen` on each entry and `pnpm check:catalog` refuses a screen without one; a route that only redirects
+    sets no `component` and needs no entry. A test per AC (shape:
+    `e2e/files.spec.ts`), with `checkScreen(name, shows)` of `e2e/support/screen-check.ts` for an empty state, an error or an
+    open dialog where it matters: 320, 375, 768 and 1280 px, light and dark, text at 200 % (spec
+    [screen-check](template/specs/screen-check.md)). After an action that a test repeats, wait for its
     unique result (the new row, for example), not for a toast: toasts stack, so a strict `getByRole('status')` locator
     resolves to two elements from the second time on (lesson #1572; shape: `uploadViaUi` in `e2e/files.spec.ts`).
 
 PR evidence: `pnpm gate:fast`, `pnpm test:db`, `pnpm ui:check` via the [safe runner or CI on the PR SHA](operations/agent-walkthrough.md).
+
+## Pictures of a screen
+
+`checkScreen` writes per screen `375-light.png`, `375-dark.png`, `1280-light.png`, `1280-dark.png` and `overview.png`
+(phone and computer, light and dark side by side) into `screens/<name>/` in the output folder of Playwright: after a local
+run `test-results/screens/`, in the runner `.runner-output/test-results/screens/`. In the table the name is the address
+without its first `/`, with `_` for other signs, and `index` for `/`. CI uploads them from a green run of `ui:check` as the
+artifact `screens-<n>`, kept 7 days (a red run has them in `runner-output-<n>`):
+
+```bash
+gh run download <run-id> -n screens-<n> -D .runner-output/screens
+```
+
+A session cannot always download it: a cloud session has only `gh api`, and on the default network GitHub's storage is
+refused (`*.blob.core.windows.net`, [ENVIRONMENT](ENVIRONMENT.md)). Give the owner the page of the run instead
+(`https://github.com/<owner>/<repo>/actions/runs/<run-id>`, the artifact is at its foot) and say so; work around nothing.
+
+A checked screen shows only made-up data, and never a state that shows a code, key or link: in a public repository others
+can read the pictures and the messages of the check.

@@ -143,6 +143,11 @@
     color: var(--foreground);
   }
 
+  /* An address or a file path longer than the line breaks, instead of sticking out of the screen (spec screen-check). */
+  p {
+    overflow-wrap: break-word;
+  }
+
   /* An open dialog locks scrolling without an inline <style> (CSP style-src 'self', framework §6). */
   body:has(dialog[open]) {
     overflow: hidden;
