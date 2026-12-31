@@ -35,7 +35,12 @@ export function shellCollapseButton({ collapsed, onToggle, texts }: CollapseStat
   const Icon = collapsed ? PanelLeftOpen : PanelLeftClose;
   return (
     <div className="px-3 pt-1">
-      <Button variant="ghost" className="w-full px-0" aria-expanded={!collapsed} onClick={onToggle}>
+      <Button
+        variant="ghost"
+        className={cn('w-full [&_svg]:size-5', collapsed ? 'px-0' : 'justify-start gap-3 px-4')}
+        aria-expanded={!collapsed}
+        onClick={onToggle}
+      >
         <Icon aria-hidden="true" />
         <span className={collapsed ? 'sr-only' : undefined}>{collapsed ? texts.expandMenu : texts.collapseMenu}</span>
       </Button>

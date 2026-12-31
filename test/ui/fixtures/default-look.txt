@@ -533,7 +533,11 @@ src/core/web/ui/shell-menu.tsx: uses className
 src/core/web/ui/shell-menu.tsx: uses className
 src/core/web/ui/shell-menu.tsx: px-3 pt-1
 src/core/web/ui/shell-menu.tsx: ghost
-src/core/web/ui/shell-menu.tsx: w-full px-0
+src/core/web/ui/shell-menu.tsx: uses cn
+src/core/web/ui/shell-menu.tsx: w-full [&_svg]:size-5
+src/core/web/ui/shell-menu.tsx: uses collapsed
+src/core/web/ui/shell-menu.tsx: px-0
+src/core/web/ui/shell-menu.tsx: justify-start gap-3 px-4
 src/core/web/ui/shell-menu.tsx: uses collapsed
 src/core/web/ui/shell-menu.tsx: sr-only
 src/core/web/ui/shell-menu.tsx: flex min-w-0 items-center gap-3
