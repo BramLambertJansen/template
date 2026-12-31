@@ -122,8 +122,7 @@ function Screen({ server, committed }: { readonly server: Server; readonly commi
   );
 }
 
-async function show(url: string, server: Server) {
-  const client = createQueryClient();
+async function show(url: string, server: Server, client = createQueryClient()) {
   // Every text of the range that was ever on the screen, one entry per commit.
   const ranges: string[] = [];
   const committed = () => {
@@ -138,14 +137,14 @@ async function show(url: string, server: Server) {
   });
   const history = createMemoryHistory({ initialEntries: [url] });
   const router = createRouter({ routeTree: root.addChildren([route]), history });
-  render(
+  const { unmount } = render(
     <QueryClientProvider client={client}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
   await screen.findByRole('button', { name: 'go to page 2' });
   await settle();
-  return { client, router, history, ranges };
+  return { client, router, history, ranges, unmount };
 }
 
 async function click(element: HTMLElement): Promise<void> {
@@ -216,6 +215,44 @@ describe('useTablePage: a page that came back', () => {
     expect(rows()).toStrictEqual([]);
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(router.state.location.searchStr).toBe('?page=2');
+  });
+});
+
+// A list without rows keeps page=3 in the address, so the answer with page 1 stays in use under the key of page 3.
+describe('useTablePage: an answer with another page leaves the cache with its key', () => {
+  async function pageThreeOfNothing() {
+    const server = createServer(0);
+    const app = await show('/lijst?page=3', server);
+    expect(screen.getByText('No things.')).toBeDefined();
+    expect(server.requests).toEqual([{ page: 3 }]);
+    return { server, ...app };
+  }
+
+  test('page-buttons/AC-40: after another sort order of the same page it is asked again', async () => {
+    const { server, history } = await pageThreeOfNothing();
+
+    act(() => {
+      history.push('/lijst?sort=oldest&page=3');
+    });
+    await waitFor(() => {
+      expect(server.requests).toHaveLength(2);
+    });
+    await settle();
+    act(() => {
+      history.back();
+    });
+    await settle();
+
+    expect(server.requests).toEqual([{ page: 3 }, { sort: 'oldest', page: 3 }, { page: 3 }]);
+  });
+
+  test('page-buttons/AC-40: after the screen closed it is asked again', async () => {
+    const { server, client, unmount } = await pageThreeOfNothing();
+
+    unmount();
+    await show('/lijst?page=3', server, client);
+
+    expect(server.requests).toEqual([{ page: 3 }, { page: 3 }]);
   });
 });
 

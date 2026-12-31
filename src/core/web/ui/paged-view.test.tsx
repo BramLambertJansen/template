@@ -8,7 +8,7 @@ import {
 } from '@tanstack/react-router';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useSyncExternalStore } from 'react';
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { UI_LOCALES } from '../../shared/language.ts';
 import { tableTotal } from '../../shared/table-search.ts';
 import { uiTextSets } from '../copy/ui.ts';
@@ -412,14 +412,23 @@ describe('PagedView: scrolling to the top of what is paged', () => {
   });
 
   test('page-buttons/AC-7: a corrected address does not scroll', async () => {
-    const { router } = await show('/lijst?page=9', { rows: 60 });
+    // The router moves the window through scrollTo, PagedView through scrollIntoView.
+    const reset = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const { store, router } = await show('/lijst?page=3', { rows: 90 });
+    reset.mockClear();
 
+    store.set({ rows: 40 });
     await waitFor(() => {
-      expect(router.state.location.search).toEqual({ page: 3 });
+      expect(router.state.location.search).toEqual({ page: 2 });
     });
     await settle();
 
     expect(scrolled).toHaveLength(0);
+    expect(reset).not.toHaveBeenCalled();
+    // The recorder sees a navigation that does reset the scroll.
+    await click(button('sort'));
+    expect(reset).toHaveBeenCalled();
+    reset.mockRestore();
   });
 });
 

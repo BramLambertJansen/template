@@ -156,7 +156,6 @@ test('page-buttons/AC-14: ticked rows of two pages are counted together and tick
 
 test('page-buttons/AC-15: "Export this page" writes the heading and exactly the rows of page 2', async ({ page }) => {
   const section = await openExample(page, 2);
-  const shown = await names(section);
 
   const [download] = await Promise.all([
     page.waitForEvent('download'),
@@ -165,11 +164,13 @@ test('page-buttons/AC-15: "Export this page" writes the heading and exactly the 
   const text = (await readFile(await download.path())).toString('utf8');
 
   expect(text.startsWith(BOM)).toBe(true);
-  const lines = text.slice(BOM.length).split('\r\n');
-  expect(lines).toHaveLength(5);
-  const first = lines.map((line) => line.split(';')[0]);
-  expect(first.slice(1)).toStrictEqual(shown);
-  expect(shown).not.toContain(first[0]);
+  expect(text.slice(BOM.length).split('\r\n')).toStrictEqual([
+    'Name;Team',
+    'Eli Fisher;North',
+    'Fay Grant;South',
+    'Gus Harper;North',
+    'Hana Ito;South',
+  ]);
 });
 
 test('page-buttons/AC-16: blocks show the same rows, range and address, and page 3 can be chosen there', async ({
