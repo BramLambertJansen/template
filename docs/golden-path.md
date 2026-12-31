@@ -333,7 +333,7 @@ layout component is invisible to it and it reports that as an error; give the ro
    A separate tester writes them for new or widened permissions (ultra), otherwise the developer does (R-WORK-04).
    For sort ACs, scramble both keys. By score descending then name in UTF-16 code unit order,
    `a:2, B:1, Z:2` must yield `Z:2, a:2, B:1`.
-7. **Route**: use `defineRoute` and `tx` (`src/api/routes/files.ts`, registered in `src/api/app.ts`; a list with
+7. **Route**: use `defineRoute` and `tx` (`src/api/routes/files.ts`, registered in `src/api/app.ts`; a table with
    search and sorting: `src/core/api/account/accounts.ts`).
    Outside the database use `ctx.services` (`src/api/services.ts`). For lists, use `decodeListCursor`
    and `containsPattern` for `q` (`ilike`) from `#core/api/route/list-query.ts`. The `lijstquery` rule rejects copies.
@@ -364,7 +364,7 @@ layout component is invisible to it and it reports that as an error; give the ro
    `src/web/features/files/files-page.tsx`; spec [resource-generator](template/specs/resource-generator.md)). The rows
    go through `uniqueById`, because `DataTable` rejects duplicate ids. Every sort order of such a list names in
    `cursorKeys` the maximum length of its key parts; `defineListSearch` fails at load time on a key that is too long,
-   and the route builds the cursor with `search.encodeCursor` (`src/core/api/account/accounts.ts`). A plain `Table`
+   and the route builds the cursor with `search.encodeCursor` (`src/api/routes/files.ts`). A plain `Table`
    only for a fixed table without pagination or load button.
 10. **Route** with guard: `src/web/routes/_app/bestanden.tsx` (a screen of the account module has a thin route file instead:
     `src/web/routes/_app/admin/accounts.tsx`, spec [account-module](template/specs/account-module.md)); menu item per role in `src/web/lib/nav.ts`;

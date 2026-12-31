@@ -37,23 +37,25 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
 
 | Method | Path | Permission | Error codes |
 |---|---|---|---|
-| GET | `/api/accounts?q=&role=&status=&sort=&cursor=` → `{ items, nextCursor }` | `accounts:read` (unchanged) | `VALIDATION`, `FORBIDDEN`, `MFA_REQUIRED` |
+| GET | `/api/accounts?q=&role=&status=&sort=&page=&limit=` → `{ items, page, pageSize, total }` | `accounts:read` (unchanged) | `VALIDATION`, `FORBIDDEN`, `MFA_REQUIRED` |
+
+Since spec [page-buttons](page-buttons.md) the account list has page numbers (`defineTableSearch`, `tablePage`,
+`PagedView`) and refuses a cursor. What this spec says about cursors holds for "Load more" lists.
 
 - **Shared schema** in core: `defineListSearch({ sorts, filters, cursorKeys })` (`src/core/shared/list-search.ts`) makes one zod object with `q`
   (`trim`, 1..`MAX_SEARCH_LENGTH`, empty = gone, NUL refused), the filters (each a `z.enum` from the contract) and `sort` (enum, with a default). The contracts
   use it `.strict()` as input (invalid → `VALIDATION`); the web route uses it with `.catch()` per field in `validateSearch` (invalid →
   default value, no error page) and does not write default values into the URL.
-- **Accounts:** `accountsSearch = defineListSearch({ sorts: ['newest', 'oldest', 'name-asc', 'name-desc'], filters: { role: roles.names, status: STATUSES },
-  cursorKeys })`, default `newest`. `q` searches case-insensitively in name and email address (`ilike`, `%`, `_` and `\` escaped). Sorting
+- **Accounts:** `accountsSearch = defineTableSearch({ sorts: ['newest', 'oldest', 'name-asc', 'name-desc'], filters: { role: roles.names, status: STATUSES },
+  pageSize: ACCOUNTS_PAGE_SIZE })`, default `newest`. `q` searches case-insensitively in name and email address (`ilike`, `%`, `_` and `\` escaped). Sorting
   `name-asc`/`name-desc` on `(lower(name), id)`, `newest`/`oldest` on `(createdAt, id)`. The sort values are English (ADR 0116, glossary,
   row "sort values"); the old values `nieuwste`, `oudste`, `naam-az` and `naam-za` no longer exist, without an alias (OV-10).
 - **Cursor bound to the sorting:** the cursor is `encodeCursor([sort, …sleutel])`; `decodeCursor` with a tuple per sorting. A cursor of a
   different sorting or with a different key type gives `VALIDATION`. Search and filter values are in the query key of TanStack Query: every change
-  starts at the first page. The page size stays `ACCOUNTS_PAGE_SIZE`.
+  starts at the first page.
 - **Page size in the contract** (spec `suite-volgt-contract`): `defineListSearch({ …, pageSize })` gives the API input a field
   `limit` from 1 up to and including `pageSize` (default `pageSize`), not in the URL; without `pageSize`, `limit` is an unknown field. A list from
-  `pnpm new:resource` passes `pageSize: <NAAM>_PAGE_SIZE`, so that the security suite tests the cursor with `limit: 1`; the
-  accounts list passes no `pageSize`.
+  `pnpm new:resource` passes `pageSize: <NAAM>_PAGE_SIZE`, so that the security suite tests the cursor with `limit: 1`.
 - **Cursor budget** (lesson #411): a cursor is never longer than `MAX_CURSOR_LENGTH` (4096, `src/core/shared/limits.ts`). `pageQuery` and
   `defineListSearch` refuse a longer one (`VALIDATION`); `encodeCursor` requires with `assert()` that it fits within it (otherwise `INTERNAL_ERROR`, logged).
   So the server never silently returns a `nextCursor` that its own input refuses. `maxCursorLength(maxLengths)` computes the longest possible cursor
@@ -69,11 +71,9 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
   the separate `encodeCursor`; the assert on `MAX_CURSOR_LENGTH` in core stays the backstop.
 - **Limit `MAX_TIMESTAMP_LENGTH` = 48** (`src/core/shared/limits.ts`): the ISO text of a `timestamptz` from Postgres (`to_json(...) #>> '{}'`) is in
   the worst case ~40 characters (6-digit year, microseconds, offset with seconds, " BC"); 48 with margin.
-- **Accounts `cursorKeys`:** `newest`/`oldest` `[MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH]`; `name-asc`/`name-desc` `[2 * MAX_NAME_LENGTH, MAX_ID_LENGTH]`,
-  because the key is `lower(name)` and lowercasing can lengthen a character (İ → i + U+0307). Budget at most 3286 characters (`maxCursorLength([9, 200, 200])`,
-  9 is the length of `name-desc`).
-  `src/core/api/account/accounts.ts` uses `accountsSearch.encodeCursor(sort, [...])`. Generator: `cursorKeys` for `newest` and `oldest` with
-  `[MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH]`; the route uses `__naamCamel__Search.encodeCursor`.
+- **A name as a key part** needs `2 * MAX_NAME_LENGTH` when the key is `lower(name)`, because lowercasing can lengthen a character
+  (İ → i + U+0307). With two such timestamp or name keys and an id the budget is at most 3286 characters
+  (`maxCursorLength([9, 200, 200])`, 9 is the length of `name-desc`).
 - **Deduplication:** keyset pagination guarantees nothing if a row changes sort key between two pages (e.g. renamed): it can
   then come back on a later page or be skipped. `useInfiniteQuery` therefore merges the pages with deduplication on `id`
   (first occurrence wins); a skipped row only appears after reloading. Also applies to the generator.
@@ -99,8 +99,7 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
     decoding and `search.encodeCursor` follow the same declaration. Text key parts containing NUL give `VALIDATION`.
   - Use `listCursorTimestamp` (`src/core/shared/cursor.ts`) for timestamp keys. It accepts ISO datetime strings with `Z` or a numeric offset below 16 hours
     in absolute value, forbids year zero, and caps the length at `MAX_TIMESTAMP_LENGTH`. It preserves the input string and microseconds.
-  - `src/core/api/account/accounts.ts` uses both and loses `after()`, `containsPattern()` and the import of `decodeCursor`. Behaviour and error codes of
-    `GET /api/accounts` stay the same (AC-25 came later), and `src/core/api/account/accounts-cursor.test.ts` stays green unchanged.
+  - `src/core/api/account/accounts.ts` uses `containsPattern` and `tablePage`.
   - **Rail `lijstquery`** (ESLint, `eslint.config.js`, fixtures in `test/rails/eslint.test.ts`; R-DOC-02) applies in `src/api/**/*.ts` outside tests
     (`TESTS` in `eslint.config.js`). Each of these forms gives an error:
     1. An import, re-export (`export { … } from`, `export * from`) or `import()` of a source that matches
@@ -155,7 +154,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   the search params; search field with 300 ms debounce and `replace: true`, filters and sorting as a new history step).
 - **States per screen:** loading (first time, via `AsyncView`); empty without search or filters ("Nog geen accounts."); empty with search or filters
   (own text plus button "Filters wissen"); error via `AsyncView`; stale: on a new search the previous rows stay
-  (`placeholderData`), the table gets `aria-busy="true"` and the status line shows "Bezig met laden…"; "Meer laden" busy: button disabled.
+  (`placeholderData`), the table gets `aria-busy="true"` and the range of `PagedView` shows "Bezig met laden…".
 - **All visible text verbatim:**
 
 | Place | Text |
@@ -166,11 +165,11 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 | Sorting | label "Sort"; options "Newest first", "Oldest first", "Name A–Z", "Name Z–A" |
 | Clear | button "Clear filters" (only visible if `q` or a filter is active; clears `q` and filters, the sorting stays) |
 | Empty with filters | "No accounts found. Change your search or filters." |
-| Status line (`aria-live="polite"`) | "{n} accounts shown." / with more pages "{n} accounts shown. There are more." / while loading "Loading…" |
+| Range (`role="status"`, spec page-buttons) | "1 to 25 of 180" / while loading "Loading…" |
 | Generator (template) | label "Search"; sorting "Newest first", "Oldest first"; empty with filters "Nothing found. Change your search." |
 
-- **Focus order and keyboard:** search field → filters → sorting → "Filters wissen" → table → "Meer laden". Typing never moves the focus;
-  Esc in the search field clears it (native `type="search"`); after "Filters wissen" the focus goes to the search field; after "Meer laden" the focus stays on the button.
+- **Focus order and keyboard:** search field → filters → sorting → "Filters wissen" → table → page buttons. Typing never moves the focus;
+  Esc in the search field clears it (native `type="search"`); after "Filters wissen" the focus goes to the search field; after choosing a page the focus stays on the button.
 
 ## Acceptance criteria
 
@@ -179,7 +178,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   Test: `e2e/list-page.spec.ts`
 - **lijstpagina/AC-2** — Given filter Rol "Beheerder" and Status "Actief", when the page reloads or the URL opens in a new tab, then
   the same filters are selected and the same rows are visible. Test: `e2e/list-page.spec.ts`
-- **lijstpagina/AC-3** — Given sorting "Naam A–Z" and more than 25 accounts, when they choose "Meer laden", then the rows follow the sorting without
+- **lijstpagina/AC-3** — Given sorting "Naam A–Z" and more than 25 accounts, when they go through the pages by number, then the rows follow the sorting without
   duplicate or missing rows. Test: `test/api/accounts-sort.int.test.ts`
 - **lijstpagina/AC-4** — Given a filtered list, when they use the browser's Back button, then the previous filter or the previous sorting is restored.
   Test: `e2e/list-page.spec.ts`
@@ -188,13 +187,13 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   Test: `e2e/list-page.spec.ts`
 - **lijstpagina/AC-6** — Given a URL with `?sort=onzin&role=koning`, when they open it, then they see the list with the default values and without an error message;
   the same values sent directly to `/api/accounts` give `VALIDATION`. Test: `e2e/list-page.spec.ts`
-- **lijstpagina/AC-7** — Given a cursor that belongs to `newest`, when someone sends it to the API with `sort=name-asc`, then `VALIDATION`.
+- **lijstpagina/AC-7** — Given any cursor, when someone sends it to the account list, then `VALIDATION` (that a cursor belongs to one sort order: AC-19).
   Test: `test/api/accounts-english-sorts.int.test.ts`
 - **lijstpagina/AC-8** — Given `pnpm new:resource notities`, then the generated list has search, sorting and page in the search params, everything compiles and `check:new-resource` passes.
   Test: `test/rails/new-resource-list.test.ts`
 - **lijstpagina/AC-9** — Given a name of `MAX_NAME_LENGTH` characters made of the worst characters (U+0001, `"`, `\`, a character of 3 UTF-8 bytes, a
-  surrogate pair, a lone surrogate) and an id of `MAX_ID_LENGTH` characters, when the list makes a cursor from it for `name-asc` or `name-desc`, then
-  `accountsSearch.api` accepts that cursor again (the reproduction from #411 then gives `true`).
+  surrogate pair, a lone surrogate) and an id of `MAX_ID_LENGTH` characters, when a sample list sorted by name, made in the test, makes a cursor from it for `name-asc` or `name-desc`, then
+  its `api` accepts that cursor again (the reproduction from #411 then gives `true`).
   Test: `src/shared/contracts/accounts-cursor.test.ts`
 - **lijstpagina/AC-10** — Given a cursor of `MAX_CURSOR_LENGTH + 1` characters, when it goes to the API (`defineListSearch` or `pageQuery`),
   then `VALIDATION`; a cursor of exactly `MAX_CURSOR_LENGTH` characters is not refused on length.
@@ -203,13 +202,13 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   it throws an `AssertionError` instead of returning the cursor. Test: `src/core/shared/cursor-budget.test.ts`
 - **lijstpagina/AC-12** — Given a maximum length per key part, then the real length of `encodeCursor` for every worst character is at most
   `maxCursorLength`, and with only U+0001 exactly equal. Test: `src/core/shared/cursor-budget.test.ts`
-- **lijstpagina/AC-13** — Given a `cursorKeys` declaration whose `maxCursorLength([sort.length, ...lengths])` is greater than `MAX_CURSOR_LENGTH`,
+- **lijstpagina/AC-13** — (the account keys: a sample list sorted by name, made in the test) Given a `cursorKeys` declaration whose `maxCursorLength([sort.length, ...lengths])` is greater than `MAX_CURSOR_LENGTH`,
   then `defineListSearch` throws at definition an `Error` that names the sorting; a declaration of exactly `MAX_CURSOR_LENGTH` does not throw.
   Test: `src/core/shared/list-search-cursor-keys.test.ts`
 - **lijstpagina/AC-14** — Given `cursorKeys` with a missing or extra sorting, then that is a type error and `defineListSearch` also throws an `Error`
   at runtime; a length that is not an integer ≥ 0 also gives an `Error`.
   Test: `src/core/shared/list-search-cursor-keys.test.ts`
-- **lijstpagina/AC-15** — Given `search.encodeCursor(sort, parts)` with a different number of parts than declared, then an `AssertionError`; with the
+- **lijstpagina/AC-15** — (the account keys: a sample list sorted by name, made in the test) Given `search.encodeCursor(sort, parts)` with a different number of parts than declared, then an `AssertionError`; with the
   right number the outcome equals `encodeCursor([sort, ...parts])`.
   Test: `src/core/shared/list-search-cursor-keys.test.ts`
 - **lijstpagina/AC-16** — Given `pnpm new:resource notities`, then the contract uses `defineTableSearch` and has no `cursorKeys`, and `check:new-resource` passes.
@@ -259,12 +258,8 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   - `import { pageQuery } from '#core/shared/cursor.ts'`;
   - an import of `decodeListCursor` and `containsPattern` from `#core/api/route/list-query.ts`;
   - the same wrong fixtures in `src/core/` or in a `*.test.ts`.
-- **lijstpagina/AC-22** — Given the build PR, then `src/core/api/account/accounts.ts` imports `decodeListCursor` and `containsPattern`
-  from `#core/api/route/list-query.ts` and `pnpm lint` passes with the rail on. These existing tests stay green without changing:
-  - the integration tests of `GET /api/accounts` (`test/api/accounts.int.test.ts`, `test/api/accounts-sort.int.test.ts`,
-    `test/api/accounts-cursor-validation.int.test.ts`);
-  - the unit test `src/core/api/account/accounts-cursor.test.ts`, which requires `rejects.toEqual(new AppError('VALIDATION'))`.
-  Test: `src/core/api/account/accounts-list-query.test.ts`
+- **lijstpagina/AC-22** — Then `src/core/api/account/accounts.ts` imports `containsPattern` from `#core/api/route/list-query.ts`
+  and uses `tablePage`, and `pnpm lint` passes with the rail on. Test: `src/core/api/account/accounts-list-query.test.ts`
 - **lijstpagina/AC-23** — Given `pnpm new:resource notities`:
   - the generated `src/api/routes/notities.ts` names `tablePage`, `containsPattern` and `#core/api/route/list-query.ts`, and no longer contains the sentence
     "escape `%`, `_` en `\` in `q`";
@@ -273,12 +268,11 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 - **lijstpagina/AC-24** — Given accounts with the ASCII names "<p> Bravo", "<p> Alfa" and "<p> Charlie" (`<p>` a unique prefix per test) and an
   admin with MFA, when they call `GET /api/accounts` with `q=<p>` and `sort=name-asc`, then they are in `items` in the order Alfa, Bravo, Charlie, and with `sort=name-desc`
   in the reverse order; `newest` and `oldest` each give `200`. With each of the old values `nieuwste`, `oudste`, `naam-az` and `naam-za` as
-  `sort` the API gives `400` with `VALIDATION`, and a cursor made with the old sort name `nieuwste` also gives `VALIDATION` with `sort=newest`
-  (hard switch, OV-10). A web URL with `sort=naam-az` falls back to the default sorting: `accountsSearch.web` then gives no
+  `sort` the API gives `400` with `VALIDATION` (hard switch, OV-10), and so does any cursor. A web URL with `sort=naam-az` falls back to the default sorting: `accountsSearch.web` then gives no
   `sort`. Test: `test/api/accounts-english-sorts.int.test.ts`
 - **lijstpagina/AC-25** — Given a `q` with NUL, a cursor with NUL in a text key, or a cursor timestamp that Postgres refuses (year 0000,
   an offset of 16 hours or more) or that is longer than `MAX_TIMESTAMP_LENGTH`, then the list answers `VALIDATION` (400) and the list query
-  does not run; on the web the `q` is dropped. A timestamp as the database writes it comes back unchanged, with its microseconds. Test: `src/core/api/route/list-query.test.ts`,
+  does not run; on the web the `q` is dropped. A timestamp as the database writes it comes back unchanged, with its microseconds. The account list refuses any cursor. Test: `src/core/api/route/list-query.test.ts`,
   `src/core/shared/list-search.test.ts`, `test/api/files.int.test.ts`, `test/api/accounts-cursor-validation.int.test.ts`
 
 ## Edge cases
@@ -306,7 +300,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 | Bookmark or shared URL with the old filter `?rol=` or an old status value (`?status=geblokkeerd`) | web: that filter is dropped, no error page (as AC-6) | — |
 | Old filter `rol` or an old status value sent directly to `/api/accounts` | refused, no alias | `VALIDATION` |
 | Old sort value sent directly to `/api/accounts` | refused, no alias (OV-10) | `VALIDATION` |
-| Cursor from an old session, made with an old sort name | refused: the sort name in the cursor does not match `sort` (OV-10) | `VALIDATION` |
+| Cursor from an old session | refused: the account list takes no cursor (spec page-buttons) | `VALIDATION` |
 
 ## Also affects
 
@@ -392,7 +386,7 @@ key part derived from `cursorKeys`.
   AC-22 via `pnpm lint` and the existing integration tests, unchanged. AC-23 in `test/rails/new-resource-list.test.ts` on the template text, plus
   `check:new-resource`.
 - **English sort values (OV-10):** integration (`pnpm test:db`) for AC-7 and AC-24 in `test/api/accounts-english-sorts.int.test.ts`:
-  the order by name only with ASCII names (OV-3), the old values and the old cursor each with `400` and `VALIDATION`, and `accountsSearch.web` on
+  the order by name only with ASCII names (OV-3), the old values and any cursor each with `400` and `VALIDATION`, and `accountsSearch.web` on
   an old value. The existing tests change only through the new values and the budget 3286, because this spec changes the behaviour (R-TEST-02).
 - **E2E (`pnpm ui:check`, real stack, CSP on):** AC-1 to AC-6 on `/admin/accounts` with seed accounts; axe at 375 and 1280 px with an empty list,
   a filtered list and "stale"; at 375 px no horizontal scroll outside the table.

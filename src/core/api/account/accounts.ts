@@ -1,17 +1,15 @@
-import { type SQL, and, asc, desc, eq, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { ACCOUNT_SORTS, type AccountContracts } from '../../shared/account/contracts.ts';
-import { listCursorTimestamp } from '../../shared/cursor.ts';
-import { ACCOUNTS_PAGE_SIZE } from '../../shared/limits.ts';
+import type { AccountContracts } from '../../shared/account/contracts.ts';
 import type { Roles } from '../../shared/roles.ts';
 import { appAccounts } from '../db/schema.ts';
+import { tablePage } from '../db/table-page.ts';
 import type { Tx } from '../db/types.ts';
-import { containsPattern, decodeListCursor } from '../route/list-query.ts';
+import { containsPattern } from '../route/list-query.ts';
 import type { DefineAccountRoute } from './me.ts';
 
 // The account list (spec accountbeheer). app.accounts shows something only to an admin with MFA (view, pgTAP); can()
-// demands the same up front. Search, filter and sort per spec lijstpagina; the cursor is [sort, key, id] of the last
-// row.
+// demands the same up front. Search, filter and sort per spec lijstpagina, by page number per spec page-buttons.
 
 // The status as the view gives it; also read by the reset link route.
 export const accountStatus = z.enum(['active', 'invited', 'blocked', 'deactivated']);
@@ -25,7 +23,6 @@ function accountRowOf(roles: Roles) {
     role: z.enum(roles.names),
     status: accountStatus,
     createdAt: z.string(),
-    nameKey: z.string(),
     lastLoginAt: z.string().nullable(),
     deactivated: z.boolean(),
     blocked: z.boolean(),
@@ -33,22 +30,9 @@ function accountRowOf(roles: Roles) {
   });
 }
 
-interface List {
-  readonly accountsSearch: AccountContracts['accountsSearch'];
-  readonly accountRow: ReturnType<typeof accountRowOf>;
-}
-
 interface ListContext {
   readonly input: z.output<AccountContracts['accountsListContract']['input']>;
   readonly tx: Tx;
-}
-
-type Sort = (typeof ACCOUNT_SORTS)[number];
-
-// The cursor belongs to one sort order: [sort, key, id]; the helper supplies key and id, a foreign cursor gives
-// VALIDATION.
-function keyParts(sort: Sort): readonly [z.ZodType<string>, z.ZodType<string>] {
-  return [sort === 'newest' || sort === 'oldest' ? listCursorTimestamp : z.string(), z.string()];
 }
 
 const STATUS_COLUMN = {
@@ -58,79 +42,50 @@ const STATUS_COLUMN = {
   deactivated: sql`${appAccounts.deactivatedAt} is not null`,
 };
 
-const nameKey = sql<string>`lower(${appAccounts.name})`;
-const createdAtKey = sql<string>`to_json(${appAccounts.createdAt}) #>> '{}'`;
+const nameKey = sql`lower(${appAccounts.name})`;
 
-// The filter, the search and the place after the cursor.
-function listConditions(input: ListContext['input'], from: readonly [string, string] | null): SQL[] {
-  const { sort, q, role, status } = input;
-  const byName = sort === 'name-asc' || sort === 'name-desc';
-  const descending = sort === 'newest' || sort === 'name-desc';
-  const keyColumn = byName ? sql`lower(${appAccounts.name})` : sql`${appAccounts.createdAt}`;
-  const keyCast = byName ? sql`` : sql`::timestamptz`;
-  const conditions: SQL[] = [];
-  if (q !== undefined) {
-    const pattern = containsPattern(q);
-    conditions.push(sql`(${appAccounts.name} ilike ${pattern} or ${appAccounts.email} ilike ${pattern})`);
-  }
-  if (role !== undefined) conditions.push(eq(appAccounts.role, role));
-  if (status !== undefined) conditions.push(STATUS_COLUMN[status]);
-  if (from !== null) {
-    const operator = descending ? sql`<` : sql`>`;
-    conditions.push(sql`(${keyColumn}, ${appAccounts.id}) ${operator} (${from[0]}${keyCast}, ${from[1]})`);
-  }
-  return conditions;
+const ORDER_BY = {
+  newest: [{ by: appAccounts.createdAt, direction: 'desc' }],
+  oldest: [{ by: appAccounts.createdAt, direction: 'asc' }],
+  'name-asc': [{ by: nameKey, direction: 'asc' }],
+  'name-desc': [{ by: nameKey, direction: 'desc' }],
+} as const;
+
+function searchCondition(q: string) {
+  const pattern = containsPattern(q);
+  return sql`(${appAccounts.name} ilike ${pattern} or ${appAccounts.email} ilike ${pattern})`;
 }
 
-async function listAccounts({ accountsSearch, accountRow }: List, { input, tx }: ListContext) {
-  const { sort } = input;
-  const byName = sort === 'name-asc' || sort === 'name-desc';
-  const descending = sort === 'newest' || sort === 'name-desc';
-  const conditions = listConditions(input, decodeListCursor(accountsSearch, input, keyParts(sort)));
-  const order = descending ? desc : asc;
-  const rows = await tx
-    .select({
+function listAccounts(accountRow: ReturnType<typeof accountRowOf>, { input, tx }: ListContext) {
+  const { q, role, status } = input;
+  return tablePage(tx, {
+    input,
+    from: appAccounts,
+    select: {
       id: appAccounts.id,
       name: appAccounts.name,
       email: appAccounts.email,
       role: appAccounts.role,
       status: appAccounts.status,
-      // ISO 8601 with microseconds: the same value goes back unchanged into the cursor.
-      createdAt: createdAtKey,
-      nameKey,
-      lastLoginAt: sql<string | null>`to_json(${appAccounts.lastLoginAt}) #>> '{}'`,
-      deactivated: sql<boolean>`${appAccounts.deactivatedAt} is not null`,
-      blocked: sql<boolean>`${appAccounts.blockedAt} is not null`,
+      // ISO 8601 with time zone, as to_json writes it.
+      createdAt: sql<string>`to_json(${appAccounts.createdAt}) #>> '{}'`.as('created_at_text'),
+      lastLoginAt: sql<string | null>`to_json(${appAccounts.lastLoginAt}) #>> '{}'`.as('last_login_at_text'),
+      deactivated: sql<boolean>`${appAccounts.deactivatedAt} is not null`.as('is_deactivated'),
+      blocked: sql<boolean>`${appAccounts.blockedAt} is not null`.as('is_blocked'),
       invitation: appAccounts.invitation,
-    })
-    .from(appAccounts)
-    .where(conditions.length === 0 ? undefined : and(...conditions))
-    .orderBy(order(byName ? nameKey : appAccounts.createdAt), order(appAccounts.id))
-    .limit(ACCOUNTS_PAGE_SIZE + 1);
-
-  const page = rows.slice(0, ACCOUNTS_PAGE_SIZE).map((row) => accountRow.parse(row));
-  const last = page.at(-1);
-  return {
-    items: page.map((row) => ({
-      id: row.id,
-      name: row.name,
-      email: row.email,
-      role: row.role,
-      createdAt: row.createdAt,
-      status: row.status,
-      lastLoginAt: row.lastLoginAt,
-      deactivated: row.deactivated,
-      blocked: row.blocked,
-      invitation: row.invitation,
-    })),
-    nextCursor:
-      rows.length > ACCOUNTS_PAGE_SIZE && last !== undefined
-        ? accountsSearch.encodeCursor(sort, [byName ? last.nameKey : last.createdAt, last.id])
-        : null,
-  };
+    },
+    where: [
+      q === undefined ? undefined : searchCondition(q),
+      role === undefined ? undefined : eq(appAccounts.role, role),
+      status === undefined ? undefined : STATUS_COLUMN[status],
+    ],
+    orderBy: ORDER_BY,
+    key: appAccounts.id,
+    item: (row) => accountRow.parse(row),
+  });
 }
 
 export function createAccountsListRoute(defineRoute: DefineAccountRoute, contracts: AccountContracts) {
-  const list: List = { accountsSearch: contracts.accountsSearch, accountRow: accountRowOf(contracts.roles) };
-  return defineRoute(contracts.accountsListContract, (ctx) => listAccounts(list, ctx));
+  const accountRow = accountRowOf(contracts.roles);
+  return defineRoute(contracts.accountsListContract, (ctx) => listAccounts(accountRow, ctx));
 }

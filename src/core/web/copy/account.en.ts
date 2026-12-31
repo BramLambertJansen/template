@@ -74,7 +74,6 @@ export const accountTextsEn = {
     deleted: (name: string) => `${name} has been deleted.`,
     invite: 'Invite account',
     empty: 'No accounts yet.',
-    more: 'Load more',
     // Spec lijstpagina: all visible text for searching, filtering and sorting.
     search: 'Search',
     searchHint: 'Search by name or email address.',
@@ -88,8 +87,6 @@ export const accountTextsEn = {
       'name-desc': 'Name Z–A',
     },
     emptyFiltered: 'No accounts found. Change your search or filters.',
-    loading: 'Loading…',
-    shown: (count: number, more: boolean) => `${String(count)} accounts shown.${more ? ' There are more.' : ''}`,
   },
   inviteDialog: {
     title: 'Invite account',

@@ -17,8 +17,9 @@ import { use__Name__ } from './queries.ts';
 
 // Resource __name__ (spec docs/specs/__name__.md), made by pnpm new:resource.
 // The table with search, sort and page in the search params (spec page-buttons), via AsyncView (loading, empty, error),
-// PagedView and DataTable: one table pattern, shape src/web/features/design-system/paged-view-example.tsx. A failed
-// refresh keeps the rows, with the notice of AsyncView. Columns, filters and actions follow from the spec.
+// PagedView and DataTable: one table pattern. Shape: src/core/web/account/accounts/accounts-page.tsx for PagedView inside
+// AsyncView, src/web/features/design-system/paged-view-example.tsx for DataTable. A failed refresh keeps the rows, with
+// the notice of AsyncView. Columns, filters and actions follow from the spec.
 const sortOptions: readonly SelectOption[] = [
   { value: 'newest', label: copy.__nameCamel__.sorts.newest },
   { value: 'oldest', label: copy.__nameCamel__.sorts.oldest },
