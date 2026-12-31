@@ -1,7 +1,6 @@
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { encodeCursor } from '../../src/core/shared/cursor.ts';
-import { filesSearch } from '../../src/shared/contracts/files.ts';
 import { APP_ORIGIN } from '../auth/harness.ts';
 import { createSecurityFixtures } from '../security/fixtures.ts';
 import { createLocalFiles } from '../support/files.ts';
@@ -67,13 +66,15 @@ describe('GET /api/files: English sort names', { timeout: LONG }, () => {
     await expectValidation(user, '?sort=nieuwste');
   });
 
-  test('files-english-sort: a cursor made with the old sort name gives 400 VALIDATION and the same cursor with newest gives 200', async () => {
+  // The list has page numbers (spec page-buttons, design 7): it takes no cursor, whatever sort name it was made with.
+  test('files-english-sort: a cursor gives 400 VALIDATION, with the old sort name and with newest', async () => {
     const user = await t.account('user');
     const key = ['2026-01-01T12:00:00.000Z', '6f1c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b'] as const;
 
-    const old = encodeCursor(['nieuwste', ...key]);
-    await expectValidation(user, `?sort=newest&cursor=${encodeURIComponent(old)}`);
-    const renamed = filesSearch.encodeCursor('newest', [...key]);
-    await listedIds(user, `?sort=newest&cursor=${encodeURIComponent(renamed)}`);
+    await listedIds(user, '?sort=newest');
+    for (const sort of ['nieuwste', 'newest']) {
+      const cursor = encodeCursor([sort, ...key]);
+      await expectValidation(user, `?sort=newest&cursor=${encodeURIComponent(cursor)}`);
+    }
   });
 });

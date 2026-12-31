@@ -27,7 +27,8 @@ async function showWithMessage() {
     const json = (status: number, body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status }));
     if (url.startsWith('/api/me')) return json(me.status, me.body);
     if (url.includes('/download')) return json(500, { code: 'INTERNAL_ERROR' });
-    if (url.startsWith('/api/files')) return json(200, { items: [FILE], nextCursor: null });
+    if (url.startsWith('/api/files'))
+      return json(200, { items: [FILE], page: 1, pageSize: 25, total: { count: 1, more: false } });
     return json(200, {});
   });
   // The wiring of main.tsx for a 401.

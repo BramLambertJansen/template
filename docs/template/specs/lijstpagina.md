@@ -126,7 +126,7 @@ Since spec [page-buttons](page-buttons.md) the account list has page numbers (`d
 
     State before the build PR: outside `src/api/routes/accounts.ts` (withdrawn) there was in `src/api` (without tests) no `.replace` or `.replaceAll` and no regex
     with `%` and `_`, and outside tests only `accounts.ts` imported from `#core/shared/cursor.ts`. After the build PR no file
-    in `src/api` does that any more (since AC-25 a route imports `listCursorTimestamp` from it).
+    in `src/api` does that any more (AC-25 had the files route import `listCursorTimestamp` from it, until spec page-buttons).
     Also not covered: a template literal as the second argument of `.replace` with a `\` in a third or later fixed part, and an import with a
     string name (`import { 'decodeCursor' as d } from …`).
     `src/core/api/account/accounts-cursor.test.ts` imports `encodeCursor` from that file, but as a test falls outside the rail.
@@ -272,7 +272,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   `sort`. Test: `test/api/accounts-english-sorts.int.test.ts`
 - **lijstpagina/AC-25** — Given a `q` with NUL, a cursor with NUL in a text key, or a cursor timestamp that Postgres refuses (year 0000,
   an offset of 16 hours or more) or that is longer than `MAX_TIMESTAMP_LENGTH`, then the list answers `VALIDATION` (400) and the list query
-  does not run; on the web the `q` is dropped. A timestamp as the database writes it comes back unchanged, with its microseconds. The account list refuses any cursor. Test: `src/core/api/route/list-query.test.ts`,
+  does not run; on the web the `q` is dropped. A timestamp as the database writes it comes back unchanged, with its microseconds. The account list and the file list refuse any cursor; the cursor part is proven on the helper (`decodeListCursor`). Test: `src/core/api/route/list-query.test.ts`,
   `src/core/shared/list-search.test.ts`, `test/api/files.int.test.ts`, `test/api/accounts-cursor-validation.int.test.ts`
 
 ## Edge cases

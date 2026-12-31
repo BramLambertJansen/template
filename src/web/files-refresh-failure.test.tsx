@@ -30,7 +30,8 @@ async function show(path: string) {
     if (failure !== null) return json(failure.status, { code: failure.code });
     if (url.startsWith('/api/files')) {
       const file = { id: 'f1', filename: 'quote.pdf', contentType: 'application/pdf', sizeBytes: 1 };
-      return json(200, { items: [{ ...file, createdAt: '2026-11-30T10:00:00Z' }], nextCursor: null });
+      const items = [{ ...file, createdAt: '2026-11-30T10:00:00Z' }];
+      return json(200, { items, page: 1, pageSize: 25, total: { count: 1, more: false } });
     }
     return json(200, { id: 'u1', name: 'Anna', email: 'a@x.test', role: 'admin', twoFactor: true });
   });

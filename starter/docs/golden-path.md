@@ -23,8 +23,7 @@ writing; if a target already exists, nothing is written.
    `e2e/start-screens.spec.ts`. It prints the same way the entry of the new screen for `e2e/screens.ts`; fill in there the
    fields that the spec adds. The list is a table with page numbers: `PagedView` around `DataTable` (shape:
    `src/web/features/design-system/paged-view-example.tsx`), with an index `(owner_id, created_at desc, id desc)` in the
-   migration; a sort order that the spec adds gets its own index there. `src/web/features/files/files-page.tsx` is the
-   example of a "Load more" list.
+   migration; a sort order that the spec adds gets its own index there.
 3. **A new resource is ultra** (new table, permission and routes): the tester writes the tests first (pgTAP
    per policy, integration, e2e), then the developer builds the handlers. The security samples the generator prints for
    `test/security/app/resources.ts` are `INVULLEN` placeholders: the tester fills them in, and `pnpm test:db` stays red until
@@ -83,8 +82,11 @@ writing; if a target already exists, nothing is written.
    `src/web/features/design-system/paged-view-example.tsx`), and as query
    `useQuery(useTablePage({ search, queryKey, fetchPage }))` (`src/core/web/lib/table-page.ts`); `pnpm new:resource`
    makes this. A list that loads more (`defineListSearch`, `uniqueById`) is `DataTable` with `loadMore` inside
-   `AsyncView` (shape: `src/web/features/files/files-page.tsx`), with `refresh` to show that a refresh is running (shape:
-   `src/web/features/design-system/refresh-example.tsx`). A plain `Table` only for a fixed table without pagination.
+   `AsyncView` (shape: the "DataTable" example in `src/web/features/design-system/data-display-examples.tsx` for the
+   button, `src/core/web/ui/async-view-next-page.test.tsx` for a failed next page), with `refresh` to show that a refresh
+   is running (shape: `src/web/features/design-system/refresh-example.tsx`). Its route builds the cursor with
+   `search.encodeCursor(sort, parts)` (`src/core/shared/list-search.ts`). A plain `Table` only for a fixed table without
+   pagination.
    No component fits: skill `new-component`. An own component goes in `src/web/ui/`, with its `/** @purpose … */` line
    above it, its export in
    `src/web/ui/index.ts` and its example in `src/web/features/app-examples/examples.tsx` (`/design-system`, tab

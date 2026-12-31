@@ -15,7 +15,7 @@ Route: **ultra** (it changes how account and file rows are fetched and counted).
 |---|---|---|---|
 | 1 | the page buttons, and new tables from the generator | 1 to 5 | AC-1 to AC-21, AC-40 to AC-45 |
 | 2 | the account list, API and page | 6 | AC-22 to AC-33, AC-46 to AC-48 |
-| 3 | the file list, API and page | 7 | AC-34 to AC-39 |
+| 3 | the file list, API and page | 7 | AC-34 to AC-39, AC-49, AC-50 |
 
 ## Roles and who sees what
 
@@ -230,6 +230,8 @@ The spec skeletons and both golden paths (`docs/golden-path.md`, `starter/docs/g
 - **Query** `useFiles(page)`: `useQuery` with `useTablePage`, `api.call('GET /files', { page })`; `fileKeys.list` gets the page. Only the page goes along: the screen has no search field, so `?q=` in the address must not hide files without saying so.
 - **Page**: `validateSearch: filesSearch.web` on `src/web/routes/_app/bestanden.tsx`, `PagedView` around the `DataTable`. `copy.files.more` and `copy.files.loadingMore` go.
 - After deleting, the focus goes to the table, or to the empty state, as today (`useDeleteFile` waits for the new page).
+- While a chosen page loads, the buttons in the rows are busy. A download that fails gives its message also when its row has left the page.
+- After an upload the user stays on the page; the new file is on page 1, as with inviting an account (design 6).
 
 ## Choices
 
@@ -359,12 +361,14 @@ PR 3, the file list:
 
 ### PR 3
 
-- **page-buttons/AC-34** — Given five ready files, one pending file and files of someone else, when the owner asks every page with `limit=2`, then the five come once each, newest first, and every page says total 5. Test: `test/api/files.int.test.ts` (new)
-- **page-buttons/AC-35** — Given a search in the file name, then the total equals the number of files found; any `cursor` and `page=0` give `VALIDATION`. Test: `test/api/files.int.test.ts` (new)
-- **page-buttons/AC-36** — Given no storage adapter, then `?page=2` gives `STORAGE_UNAVAILABLE`, and `?page=0` gives `VALIDATION`. Test: `test/api/files.int.test.ts` (new)
-- **page-buttons/AC-37** — Given 26 files, when the user goes to page 2 and deletes the only file there, then the first 25 show, `page` is out of the address, there are no page buttons and the focus is on the table. Test: `e2e/files.spec.ts` (new)
-- **page-buttons/AC-38** — Given `/bestanden?q=x&page=2`, then the screen asks page 2 without `q`. Test: `src/web/features/files/files-page.test.tsx` (new)
-- **page-buttons/AC-39** — Given one file that is deleted, then the empty state shows and has the focus. Test: `src/web/features/files/files-page.test.tsx` (new)
+- **page-buttons/AC-34** — Given five ready files, one pending file and files of someone else, when the owner asks every page with `limit=2`, then the five come once each, newest first, and every page says total 5. Test: `test/api/files.int.test.ts`
+- **page-buttons/AC-35** — Given a search in the file name, then the total equals the number of files found; any `cursor` and `page=0` give `VALIDATION`. Test: `test/api/files.int.test.ts`
+- **page-buttons/AC-36** — Given no storage adapter, then `?page=2` gives `STORAGE_UNAVAILABLE`, and `?page=0` gives `VALIDATION`. Test: `test/api/files.int.test.ts`
+- **page-buttons/AC-37** — Given 26 files, when the user goes to page 2 and deletes the only file there, then the first 25 show, `page` is out of the address, there are no page buttons and the focus is on the table. Test: `e2e/files.spec.ts`
+- **page-buttons/AC-38** — Given `/bestanden?q=x&page=2`, then the screen asks page 2 without `q`. Test: `src/web/features/files/files-page.test.tsx`
+- **page-buttons/AC-39** — Given one file that is deleted, then the empty state shows and has the focus. Test: `src/web/features/files/files-page.test.tsx`
+- **page-buttons/AC-49** — Given a download that is still running, when the user goes to page 2 and the download then fails, then its message shows; when another user signed in meanwhile, no message shows. Test: `src/web/features/files/files-page.test.tsx`
+- **page-buttons/AC-50** — Given page 2 that is loading, then "Download" and "Delete" in the old rows are busy, not disabled, and a click on them does nothing; when page 2 is there, they work. Test: `src/web/features/files/files-page.test.tsx`
 
 ## Edge cases
 
@@ -406,12 +410,13 @@ PR 3, the file list:
 | 2 | lijstpagina/AC-24 | without the part on a cursor with an old sort name: any cursor is refused. The edge case and the test plan line on it (OV-10) change along | `test/api/accounts-english-sorts.int.test.ts` |
 | 2, 3 | lijstpagina/AC-25 | the cursor part is proven on the helper; both routes refuse any cursor, and NUL in `q` | `test/api/accounts-cursor-validation.int.test.ts` (2), `test/api/files.int.test.ts` (3) |
 | 2 | typografie-en-layout/AC-9 | the range is a `role="status"` with "Loading…" or "1 to 2 of 2" | `src/web/accounts-status-line.test.tsx`, `test/ui/typography-and-layout.test.ts` (asks for `PagedView`) |
+| 3 | account-module/AC-95 | the files screen is on the list too, for AC-49 | `test/starter/account-classes.test.ts` |
 | 3 | web-kit-correctheid/AC-8 | about a "Load more" list instead of `/bestanden` | moves to `src/core/web/ui/async-view-next-page.test.tsx` |
 
 Also without a criterion of their own:
 
 - **PR 2:** `test/api/accounts.int.test.ts` (paging and the broken cursor), `src/core/shared/account/accounts.test.ts`, `src/core/web/copy/account.test.ts`, the "Load more" cases of `accounts-busy.test.tsx` and `accounts-focus.test.tsx` (now on choosing a page), `async-view-load-more.test.tsx` and `async-view-next-page.test.tsx` (the label came from the account texts), `accounts-texts.test.tsx` (expects `accounts.shown(1, false)`, becomes the range "1 to 1 of 1"), and the mocked answers `{ items, nextCursor }` in the other tests of `src/core/web/account/accounts/`, `src/web/refresh-failure.test.tsx`, `src/web/session-switch-unfinished.test.tsx` and `src/web/ui-language-nl.test.tsx`. The range is a second `role="status"` on the screen, so a test that asks for the status now names the message it means: `e2e/account-blocking.spec.ts`, `e2e/account-lifecycle.spec.ts`, `e2e/account-reset-link.spec.ts`, `e2e/account-revoke.spec.ts`, `e2e/accounts.spec.ts` and `e2e/mail-outbox.spec.ts`.
-- **PR 3:** the paging and cursor cases of `test/api/files.int.test.ts` and `test/api/files-english-sort.int.test.ts`, and the mocked answers in `src/web/features/files/`, `src/web/files-refresh-failure.test.tsx` and `src/web/session-*.test.tsx`.
+- **PR 3:** the paging and cursor cases of `test/api/files.int.test.ts` and `test/api/files-english-sort.int.test.ts`, and the mocked answers in `src/web/features/files/`, `src/web/files-refresh-failure.test.tsx`, `src/web/routes.test.tsx` and `src/web/session-switch-messages.test.tsx`.
 - **Spec texts:** the route and text tables of `accountbeheer` and the accounts part of `lijstpagina` (PR 2), the route table and the texts of `bestandsopslag` (PR 3), the design of `resource-generator` (PR 1). `suitecontract/AC-10` stays: its probe is now the form of a resource made before this piece, and `table-pages/AC-14` proves the new form.
 - **Not changed here:** no `english-conversion-*` spec has a criterion on a sort name in a cursor; that stands only in `lijstpagina`. `beheeroverzichten` (approved, not built) still describes three tables with "Load more", against R-CODE-09. It changes when that piece is built, which then starts from `PagedView` and `tablePage`; nothing here depends on it.
 
@@ -451,7 +456,7 @@ Per PR: the developer first adds the new modules with their final signatures and
 |---|---|---|---|
 | 1 | `paged-view.tsx` (new), `table-page.ts` (new), `list-search.ts`, `table-search.ts` (type), `ui.en.ts`, `ui.nl.ts`, `kit.ts`, the catalogue example (new) with its registration and route, seven templates and the starter copy of one, five docs | unit AC-1 to AC-11, AC-18 to AC-20 and AC-40 to AC-44, int AC-21, e2e AC-12 to AC-17 and AC-45 | 500 lines of code, 850 of tests |
 | 2 | `contracts.ts`, `accounts.ts`, `queries.ts`, `accounts-page.tsx`, `account.en.ts`, `account.nl.ts` | int AC-22 to AC-25, unit AC-28 to AC-32 and AC-46 to AC-48, e2e AC-26, AC-27, AC-33 | 200 lines of code, 800 of tests, mostly changed answers |
-| 3 | `contracts/files.ts`, `routes/files.ts`, `queries.ts`, `files-page.tsx`, `bestanden.tsx`, `src/web/copy/ui.en.ts`, `ui.nl.ts`, two golden paths | int AC-34 to AC-36, unit AC-38 and AC-39, e2e AC-37 | 120 lines of code, 300 of tests |
+| 3 | `contracts/files.ts`, `routes/files.ts`, `queries.ts`, `files-page.tsx`, `bestanden.tsx`, `src/web/copy/ui.en.ts`, `ui.nl.ts`, two golden paths | int AC-34 to AC-36, unit AC-38, AC-39, AC-49 and AC-50, e2e AC-37 | 120 lines of code, 300 of tests |
 
 - `(new)` behind an existing test file means that its test does not name the criterion yet.
 - Unchanged and green in every PR, as proof that "Load more" still works: `src/core/web/ui/data-table*.test.tsx`, `src/core/shared/list-search*.test.ts`, `src/core/shared/cursor-budget.test.ts`, `src/core/api/route/list-query.test.ts`, `src/core/web/lib/list-search.test.tsx`, `test/security/suite-contract.int.test.ts`, `e2e/csv-export.spec.ts`, `e2e/ui-data-display.spec.ts`.

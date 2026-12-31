@@ -28,8 +28,6 @@ export const appUiTextsNl = {
     empty: 'Je hebt nog geen bestanden.',
     download: 'Downloaden',
     delete: 'Verwijderen',
-    more: 'Meer laden',
-    loadingMore: 'Meer bestanden laden…',
     uploaded: 'Bestand geüpload.',
     uploadFailed: (name: string, error: string) => `Uploaden van "${name}" is niet gelukt. ${error}`,
     deleted: 'Bestand verwijderd.',

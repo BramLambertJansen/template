@@ -55,11 +55,12 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `src/web/features/files/files-page.tsx` — `DataTable` with `loadMore` inside `AsyncView` (the list pattern that the template adopts)
+- `src/web/features/files/files-page.tsx` — `DataTable` inside `AsyncView` (when this was built with `loadMore`, the list
+  pattern that the template then adopted; since [page-buttons](page-buttons.md) both have page numbers)
 - `src/api/routes/files.ts` — delete an own row under RLS with `.returning()`, 0 rows is `NOT_FOUND` (the pointer the templates get)
 - `src/shared/contracts/files.ts` — `id: z.uuid()` for a UUID path parameter. The template deliberately adds `.pipe(<Naam>Id)` to it,
-  so that the type keeps the brand. Note: `src/web/features/files/files-page.tsx` passes the rows on without `uniqueById`. The template keeps
-  `uniqueById`, because `DataTable` throws an error on duplicate ids (`src/core/web/ui/data-table.tsx:114`).
+  so that the type keeps the brand. A "Load more" list passes its rows through `uniqueById`,
+  because `DataTable` throws an error on duplicate ids (`src/core/web/ui/data-table.tsx:114`).
 
 ## Reuse and UX
 

@@ -52,7 +52,8 @@ async function startUpload() {
     if (url === '/api/files' && init.method === 'POST')
       return json(200, { id: 'f1', upload: { url: '/signed', method: 'PUT', headers: {} } });
     if (url.startsWith('/api/me')) return signedOut ? json(401, { code: 'UNAUTHENTICATED' }) : json(200, me);
-    if (url.startsWith('/api/files') && init.method !== 'POST') return json(200, { items: [], nextCursor: null });
+    if (url.startsWith('/api/files') && init.method !== 'POST')
+      return json(200, { items: [], page: 1, pageSize: 25, total: { count: 0, more: false } });
     return json(200, {});
   });
   const queryClient = createQueryClient();
