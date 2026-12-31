@@ -195,7 +195,7 @@ describe('files/AC-7: the whole flow against the real stack', { timeout: LANG },
     expect(new Uint8Array(await content.arrayBuffer())).toStrictEqual(pdfBytes(3));
   });
 
-  test('files/AC-7: a tampered cursor gives VALIDATION', async () => {
+  test('files/AC-7: any cursor gives VALIDATION', async () => {
     const user = await newUser();
     await expectFailure(await call(user, 'GET /api/files?cursor=broken'), 400, 'VALIDATION');
   });
