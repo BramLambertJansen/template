@@ -284,6 +284,13 @@ describe.each<Mode>(['light', 'dark'])('app-thema/AC-27: the image on the primar
     expect(onText(nearBlack, gradient)).toStrictEqual([]);
   });
 
+  test('app-thema/AC-27: every pair of stops counts, and one stop that is not a hex colour makes all blend in oklab', () => {
+    const second = 'linear-gradient(#ff0000, #ff0000, #008c00)';
+    expect(onText(nearBlack, second)).toStrictEqual([between(second)]);
+    const mixed = 'linear-gradient(color-mix(in oklab, #ff0000, #ff0000), #ff0000, #008c00)';
+    expect(onText(nearBlack, mixed)).toStrictEqual([]);
+  });
+
   test('app-thema/AC-27: a saturated hex stop just above 4,5:1 passes, just below fails', () => {
     expect(onText(white, 'linear-gradient(#ee0000, #ee0000)')).toStrictEqual([]);
     const gradient = 'linear-gradient(#ef0000, #ef0000)';

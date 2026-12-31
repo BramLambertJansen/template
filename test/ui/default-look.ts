@@ -5,8 +5,8 @@ import ts from 'typescript';
 import { components } from '../../scripts/kit/catalog.mjs';
 
 // Spec app-thema, part D: the record of the default look, derived from the source. Per file of the kit's UI one line for
-// the file, one per string that holds a class, one per constant or prop in cn() or cva() and one per number or boolean
-// choice; then the four core style files, one line per block and declaration.
+// the file, one per string that holds a class, one per name that cn(), cva() or a className gets and one per number
+// or boolean choice; then the four core style files, one line per block and declaration.
 // Template only: neither this helper nor its test or record goes to the starter.
 const ROOT = path.join(import.meta.dirname, '../..');
 const UI_DIR = 'src/core/web/ui';
@@ -100,16 +100,14 @@ function propertyOf(node: ts.Node): string | undefined {
   return joins || ts.isParenthesizedExpression(parent) ? propertyOf(parent) : undefined;
 }
 
-// An argument of cn() or cva(), also behind a condition.
+// Part of what cn(), cva() or a className gets: a constant, prop, recipe or variant map, also behind a condition.
 function isPassed(node: ts.Node): boolean {
   const parent = node.parent;
-  if (ts.isCallExpression(parent))
-    return (
-      ['cn', 'cva'].includes(parent.expression.getText()) && parent.arguments.some((argument) => argument === node)
-    );
-  if (ts.isConditionalExpression(parent)) return parent.condition !== node && isPassed(parent);
-  if (ts.isBinaryExpression(parent)) return parent.right === node && isPassed(parent);
-  return false;
+  if (ts.isSourceFile(parent) || (ts.isPropertyAssignment(parent) && parent.name === node)) return false;
+  if (ts.isJsxAttribute(parent)) return parent.name.getText() === 'className' && parent.name !== node;
+  if (ts.isCallExpression(parent) && parent.expression !== node && ['cn', 'cva'].includes(parent.expression.getText()))
+    return true;
+  return isPassed(parent);
 }
 
 // A number or boolean as written, or undefined.
@@ -135,7 +133,7 @@ function choice(node: ts.Node): string | undefined {
 
 // What one node adds to the record, without the file name.
 function entry(node: ts.Node, rules: LookRules): string | undefined {
-  if (ts.isIdentifier(node)) return node.text !== 'undefined' && isPassed(node) ? `cn ${node.text}` : undefined;
+  if (ts.isIdentifier(node)) return node.text !== 'undefined' && isPassed(node) ? `uses ${node.text}` : undefined;
   if (!isText(node)) return choice(node);
   const words = rules.variantValues.has(node.text)
     ? [node.text]

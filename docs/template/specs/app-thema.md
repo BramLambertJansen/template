@@ -209,7 +209,7 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   the markers `group` and `peer`. A string that is a variant value of the source index (`components()` in
   `scripts/kit/catalog.mjs`, field `variants`) counts too, so another default (`defaultVariants`) or another fixed choice
   (`variant="ghost"`) shows, although no class changes. A recorded string that is the value of a property carries the name of
-  that property, so two swapped variant keys show. Also recorded, each with its name: a constant or prop passed to `cn` or `cva`,
+  that property, so two swapped variant keys show. Also recorded, each with its name: whatever `cn`, `cva` or a `className` gets by name (a constant, prop, recipe or variant map),
   and a number or boolean as JSX attribute or as default of a prop (`level={2}`, `framed = false`). So classes in constants, variant maps and lookups are seen. A harmless word such as
   `table` in another string is recorded too.
 - **Reused**: the in-test Tailwind compile of `test/ui/semantic-tokens-3b.test.ts:19-29` (the public `compile`), comment stripping as `rules()` in `test/ui/token-resolve.ts:27-33`,
@@ -220,7 +220,7 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   is written and passes; the deletion and new content then show in the git diff. The failure message: "The default look
   changes. Name the component and the value in a changelog fragment (docs/template-changelog.d/), then record anew:
   pnpm exec vitest run test/ui/default-look-template.test.ts -u".
-- **What the record does not see**: a changed DOM structure, a computed value or a condition that picks a class, the merge logic of `cn`, Tailwind itself, the browser, layout classes of the account screens.
+- **What the record does not see**: a changed DOM structure, a computed value, a condition that picks a class, two swapped keys that hold lists, the merge logic of `cn`, Tailwind itself, the browser, layout classes of the account screens.
   The measured baseline (AC-1, AC-2, AC-18) and the screen check stay for that. A refactor of classes without a visible
   change also asks for a new record.
 - **Floors stay**: none of the new values touches height or focus ring (`--control-h`, `--focus-ring-*`), and the contrast
@@ -309,8 +309,8 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 - **app-thema/AC-20** — Given the files of `src/core/web/ui` and the four core style files, then what is derived from them
   equals the record, and the failure message is the one quoted in part D. Test: `test/ui/default-look-template.test.ts`
 - **app-thema/AC-21** — Given sample sources with a changed `hover:` class, a changed `placeholder:` class, another
-  `defaultVariants` value, another `variant="…"`, two swapped variant keys, a constant left out of or moved in `cn`, another
-  number or boolean as attribute or default of a prop, or a new component file (also one without classes), then the derived text differs in a line that names the file.
+  `defaultVariants` value, another `variant="…"`, two swapped variant keys, a constant, recipe or variant map left out of, moved
+  in or swapped in `cn`, `cva` or `className`, another number or boolean as attribute or default of a prop, or a new component file (also one without classes), then the derived text differs in a line that names the file.
   Test: `test/ui/default-look-template.test.ts`
 - **app-thema/AC-22** — Given sample styles with a changed token default or a changed `@utility` rule, then the derived text
   differs in a line that names the style file and the token or utility. Test: `test/ui/default-look-template.test.ts`
