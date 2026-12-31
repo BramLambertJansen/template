@@ -253,7 +253,7 @@ Per line an existing path from `docs/golden-path.md` (account management) and wh
   [page-buttons](page-buttons.md)), `EmptyState`, `Dialog` with `Form`, `FormField`, `FormErrorSummary`, `Button` (`primary` for uploading, `ghost`
   for downloading, `destructive` in the confirmation, `busy` during an action), `ConfirmDialog` for deleting, `Notice` (`tone=error`)
   for an error in the list, toasts through `useToast().success/error`.
-- **No new component**: there is no file picker in the kit. A variant of `Input` for `type="file"` (`src/core/web/ui/input.tsx:43`):
+- **No new component**: there is no file picker in the kit. A variant of `Input` for `type="file"` (`src/core/web/ui/input.tsx:47`):
   the real input stays the visible box (same height, focus ring and `aria-invalid` as a text field), its native button and text
   are hidden, and on top lie the file names (or "No file chosen yet") and an upload icon that becomes a cross that takes the
   files away; a native form reset empties the text too. In high contrast only the native text shows. With a catalog row on

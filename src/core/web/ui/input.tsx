@@ -1,5 +1,5 @@
 import { Upload, X } from 'lucide-react';
-import { useEffect, useRef, useState, type ComponentProps } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentProps } from 'react';
 import { Button } from './button.tsx';
 import { cn } from './cn.ts';
 import { useUiTexts } from './ui-language.tsx';
@@ -13,36 +13,40 @@ export const inputBase =
 
 const fileNames = (input: HTMLInputElement) => Array.from(input.files ?? [], (file) => file.name).join(', ');
 
-// The names of the chosen files, read again after a change and after a native reset of the form. The reset event comes
-// before the input is emptied, hence the timer.
+// The names of the chosen files, read again after a change, a render and a native reset of the form. A render, because
+// code can empty the input and that fires no event. The reset event comes before the input is emptied, hence the timer.
 function useFileNames() {
   const wrapper = useRef<HTMLDivElement>(null);
   const [names, setNames] = useState('');
-  useEffect(() => {
+  const readNames = useCallback(() => {
     const input = wrapper.current?.querySelector('input');
-    const form = input?.form;
-    if (!input || !form) return;
+    if (input) setNames(fileNames(input));
+  }, []);
+  useEffect(readNames);
+  useEffect(() => {
     let timer: number | undefined;
-    const readAfterReset = () => {
-      timer = window.setTimeout(() => {
-        setNames(fileNames(input));
-      }, 0);
+    const readAfterReset = (event: Event) => {
+      if (event.target !== wrapper.current?.querySelector('input')?.form) return;
+      timer = window.setTimeout(readNames, 0);
     };
-    form.addEventListener('reset', readAfterReset);
+    document.addEventListener('reset', readAfterReset);
     return () => {
-      form.removeEventListener('reset', readAfterReset);
+      document.removeEventListener('reset', readAfterReset);
       window.clearTimeout(timer);
     };
-  }, []);
-  return { wrapper, names, setNames };
+  }, [readNames]);
+  return { wrapper, names, readNames };
 }
+
+// The text and the icon hide along with an input that the caller hides behind a button of its own.
+const hiddenWithInput = 'peer-[.hidden]:hidden peer-[.sr-only]:hidden peer-[[hidden]]:hidden';
 
 // The file field (spec bestandsopslag, OV-11): the real input stays the visible box, with its native button and text
 // hidden; our text and icon lie on top without pointer events. In high contrast (forced colors) the browser may colour
 // the native text again, so there only that text shows. No drag-and-drop.
 function FileInput({ className, disabled, onChange, ...props }: Omit<ComponentProps<'input'>, 'type'>) {
   const texts = useUiTexts();
-  const { wrapper, names, setNames } = useFileNames();
+  const { wrapper, names, readNames } = useFileNames();
   const removable = names !== '' && disabled !== true;
   const remove = () => {
     const input = wrapper.current?.querySelector('input');
@@ -52,14 +56,15 @@ function FileInput({ className, disabled, onChange, ...props }: Omit<ComponentPr
     input.focus();
   };
   return (
-    <div ref={wrapper} className="relative min-w-0">
+    <div ref={wrapper} className="relative w-full min-w-0">
       <input
         {...props}
         type="file"
         disabled={disabled}
         onChange={(event) => {
-          setNames(fileNames(event.target));
           onChange?.(event);
+          // After the caller, which may empty the input at once.
+          readNames();
         }}
         className={cn(
           inputBase,
@@ -70,7 +75,10 @@ function FileInput({ className, disabled, onChange, ...props }: Omit<ComponentPr
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 start-0 end-control flex items-center border-control border-transparent px-control-x peer-disabled:opacity-50 forced-colors:hidden"
+        className={cn(
+          'pointer-events-none absolute inset-y-0 start-0 end-control flex items-center border-control border-transparent px-control-x peer-disabled:opacity-50 forced-colors:hidden',
+          hiddenWithInput,
+        )}
       >
         <span className={cn('truncate text-base', names === '' ? 'text-muted-foreground' : 'text-control')}>
           {names === '' ? texts.noFileChosen : names}
@@ -79,6 +87,7 @@ function FileInput({ className, disabled, onChange, ...props }: Omit<ComponentPr
       <div
         className={cn(
           'absolute inset-y-0 end-0 flex w-control items-center justify-center peer-disabled:opacity-50',
+          hiddenWithInput,
           removable ? undefined : 'pointer-events-none',
         )}
       >

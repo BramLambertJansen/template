@@ -137,6 +137,21 @@ test('after the cross the same file can be chosen again and is sent', async ({ p
   await expect(dialog(page)).toBeHidden();
 });
 
+test('a file field that its caller hides shows no text and no icon either', async ({ page }) => {
+  await openDialog(page);
+  const setClass = (name: string, on: boolean) =>
+    page.evaluate(`document.querySelector('dialog[open] input[type=file]').classList.toggle('${name}', ${String(on)})`);
+  const icon = dialog(page).locator('input[type=file] ~ div > svg');
+  await expect(icon).toBeVisible();
+  for (const name of ['sr-only', 'hidden']) {
+    await setClass(name, true);
+    await expect(emptyText(page)).toBeHidden();
+    await expect(icon).toBeHidden();
+    await setClass(name, false);
+    await expect(emptyText(page)).toBeVisible();
+  }
+});
+
 test('a native form reset empties the field and its text', async ({ page }) => {
   await openDialog(page);
   await fileField(page).setInputFiles(pdf('reset.pdf'));

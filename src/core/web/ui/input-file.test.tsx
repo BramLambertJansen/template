@@ -45,8 +45,28 @@ test('the file field keeps the className, ref, onChange and aria attributes of i
   expect(screen.queryByRole('button')).toBeNull();
   fireEvent.change(input, { target: { files: [file('one.pdf')] } });
   expect(change).toHaveBeenCalledOnce();
-  expect(screen.getByRole('button', { name: uiTexts.removeFile }).getAttribute('type')).toBe('button');
+  const cross = screen.getByRole('button', { name: uiTexts.removeFile });
+  expect(cross.getAttribute('type')).toBe('button');
   view.rerender(field(true));
   expect(screen.queryByRole('button')).toBeNull();
   expect(screen.getByText('one.pdf')).toBeTruthy();
+  view.rerender(field(false));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.removeFile }));
+  expect(change).toHaveBeenCalledTimes(2);
+});
+
+test('the file field shows no name of a file that its caller took out, in onChange or later from code', () => {
+  const input = () => screen.getByLabelText('Attachment');
+  const empty = () => Object.defineProperty(input(), 'files', { value: [], configurable: true });
+  const view = render(<Input type="file" aria-label="Attachment" onChange={empty} />);
+  fireEvent.change(input(), { target: { files: [file('one.pdf')] } });
+  expect(screen.queryByText('one.pdf')).toBeNull();
+
+  view.rerender(<Input type="file" aria-label="Attachment" />);
+  fireEvent.change(input(), { target: { files: [file('two.pdf')] } });
+  expect(screen.getByText('two.pdf')).toBeTruthy();
+  empty();
+  view.rerender(<Input type="file" aria-label="Attachment" />);
+  expect(screen.queryByText('two.pdf')).toBeNull();
+  expect(screen.getByText(uiTexts.noFileChosen)).toBeTruthy();
 });
