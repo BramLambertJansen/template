@@ -45,18 +45,49 @@ function orderOf<Sort extends string, Select extends SelectedFields, Item>({
   return all.map((column) => (column.direction === 'asc' ? asc(column.by) : desc(column.by)));
 }
 
-// One statement, so that rows and total come from the same moment: the count with the page that exists, and the rows up
-// to that page, numbered in the order asked. `from` and `where` go into both; there is no other place for a condition.
+// The fields of `select` under the same names, read from a subquery that selects them.
+function fieldsOf(subquery: object, select: SelectedFields): SelectedFieldsFlat {
+  return unsafeCast<SelectedFieldsFlat>(
+    Object.fromEntries(Object.keys(select).map((name): [string, unknown] => [name, Reflect.get(subquery, name)])),
+    'a subquery gives a field under every name of its select',
+  );
+}
+
+// The rows up to the page asked for, numbered in the order asked. The order and the limit stand in a subquery of their
+// own: under a window PostgreSQL does not see the limit, and sorts every matching row when no index gives the order.
+// `over ()` numbers the rows as that subquery gives them: the limit keeps it a subquery of its own, and the level above
+// it has no join, grouping or sort that could move a row. To order here again made a page near the last row slower.
+function numberedRows<Sort extends string, Select extends SelectedFields, Item>(
+  tx: Tx,
+  options: TablePageOptions<Sort, Select, Item>,
+) {
+  const { page, limit } = options.input;
+  // Widened: the query builder cannot type the fields of a generic `select` through a subquery.
+  const select: SelectedFields = options.select;
+  // The limit is a value, not an expression, so that the planner knows it.
+  const ordered = tx
+    .select(select)
+    .from(options.from)
+    .where(and(...options.where))
+    .orderBy(...orderOf(options))
+    .limit(Math.min(page * limit, MAX_TABLE_ROWS))
+    .as('table_page_ordered');
+  const position = sql<number>`row_number() over ()::int`;
+  return tx
+    .select({ ...fieldsOf(ordered, select), tablePagePosition: position.as('table_page_position') })
+    .from(ordered)
+    .as('table_page_rows');
+}
+
+// One statement, so that rows and total come from the same moment: the count with the page that exists, and the numbered
+// rows up to that page. `from` and `where` go into both; there is no other place for a condition.
 function pageQuery<Sort extends string, Select extends SelectedFields, Item>(
   tx: Tx,
   options: TablePageOptions<Sort, Select, Item>,
 ) {
   const { from } = options;
   const { page, limit } = options.input;
-  // Widened: the query builder cannot type the fields of a generic `select` through a subquery.
-  const select: SelectedFields = options.select;
   const where = and(...options.where);
-  const order = orderOf(options);
   const matches = tx
     .select({ one: sql`1`.as('one') })
     .from(from)
@@ -72,21 +103,9 @@ function pageQuery<Sort extends string, Select extends SelectedFields, Item>(
     })
     .from(matches)
     .as('table_page_total');
-  const position = sql<number>`row_number() over (order by ${sql.join(order, sql`, `)})::int`;
-  // The limit is a value, not an expression, so that the planner knows it.
-  const numbered = tx
-    .select({ ...select, tablePagePosition: position.as('table_page_position') })
-    .from(from)
-    .where(where)
-    .orderBy(...order)
-    .limit(Math.min(page * limit, MAX_TABLE_ROWS))
-    .as('table_page_rows');
-  const row = unsafeCast<SelectedFieldsFlat>(
-    Object.fromEntries(Object.keys(select).map((name): [string, unknown] => [name, Reflect.get(numbered, name)])),
-    'a subquery gives a field under every name of its select',
-  );
+  const numbered = numberedRows(tx, options);
   return tx
-    .select({ row, page: total.page, count: total.count })
+    .select({ row: fieldsOf(numbered, options.select), page: total.page, count: total.count })
     .from(total)
     .innerJoin(numbered, gt(numbered.tablePagePosition, sql`(${total.page} - 1) * ${limit}::int`))
     .orderBy(asc(numbered.tablePagePosition))
