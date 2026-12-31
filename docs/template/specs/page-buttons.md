@@ -197,10 +197,10 @@ The existing `loading` is used for "Loading…".
 | PR | They name |
 |---|---|
 | 1 | `src/web/features/design-system/paged-view-example.tsx`, for `PagedView` around `DataTable` |
-| 2 | `src/core/web/account/accounts/accounts-page.tsx`, for `PagedView` inside `AsyncView`; the example stays beside it for `DataTable` |
+| 2 | the same; the comment in `page.tsx.tmpl` also names `src/core/web/account/accounts/accounts-page.tsx`, for `PagedView` inside `AsyncView` |
 | 3 | the same: both files come with the kit, so they are right in every app |
 
-`docs/golden-path.md` and `starter/docs/golden-path.md` follow the same table where they show a table. In PR 1 they call the file list an example of "Load more"; in PR 3 that remark goes.
+The spec skeletons and both golden paths (`docs/golden-path.md`, `starter/docs/golden-path.md`) name only the example of the catalogue where they show a table: they never point to the accounts screen (`account-module/AC-102`), and the skeleton names only paths of the golden path. In PR 1 they call the file list an example of "Load more"; in PR 3 that remark goes.
 
 `starter/scripts/kit/templates/spec.md.tmpl` changes along. `web-route.tsx.tmpl` and `scripts/kit/new-resource.mjs` do not change, except the comment at the generated limit if it names a cursor.
 
@@ -410,7 +410,7 @@ PR 3, the file list:
 
 Also without a criterion of their own:
 
-- **PR 2:** `test/api/accounts.int.test.ts` (paging and the broken cursor), `src/core/shared/account/accounts.test.ts`, `src/core/web/copy/account.test.ts`, the "Load more" cases of `accounts-busy.test.tsx` and `accounts-focus.test.tsx` (now on choosing a page), `async-view-load-more.test.tsx` and `async-view-next-page.test.tsx` (the label came from the account texts), `accounts-texts.test.tsx` (expects `accounts.shown(1, false)`, becomes the range "1 to 1 of 1"), and the mocked answers `{ items, nextCursor }` in the other tests of `src/core/web/account/accounts/`, `src/web/refresh-failure.test.tsx` and `src/web/ui-language-nl.test.tsx`.
+- **PR 2:** `test/api/accounts.int.test.ts` (paging and the broken cursor), `src/core/shared/account/accounts.test.ts`, `src/core/web/copy/account.test.ts`, the "Load more" cases of `accounts-busy.test.tsx` and `accounts-focus.test.tsx` (now on choosing a page), `async-view-load-more.test.tsx` and `async-view-next-page.test.tsx` (the label came from the account texts), `accounts-texts.test.tsx` (expects `accounts.shown(1, false)`, becomes the range "1 to 1 of 1"), and the mocked answers `{ items, nextCursor }` in the other tests of `src/core/web/account/accounts/`, `src/web/refresh-failure.test.tsx`, `src/web/session-switch-unfinished.test.tsx` and `src/web/ui-language-nl.test.tsx`.
 - **PR 3:** the paging and cursor cases of `test/api/files.int.test.ts` and `test/api/files-english-sort.int.test.ts`, and the mocked answers in `src/web/features/files/`, `src/web/files-refresh-failure.test.tsx` and `src/web/session-*.test.tsx`.
 - **Spec texts:** the route and text tables of `accountbeheer` and the accounts part of `lijstpagina` (PR 2), the route table and the texts of `bestandsopslag` (PR 3), the design of `resource-generator` (PR 1). `suitecontract/AC-10` stays: its probe is now the form of a resource made before this piece, and `table-pages/AC-14` proves the new form.
 - **Not changed here:** no `english-conversion-*` spec has a criterion on a sort name in a cursor; that stands only in `lijstpagina`. `beheeroverzichten` (approved, not built) still describes three tables with "Load more", against R-CODE-09. It changes when that piece is built, which then starts from `PagedView` and `tablePage`; nothing here depends on it.

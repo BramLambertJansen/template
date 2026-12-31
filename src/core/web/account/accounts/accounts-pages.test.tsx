@@ -315,7 +315,7 @@ describe('AccountsPage: page 2 cannot be loaded', () => {
     await choosePage(2);
 
     const retry = await screen.findByRole('button', { name: uiTexts.retry }, RETRIES);
-    expect(screen.getByRole('alert').textContent).toContain(errorTexts.INTERNAL_ERROR);
+    expect(retry.closest('[role="alert"]')?.textContent).toContain(errorTexts.INTERNAL_ERROR);
     expect(screen.queryByRole('table')).toBeNull();
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(address(router)).toBe('?page=2');
