@@ -19,6 +19,7 @@ import { Route as AppDesignSystemRouteImport } from './routes/_app/design-system
 import { Route as AppEmailBevestigenRouteImport } from './routes/_app/email-bevestigen'
 import { Route as AppAdminIndexRouteImport } from './routes/_app/admin/index'
 import { Route as AppAdminAccountsRouteImport } from './routes/_app/admin/accounts'
+import { Route as AppDesignSystemExampleRouteImport } from './routes/_app/design-system_.example'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -69,6 +70,11 @@ const AppAdminAccountsRoute = AppAdminAccountsRouteImport.update({
   path: '/admin/accounts',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDesignSystemExampleRoute = AppDesignSystemExampleRouteImport.update({
+  id: '/design-system_/example',
+  path: '/design-system/example',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/design-system': typeof AppDesignSystemRoute
   '/email-bevestigen': typeof AppEmailBevestigenRoute
   '/admin/accounts': typeof AppAdminAccountsRoute
+  '/design-system/example': typeof AppDesignSystemExampleRoute
   '/admin/': typeof AppAdminIndexRoute
 }
 export interface FileRoutesByTo {
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/email-bevestigen': typeof AppEmailBevestigenRoute
   '/': typeof AppIndexRoute
   '/admin/accounts': typeof AppAdminAccountsRoute
+  '/design-system/example': typeof AppDesignSystemExampleRoute
   '/admin': typeof AppAdminIndexRoute
 }
 export interface FileRoutesById {
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/_app/email-bevestigen': typeof AppEmailBevestigenRoute
   '/_app/': typeof AppIndexRoute
   '/_app/admin/accounts': typeof AppAdminAccountsRoute
+  '/_app/design-system_/example': typeof AppDesignSystemExampleRoute
   '/_app/admin/': typeof AppAdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -116,6 +125,7 @@ export interface FileRouteTypes {
     | '/design-system'
     | '/email-bevestigen'
     | '/admin/accounts'
+    | '/design-system/example'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/email-bevestigen'
     | '/'
     | '/admin/accounts'
+    | '/design-system/example'
     | '/admin'
   id:
     | '__root__'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/_app/email-bevestigen'
     | '/_app/'
     | '/_app/admin/accounts'
+    | '/_app/design-system_/example'
     | '/_app/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -220,6 +232,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminAccountsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/design-system_/example': {
+      id: '/_app/design-system_/example'
+      path: '/design-system/example'
+      fullPath: '/design-system/example'
+      preLoaderRoute: typeof AppDesignSystemExampleRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -230,6 +249,7 @@ interface AppRouteChildren {
   AppEmailBevestigenRoute: typeof AppEmailBevestigenRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAdminAccountsRoute: typeof AppAdminAccountsRoute
+  AppDesignSystemExampleRoute: typeof AppDesignSystemExampleRoute
   AppAdminIndexRoute: typeof AppAdminIndexRoute
 }
 
@@ -240,6 +260,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppEmailBevestigenRoute: AppEmailBevestigenRoute,
   AppIndexRoute: AppIndexRoute,
   AppAdminAccountsRoute: AppAdminAccountsRoute,
+  AppDesignSystemExampleRoute: AppDesignSystemExampleRoute,
   AppAdminIndexRoute: AppAdminIndexRoute,
 }
 

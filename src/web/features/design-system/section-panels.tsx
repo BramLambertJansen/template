@@ -30,6 +30,7 @@ import { RelativeTimeSection } from './relative-time-examples.tsx';
 import { ShellsSection } from './shell-examples.tsx';
 import { TextLinkSection } from './text-link-example.tsx';
 import { TokensExamples } from './tokens-examples.tsx';
+import { TrialScreenExamples } from './trial-screen-examples.tsx';
 import { TypographyExamples } from './typography-examples.tsx';
 import { BusyButtonSection, BusyMenuSection, FormControlSections, StatusSections } from './ui-basics-examples.tsx';
 import type { SectionId } from './sections.ts';
@@ -103,6 +104,7 @@ export const sectionPanels: Readonly<Record<SectionId, ReactNode>> = {
   ),
   patronen: (
     <Panel>
+      <TrialScreenExamples />
       <ListToolbarSection />
       <BulkActionsExample />
       <EditableDetailsExample />

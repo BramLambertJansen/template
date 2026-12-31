@@ -12,7 +12,9 @@ import { bundleBudgetKb } from '../../src/web/bundle-budget.ts';
 // There is deliberately no total ceiling for all JS: that grows with every screen (about 15 kB per resource) and turns the
 // bundle red while no single screen got heavier; a browser never loads all screens at once.
 const BUDGET_KB = bundleBudgetKb;
-const CATALOG = 'routes/_app/design-system';
+// The exact file: other routes, such as the example screen beside it, start with the same name and count as ordinary.
+const CATALOG = 'src/web/routes/_app/design-system.tsx';
+const isCatalog = (route: { readonly label: string }) => route.label.replace('?tsr-split=component', '') === CATALOG;
 // Login is found by its screen, not by the name of its route file, which an app may change (spec account-module, AC-93).
 const LOGIN_SCREEN = 'src/core/web/account/login/login-page.tsx';
 const ROUTES_DIR = 'src/web/routes/';
@@ -125,13 +127,13 @@ function routeCosts(assets: Asset[]) {
 
 test('the production bundle stays within the budget', async () => {
   const { entry, layout, routes, largest, login, entryKb, cssKb } = routeCosts(await productionAssets());
-  const catalog = routes.find((route) => route.label.includes(CATALOG));
+  const catalog = routes.find(isCatalog);
   expect(entry, 'entry chunk').toBeDefined();
   expect(layout, 'layout chunk _app.tsx').toBeDefined();
   expect(catalog, 'route chunk /design-system').toBeDefined();
   expect(login, 'route chunk /login').toBeDefined();
   const heaviest = routes
-    .filter((route) => !route.label.includes(CATALOG))
+    .filter((route) => !isCatalog(route))
     .reduce((max, route) => (route.kb > max.kb ? route : max), { label: '-', kb: 0 });
 
   expect(entryKb, 'entry closure (kB gzip)').toBeLessThanOrEqual(BUDGET_KB.entry);

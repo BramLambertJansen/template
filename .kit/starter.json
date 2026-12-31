@@ -414,6 +414,7 @@
       "src/web/session-expiry.test.tsx",
       "src/web/features/design-system/**",
       "src/web/routes/_app/design-system.tsx",
+      "src/web/routes/_app/design-system_.example.tsx",
       "src/web/ui/component-metadata.ts",
       "src/web/ui/kit.ts",
       "src/web/ui/token-swatch*",
@@ -446,6 +447,7 @@
       "e2e/step-form*.spec.ts",
       "e2e/support/**",
       "e2e/text-link.spec.ts",
+      "e2e/trial-screen.spec.ts",
       "e2e/typography-and-layout.spec.ts",
       "e2e/ui-*.spec.ts",
       "test/api/account-harness.ts",
@@ -561,7 +563,7 @@
       },
       {
         "path": "src/web/routes/**",
-        "except": ["src/web/routes/_app/design-system.tsx"]
+        "except": ["src/web/routes/_app/design-system.tsx", "src/web/routes/_app/design-system_.example.tsx"]
       }
     ],
     "merged": [

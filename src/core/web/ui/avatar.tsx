@@ -1,7 +1,9 @@
 import { cva } from 'class-variance-authority';
+import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { assert } from '#core/shared/assert.ts';
 import { cn } from './cn.ts';
+import { kindFill, type Kind } from './kind.ts';
 
 // Initials: first letter of the first and the last word (also for the profile button of Topbar).
 export function initials(name: string): string {
@@ -32,14 +34,26 @@ export interface AvatarProps {
   readonly size?: 'sm' | 'md' | 'lg';
   readonly decorative?: boolean;
   readonly className?: string;
+  // For a thing instead of a person: the icon in the color of its kind. Both or neither; src and initials give way.
+  readonly icon?: LucideIcon;
+  readonly kind?: Kind;
 }
 
 // Profile photo or initials (spec ui-weergave-basis). After a load error the initials; a new src tries again.
 /** @purpose Round profile picture of someone, or the initials without one. Also: user photo, person, profile image, member. */
-export function Avatar({ name, src, size = 'md', decorative = false, className }: AvatarProps) {
+export function Avatar({ name, src, size = 'md', decorative = false, className, icon: Icon, kind }: AvatarProps) {
   assert(decorative || name.trim() !== '', 'Avatar needs a non-empty name unless decorative');
+  assert((Icon === undefined) === (kind === undefined), 'Avatar needs an icon and a kind together');
   const [failedSource, setFailedSource] = useState<string | null>(null);
   const classes = cn(avatarVariants({ size }), className);
+  if (Icon !== undefined && kind !== undefined) {
+    const named = decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': name };
+    return (
+      <span {...named} className={cn(classes, 'text-chart-foreground forced-colors:border', kindFill[kind])}>
+        <Icon aria-hidden="true" className="size-1/2" />
+      </span>
+    );
+  }
   if (src !== undefined && src !== '' && failedSource !== src) {
     return (
       <img

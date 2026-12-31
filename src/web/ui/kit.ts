@@ -78,6 +78,9 @@ export {
 export { Tabs, type TabsProps, type TabItem } from '#core/web/ui/tabs.tsx';
 export { Gallery, type GalleryProps, type GalleryItem } from '#core/web/ui/gallery.tsx';
 export { Avatar, type AvatarProps } from '#core/web/ui/avatar.tsx';
+export { ActionRow, type ActionRowProps } from '#core/web/ui/action-row.tsx';
+export { Meter, type MeterProps } from '#core/web/ui/meter.tsx';
+export type { Kind } from '#core/web/ui/kind.ts';
 export { Image, type ImageProps } from '#core/web/ui/image.tsx';
 export { StatTile, type StatTileProps, type StatTileTrend, type StatTileLink } from '#core/web/ui/stat-tile.tsx';
 export type { ListToolbarProps, ListToolbarFilter } from '#core/web/ui/list-toolbar.tsx';

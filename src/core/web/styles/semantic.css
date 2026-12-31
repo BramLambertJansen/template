@@ -28,6 +28,17 @@
   --sidebar-foreground: var(--p-ink-900);
   --sidebar-accent: var(--p-indigo-100);
   --sidebar-accent-foreground: var(--p-indigo-700);
+  /* The heavy card, at most one per screen. No text stands on the glow. */
+  --hero: var(--p-cobalt-600);
+  --hero-foreground: var(--p-white);
+  --hero-glow: var(--p-sky-300);
+  --hero-deep: var(--p-cobalt-800);
+  /* The four kinds, for icons and charts only; --chart-foreground is an icon on one of them. */
+  --chart-1: var(--p-azure-600);
+  --chart-2: var(--p-orange-600);
+  --chart-3: var(--p-jade-600);
+  --chart-4: var(--p-plum-600);
+  --chart-foreground: var(--p-white);
   /* Every radius is computed from this one value (components.css): 0rem squares the whole app. */
   --radius: 1.25rem;
 
@@ -51,6 +62,10 @@
   --type-xl-leading: 1.75rem;
   --type-2xl: 2rem;
   --type-2xl-leading: 2.25rem;
+  /* The one large figure of a heavy card: 4rem on a wide screen, smaller with the window so an amount fits on a phone.
+     The bounds are in rem, so it still grows with the text size. */
+  --type-figure: clamp(2rem, 15vw, 4rem);
+  --type-figure-leading: 1;
   --weight-normal: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
@@ -96,4 +111,12 @@
   --sidebar-foreground: var(--p-ink-50);
   --sidebar-accent: var(--p-indigo-800);
   --sidebar-accent-foreground: var(--p-indigo-200);
+  --hero: var(--p-cobalt-650);
+  --hero-glow: var(--p-sky-400);
+  --hero-deep: var(--p-cobalt-850);
+  --chart-1: var(--p-azure-300);
+  --chart-2: var(--p-orange-300);
+  --chart-3: var(--p-jade-300);
+  --chart-4: var(--p-plum-300);
+  --chart-foreground: var(--p-ink-950);
 }

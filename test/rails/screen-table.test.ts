@@ -309,18 +309,19 @@ const SCREENS_OF_REPO: Readonly<Record<string, string | null>> = {
   '_app/admin/index.tsx': '/admin',
   '_app/bestanden.tsx': '/bestanden',
   '_app/design-system.tsx': '/design-system',
+  '_app/design-system_.example.tsx': '/design-system/example',
   '_app/email-bevestigen.tsx': '/email-bevestigen',
   '_app/index.tsx': '/',
   'login.tsx': '/login',
   'uitnodiging.tsx': '/uitnodiging',
 };
 
-test('screen-check/AC-30: in this repository exactly nine addresses need an entry', () => {
+test('screen-check/AC-30: in this repository exactly ten addresses need an entry', () => {
   const routes = path.join(REPO, 'src/web/routes');
   const files = readdirSync(routes, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.tsx'));
   expect(files.sort()).toStrictEqual(Object.keys(SCREENS_OF_REPO).sort());
   const addresses = Object.values(SCREENS_OF_REPO).filter((address) => address !== null);
-  expect(addresses).toHaveLength(9);
+  expect(addresses).toHaveLength(10);
   const app: App = { root: REPO, tree: readFileSync(path.join(REPO, TREE), 'utf8'), routeFile: routeFileOf(REPO) };
 
   expect(errorsOf(app, tableOf([])).sort()).toStrictEqual(addresses.map(noEntry).sort());

@@ -22,5 +22,7 @@ test('ui-weergave-basis/AC-16: facts components shows Avatar, Image and StatTile
   expect(componentLine(result.stdout, 'Image')).toBe(
     '- Image · public · src/core/web/ui/image.tsx · ratio=portrait|square|video',
   );
-  expect(componentLine(result.stdout, 'StatTile')).toBe('- StatTile · public · src/core/web/ui/stat-tile.tsx');
+  expect(componentLine(result.stdout, 'StatTile')).toBe(
+    '- StatTile · public · src/core/web/ui/stat-tile.tsx · look=heavy|plain',
+  );
 });

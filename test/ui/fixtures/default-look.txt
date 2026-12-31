@@ -11,6 +11,21 @@ src/core/web/ui/accordion.tsx: headingLevel = 3
 src/core/web/ui/accordion.tsx: single
 src/core/web/ui/accordion.tsx: single
 src/core/web/ui/accordion.tsx: surface min-w-0 rounded-card border-card-width bg-card p-1 text-card-foreground
+src/core/web/ui/action-row.tsx
+src/core/web/ui/action-row.tsx: count = 0
+src/core/web/ui/action-row.tsx: unavailable = false
+src/core/web/ui/action-row.tsx: group surface flex min-h-control w-full min-w-0 items-center gap-3 rounded-card border-card-width bg-card p-3
+src/core/web/ui/action-row.tsx: pe-4 text-start text-card-foreground large-text:flex-wrap transition-button hover:bg-row-hover
+src/core/web/ui/action-row.tsx: motion-safe:active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
+src/core/web/ui/action-row.tsx: focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-disabled:cursor-not-allowed
+src/core/web/ui/action-row.tsx: aria-disabled:row-unavailable aria-disabled:active:scale-100 forced-colors:border
+src/core/web/ui/action-row.tsx: flex shrink-0 large-text:hidden group-aria-disabled:grayscale
+src/core/web/ui/action-row.tsx: flex min-w-0 flex-1 flex-col break-words large-text:basis-full
+src/core/web/ui/action-row.tsx: text-base font-medium
+src/core/web/ui/action-row.tsx: text-sm text-muted-foreground
+src/core/web/ui/action-row.tsx: shrink-0 text-base whitespace-nowrap
+src/core/web/ui/action-row.tsx: inline-flex size-7 shrink-0 items-center justify-center rounded-badge bg-primary text-sm font-semibold text-primary-foreground forced-colors:border
+src/core/web/ui/action-row.tsx: sr-only
 src/core/web/ui/app-shell.tsx
 src/core/web/ui/async-view.tsx
 src/core/web/ui/async-view.tsx: flex flex-col items-start gap-2
@@ -44,6 +59,12 @@ src/core/web/ui/avatar.tsx: uses size
 src/core/web/ui/avatar.tsx: uses className
 src/core/web/ui/avatar.tsx: uses cn
 src/core/web/ui/avatar.tsx: uses classes
+src/core/web/ui/avatar.tsx: text-chart-foreground forced-colors:border
+src/core/web/ui/avatar.tsx: uses kindFill
+src/core/web/ui/avatar.tsx: uses kind
+src/core/web/ui/avatar.tsx: size-1/2
+src/core/web/ui/avatar.tsx: uses cn
+src/core/web/ui/avatar.tsx: uses classes
 src/core/web/ui/avatar.tsx: object-cover
 src/core/web/ui/avatar.tsx: uses cn
 src/core/web/ui/avatar.tsx: uses classes
@@ -55,11 +76,23 @@ src/core/web/ui/breadcrumbs.tsx: min-w-0 break-words text-foreground underline u
 src/core/web/ui/breadcrumbs.tsx: size-4 shrink-0
 src/core/web/ui/breadcrumbs.tsx: min-w-0 break-words
 src/core/web/ui/bulk-actions.tsx
+src/core/web/ui/bulk-actions.tsx: inline
+src/core/web/ui/bulk-actions.tsx: bottom
 src/core/web/ui/bulk-actions.tsx: busy = false
+src/core/web/ui/bulk-actions.tsx: inline
+src/core/web/ui/bulk-actions.tsx: bottom
+src/core/web/ui/bulk-actions.tsx: bottom
+src/core/web/ui/bulk-actions.tsx: uses shown
+src/core/web/ui/bulk-actions.tsx: sticky bottom-3 z-sticky flex flex-wrap items-center justify-between gap-2 rounded-card border bg-popover p-3 text-popover-foreground shadow-dialog large-text:gap-1 large-text:p-2
+src/core/web/ui/bulk-actions.tsx: uses shown
+src/core/web/ui/bulk-actions.tsx: text-base font-semibold
+src/core/web/ui/bulk-actions.tsx: sr-only
 src/core/web/ui/bulk-actions.tsx: surface flex flex-col gap-3 rounded-card border-card-width bg-card p-6 text-card-foreground
 src/core/web/ui/bulk-actions.tsx: text-sm font-medium
 src/core/web/ui/bulk-actions.tsx: flex min-w-0 flex-wrap gap-2
 src/core/web/ui/bulk-actions.tsx: outline
+src/core/web/ui/bulk-actions.tsx: resize
+src/core/web/ui/bulk-actions.tsx: resize
 src/core/web/ui/button-recipe.ts
 src/core/web/ui/button-recipe.ts: inline-flex min-h-control items-center justify-center gap-2 rounded-button px-button-x text-base font-button case-button
 src/core/web/ui/button-recipe.ts: py-1 text-center large-text:wrap-anywhere
@@ -380,6 +413,11 @@ src/core/web/ui/input.tsx: uses inputFileButton
 src/core/web/ui/input.tsx: uses className
 src/core/web/ui/internal-link.ts
 src/core/web/ui/keep-field-focus.ts
+src/core/web/ui/kind.ts
+src/core/web/ui/kind.ts: 1 = bg-chart-1
+src/core/web/ui/kind.ts: 2 = bg-chart-2
+src/core/web/ui/kind.ts: 3 = bg-chart-3
+src/core/web/ui/kind.ts: 4 = bg-chart-4
 src/core/web/ui/list-toolbar.tsx
 src/core/web/ui/list-toolbar.tsx: flex flex-col gap-4
 src/core/web/ui/list-toolbar.tsx: flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end
@@ -398,6 +436,22 @@ src/core/web/ui/list.tsx: text-sm font-medium text-foreground
 src/core/web/ui/list.tsx: text-sm text-muted-foreground
 src/core/web/ui/list.tsx: flex max-w-full flex-wrap gap-2
 src/core/web/ui/menu-collapsed.ts
+src/core/web/ui/meter.tsx
+src/core/web/ui/meter.tsx: primary
+src/core/web/ui/meter.tsx: primary
+src/core/web/ui/meter.tsx: flex min-w-0 flex-col gap-2
+src/core/web/ui/meter.tsx: flex flex-wrap items-baseline justify-between gap-x-3
+src/core/web/ui/meter.tsx: min-w-0 text-sm font-medium break-words
+src/core/web/ui/meter.tsx: text-sm text-muted-foreground tabular-nums
+src/core/web/ui/meter.tsx: aria-valuemin = 0
+src/core/web/ui/meter.tsx: h-3.5 overflow-hidden rounded-badge meter-track
+src/core/web/ui/meter.tsx: uses cn
+src/core/web/ui/meter.tsx: h-full rounded-badge meter-fill
+src/core/web/ui/meter.tsx: uses tone
+src/core/web/ui/meter.tsx: primary
+src/core/web/ui/meter.tsx: bg-primary
+src/core/web/ui/meter.tsx: uses kindFill
+src/core/web/ui/meter.tsx: uses tone
 src/core/web/ui/nav-counter.tsx
 src/core/web/ui/nav-counter.tsx: end = ms-auto bg-secondary text-secondary-foreground
 src/core/web/ui/nav-counter.tsx: corner = absolute start-1/2 top-0 px-1 bg-warning text-warning-foreground
@@ -602,7 +656,11 @@ src/core/web/ui/stack.tsx: uses stackVariants
 src/core/web/ui/stack.tsx: uses gap
 src/core/web/ui/stack.tsx: uses className
 src/core/web/ui/stat-tile.tsx
+src/core/web/ui/stat-tile.tsx: plain
+src/core/web/ui/stat-tile.tsx: heavy
 src/core/web/ui/stat-tile.tsx: self-start px-0 text-card-foreground underline underline-offset-4 hover:bg-transparent hover:text-card-foreground aria-[current=page]:bg-transparent aria-[current=page]:text-card-foreground
+src/core/web/ui/stat-tile.tsx: plain
+src/core/web/ui/stat-tile.tsx: heavy
 src/core/web/ui/stat-tile.tsx: group
 src/core/web/ui/stat-tile.tsx: surface flex min-w-0 flex-col gap-2 rounded-card border-card-width bg-card p-6 text-card-foreground
 src/core/web/ui/stat-tile.tsx: text-sm font-medium text-muted-foreground
@@ -611,6 +669,17 @@ src/core/web/ui/stat-tile.tsx: text-sm text-muted-foreground
 src/core/web/ui/stat-tile.tsx: flex items-center gap-1 text-sm text-muted-foreground
 src/core/web/ui/stat-tile.tsx: size-4 shrink-0
 src/core/web/ui/stat-tile.tsx: uses linkClasses
+src/core/web/ui/stat-tile.tsx: self-start px-0 text-hero-foreground underline underline-offset-4 hover:bg-transparent hover:text-hero-foreground
+src/core/web/ui/stat-tile.tsx: focus-visible:ring-hero-foreground focus-visible:ring-offset-hero aria-[current=page]:bg-transparent
+src/core/web/ui/stat-tile.tsx: aria-[current=page]:text-hero-foreground
+src/core/web/ui/stat-tile.tsx: group
+src/core/web/ui/stat-tile.tsx: surface flex min-w-0 flex-col items-start gap-2 rounded-card border-card-width p-6 hero-surface large-text:px-3
+src/core/web/ui/stat-tile.tsx: text-base font-medium
+src/core/web/ui/stat-tile.tsx: max-w-full min-w-0 text-figure font-semibold tracking-title break-words tabular-nums
+src/core/web/ui/stat-tile.tsx: text-sm
+src/core/web/ui/stat-tile.tsx: flex items-center gap-1 text-sm font-medium
+src/core/web/ui/stat-tile.tsx: size-4 shrink-0
+src/core/web/ui/stat-tile.tsx: uses heavyLinkClasses
 src/core/web/ui/status-badge.tsx
 src/core/web/ui/status-badge.tsx: inline-flex items-center rounded-badge px-2.5 py-1 text-sm font-badge
 src/core/web/ui/status-badge.tsx: neutral = bg-secondary text-secondary-foreground
@@ -834,6 +903,20 @@ src/core/web/styles/primitives.css: :root | --p-green-750: oklch(0.505 0.148 150
 src/core/web/styles/primitives.css: :root | --p-amber-300: oklch(0.879 0.169 91.605);
 src/core/web/styles/primitives.css: :root | --p-amber-700: oklch(0.555 0.163 48.998);
 src/core/web/styles/primitives.css: :root | --p-amber-750: oklch(0.54 0.158 48.998);
+src/core/web/styles/primitives.css: :root | --p-cobalt-600: oklch(0.47 0.19 264);
+src/core/web/styles/primitives.css: :root | --p-cobalt-650: oklch(0.45 0.18 264);
+src/core/web/styles/primitives.css: :root | --p-cobalt-800: oklch(0.36 0.17 272);
+src/core/web/styles/primitives.css: :root | --p-cobalt-850: oklch(0.33 0.15 272);
+src/core/web/styles/primitives.css: :root | --p-sky-300: oklch(0.8 0.12 232);
+src/core/web/styles/primitives.css: :root | --p-sky-400: oklch(0.74 0.13 236);
+src/core/web/styles/primitives.css: :root | --p-azure-300: oklch(0.72 0.14 262);
+src/core/web/styles/primitives.css: :root | --p-azure-600: oklch(0.55 0.19 262);
+src/core/web/styles/primitives.css: :root | --p-orange-300: oklch(0.76 0.14 50);
+src/core/web/styles/primitives.css: :root | --p-orange-600: oklch(0.62 0.17 45);
+src/core/web/styles/primitives.css: :root | --p-jade-300: oklch(0.74 0.13 152);
+src/core/web/styles/primitives.css: :root | --p-jade-600: oklch(0.56 0.13 152);
+src/core/web/styles/primitives.css: :root | --p-plum-300: oklch(0.72 0.15 335);
+src/core/web/styles/primitives.css: :root | --p-plum-600: oklch(0.52 0.17 335);
 src/core/web/styles/semantic.css: :root {
 src/core/web/styles/semantic.css: :root | --background: var(--p-ink-100);
 src/core/web/styles/semantic.css: :root | --foreground: var(--p-ink-900);
@@ -862,6 +945,15 @@ src/core/web/styles/semantic.css: :root | --sidebar: var(--p-white);
 src/core/web/styles/semantic.css: :root | --sidebar-foreground: var(--p-ink-900);
 src/core/web/styles/semantic.css: :root | --sidebar-accent: var(--p-indigo-100);
 src/core/web/styles/semantic.css: :root | --sidebar-accent-foreground: var(--p-indigo-700);
+src/core/web/styles/semantic.css: :root | --hero: var(--p-cobalt-600);
+src/core/web/styles/semantic.css: :root | --hero-foreground: var(--p-white);
+src/core/web/styles/semantic.css: :root | --hero-glow: var(--p-sky-300);
+src/core/web/styles/semantic.css: :root | --hero-deep: var(--p-cobalt-800);
+src/core/web/styles/semantic.css: :root | --chart-1: var(--p-azure-600);
+src/core/web/styles/semantic.css: :root | --chart-2: var(--p-orange-600);
+src/core/web/styles/semantic.css: :root | --chart-3: var(--p-jade-600);
+src/core/web/styles/semantic.css: :root | --chart-4: var(--p-plum-600);
+src/core/web/styles/semantic.css: :root | --chart-foreground: var(--p-white);
 src/core/web/styles/semantic.css: :root | --radius: 1.25rem;
 src/core/web/styles/semantic.css: :root | --font-family-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 src/core/web/styles/semantic.css: :root | --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
@@ -876,6 +968,8 @@ src/core/web/styles/semantic.css: :root | --type-xl: 1.25rem;
 src/core/web/styles/semantic.css: :root | --type-xl-leading: 1.75rem;
 src/core/web/styles/semantic.css: :root | --type-2xl: 2rem;
 src/core/web/styles/semantic.css: :root | --type-2xl-leading: 2.25rem;
+src/core/web/styles/semantic.css: :root | --type-figure: clamp(2rem, 15vw, 4rem);
+src/core/web/styles/semantic.css: :root | --type-figure-leading: 1;
 src/core/web/styles/semantic.css: :root | --weight-normal: 400;
 src/core/web/styles/semantic.css: :root | --weight-medium: 500;
 src/core/web/styles/semantic.css: :root | --weight-semibold: 600;
@@ -914,6 +1008,14 @@ src/core/web/styles/semantic.css: [data-theme='dark'] | --sidebar: var(--p-ink-8
 src/core/web/styles/semantic.css: [data-theme='dark'] | --sidebar-foreground: var(--p-ink-50);
 src/core/web/styles/semantic.css: [data-theme='dark'] | --sidebar-accent: var(--p-indigo-800);
 src/core/web/styles/semantic.css: [data-theme='dark'] | --sidebar-accent-foreground: var(--p-indigo-200);
+src/core/web/styles/semantic.css: [data-theme='dark'] | --hero: var(--p-cobalt-650);
+src/core/web/styles/semantic.css: [data-theme='dark'] | --hero-glow: var(--p-sky-400);
+src/core/web/styles/semantic.css: [data-theme='dark'] | --hero-deep: var(--p-cobalt-850);
+src/core/web/styles/semantic.css: [data-theme='dark'] | --chart-1: var(--p-azure-300);
+src/core/web/styles/semantic.css: [data-theme='dark'] | --chart-2: var(--p-orange-300);
+src/core/web/styles/semantic.css: [data-theme='dark'] | --chart-3: var(--p-jade-300);
+src/core/web/styles/semantic.css: [data-theme='dark'] | --chart-4: var(--p-plum-300);
+src/core/web/styles/semantic.css: [data-theme='dark'] | --chart-foreground: var(--p-ink-950);
 src/core/web/styles/components.css: :root, [data-app-theme] {
 src/core/web/styles/components.css: :root, [data-app-theme] | --control-h: max(var(--density-control), 2.75rem);
 src/core/web/styles/components.css: :root, [data-app-theme] | --focus-ring-width: max(var(--density-focus-ring), 2px);
@@ -1027,6 +1129,15 @@ src/core/web/styles/index.css: @theme inline | --color-sidebar: var(--sidebar);
 src/core/web/styles/index.css: @theme inline | --color-sidebar-foreground: var(--sidebar-foreground);
 src/core/web/styles/index.css: @theme inline | --color-sidebar-accent: var(--sidebar-accent);
 src/core/web/styles/index.css: @theme inline | --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+src/core/web/styles/index.css: @theme inline | --color-hero: var(--hero);
+src/core/web/styles/index.css: @theme inline | --color-hero-foreground: var(--hero-foreground);
+src/core/web/styles/index.css: @theme inline | --color-hero-glow: var(--hero-glow);
+src/core/web/styles/index.css: @theme inline | --color-hero-deep: var(--hero-deep);
+src/core/web/styles/index.css: @theme inline | --color-chart-1: var(--chart-1);
+src/core/web/styles/index.css: @theme inline | --color-chart-2: var(--chart-2);
+src/core/web/styles/index.css: @theme inline | --color-chart-3: var(--chart-3);
+src/core/web/styles/index.css: @theme inline | --color-chart-4: var(--chart-4);
+src/core/web/styles/index.css: @theme inline | --color-chart-foreground: var(--chart-foreground);
 src/core/web/styles/index.css: @theme inline | --radius-sm: calc(var(--radius) - 4px);
 src/core/web/styles/index.css: @theme inline | --radius-md: calc(var(--radius) - 2px);
 src/core/web/styles/index.css: @theme inline | --radius-lg: var(--radius);
@@ -1048,6 +1159,8 @@ src/core/web/styles/index.css: @theme inline | --text-xl: var(--type-xl);
 src/core/web/styles/index.css: @theme inline | --text-xl--line-height: var(--type-xl-leading);
 src/core/web/styles/index.css: @theme inline | --text-2xl: var(--type-2xl);
 src/core/web/styles/index.css: @theme inline | --text-2xl--line-height: var(--type-2xl-leading);
+src/core/web/styles/index.css: @theme inline | --text-figure: var(--type-figure);
+src/core/web/styles/index.css: @theme inline | --text-figure--line-height: var(--type-figure-leading);
 src/core/web/styles/index.css: @theme inline | --tracking-title: -0.025em;
 src/core/web/styles/index.css: @theme inline | --tracking-heading: -0.015em;
 src/core/web/styles/index.css: @theme inline | --font-weight-normal: var(--weight-normal);
@@ -1095,6 +1208,8 @@ src/core/web/styles/index.css: @layer base > *, ::before, ::after | border-color
 src/core/web/styles/index.css: @layer base > @media (min-width: 48rem) and (min-height: 40rem) {
 src/core/web/styles/index.css: @layer base > @media (min-width: 48rem) and (min-height: 40rem) > :root {
 src/core/web/styles/index.css: @layer base > @media (min-width: 48rem) and (min-height: 40rem) > :root | scroll-padding-top: var(--shell-scroll-top, auto);
+src/core/web/styles/index.css: @layer base > :root[data-bottom-bar] {
+src/core/web/styles/index.css: @layer base > :root[data-bottom-bar] | scroll-padding-bottom: var(--bottom-bar-height);
 src/core/web/styles/index.css: @layer base > :root {
 src/core/web/styles/index.css: @layer base > :root | color-scheme: light;
 src/core/web/styles/index.css: @layer base > [data-theme='dark'] {
@@ -1232,6 +1347,26 @@ src/core/web/styles/index.css: @utility transition-dialog-backdrop {
 src/core/web/styles/index.css: @utility transition-dialog-backdrop | transition-property: opacity, overlay, display;
 src/core/web/styles/index.css: @utility transition-dialog-backdrop | transition-timing-function: var(--tw-ease, var(--motion-ease-standard));
 src/core/web/styles/index.css: @utility transition-dialog-backdrop | transition-duration: var(--tw-duration, var(--motion-fast));
+src/core/web/styles/index.css: @utility hero-surface {
+src/core/web/styles/index.css: @utility hero-surface | background-color: var(--hero);
+src/core/web/styles/index.css: @utility hero-surface | background-image: radial-gradient(78% 105% at 104% -18%, var(--hero-glow), transparent 68%), radial-gradient(85% 90% at -5% 115%, var(--hero-deep), transparent 72%);
+src/core/web/styles/index.css: @utility hero-surface | color: var(--hero-foreground);
+src/core/web/styles/index.css: @utility hero-surface > @media (forced-colors: active) {
+src/core/web/styles/index.css: @utility hero-surface > @media (forced-colors: active) | background-image: none;
+src/core/web/styles/index.css: @utility meter-track {
+src/core/web/styles/index.css: @utility meter-track | background-color: var(--muted);
+src/core/web/styles/index.css: @utility meter-track | background-image: repeating-linear-gradient( -45deg, color-mix(in oklab, var(--foreground) 34%, var(--card)) 0 1.5px, transparent 1.5px 6px );
+src/core/web/styles/index.css: @utility meter-track > @media (forced-colors: active) {
+src/core/web/styles/index.css: @utility meter-track > @media (forced-colors: active) | background-image: none;
+src/core/web/styles/index.css: @utility meter-track > @media (forced-colors: active) | border-width: 1px;
+src/core/web/styles/index.css: @utility meter-fill {
+src/core/web/styles/index.css: @utility meter-fill > @media (forced-colors: active) {
+src/core/web/styles/index.css: @utility meter-fill > @media (forced-colors: active) | background-color: CanvasText;
+src/core/web/styles/index.css: @utility row-unavailable {
+src/core/web/styles/index.css: @utility row-unavailable | background-color: color-mix(in oklab, var(--card) 45%, var(--background));
+src/core/web/styles/index.css: @utility row-unavailable | color: var(--muted-foreground);
+src/core/web/styles/index.css: :root[data-bottom-bar] [data-toaster] {
+src/core/web/styles/index.css: :root[data-bottom-bar] [data-toaster] | bottom: var(--bottom-bar-room);
 src/core/web/styles/index.css: @utility fill-qr-light {
 src/core/web/styles/index.css: @utility fill-qr-light | fill: var(--qr-light);
 src/core/web/styles/index.css: @utility fill-qr-dark {

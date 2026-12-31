@@ -1,6 +1,8 @@
+import { Beer, Coffee, CupSoda, Wine } from 'lucide-react';
+import { useState } from 'react';
 import { cents } from '#core/shared/money.ts';
 import { accountPaths } from '#shared/account.ts';
-import { Avatar, Image, Inline, Section, Stack, StatTile, Text, useFormat } from '#web/ui/kit.ts';
+import { ActionRow, Avatar, Image, Inline, Meter, Section, Stack, StatTile, Text, useFormat } from '#web/ui/kit.ts';
 
 // Examples of spec ui-weergave-basis, local sample data only (R-WEB-08).
 function AvatarSection() {
@@ -18,6 +20,57 @@ function AvatarSection() {
         <Avatar name="Anna Vaughan" decorative />
         <Text as="span">Anna Vaughan</Text>
       </Inline>
+      <Inline gap="md">
+        <Avatar name="Soft drinks" icon={CupSoda} kind={1} size="lg" />
+        <Avatar name="Beer" icon={Beer} kind={2} size="lg" />
+        <Avatar name="Coffee" icon={Coffee} kind={3} size="lg" />
+        <Avatar name="Wine" icon={Wine} kind={4} size="lg" />
+      </Inline>
+    </Section>
+  );
+}
+
+function ActionRowSection() {
+  const [count, setCount] = useState(0);
+  return (
+    <Section id="example-action-row" title="ActionRow" description="A whole row that is one button." framed>
+      <Stack as="ul" gap="sm">
+        <li>
+          <ActionRow
+            leading={<Avatar name="Wheat beer" icon={Beer} kind={2} size="lg" decorative />}
+            title="Wheat beer"
+            description="Tap to count it"
+            trailing="3.50"
+            count={count}
+            countLabel={`${String(count)} chosen`}
+            onPress={() => {
+              setCount((current) => current + 1);
+            }}
+          />
+        </li>
+        <li>
+          <ActionRow
+            leading={<Avatar name="Orange soda" icon={CupSoda} kind={1} size="lg" decorative />}
+            title="Orange soda"
+            description="Out"
+            unavailable
+            onPress={() => undefined}
+          />
+        </li>
+      </Stack>
+    </Section>
+  );
+}
+
+function MeterSection() {
+  return (
+    <Section id="example-meter" title="Meter" description="Which share of a maximum is reached." framed>
+      <Meter label="Tonight" value={138} max={138} valueText="138" />
+      <Meter label="Soft drinks" value={18} max={24} valueText="18 of 24" tone={1} />
+      <Meter label="Beer" value={12} max={24} valueText="12 of 24" tone={2} />
+      <Meter label="Other" value={6} max={24} valueText="6 of 24" tone={3} />
+      <Meter label="Wine" value={0} max={24} valueText="0 of 24" tone={4} />
+      <Meter label="Yesterday" value={121} max={138} valueText="121" tone="primary" />
     </Section>
   );
 }
@@ -73,8 +126,14 @@ function StatTileSection() {
           trend={{ direction: 'down', label: '3 fewer than last week' }}
           description="Tasks without an owner do not count."
         />
-        <StatTile label="Longest queue" value="Customer-Service-Northeast-Netherlands" />
+        <StatTile label="Longest queue" value="Customer-Service-Northeast-Netherlands" look="plain" />
       </div>
+      <StatTile
+        look="heavy"
+        label="Revenue tonight"
+        value={format.cents(cents(41235))}
+        trend={{ direction: 'up', label: '12% more than yesterday' }}
+      />
     </Section>
   );
 }
@@ -85,6 +144,8 @@ export function DisplayBasicsExamples() {
       <AvatarSection />
       <ImageSection />
       <StatTileSection />
+      <ActionRowSection />
+      <MeterSection />
     </>
   );
 }
