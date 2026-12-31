@@ -42,10 +42,13 @@ export function NavLink({ href, className, onClick, ...props }: ComponentProps<'
       aria-current={active ? 'page' : undefined}
       onClick={follow}
       className={cn(
-        'flex min-h-control items-center gap-3 rounded-md px-3 text-sm font-medium text-sidebar-foreground',
+        'flex min-h-control items-center gap-3 rounded-button px-4 text-sm font-medium text-sidebar-foreground',
         'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2',
-        'focus-visible:ring-ring aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground',
-        '[&_svg]:size-4 [&_svg]:shrink-0',
+        'focus-visible:ring-ring [&_svg]:size-5 [&_svg]:shrink-0',
+        // The current page looks like the primary button, also on hover. Its shadow is a box-shadow, as the focus ring is:
+        // with focus the ring takes its place. High contrast mode drops the fill: there a border marks it.
+        'aria-[current=page]:bg-primary aria-[current=page]:bg-button-image aria-[current=page]:text-primary-foreground',
+        'aria-[current=page]:not-focus-visible:shadow-button forced-colors:aria-[current=page]:border-2',
         className,
       )}
       {...props}

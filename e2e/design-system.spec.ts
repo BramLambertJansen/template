@@ -6,7 +6,7 @@ import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { openDesignSystem } from './support/design-system.ts';
 import { signIn } from './support/own-account.ts';
-import { coreTexts, profileMenu } from './support/language.ts';
+import { coreTexts, mainMenu, profileMenu } from './support/language.ts';
 
 // Opens a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
 async function openSection(page: Page, label: string): Promise<void> {
@@ -62,7 +62,7 @@ for (const width of [375, 1280]) {
       }
 
       await expect(page.getByRole('main')).toHaveCount(1);
-      await expect(page.getByRole('navigation', { name: coreTexts.mainMenu })).toHaveCount(width === 1280 ? 1 : 0);
+      await expect(mainMenu(page)).toHaveCount(width === 1280 ? 1 : 0);
       await expect(page.getByRole('button', { name: profileMenu })).toHaveCount(1);
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 

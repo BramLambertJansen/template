@@ -9,6 +9,8 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 /* Large text on a phone: a rem in a media query follows the text size of the browser (320 px at 200 % is 10rem). */
 @custom-variant large-text (@media (max-width: 16rem));
+/* A window high enough for a bar or a column that keeps its place (spec schillen, part C). */
+@custom-variant tall (@media (min-height: 40rem));
 
 /* Figtree (SIL OFL, fonts/OFL-figtree.txt; from @fontsource-variable/figtree 6.0.1), served by the app itself. */
 @font-face {
@@ -158,6 +160,14 @@
   ::before,
   ::after {
     border-color: var(--border);
+  }
+
+  /* The top bar keeps its place from md in a high window (TopbarShell): a focused element never ends up behind it. The
+     shell sets the variable to the real height of the bar plus its fade. */
+  @media (min-width: 48rem) and (min-height: 40rem) {
+    :root {
+      scroll-padding-top: var(--shell-scroll-top, auto);
+    }
   }
 
   /* What the browser draws itself (scrollbars, date pickers) follows the theme. */
@@ -376,6 +386,40 @@
    the wider content padding from md (one and a half times --shell-content-padding, equal to the padding before the tokens). */
 @utility grid-cols-shell-sidebar {
   grid-template-columns: var(--shell-sidebar-width) 1fr;
+}
+
+@utility grid-cols-shell-sidebar-collapsed {
+  grid-template-columns: var(--shell-sidebar-collapsed-width) 1fr;
+}
+
+@utility transition-shell-columns {
+  transition-property: grid-template-columns;
+  transition-timing-function: var(--tw-ease, var(--motion-ease-standard));
+  transition-duration: var(--tw-duration, var(--motion-normal));
+}
+
+/* The slightly see-through surface under the items of the top menu (spec schillen/AC-28: test/ui/contrast-menu.test.ts
+   computes the text on it over black and white). Opaque where the browser cannot blur, when the user asks for less
+   transparency, and in high contrast mode, which also draws its edge. */
+@utility glass {
+  background-color: color-mix(in oklab, var(--popover) 74%, transparent);
+  backdrop-filter: blur(20px) saturate(1.7);
+  box-shadow: var(--card-shadow);
+
+  @supports not (backdrop-filter: blur(1px)) {
+    background-color: var(--popover);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--popover);
+    backdrop-filter: none;
+  }
+
+  @media (forced-colors: active) {
+    background-color: var(--popover);
+    backdrop-filter: none;
+    border-width: 1px;
+  }
 }
 
 @utility border-shell-b {

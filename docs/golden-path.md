@@ -247,6 +247,25 @@ If they drift apart, access is denied rather than granted: a role only in the co
 database gets `FORBIDDEN` on every route, and account management stays behind `app.is_mfa_admin()` (the flag in the database).
 If the permission table gives account management to a role without `beheer`, the database rejects it (`FORBIDDEN`).
 
+## The main menu: on top or on the side
+
+An app has one main menu, and either one shows the same screens from the same list, `navItems` in `src/web/lib/nav.ts`
+(spec [schillen](template/specs/schillen.md), part C). No screen knows which it is.
+
+- **Which one fits**: at most five parts (`TOPBAR_INLINE_ITEMS`): on top. More parts, or parts in groups: on the side. On
+  top, items past the fifth sit under "More" and groups have no headings.
+- **Switch**: set `menuPlace` in `src/web/lib/nav.ts` to `'top'` or `'side'`; `AppLayout`
+  (`src/web/features/layout/app-layout.tsx`) does the rest. Write the choice as a line in the style book
+  (`docs/design/style-book.md`, under "Character").
+- **On the side**: a column with the name of the app, the items and, at the bottom, actions and profile menu. A button
+  collapses it to icons, with the name of an item as a tip; the choice is kept in this browser. `topbarActions` are hidden
+  while it is collapsed. Narrower than `md` it is a bar with a menu button and a sheet.
+- **On top**: a bar that stays in view from `md` in a window at least 40rem high, with the items on a see-through surface.
+- **Groups and counters**: give an item `group` (the heading it belongs to) or `counter` (`{ value, label }`; `label` says
+  what is counted and is part of the name of the link, 0 shows nothing, above 99 shows "99+"). Fill a counter in the layout
+  component from a query. An item without `icon` shows its first letter in a collapsed column.
+- **A test** of a screen finds the menu with `mainMenu(page)` from `e2e/support/language.ts`, so it holds for both.
+
 ## A second shell
 
 A part of the app with its own layout (for example a portal next to the admin area) gets its own layout route with

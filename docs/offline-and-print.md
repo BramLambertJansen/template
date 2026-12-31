@@ -21,7 +21,7 @@ from the recipe of Notice (`noticeVariants` in `src/core/web/ui/notice.tsx`, ton
 come from `useUiTexts()` (the sets `src/core/web/copy/ui.en.ts` and `ui.nl.ts`).
 
 The frame under every shell (`ShellFrame` in `src/core/web/ui/shell-frame.tsx`) already renders the notice once,
-between the top bar and `main`, in the normal flow: it pushes the content down and covers nothing. So do not place
+above `main` (below the top bar, where the bar is above the content), in the normal flow: it pushes the content down and covers nothing. So do not place
 `OfflineNotice` yourself inside a shell (it would then appear twice). On a screen without a shell (`/login`,
 `/uitnodiging`, CenteredCard) the template shows no notice; if the app wants it there, it puts
 `<OfflineNotice />` in that screen itself.

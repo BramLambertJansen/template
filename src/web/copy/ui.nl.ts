@@ -8,6 +8,13 @@ export const appUiTextsNl = {
   themeLabels: { strak: 'Strak', zacht: 'Zacht' },
   nav: { home: 'Home', dashboard: 'Dashboard', files: 'Bestanden' },
   menu: { account: 'Mijn account', logout: 'Uitloggen' },
+  exampleGroups: {
+    building: 'Bouwstenen',
+    pages: "Pagina's",
+    newActions: '2 nieuwe acties',
+    tables: '120 tabellen',
+    cards: '7 kaarten om te bekijken',
+  },
   home: { title: 'Home' },
   dashboard: { title: 'Dashboard', accounts: 'Accounts', designSystem: 'Design system' },
   // Spec bestandsopslag, "Hergebruik en UX": all texts verbatim.

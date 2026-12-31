@@ -169,6 +169,10 @@ interface ShellFrameProps {
   readonly nav: ReactNode;
   // Optional column next to the content, e.g. <aside> with the Sidebar; hidden when printing.
   readonly aside?: ReactNode;
+  // Puts aside and header together in one column before the content (spec schillen, part C): from md it stays in view and
+  // is as high as the window, in a window lower than 40rem it scrolls as a whole. Narrower, the header is the bar above
+  // the content. The header is rendered once and stands outside aside, so it stays the banner.
+  readonly headerInColumn?: boolean;
   // Layout classes of the outer container (grid or flex); the frame only adds print:block.
   readonly className?: string;
   // Changes on every route change (e.g. the path); the focus then moves to the h1 of the new screen (WCAG 2.4.3).
@@ -179,7 +183,8 @@ interface ShellFrameProps {
 }
 
 /** @purpose Base under every layout: skip link, main landmark, focus on route change. Also: page frame, custom shell, accessibility. */
-export function ShellFrame({ header, nav, aside, className, routeKey, buildInfo, children }: ShellFrameProps) {
+export function ShellFrame(props: ShellFrameProps) {
+  const { header, nav, aside, headerInColumn = false, className, routeKey, buildInfo, children } = props;
   const mainRef = useRef<HTMLElement>(null);
   // Order matters: first read whether a screen was already shown, then mark that this frame is now shown.
   useFocusOnMount(mainRef);
@@ -203,9 +208,16 @@ export function ShellFrame({ header, nav, aside, className, routeKey, buildInfo,
         >
           {uiTexts.skipToContent}
         </a>
-        {aside}
+        {headerInColumn ? (
+          <div className="md:sticky md:top-0 md:z-dropdown md:flex md:h-dvh md:flex-col md:overflow-y-auto md:border-shell-e md:bg-sidebar print:hidden">
+            {aside}
+            {header}
+          </div>
+        ) : (
+          aside
+        )}
         <div className="flex min-w-0 flex-1 flex-col">
-          {header}
+          {headerInColumn ? null : header}
           {/* In the flow, not fixed or sticky: the notice pushes the content down and covers nothing. When empty
               (online) the wrapper takes no space. */}
           <div className="px-shell-content pt-shell-content empty:hidden md:px-shell-content-wide print:hidden">
@@ -237,7 +249,9 @@ export interface ShellProps {
   readonly nav: readonly NavItem<string>[];
   readonly userName: string;
   readonly menuItems: readonly MenuItem[];
-  // In the top bar, before the profile menu (e.g. <ThemeToggle />).
+  // The name of the app: at the top of the side menu, at the start of the top bar.
+  readonly appName?: string;
+  // In the top bar, before the profile menu (e.g. <ThemeToggle />). Hidden while the side menu is collapsed.
   readonly topbarActions?: ReactNode;
   // Changes on every route change (e.g. the path); the focus then moves to the h1 of the new screen (WCAG 2.4.3).
   readonly routeKey?: string | undefined;

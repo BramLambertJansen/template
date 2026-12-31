@@ -61,6 +61,7 @@ export const COMPONENT_TOKENS = [
   },
   { token: '--toast-border-width', component: 'toast', standard: '0px' },
   { token: '--shell-sidebar-width', component: 'shell', standard: '16rem' },
+  { token: '--shell-sidebar-collapsed-width', component: 'shell', standard: '4.5rem' },
   { token: '--shell-topbar-height', component: 'shell', standard: '3.5rem' },
   { token: '--shell-content-max', component: 'shell', standard: 'none' },
   { token: '--shell-content-padding', component: 'shell', standard: 'calc(var(--density-space) * 4)' },

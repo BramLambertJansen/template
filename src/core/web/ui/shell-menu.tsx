@@ -1,8 +1,10 @@
-import { Menu } from 'lucide-react';
+import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from './button.tsx';
+import { cn } from './cn.ts';
 import { Dialog } from './dialog.tsx';
 import { Sidebar, type NavItem } from './sidebar.tsx';
+import type { UiTexts } from '../copy/ui.ts';
 import { useUiTexts } from './ui-language.tsx';
 
 // Shared by SidebarShell and TopbarShell (spec schillen): the menu button in the bar and the sheet with all items it
@@ -20,6 +22,51 @@ function MenuButton({ onOpen, className }: { readonly onOpen: () => void; readon
 
 export function shellMenuButton(onOpen: () => void, className: string): ReactNode {
   return <MenuButton onOpen={onOpen} className={className} />;
+}
+
+interface CollapseState {
+  readonly collapsed: boolean;
+  readonly onToggle: () => void;
+  readonly texts: Pick<UiTexts, 'collapseMenu' | 'expandMenu'>;
+}
+
+// One button for both states, so the focus stays on it.
+export function shellCollapseButton({ collapsed, onToggle, texts }: CollapseState): ReactNode {
+  const Icon = collapsed ? PanelLeftOpen : PanelLeftClose;
+  return (
+    <div className="px-3 pt-1">
+      <Button variant="ghost" className="w-full px-0" aria-expanded={!collapsed} onClick={onToggle}>
+        <Icon aria-hidden="true" />
+        <span className={collapsed ? 'sr-only' : undefined}>{collapsed ? texts.expandMenu : texts.collapseMenu}</span>
+      </Button>
+    </div>
+  );
+}
+
+interface AppNameParts {
+  // Classes of the tile with the first letter, and of the name beside it.
+  readonly tile?: string;
+  readonly text?: string | undefined;
+}
+
+// The name of the app (spec schillen, part C): at the top of the side menu and at the start of the top bar. Text, no link
+// and no heading.
+export function shellAppName(name: string | undefined, { tile, text }: AppNameParts = {}): ReactNode {
+  if (name === undefined) return null;
+  return (
+    <div data-app-name="" className="flex min-w-0 items-center gap-3">
+      <span
+        aria-hidden="true"
+        className={cn(
+          'flex size-control shrink-0 items-center justify-center rounded-control bg-primary font-semibold text-primary-foreground',
+          tile,
+        )}
+      >
+        {Array.from(name)[0]}
+      </span>
+      <span className={cn('truncate text-lg font-semibold', text)}>{name}</span>
+    </div>
+  );
 }
 
 interface MenuSheetOptions {

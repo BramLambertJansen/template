@@ -12,6 +12,9 @@ export const uiTextsEn = {
   mainNavigation: 'Main navigation',
   more: 'More',
   openMenu: 'Open menu',
+  // Spec schillen, part C: the button that makes the side menu narrow, and wide again.
+  collapseMenu: 'Collapse menu',
+  expandMenu: 'Expand menu',
   // WCAG 2.5.3 (label in name): the visible initials are part of the accessible name of the profile button.
   profileMenuLabel: (initials: string) => `Profile menu ${initials}`,
   close: 'Close',

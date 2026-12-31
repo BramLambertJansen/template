@@ -24,6 +24,12 @@ One thing looks wrong everywhere.
 2. No token for it, and it is an own component: a variant inside it, skill `new-component`. Its row stays, unless the reason changes.
 3. No token for it, and it is a component of the framework: a derived one with a name of its own, so the recipe "Own component" with its row.
 
+## Menu on top or on the side
+
+1. At most five parts: on top. More parts, or groups: on the side.
+2. Set `menuPlace` in `src/web/lib/nav.ts` to `'top'` or `'side'`; no screen changes.
+3. One line under "Character": which menu and why. Proof: `pnpm ui:check`.
+
 ## Own component
 
 Also for a variant derived from a component of the framework.

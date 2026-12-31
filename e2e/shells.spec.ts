@@ -5,7 +5,7 @@ import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 import { signIn } from './support/own-account.ts';
-import { coreTexts } from './support/language.ts';
+import { coreTexts, profileMenu } from './support/language.ts';
 
 // Spec schillen, deel A, against the real stack: SidebarShell and TopbarShell via the shell switch on /design-system
 // (?schil=topbalk&items=9). A style variant (shell tokens, text at 200 %) is not in theme.css and is no inline style
@@ -33,8 +33,8 @@ const NINE = [
 const topNav = (page: Page) => page.getByRole('navigation', { name: coreTexts.mainNavigation });
 // The column of the shell, not every <aside>: locally the panel of the dev role switcher is also on the page, and it
 // loads later (src/web/dev/role-switcher.tsx); how many <aside>s exist at measuring time is therefore timing.
-// Structural: ShellFrame puts the column directly before the wrapper with <main> (src/core/web/ui/shell-frame.tsx).
-const shellAside = (page: Page) => page.locator('xpath=//aside[following-sibling::div[.//main]]');
+// Structural: ShellFrame puts the navigation and the header of the column in one box (src/core/web/ui/shell-frame.tsx).
+const shellAside = (page: Page) => page.locator('xpath=//div[aside and header]');
 const sideNav = (page: Page) => shellAside(page).getByRole('navigation', { name: coreTexts.mainMenu });
 const menuButton = (page: Page) => page.locator('header').getByRole('button', { name: coreTexts.openMenu });
 const more = (page: Page) => topNav(page).getByRole('button', { name: coreTexts.more });
@@ -233,5 +233,173 @@ test.describe('shells at 1280 px', () => {
       'aria-current',
       'page',
     );
+  });
+});
+
+// Spec schillen, part C. The menus of the example navigation: a test of one shell asks for it with ?schil=.
+const collapseButton = (page: Page) => shellAside(page).getByRole('button', { name: coreTexts.collapseMenu });
+const profileButton = (page: Page) => page.getByRole('button', { name: profileMenu });
+const tip = (page: Page) => page.locator('[data-nav-tip]');
+const sideLink = (page: Page, name: string) => sideNav(page).getByRole('link', { name, exact: true });
+const columnWidth = async (page: Page) => (await shellAside(page).boundingBox())?.width ?? 0;
+// Runs in the browser; the e2e tsconfig has no DOM types.
+const overflowOf = (element: unknown) =>
+  Number(Reflect.get(Object(element), 'scrollWidth')) - Number(Reflect.get(Object(element), 'clientWidth'));
+
+async function box(locator: Locator) {
+  const found = await locator.boundingBox();
+  if (found === null) throw new Error('not visible');
+  return found;
+}
+
+async function collapsed(page: Page): Promise<void> {
+  await collapseButton(page).click();
+  await expect.poll(() => columnWidth(page)).toBeCloseTo(72, 0);
+  await page.mouse.move(600, 0);
+}
+
+// The tip stands 12 px beside its item (that room belongs to the tip), centred on it.
+async function tipBeside(page: Page, item: Locator, name: string): Promise<void> {
+  await expect(tip(page)).toBeVisible();
+  await expect(tip(page)).toHaveText(name);
+  const [link, bubble] = [await box(item), await box(tip(page).locator('span'))];
+  expect(bubble.x - (link.x + link.width)).toBeCloseTo(12, 0);
+  expect(Math.abs(bubble.y + bubble.height / 2 - (link.y + link.height / 2))).toBeLessThanOrEqual(1);
+}
+
+test.describe('the side menu', () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  test('schillen/AC-24: collapsed the column is 72 px and the content gets the space', async ({ page }) => {
+    test.setTimeout(120_000);
+    await signInAsAdmin(page);
+    await open(page, '/design-system?schil=sidebar&items=9');
+    await expect.poll(() => columnWidth(page)).toBeCloseTo(256, 0);
+    await collapsed(page);
+    expect((await box(page.getByRole('main'))).x).toBeCloseTo(72, 0);
+    expect((await box(page.getByRole('main'))).width).toBeCloseTo(1280 - 72, 0);
+    const parts = shellAside(page).locator('a:visible, button:visible');
+    for (let index = 0; index < (await parts.count()); index += 1) {
+      const part = await box(parts.nth(index));
+      expect(part.x + part.width, `item ${String(index)} inside the column`).toBeLessThanOrEqual(72);
+    }
+    expect(await shellAside(page).evaluate(overflowOf), 'the column does not scroll sideways').toBe(0);
+    for (const mode of ['light', 'dark'] as const) {
+      await page.evaluate(`localStorage.setItem('thema', '${mode}')`);
+      await page.reload();
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
+      // The choice survives the reload.
+      await expect.poll(() => columnWidth(page)).toBeCloseTo(72, 0);
+      await noHorizontalScroll(page, `collapsed, ${mode}`);
+      await scanAxe(page);
+    }
+  });
+
+  test('schillen/AC-25: the name of a collapsed item shows on hover and focus', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 660 });
+    await signInAsAdmin(page);
+    await open(page, '/design-system?schil=sidebar&items=9');
+    await collapsed(page);
+    await expect(tip(page)).toHaveCount(0);
+
+    const first = sideLink(page, items.shells);
+    await first.hover();
+    await tipBeside(page, first, items.shells);
+    // Onto the tip, over the gap between the item and the tip.
+    const bubble = await box(tip(page).locator('span'));
+    await page.mouse.move(bubble.x + bubble.width / 2, bubble.y + bubble.height / 2, { steps: 20 });
+    await expect(tip(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(tip(page)).toHaveCount(0);
+    await page.mouse.move(600, 0);
+
+    // Keyboard: Tab to the item at the end of the list, which scrolls the list.
+    const last = sideLink(page, items.patronen);
+    const lastBefore = await box(last);
+    await first.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await tipBeside(page, first, items.shells);
+    for (let step = 1; step < NINE.length; step += 1) await page.keyboard.press('Tab');
+    await expect(last).toBeFocused();
+    expect((await box(last)).y).toBeLessThan(lastBefore.y);
+    await tipBeside(page, last, items.patronen);
+    await page.keyboard.press('Escape');
+    await expect(tip(page)).toHaveCount(0);
+    await expect(last).toBeFocused();
+  });
+
+  test('schillen/AC-26: one profile menu, at the bottom of the column and in view', async ({ page }) => {
+    test.setTimeout(120_000);
+    await signInAsAdmin(page);
+    await open(page, '/design-system?schil=sidebar&items=9&vak=formulieren');
+    await expect(profileButton(page)).toHaveCount(1);
+    const atBottom = async () => {
+      const profile = await box(profileButton(page));
+      expect(profile.x).toBeLessThan(256);
+      expect(900 - (profile.y + profile.height)).toBeLessThanOrEqual(32);
+    };
+    await atBottom();
+    await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)');
+    expect(await page.evaluate<number>('window.scrollY')).toBeGreaterThan(0);
+    await expect(profileButton(page)).toBeInViewport({ ratio: 1 });
+    await atBottom();
+
+    await page.setViewportSize({ width: 375, height: 900 });
+    await page.evaluate('window.scrollTo(0, 0)');
+    await expect(profileButton(page)).toHaveCount(1);
+    expect((await box(profileButton(page))).y).toBeLessThan(100);
+
+    await page.setViewportSize({ width: 1280, height: 360 });
+    const reachable = async (locator: Locator) => {
+      await locator.focus();
+      await expect(locator).toBeInViewport({ ratio: 1 });
+    };
+    for (const state of ['expanded', 'collapsed']) {
+      if (state === 'collapsed') await collapsed(page);
+      for (const name of NINE) await reachable(sideLink(page, name));
+      const button = state === 'collapsed' ? coreTexts.expandMenu : coreTexts.collapseMenu;
+      await reachable(shellAside(page).getByRole('button', { name: button }));
+      await reachable(profileButton(page));
+    }
+  });
+});
+
+// The room between the lower edge of the bar and the focused element; null when the focus is not in main.
+const FOCUS_UNDER_BAR = `(() => {
+  const active = document.activeElement;
+  if (active === null || active.closest('main') === null) return null;
+  return active.getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom;
+})()`;
+
+test.describe('the top menu', () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  test('schillen/AC-27: the top bar stays in view and covers no focus', async ({ page }) => {
+    test.setTimeout(120_000);
+    await signInAsAdmin(page);
+    for (const fixture of [undefined, 'shell-tokens'] as const) {
+      await open(page, '/design-system?schil=topbalk&items=9&vak=formulieren', fixture);
+      if (fixture !== undefined) await expect.poll(() => height(page.locator('header'))).toBeGreaterThanOrEqual(80);
+      await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)');
+      expect(await page.evaluate<number>('window.scrollY')).toBeGreaterThan(300);
+      expect((await box(page.locator('header'))).y).toBeCloseTo(0, 0);
+
+      await page.getByRole('main').locator('button:enabled, input:enabled').last().focus();
+      let seen = 0;
+      for (let step = 0; step < 30; step += 1) {
+        await page.keyboard.press('Shift+Tab');
+        const room = await page.evaluate<number | null>(FOCUS_UNDER_BAR);
+        if (room === null) continue;
+        seen += 1;
+        expect(room, `step ${String(step)}, ${fixture ?? 'default height'}`).toBeGreaterThanOrEqual(0);
+      }
+      expect(seen).toBeGreaterThan(10);
+    }
+
+    await page.setViewportSize({ width: 1280, height: 500 });
+    await page.evaluate('window.scrollTo(0, 400)');
+    expect((await box(page.locator('header'))).y).toBeLessThan(0);
   });
 });

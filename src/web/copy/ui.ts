@@ -38,6 +38,7 @@ export const copy = {
   ...overrideTexts(accountTexts, {}),
   nav: texts.nav,
   menu: texts.menu,
+  exampleGroups: texts.exampleGroups,
   home: texts.home,
   dashboard: texts.dashboard,
   files: texts.files,

@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { coreTexts } from './support/language.ts';
+import { coreTexts, menuHolder } from './support/language.ts';
 import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
@@ -14,8 +14,6 @@ test.beforeEach(async ({ context }) => {
 });
 
 const heading = (page: Page) => page.getByRole('heading', { level: 1, name: copy.designSystem.title, exact: true });
-// The column of the shell, not every <aside>: the panel of the dev role switcher is one too.
-const sideMenu = (page: Page) => page.locator('xpath=//aside[following-sibling::div[.//main]]');
 
 async function expectSkipLink(page: Page): Promise<void> {
   await page.reload();
@@ -55,7 +53,8 @@ async function expectPrintLayout(page: Page): Promise<void> {
   await page.emulateMedia({ media: 'print' });
   const skip = page.getByRole('link', { name: coreTexts.skipToContent, includeHidden: true });
   await expect(skip).toHaveCSS('display', 'none');
-  await expect(sideMenu(page)).toHaveCSS('display', 'none');
+  // The column of the side menu or the bar of the top menu, not every <aside>: the dev role switcher is one too.
+  await expect(menuHolder(page)).toHaveCSS('display', 'none');
   await expect(page.locator('header').first()).toHaveCSS('display', 'none');
   await expect(page.getByText(coreTexts.offline, { exact: true })).toHaveCSS('display', 'none');
   await expect(page.locator('.z-toast').first()).toHaveCSS('display', 'none');

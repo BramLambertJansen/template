@@ -1,12 +1,13 @@
 import { useRouter } from '@tanstack/react-router';
 import { ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useUiTexts } from './ui-language.tsx';
 import { Button } from './button.tsx';
 import { DropdownMenu } from './dropdown-menu.tsx';
+import { navCounter } from './nav-counter.tsx';
 import { NavLink, useIsActiveHref } from './nav-link.tsx';
 import { ShellFrame, type ShellProps } from './shell-frame.tsx';
-import { shellMenuButton, shellMenuSheet } from './shell-menu.tsx';
+import { shellAppName, shellMenuButton, shellMenuSheet } from './shell-menu.tsx';
 import type { NavItem } from './sidebar.tsx';
 import { Topbar } from './topbar.tsx';
 
@@ -17,8 +18,8 @@ export const TOPBAR_INLINE_ITEMS = 5;
 
 // The items in the bar: the first TOPBAR_INLINE_ITEMS as links, the rest in the menu "Meer" (same order). A long name
 // is truncated with an ellipsis; the full name stays the accessible name. The active item has aria-current="page",
-// also in "Meer"; the button "Meer" then has the active style. Hidden until the bar is at least 48rem wide (container
-// query @3xl, in rem so the threshold scales with the text size); below that the menu button is shown.
+// also in "Meer"; the button "Meer" then looks like the current page. Hidden until the bar is at least 48rem wide
+// (container query @3xl, in rem so the threshold scales with the text size); below that the menu button is shown.
 function TopbarNav({ items }: { readonly items: readonly NavItem<string>[] }) {
   const router = useRouter();
   const isActive = useIsActiveHref();
@@ -26,11 +27,15 @@ function TopbarNav({ items }: { readonly items: readonly NavItem<string>[] }) {
   const inline = items.slice(0, TOPBAR_INLINE_ITEMS);
   const more = items.slice(TOPBAR_INLINE_ITEMS);
   return (
-    <nav aria-label={uiTexts.mainNavigation} className="hidden min-w-0 items-center gap-shell-nav @3xl:flex">
-      {inline.map(({ label, href, icon: Icon }) => (
-        <NavLink key={href} href={href} className="max-w-32 min-w-0 shrink">
+    <nav
+      aria-label={uiTexts.mainNavigation}
+      className="mx-auto hidden min-w-0 items-center gap-shell-nav rounded-button p-1.5 glass @3xl:flex"
+    >
+      {inline.map(({ label, href, icon: Icon, counter }) => (
+        <NavLink key={href} href={href} className="min-w-0 shrink">
           {Icon === undefined ? null : <Icon aria-hidden="true" />}
-          <span className="truncate">{label}</span>
+          <span className="max-w-32 truncate">{label}</span>
+          {navCounter(counter)}
         </NavLink>
       ))}
       {more.length === 0 ? null : (
@@ -38,6 +43,7 @@ function TopbarNav({ items }: { readonly items: readonly NavItem<string>[] }) {
           align="start"
           items={more.map((item) => ({
             label: item.label,
+            counter: item.counter,
             current: isActive(item.href),
             onSelect: () => {
               void router.navigate({ href: item.href });
@@ -47,7 +53,11 @@ function TopbarNav({ items }: { readonly items: readonly NavItem<string>[] }) {
             <Button
               variant="ghost"
               data-active={more.some((item) => isActive(item.href)) ? 'true' : undefined}
-              className="shrink-0 data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground"
+              className={
+                // The size and weight of the items beside it.
+                'shrink-0 px-4 text-sm font-medium data-[active=true]:bg-primary data-[active=true]:bg-button-image ' +
+                'data-[active=true]:text-primary-foreground forced-colors:data-[active=true]:border-2'
+              }
             >
               {uiTexts.more}
               <ChevronDown aria-hidden="true" />
@@ -59,14 +69,62 @@ function TopbarNav({ items }: { readonly items: readonly NavItem<string>[] }) {
   );
 }
 
-// Shell with a top bar (spec schillen): no sidebar; from a bar width of 48rem the items sit horizontally in the bar,
-// the items on the left, topbarActions and the profile menu on the right. Narrower (also below md and at 200 % text)
-// the bar shows the menu button with the same sheet as the SidebarShell. Guarantees from ShellFrame; toasts from
-// ToastProvider. Without nav items no nav, menu button or sheet.
-/** @purpose App layout with the navigation in a horizontal bar above the content. Also: page layout, shell, header menu. */
-export function TopbarShell({ nav, userName, menuItems, topbarActions, routeKey, buildInfo, children }: ShellProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
+// The page scrolls a focused element clear of the bar (WCAG 2.4.11): its real height, plus the fade below it, as the
+// scroll padding of the document (styles/index.css applies it only where the bar keeps its place).
+function useScrollRoomForBar() {
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const header = bar.current;
+    // A test without layout (jsdom) has no ResizeObserver.
+    if (header === null || typeof ResizeObserver === 'undefined') return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty('--shell-scroll-top', `calc(${String(header.offsetHeight)}px + 1.5rem)`);
+    });
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--shell-scroll-top');
+    };
+  }, []);
+  return bar;
+}
+
+// Left in the bar: below a bar width of 48rem the menu button with the name of the app, from there the tile, the name and
+// the items. A container, so the threshold follows the room the bar really has.
+function barStart(props: Pick<ShellProps, 'nav' | 'appName'>, onOpen: () => void): ReactNode {
+  const { nav, appName } = props;
   const hasNav = nav.length > 0;
+  if (!hasNav && appName === undefined) return undefined;
+  return (
+    <div className="@container flex min-w-control flex-1 items-center gap-3">
+      {hasNav ? shellMenuButton(onOpen, 'shrink-0 @3xl:hidden') : null}
+      {shellAppName(appName, { tile: 'hidden @3xl:flex', text: 'max-w-48' })}
+      {hasNav ? <TopbarNav items={nav} /> : null}
+    </div>
+  );
+}
+
+// The bar stays in view from md in a window at least 40rem high. Behind it the page colour is opaque and fades below it,
+// so text never runs between the items; actions and profile menu stand on the surface of the items, each round.
+const BAR_LOOK = {
+  header:
+    'relative z-sticky gap-3 bg-background p-3 md:tall:sticky md:tall:top-0 md:tall:after:pointer-events-none ' +
+    'md:tall:after:absolute md:tall:after:inset-x-0 md:tall:after:top-full md:tall:after:h-6 ' +
+    'md:tall:after:bg-linear-to-b md:tall:after:from-background md:tall:after:to-transparent',
+  end: 'gap-2 *:rounded-button *:glass',
+};
+
+// Shell with a top bar (spec schillen): no sidebar; from a bar width of 48rem the items sit horizontally in the bar, on
+// their own surface in the middle, topbarActions and the profile menu on the right. Narrower (also below md and at 200 %
+// text) the bar shows the menu button with the same sheet as the SidebarShell. From md the bar stays in view in a window
+// at least 40rem high. Guarantees from ShellFrame; toasts from ToastProvider. Without nav items no nav, menu button or
+// sheet.
+/** @purpose App layout with the navigation in a horizontal bar above the content. Also: page layout, shell, header menu. */
+export function TopbarShell(props: ShellProps) {
+  const { nav, userName, menuItems, topbarActions, routeKey, buildInfo, children } = props;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const bar = useScrollRoomForBar();
   const openMenu = () => {
     setMenuOpen(true);
   };
@@ -77,20 +135,15 @@ export function TopbarShell({ nav, userName, menuItems, topbarActions, routeKey,
       buildInfo={buildInfo}
       header={
         <Topbar
+          ref={bar}
+          look={BAR_LOOK}
           userName={userName}
           menuItems={menuItems}
-          start={
-            hasNav ? (
-              <div className="@container flex min-w-control flex-1 items-center">
-                {shellMenuButton(openMenu, '@3xl:hidden')}
-                <TopbarNav items={nav} />
-              </div>
-            ) : undefined
-          }
+          start={barStart(props, openMenu)}
           actions={topbarActions}
         />
       }
-      nav={hasNav ? shellMenuSheet({ nav, open: menuOpen, onOpenChange: setMenuOpen }) : null}
+      nav={nav.length > 0 ? shellMenuSheet({ nav, open: menuOpen, onOpenChange: setMenuOpen }) : null}
     >
       {children}
     </ShellFrame>

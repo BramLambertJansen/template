@@ -10,7 +10,7 @@ import {
 } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { expectPath, signIn } from './support/own-account.ts';
-import { coreTexts, profileMenu } from './support/language.ts';
+import { mainMenu, profileMenu } from './support/language.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { errorTexts } from '../src/web/copy/errors.ts';
 import { copy, roleLabels } from '../src/web/copy/ui.ts';
@@ -70,7 +70,7 @@ test('accounts/AC-1: anonymous to /login, without sidebar or topbar', async ({ p
 
   await expect(page).toHaveURL(new RegExp(`${accountPaths.login}\\?redirect=`));
   await expect(heading(page)).toHaveText(copy.login.title);
-  await expect(page.getByRole('navigation', { name: coreTexts.mainMenu })).toHaveCount(0);
+  await expect(mainMenu(page)).toHaveCount(0);
   await expect(page.getByRole('button', { name: profileMenu })).toHaveCount(0);
   await axeAtBothWidths(page);
   expect(csp).toStrictEqual([]);
