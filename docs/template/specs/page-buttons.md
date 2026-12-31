@@ -133,7 +133,7 @@ In `src/core/web/copy/ui.en.ts` and `ui.nl.ts`. Numbers go through `useFormat().
 
 | Key | English | Dutch |
 |---|---|---|
-| `pageRange(from, to, total)` | "1 to 25 of 180" | "1 tot en met 25 van 180" |
+| `pageRange(from, to, total)` | "1 to 25 of 180" | "1 tot 25 van 180" |
 | `moreThan(count)` | "more than 10,000" | "meer dan 10.000" |
 | `pagesOf(label)` | "Pages of Accounts" | "Pagina’s van Accounts" |
 | `page(number)` | "Page 3" | "Pagina 3" |
@@ -196,6 +196,7 @@ The existing `loading` is used for "Loading…".
 
 | Question | Taken | Why |
 |---|---|---|
+| The Dutch range | "1 tot 25 van 180" | These are the words of the owner's design and of the plan the owner agreed to. |
 | Name and place | `PagedView` in `src/core/web/ui` | It is a view around content, as `AsyncView`. An agent that searches "pagination" finds it by its `@purpose` line. |
 | A prop on `DataTable`, or placed by the screen | neither: it goes around the table | It needs the top of what is paged to scroll there, and it must fit blocks and the plain `Table` of the account list too. A prop on `DataTable` covers one of the three, and a loose bar needs a ref from every screen. |
 | Links or buttons | links in the look of `Button` | They change the address, so opening in a new tab and copying the address work. The rule on raw elements allows `<a>` in this folder. A disabled link keeps the focus; a natively disabled button loses it. |
@@ -343,7 +344,7 @@ Also without a criterion of their own:
 - **PR 2:** `test/api/accounts.int.test.ts` (paging and the broken cursor), `src/core/shared/account/accounts.test.ts`, `src/core/web/copy/account.test.ts`, the "Load more" cases of `accounts-busy.test.tsx` and `accounts-focus.test.tsx` (now on choosing a page), `async-view-load-more.test.tsx` and `async-view-next-page.test.tsx` (the label came from the account texts), and the mocked answers `{ items, nextCursor }` in the other tests of `src/core/web/account/accounts/`, `src/web/refresh-failure.test.tsx` and `src/web/ui-language-nl.test.tsx`.
 - **PR 3:** the paging and cursor cases of `test/api/files.int.test.ts` and `test/api/files-english-sort.int.test.ts`, and the mocked answers in `src/web/features/files/`, `src/web/files-refresh-failure.test.tsx` and `src/web/session-*.test.tsx`.
 - **Spec texts:** the route and text tables of `accountbeheer` and the accounts part of `lijstpagina` (PR 2), the route table and the texts of `bestandsopslag` (PR 3), the design of `resource-generator` (PR 1). `suitecontract/AC-10` stays: its probe is now the form of a resource made before this piece, and `table-pages/AC-14` proves the new form.
-- **Not changed here:** `beheeroverzichten` (approved, not built) still describes three tables with "Load more", against R-CODE-09 (OV-2).
+- **Not changed here:** `beheeroverzichten` (approved, not built) still describes three tables with "Load more", against R-CODE-09. It changes when that piece is built, which then starts from `PagedView` and `tablePage`; nothing here depends on it.
 
 **Docs and checks**
 
@@ -393,5 +394,4 @@ Per PR: the developer first adds the new modules with their final signatures and
 
 ## Open questions
 
-- **OV-1** — The Dutch range: "1 tot en met 25 van 180", or the shorter "1–25 van 180"? The English was agreed, the Dutch not. Recommendation: "1 tot en met 25 van 180": it says that 25 is included, and a screen reader reads it well.
-- **OV-2** — The approved but unbuilt spec `beheeroverzichten` describes three admin tables with "Load more", which R-CODE-09 no longer allows for a table. Change it now or when it is built? Recommendation: when it is built; it then starts from `PagedView` and `tablePage`, and nothing in this piece depends on it.
+None.
