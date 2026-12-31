@@ -190,23 +190,25 @@ describe('the generated screen (page-buttons/AC-19)', () => {
     });
   });
 
-  // The object that useQuery gets through useTablePage.
-  function tablePageOptions(): ts.ObjectLiteralExpression | undefined {
-    const [query] = callsOf(tree(QUERIES), 'useQuery');
+  // The object that useQuery gets through useTablePage, in the tree it is given: nodes of two parses are never equal.
+  function tablePageOptions(queries: ts.SourceFile): ts.ObjectLiteralExpression | undefined {
+    const [query] = callsOf(queries, 'useQuery');
     const [inner] = query === undefined ? [] : callsOf(query, 'useTablePage');
     if (inner === undefined || query?.arguments[0] !== inner) return undefined;
     const options = inner.arguments[0];
     return options !== undefined && ts.isObjectLiteralExpression(options) ? options : undefined;
   }
 
-  const named = (name: string) => tablePageOptions()?.properties.find((property) => property.name?.getText() === name);
-
   test('page-buttons/AC-19: useQuery with useTablePage, and the search in the call', () => {
-    expect(tablePageOptions()).toBeDefined();
+    const queries = tree(QUERIES);
+    const options = tablePageOptions(queries);
+    const named = (name: string) => options?.properties.find((property) => property.name?.getText() === name);
+
+    expect(options).toBeDefined();
     expect(named('search')).toBeDefined();
     expect(named('queryKey')?.getText()).toMatch(/notitiesKeys\.list\b/);
 
-    const [call] = callsOf(tree(QUERIES), 'api.call');
+    const [call] = callsOf(queries, 'api.call');
     expect(call?.arguments[0]?.getText()).toBe("'GET /notities'");
     // What is asked is what fetchPage gets: the whole search.
     const arrow = call?.parent;

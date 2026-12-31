@@ -430,7 +430,11 @@ test('kit-names/AC-36: the migration of new:resource probe-invoices is green, th
   expectRed(judge(root), {
     lines: [
       prefixLine({ file, line: lineOf('create table public.kit_notes') }, 'public.kit_notes'),
-      prefixLine({ file, line: lineOf('create index kit_notes_owner_id_idx') }, 'public.kit_notes_owner_id_idx'),
+      // Spec page-buttons: the generator's index is the one of the sort orders.
+      prefixLine(
+        { file, line: lineOf('create index kit_notes_owner_created_idx') },
+        'public.kit_notes_owner_created_idx',
+      ),
       ...['select', 'insert', 'update', 'delete'].map(policy),
     ],
     closings: [closing(file)],

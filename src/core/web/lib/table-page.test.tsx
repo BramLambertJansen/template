@@ -32,7 +32,6 @@ const things = defineTableSearch({ sorts: ['newest', 'oldest'], filters: {}, pag
 interface Pending {
   readonly search: Search;
   readonly answer: (answer?: Answer) => Promise<void>;
-  readonly fail: () => Promise<void>;
 }
 
 async function settle(): Promise<void> {
@@ -66,23 +65,24 @@ function createServer(count: number) {
     requests.push(search);
     if (state.failing) return Promise.reject(failure());
     if (!state.hold) return Promise.resolve(answerOf(search.page ?? 1));
-    return new Promise((resolve, reject) => {
-      const deliver = async (run: () => void) => {
+    const held = Promise.withResolvers<Answer>();
+    // Resolves once the request is answered and what awaited it has run: that registered its reaction first.
+    const deliver = (run: () => void) =>
+      act(async () => {
         run();
-        await settle();
-      };
-      pending.push({
-        search,
-        answer: (answer) =>
-          deliver(() => {
-            resolve(answer ?? answerOf(search.page ?? 1));
-          }),
-        fail: () =>
-          deliver(() => {
-            reject(failure());
-          }),
+        await held.promise;
+        // TanStack Query tells its observers in a timer of 0 ms, set within the microtasks that follow. A later expiry
+        // than that runs after it, also on a busy machine.
+        await new Promise((resolve) => setTimeout(resolve, 20));
       });
+    pending.push({
+      search,
+      answer: (answer) =>
+        deliver(() => {
+          held.resolve(answer ?? answerOf(search.page ?? 1));
+        }),
     });
+    return held.promise;
   };
   return { state, requests, pending, answerOf, fetchPage };
 }
@@ -250,12 +250,19 @@ describe('useTablePage: an answer for a page the user has left', () => {
   ])('page-buttons/AC-42: an answer that %s is dropped, and page 2 is asked again later', async (_, late) => {
     const server = createServer(60);
     const { router } = await show('/lijst', server);
+    const rangeIs = (text: string) =>
+      waitFor(() => {
+        expect(range()).toBe(text);
+      });
+    await rangeIs('1 to 25 of 60');
     server.state.hold = true;
-    await click(link('Page 2'));
-    expect(server.pending.map((entry) => entry.search.page)).toStrictEqual([2]);
+    fireEvent.click(link('Page 2'));
+    await waitFor(() => {
+      expect(server.pending.map((entry) => entry.search.page)).toStrictEqual([2]);
+    });
     server.state.hold = false;
-    await click(link('Page 3'));
-    expect(range()).toBe('51 to 60 of 60');
+    fireEvent.click(link('Page 3'));
+    await rangeIs('51 to 60 of 60');
 
     await server.pending[0]?.answer(late(server));
 
@@ -263,10 +270,10 @@ describe('useTablePage: an answer for a page the user has left', () => {
     expect(range()).toBe('51 to 60 of 60');
     expect(rows()[0]).toBe('row 51');
 
-    await click(link('Page 2'));
+    fireEvent.click(link('Page 2'));
 
+    await rangeIs('26 to 50 of 60');
     expect(pagesAsked(server)).toStrictEqual([1, 2, 3, 2]);
-    expect(range()).toBe('26 to 50 of 60');
     expect(rows()[0]).toBe('row 26');
   });
 });
