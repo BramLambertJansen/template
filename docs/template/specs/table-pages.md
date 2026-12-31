@@ -68,7 +68,7 @@ New file `src/core/shared/table-search.ts`.
 
 ### 2. The server: one helper that gives rows and total
 
-New file `src/core/api/db/table-page.ts`. It builds SQL, and `src/core/api/route` may not import Drizzle (`.dependency-cruiser.mjs:64`). Like `audit.ts` it only uses the `tx` it gets: no pool, no connection. A route may import from that folder only the files that the rule `db-only-via-index` and R-LAYER-06 name, so `table-page.ts` joins that list (OV-1).
+New file `src/core/api/db/table-page.ts`. It builds SQL, and `src/core/api/route` may not import Drizzle (`.dependency-cruiser.mjs:64`). Like `audit.ts` it only uses the `tx` it gets: no pool, no connection. A route may import from that folder only the files that the rule `db-only-via-index` and R-LAYER-06 name, so `table-page.ts` joins that list ("Choices").
 
 ```ts
 interface OrderColumn {
@@ -96,7 +96,7 @@ tablePage(tx, {
 - No rows means that nothing matches: page 1, `{ count: 0, more: false }`.
 - The last page stops at row 10,000, also when `limit` does not divide 10,000.
 - **The order.** A sort order names each column with its direction; the helper adds `key` as last, in the direction of the last column named. `created_at desc` thus becomes `created_at desc, id desc`, which one plain index can follow. A sort order that names `key` itself gets it once. Empty values keep the place PostgreSQL gives them, which is also that of a plain index: last with `asc`, first with `desc`. There is no option for another place.
-- **`key`** is, on a table, its primary key of one column (`column.primary`); anything else fails on `assert` before the query is sent (`INTERNAL_ERROR`, at the first request, so in the first test). A unique column that is no primary key fails too: the generated schema does not tell what is unique (`src/api/db/schema.ts`, `storageKey`). A table without such a key goes in as a subquery with a unique column. For a view or a subquery nothing tells whether `key` is unique; there the suite and the reviewer look.
+- **`key`** is, on a table, its primary key of one column (`column.primary`); anything else fails on `assert` before the query is sent (`INTERNAL_ERROR`, at the first request, so in the first test). A unique column that is no primary key fails too: the generated schema does not tell what is unique (`src/api/db/schema.ts`, `storageKey`). A table without such a key goes in as a subquery with a unique column. For a view or a subquery nothing tells whether `key` is unique; there the suite and the reviewer look. "A table" is a table object of Drizzle; everything else, raw SQL included, counts as a view or subquery.
 - **`item`** turns one row into one item, so it can hide a field and not a row. That is the only place to shape items: the result goes into the answer unchanged.
 - `pageSize` in the answer is the number of rows used, so that a screen with an older contract in memory still shows the right range.
 
@@ -159,7 +159,7 @@ R-CODE-09 becomes, verbatim:
 
 It stands only in `docs/framework.md`; no rules file and no file of the starter repeats it. An app reads it as a step in its golden path, so both golden paths get the same choice in words: which of the two, the functions, one list of conditions, `item` for the shape of a row and the result unchanged into the answer (a row that may not show is left out by a condition, never afterwards), search and filter only on what the answer shows this role, and the index per sort order.
 
-R-LAYER-06 gets, after `readIntegrationSwitch()` from integration-switch.ts, "and `tablePage()` from table-page.ts", and in its explanation "respectively only reading with the `tx` it gets". The same words go in its copy in `.claude/rules/database.md` and in the comment of `db-only-via-index` (OV-1).
+R-LAYER-06 gets, after `readIntegrationSwitch()` from integration-switch.ts, "and `tablePage()` from table-page.ts", and in its explanation "respectively only reading with the `tx` it gets". The same words go in its copy in `.claude/rules/database.md` and in the comment of `db-only-via-index`.
 
 ## Threats
 
@@ -168,7 +168,7 @@ R-LAYER-06 gets, after `readIntegrationSwitch()` from integration-switch.ts, "an
 | The count has another condition than the rows, so the total tells about rows of others | one `from` and one `where`; `total` only from `tablePage` (type, AC-5); AC-15 |
 | The count skips search or a filter | the same; AC-16 and AC-17 |
 | Rows are dropped after the helper, and the total still counts them, on any route, also an admin one | `items` only from `tablePage` and `item` cannot drop a row, so it does not compile (AC-5); on a list of an owner also the walk (AC-23) |
-| Rows of one call beside the total of another | it compiles; on a list of an owner the walk sees it, on an admin route the reviewer, who sees two calls |
+| Rows of one call beside the total of another, a spread of `total` with another `count`, or `items` changed in place (`splice`) | these compile; on a list of an owner the walk sees it, on an admin route the reviewer, who sees two calls or a result that is not returned as it is |
 | A handler without an owner condition | RLS, for both halves; AC-11 |
 | Searching on a field the answer does not show turns the total into a yes or no about that field | the sentence in both golden paths and the reviewer; no check sees it. A cursor list has the same risk today |
 | Page number as a way to make the server work hard | `page` up to 10,000, offset below 10,000, count to 10,001; AC-1 and AC-12 |
@@ -176,7 +176,7 @@ R-LAYER-06 gets, after `readIntegrationSwitch()` from integration-switch.ts, "an
 | A table that the suite takes for something else | the kind follows from the contract, and what fits no kind is red; AC-20 to AC-22 |
 | Somebody makes `items` or `total` by hand with `unsafeCast` | on a list of an owner the walk sees a wrong total; on an admin route the reviewer sees the `unsafeCast` with its reason |
 
-Not covered: a count in an answer under another name on a route that is no list of an owner. The suite cannot tell what a number means.
+Not covered, on a route that is no list of an owner: a count under another name; `items` beside a handmade `total` without `page`, `cursor` or `limit` in the input; a paged list whose rows have another name than `items`. The suite cannot tell what a number means.
 
 ## Choices
 
@@ -191,7 +191,7 @@ Not covered: a count in an answer under another name on a route that is no list 
 | May the API take a smaller number of rows (`limit`), while no screen and no link can | yes, as the lists do | The owner decided that the app sets the number, never the user; a link still shows everyone the same page. Who calls the API by hand gets fewer rows, never more, and only their own. Without it the suite needs 26 rows per person for a second page, which runs into the write limit and unique fields. Taken as recommended; the owner can turn it back at this PR. |
 | May the suite refuse two things that can be harmless: an extra field in the answer of a "Load more" list, and a table classified as `own-account` (such as own sessions) | yes, both | No total can then slip into a list unseen. Neither exists in the template; an app that needs one gets a clear message and adds a test for it. Taken as recommended; the owner can turn it back at this PR. |
 | When a `total` in an answer makes a route a table | only with `items` and a way to page in the input, or with an object of the kit | An order with its lines as `items` and a `total` in cents is no table. |
-| Where the helper stands | `src/core/api/db/table-page.ts` | Of the folders that may build SQL, `account`, `jobs` and `privacy` are about something else, and `index.ts` opens the database when it is loaded. |
+| Where the helper stands | `src/core/api/db/table-page.ts`, one name more on the list of R-LAYER-06 | No place leaves every rule as it is and is also right. Of the folders that may build SQL, `account`, `jobs` and `privacy` are about something else, and `index.ts` opens the database when it is loaded. The file opens no connection, as `audit.ts` and `integration-switch.ts`, which are on the list for the same reason; AC-26 proves that the rest stays closed. Not decided by the owner: chosen while building, and the owner can turn it back at this PR. |
 | A lint rule against `offset` in a route | no | The type and the suite already cover it. |
 | An ADR | no | No provider, auth model, money or integration. |
 
@@ -210,7 +210,7 @@ The contract:
 - **table-pages/AC-3** — Given the web schema of a table, then `page` 3 and `"3"` both give 3, page 1 and every value that AC-1 refuses leave `page` out without an error, `q`, filters and `sort` do what they do on a list, and `limit` is never in the result. Test: `src/core/shared/table-search.test.ts` (new)
 - **table-pages/AC-4** — Given `defineListSearch`, then `page` is still an unknown field for the API and a filter named `page` still works. Test: `src/core/shared/list-search-page-field.test.ts` (new)
 - **table-pages/AC-5** — Given a route with `tablePageSchema` as output, then a handler that returns the result of `tablePage` unchanged compiles, and each of these is a type error: `total` as a number, `total` as its own `{ count, more }`, and `items` after `filter`, after `map` and as a new list. A sort order of the contract that `orderBy` leaves out is a type error too. Test: `src/core/api/db/table-page-types.test.ts` (new)
-- **table-pages/AC-26** — Given the layer rules, then a file in `src/api` and one in `src/core/api/account` may import `src/core/api/db/table-page.ts`, and every other file of that folder that was refused still is. Test: `test/rails/depcruise.test.ts`
+- **table-pages/AC-26** — Given the layer rules, then a file in `src/api` and one in `src/core/api/account` may import `src/core/api/db/table-page.ts`, and every other file of that folder that was refused still is; the test reads those files from the folder, not from a list. Test: `test/rails/depcruise.test.ts`
 
 The helper, on the real database. The test makes its own tables with `openProbeDb` and `templateStatements` (`test/security/fixtures.ts`): an `owner_id` on every row with the RLS of the generator, plus the columns the test needs (a text, a sort column that may be empty, a kind), in a transaction that rolls back.
 
@@ -254,7 +254,7 @@ The route and the suite:
 ## Also affects
 
 - `docs/framework.md`: R-CODE-09, with the text of design 5. The only place with the old text: `git grep -n -F -e 'R-CODE-09'` gives that line and the design track.
-- R-LAYER-06 in `docs/framework.md` and its copy in `.claude/rules/database.md`, and one name in the list of `db-only-via-index` in `.dependency-cruiser.mjs` (which goes to the apps with the next update): a layer rule, so a safeguard, that the owner lands (OV-1). With it a fixture in `test/rails/fixtures/depcruise/`.
+- R-LAYER-06 in `docs/framework.md` and its copy in `.claude/rules/database.md`, and one name in the list of `db-only-via-index` in `.dependency-cruiser.mjs` (which goes to the apps with the next update): a layer rule, so a safeguard, that the owner lands. Its copy `starter/.dependency-cruiser.mjs` is made again by its own command (`scripts/kit/starter-overlays.mjs`), not edited. With it a fixture in `test/rails/fixtures/depcruise/`.
 - `docs/golden-path.md` and `starter/docs/golden-path.md`: the steps on contract, route and screen; "a plain `Table` only for a fixed table without pagination" stays true until piece 10.
 - `.claude/rules/api.md`: one line under "How (not a norm)" on `tablePage`. An owner path, and an agent instruction.
 - `src/core/shared/limits.ts`: `MAX_TABLE_ROWS`; an app that already has that name in its `limits.ts` goes red (`invalidAppLimits`), so the changelog says it.
@@ -262,7 +262,7 @@ The route and the suite:
 - No existing test changes its expectation. The living specs `suite-volgt-contract` (AC-5, AC-6, AC-18), `lijstpagina` and `security-suite` stay true.
 - Lint rail `list-query` (`eslint.config.js:475`): unchanged. The new helper lies outside its folders, and `containsPattern` stays the only way to escape.
 - Starter manifest `.kit/starter.json`: unchanged. `src/core/**`, `test/security/**` and `test/data-path/**` go along and have the class `kit`; `test/scripts/starter-manifest.test.ts` proves it.
-- Changelog fragment `docs/template-changelog.d/claude-table-pages.md`, kind `added`, with under "When updating": a cursor list with a field beside `items` and `nextCursor` makes the suite red, and the name `MAX_TABLE_ROWS`.
+- Changelog fragment `docs/template-changelog.d/claude-table-pages.md`, kind `added`, with under "When updating": a cursor list with a field beside `items` and `nextCursor` makes the suite red, a paged list with a `total` of the app's own does too, on any route, and the name `MAX_TABLE_ROWS`.
 - `check:migrations`, `check:secdef`, pgTAP, permission tests, `ctx.audit`: n/a — no migration, function, permission or change of data.
 - Until piece 10 the account list, the file list and the output of `pnpm new:resource` still have "Load more" on a table, against the new text. No release goes to the starter in between (design track, "Releases to the starter").
 
@@ -282,4 +282,4 @@ The route and the suite:
 
 ## Open questions
 
-- **OV-1** — May one file join the list of what routes may import from the database folder? The helper builds SQL, and no place for it leaves every rule as it is and is also right: `src/core/api/route` may not build SQL, and from `src/core/api/db` a route may only import the files that R-LAYER-06 names, today `audit.ts` and `integration-switch.ts` beside the entry and the types. Options: (a) add `table-page.ts` to that list; it opens no connection and only reads with the `tx` it gets, as those two do; (b) put it in `src/core/api/account`, which changes no rule but hides a tool for every table in the account module. Recommendation: (a), with AC-26 as proof that nothing else in the folder opens up.
+None. Three choices were made without the owner, who can turn them back at this PR: `limit` in the API, the two refusals of the suite, and the place of the helper with one name more in R-LAYER-06 (all under "Choices").
