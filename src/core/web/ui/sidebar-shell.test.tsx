@@ -121,10 +121,11 @@ describe('schillen/AC-25: the name of a collapsed item shows on hover and focus'
 });
 
 describe('schillen/AC-29: without name, group and counter nothing empty shows', () => {
+  // The name stands in every menu of the shell: the column (SidebarShell), the bar and the sheet.
   test.each([
-    ['SidebarShell', SidebarShell],
-    ['TopbarShell', TopbarShell],
-  ])('schillen/AC-29: without name, group and counter nothing empty shows (%s)', (_name, Shell) => {
+    ['SidebarShell', SidebarShell, 3],
+    ['TopbarShell', TopbarShell, 2],
+  ])('schillen/AC-29: without name, group and counter nothing empty shows (%s)', (_name, Shell, places) => {
     const { container } = show(Shell, NAV);
     expect(screen.queryByRole('group')).toBeNull();
     expect(container.querySelector('[data-app-name]')).toBeNull();
@@ -132,10 +133,9 @@ describe('schillen/AC-29: without name, group and counter nothing empty shows', 
     cleanup();
 
     const named = show(Shell, NAV, 'Bakery');
-    expect(named.container.querySelectorAll('[data-app-name]')).toHaveLength(1);
-    expect(screen.getByText('Bakery')).toBeDefined();
+    expect(named.container.querySelectorAll('[data-app-name]')).toHaveLength(places);
+    expect(screen.getAllByText('Bakery')).toHaveLength(places);
     expect(screen.queryByRole('heading', { name: 'Bakery' })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Bakery' })).toBeNull();
   });
 
   test('schillen/AC-29: without name, group and counter nothing empty shows: no collapse button without items', () => {

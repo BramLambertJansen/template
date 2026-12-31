@@ -251,6 +251,8 @@ export interface ShellProps {
   readonly menuItems: readonly MenuItem[];
   // The name of the app: at the top of the side menu, at the start of the top bar.
   readonly appName?: string;
+  // Where a click on the name leads; without it '/'.
+  readonly homeHref?: string;
   // In the top bar, before the profile menu (e.g. <ThemeToggle />). Hidden while the side menu is collapsed.
   readonly topbarActions?: ReactNode;
   // Changes on every route change (e.g. the path); the focus then moves to the h1 of the new screen (WCAG 2.4.3).

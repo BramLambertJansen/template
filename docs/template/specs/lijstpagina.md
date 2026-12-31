@@ -150,7 +150,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 
 - **Existing components:** `Table`, `AsyncView`, `PageHeader`, `Field`, `Input` (`type="search"`), `Select`, `Button`, `Notice`.
   **New in the kit (OV-2):** `ListToolbar` in `src/core/web/ui` — layout block with a search field, zero or more `Select` filters, sorting and "Filters wissen";
-  stacks vertically at 375 px; on `/design-system` and in `check:catalog`. Plus `useListSearch(route)` in `src/core/web/lib` (reading and updating
+  stacks vertically at 375 px; from `md` the parts of a row start at one height, so a hint or an error (`searchError`) below the search field moves no other part; on `/design-system` and in `check:catalog`. Plus `useListSearch(route)` in `src/core/web/lib` (reading and updating
   the search params; search field with 300 ms debounce and `replace: true`, filters and sorting as a new history step).
 - **States per screen:** loading (first time, via `AsyncView`); empty without search or filters ("Nog geen accounts."); empty with search or filters
   (own text plus button "Filters wissen"); error via `AsyncView`; stale: on a new search the previous rows stay
