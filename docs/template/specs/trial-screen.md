@@ -40,6 +40,8 @@ n/a — no external service.
 
 ## Reuse and UX
 
+Built from the parts of the kit; two are new and three get an option ("Parts of the kit"). The example data stands in the source, so the screen has no loading, busy, error or stale state; it has an empty one (no order left) and tells of success in a message.
+
 ### The task
 
 Someone behind a bar puts an order on the name of a member, dozens of times an evening. The title is "Tonight".
