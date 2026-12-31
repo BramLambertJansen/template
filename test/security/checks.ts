@@ -18,6 +18,7 @@ import {
   withoutRequestId,
 } from './helpers.ts';
 import type { Action, ResourceRow, RouteClass } from './resources.ts';
+import { listKind, MAX_PAGES, tableProblems, walkTable, type TableShape, type TableWalk } from './table-checks.ts';
 
 // The check functions of the ownership suite (spec security-suite, AC-8 to AC-11). Every function returns the problems as
 // text (empty = in order) instead of asserting itself, so the self-test (AC-13) can prove that they catch a broken
@@ -367,7 +368,7 @@ export function classificationProblems(inventory: Inventory): string[] {
 
 // What the suite reads of a route: only the contract (registry route or probe route).
 export interface ContractRoute {
-  readonly contract: Pick<Contract, 'method' | 'path' | 'input'>;
+  readonly contract: Pick<Contract, 'method' | 'path' | 'input' | 'output'>;
 }
 
 // A route without strict input silently lets an unknown field (owner_id!) through: createApp and defineContract refuse that
@@ -424,10 +425,13 @@ interface Context {
   // The field q of the list contract, or undefined when the list does not search. (That the contract accepts limit is
   // already established.)
   readonly listQ: z.core.$ZodType | undefined;
+  // Set when the list is a table (pages by number); otherwise a cursor list.
+  readonly table: TableShape | undefined;
   readonly ids: { readonly A: string[]; readonly B: string[] };
+  // What the walks over a table found: every walk counts, also the one that reads the rows of A.
+  readonly found: Set<string>;
 }
 
-const MAX_PAGES = 25;
 const page = z.object({ items: z.array(z.unknown()), nextCursor: z.string().nullable() });
 
 function labelOf(ctx: Context, action: Action): string {
@@ -485,10 +489,11 @@ class ContractProblem extends Error {}
 const isZodType = (value: unknown): value is z.core.$ZodType =>
   typeof value === 'object' && value !== null && '_zod' in value;
 
-// The contract of the list route (spec suite-volgt-contract, design 3). The decision looks per field at that one field,
-// not at the whole schema: another mandatory filter may not decide whether the suite sends limit. Fail-closed, before the
-// first request: without a contract or without limit the resource is red with this reason, not with a 400 halfway.
-function listQOf(o: OwnerSetup, name: string, label: string): z.core.$ZodType | undefined {
+// The contract of the list route (spec suite-volgt-contract, design 3; spec table-pages, design 4). The decision looks per
+// field at that one field, not at the whole schema: another mandatory filter may not decide whether the suite sends limit.
+// Fail-closed, before the first request: without a contract, without limit or with half a table the resource is red with
+// this reason, not with a 400 halfway.
+function listContractOf(o: OwnerSetup, name: string, label: string): Pick<Context, 'listQ' | 'table'> {
   const route = o.routes.find(({ contract }) => `${contract.method} ${contract.path}` === label);
   if (route === undefined) {
     throw new ContractProblem(
@@ -496,15 +501,27 @@ function listQOf(o: OwnerSetup, name: string, label: string): z.core.$ZodType | 
     );
   }
   const fields = new Map<string, unknown>(Object.entries(route.contract.input.shape));
+  const q = fields.get('q');
+  const listQ = isZodType(q) ? q : undefined;
+  const kind = listKind(route.contract);
+  if (kind.kind === 'table') return { listQ, table: kind };
+  if (kind.kind === 'refused') {
+    throw new ContractProblem(
+      `${name}: the list contract '${label}', field '${kind.field}': ${kind.reason} (spec table-pages)`,
+    );
+  }
   const limit = fields.get('limit');
   if (!isZodType(limit) || !z.safeParse(limit, 1).success) {
     throw new ContractProblem(
       `${name}: the list contract '${label}' has no limit; give defineListSearch a pageSize (spec suite-volgt-contract)`,
     );
   }
-  const q = fields.get('q');
-  return isZodType(q) ? q : undefined;
+  if (kind.extra !== undefined) throw new ContractProblem(extraField(name, label, kind.extra));
+  return { listQ, table: undefined };
 }
+
+const extraField = (name: string, label: string, field: string): string =>
+  `${name}: the list '${label}' has a cursor and also the field '${field}' in its answer; only items and nextCursor, a total needs a table (spec table-pages)`;
 
 // Preparing a resource: the routes per action, and always two different rows for A and for B.
 async function prepareOwner(o: OwnerSetup, name: string): Promise<Context> {
@@ -522,7 +539,8 @@ async function prepareOwner(o: OwnerSetup, name: string): Promise<Context> {
   const listLabel = routeLabels.get('list');
   if (listLabel === undefined) throw new Error(`${name}: no route with action 'list' in the classification`);
   if (listLabel !== entry.list) throw new Error(`${name}: list '${entry.list}' is not the list route`);
-  const ctx: Context = { o, name, entry, routeLabels, listQ: listQOf(o, name, listLabel), ids: { A: [], B: [] } };
+  const list = listContractOf(o, name, listLabel);
+  const ctx: Context = { o, name, entry, routeLabels, ...list, ids: { A: [], B: [] }, found: new Set() };
   for (const who of ['A', 'B'] as const) {
     await makeRow(ctx, who, 'create');
     await makeRow(ctx, who, 'createSecond');
@@ -530,9 +548,30 @@ async function prepareOwner(o: OwnerSetup, name: string): Promise<Context> {
   return ctx;
 }
 
-// All pages of the list as this user, via the cursor (limit 1 makes the pagination really work; that the list contract
-// accepts limit was established in prepareOwner).
+const described = (extra: Readonly<Record<string, unknown>>): string => {
+  const fields = Object.entries(extra).map(([name, value]) => `${name}='${String(value)}'`);
+  return fields.length === 0 ? 'without parameters' : `with ${fields.join(' and ')}`;
+};
+
+async function walkList(ctx: Context, who: Who, extra: Readonly<Record<string, unknown>>): Promise<TableWalk> {
+  const ask = (page: number): Promise<Answer> =>
+    send(ctx, who, { action: 'list', input: { limit: 1, ...extra, page } });
+  const walk = await walkTable(ask, `${ctx.name}: the list of ${who} ${described(extra)}`);
+  for (const problem of walk.problems) ctx.found.add(problem);
+  return walk;
+}
+
+// A field beside items and nextCursor that only shows in the answer (an output schema that lets it through).
+function checkAnswerFields(ctx: Context, json: unknown): void {
+  const fields = Object.keys(z.record(z.string(), z.unknown()).parse(json));
+  const extra = fields.find((name) => name !== 'items' && name !== 'nextCursor');
+  if (extra !== undefined) throw new ContractProblem(extraField(ctx.name, labelOf(ctx, 'list'), extra));
+}
+
+// All pages of the list as this user, via the cursor or by page number (limit 1 makes the pagination really work; that the
+// list contract accepts limit was established in prepareOwner).
 async function listItems(ctx: Context, who: Who, extra: Readonly<Record<string, unknown>>): Promise<unknown[][]> {
+  if (ctx.table !== undefined) return (await walkList(ctx, who, extra)).pages;
   const pages: unknown[][] = [];
   const seen = new Set<string>();
   let cursor: string | undefined;
@@ -543,6 +582,7 @@ async function listItems(ctx: Context, who: Who, extra: Readonly<Record<string, 
     if (answer.status !== 200 || !parsed.success) {
       throw new Error(`${ctx.name}: list as ${who} gave ${String(answer.status)} ${answer.text.slice(0, 160)}`);
     }
+    checkAnswerFields(ctx, answer.json);
     pages.push(parsed.data.items);
     cursor = parsed.data.nextCursor ?? undefined;
     if (cursor !== undefined && seen.has(cursor))
@@ -648,9 +688,15 @@ async function listProblems(ctx: Context): Promise<string[]> {
       );
     if (ctx.ids.A.some((id) => ids.includes(id)))
       problems.push(`${ctx.name}: the list of B ${description} holds a row of A`);
-    if (extra.q === undefined && ctx.ids.B.length > 1 && pages.length < 2) {
+    if (ctx.table === undefined && extra.q === undefined && ctx.ids.B.length > 1 && pages.length < 2) {
       problems.push(`${ctx.name}: the list with limit 1 gave no second page; the cursor was not tried`);
     }
+  }
+  if (ctx.table !== undefined) {
+    const ask = (who: Who, input: Readonly<Record<string, unknown>>): Promise<Answer> =>
+      send(ctx, who, { action: 'list', input });
+    const walk = (who: Who, extra: Readonly<Record<string, unknown>>) => walkList(ctx, who, extra);
+    problems.push(...(await tableProblems({ ...ctx.table, name: ctx.name, ids: ctx.ids, walk, ask })));
   }
   return problems;
 }
@@ -706,7 +752,7 @@ async function resourceProblems(o: OwnerSetup, name: string): Promise<string[]> 
     if (!isDeepStrictEqual(before, await rowsOfA(ctx))) problems.push(`${name}: the rows of A were changed by B`);
     return problems;
   });
-  return [...searchProblems, ...ownership];
+  return [...searchProblems, ...ownership, ...ctx.found];
 }
 
 const resourcesOf = (classification: Classification): string[] => [
@@ -777,7 +823,7 @@ async function spoofResourceProblems(o: OwnerSetup, name: string): Promise<strin
   }
   if (!isDeepStrictEqual(before, await rowsOfA(ctx)))
     problems.push(`${name}: a spoof via the input changed or added a row of A`);
-  return problems;
+  return [...problems, ...ctx.found];
 }
 
 // AC-10 (via the API): owner_id, id and created_at in the input are unknown fields: 400 VALIDATION, and nothing changes.

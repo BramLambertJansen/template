@@ -1,3 +1,5 @@
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { dependencyViolations } from '../../scripts/kit/depcruise.mjs';
@@ -90,6 +92,67 @@ const accountCases: [file: string, rules: string[]][] = [
 describe('account-module/AC-9: the account module in .dependency-cruiser.mjs', () => {
   test.each(accountCases)('account-module/AC-9: %s → %j', (file, rules) => {
     expect(rulesFor(file)).toStrictEqual(rules);
+  });
+});
+
+// Spec table-pages (AC-26): a route may import tablePage() from db/table-page.ts, and nothing else of that folder that
+// was closed. The fixtures show the allowed import; the second test takes every file of the real folder, so a new file
+// there is tested too. Open by R-LAYER-06, by hand: the rest of the folder is what must stay refused.
+const OPEN_DB_FILES = [
+  'audit.ts',
+  'index.ts',
+  'integration-switch.ts',
+  'schema.ts',
+  'table-page.ts',
+  'testing.ts',
+  'types.ts',
+];
+const IMPORTERS = ['src/api', 'src/core/api/account'];
+
+async function dbImportViolations(names: readonly string[]) {
+  const root = mkdtempSync(path.join(tmpdir(), 'depcruise-db-'));
+  const write = (file: string, content: string): void => {
+    mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    writeFileSync(path.join(root, file), content);
+  };
+  try {
+    write('package.json', '{ "type": "module" }\n');
+    for (const name of names) {
+      write(`src/core/api/db/${name}`, 'export const x = 1;\n');
+      for (const folder of IMPORTERS) {
+        const target = path.relative(folder, `src/core/api/db/${name}`);
+        write(`${folder}/uses-${name}`, `import { x } from '${target}';\nexport const y = x;\n`);
+      }
+    }
+    return await dependencyViolations(root);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+describe('table-pages/AC-26: tablePage() is the one file that was added to the open files of db/', () => {
+  test.each(['src/api/table-page-allowed.ts', 'src/core/api/account/table-page-allowed.ts'])(
+    'table-pages/AC-26: %s may import db/table-page.ts',
+    (file) => {
+      expect(existsSync(path.join(fixtures, file))).toBe(true);
+      expect(rulesFor(file)).toStrictEqual([]);
+    },
+  );
+
+  test('table-pages/AC-26: every other file of the real db folder is still refused from src/api and the account module', async () => {
+    const names = readdirSync(path.join(import.meta.dirname, '../../src/core/api/db')).filter(
+      (name) => name.endsWith('.ts') && !name.endsWith('.test.ts'),
+    );
+    const closed = names.filter((name) => !OPEN_DB_FILES.includes(name));
+    const found = (await dbImportViolations(names))
+      .filter((violation) => violation.rule === 'db-only-via-index' || violation.rule === 'not-resolvable')
+      .map((violation) => `${violation.rule} ${violation.from}`);
+
+    expect(names).toContain('table-page.ts');
+    expect(closed).toContain('pool.ts');
+    expect(found.toSorted()).toStrictEqual(
+      IMPORTERS.flatMap((folder) => closed.map((name) => `db-only-via-index ${folder}/uses-${name}`)).toSorted(),
+    );
   });
 });
 
