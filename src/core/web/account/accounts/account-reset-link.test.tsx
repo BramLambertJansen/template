@@ -63,7 +63,7 @@ function stubApi(status: number, body: unknown): Call[] {
 function show(account: Account = ACTIVE, myId = 'admin-1') {
   const client = createQueryClient();
   const key = [...accountKeys.all, 'list', {}];
-  client.setQueryData(key, { items: [account], nextCursor: null });
+  client.setQueryData(key, { items: [account], page: 1, pageSize: 25, total: { count: 1, more: false } });
   const onMessage = vi.fn();
   render(
     <ErrorTextsProvider texts={errorTexts}>

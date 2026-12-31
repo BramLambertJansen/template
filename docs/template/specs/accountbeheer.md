@@ -215,7 +215,7 @@ The feature itself has no migration; reverting the PR removes it.
 | POST | `/api/auth/reset-password` (Better Auth; accepting an invitation) | public (§3), token | `INVITATION_INVALID`, `VALIDATION` |
 | POST | `/api/auth/sign-out` (Better Auth) | logged in | — |
 | GET | `/api/me` → `{ id, name, email, role, twoFactor, staySignedIn }` (`twoFactor` since spec accountbeheer-uitbreiding AC-27; `staySignedIn` since spec stay-signed-in; English names since spec eigen-account AC-15) | `me:read` (`user`, `admin`) | `UNAUTHENTICATED`, `MFA_REQUIRED` |
-| GET | `/api/accounts?cursor=` → `{ items, nextCursor }` | `accounts:read` | `FORBIDDEN`, `MFA_REQUIRED` |
+| GET | `/api/accounts?q=&role=&status=&sort=&page=&limit=` → `{ items, page, pageSize, total }` (since spec page-buttons) | `accounts:read` | `VALIDATION`, `FORBIDDEN`, `MFA_REQUIRED` |
 | POST | `/api/accounts/invite` `{ name, email, role }` | `accounts:invite` | `ALREADY_EXISTS`, `VALIDATION`, `FORBIDDEN`, `MFA_REQUIRED` |
 | POST | `/api/accounts/:id/reinvite` | `accounts:invite` | `NOT_FOUND`, `ALREADY_ACTIVE`, `FORBIDDEN`, `MFA_REQUIRED` |
 | POST | `/api/dev/login-as` `{ role }` → 204 (until AC-61 `{ rol }`) | only `APP_ENV=local`, otherwise 404 | `NOT_FOUND`, `VALIDATION`, `CSRF_REJECTED` |
@@ -267,7 +267,7 @@ For `account:recover`:
 | Topbar | theme switch (toggle, accessible name "Dark theme"; the choice is kept in the browser; owner decision 2026-10-10); profile button with initials (accessible name "Profile menu" plus the initials, e.g. "Profile menu AV": the visible text is in the name, WCAG 2.5.3; owner decision 2026-11-30); menu item "Sign out" |
 | Home | title "Home" (otherwise empty) |
 | Dashboard | title "Dashboard"; link "Accounts"; link "Design system" to `/design-system`, visible only to whoever has `design-system:read` (admin); no sidebar item (since #51; earlier only locally, owner decision 2026-10-10) |
-| Accounts | title "Accounts"; columns "Name", "Email address", "Role", "Status"; roles "User", "Administrator"; status "Active", "Invited"; action "Invite again" (since spec accountbeheer-uitbreiding an item in the menu "Actions for {name}"); button "Invite account"; empty "No accounts yet."; more "Load more" |
+| Accounts | title "Accounts"; columns "Name", "Email address", "Role", "Status"; roles "User", "Administrator"; status "Active", "Invited"; action "Invite again" (since spec accountbeheer-uitbreiding an item in the menu "Actions for {name}"); button "Invite account"; empty "No accounts yet."; the range and the page buttons of `PagedView` (spec page-buttons) |
 | Invite (dialog) | title "Invite account"; fields "Name", "Email address", "Role"; buttons "Send invitation", "Cancel"; success "The invitation for {email} is ready to be sent." (since spec mail-outbox part C; earlier "Invitation sent to {email}."); exists "There is already an account with this email address." |
 | Dev switcher (local only) | on every screen (also `/login` and logged in) a tab on the right (accessible name "Switch role (local only)"); a click slides in a panel with heading "Sign in locally as", one button per role ("User", "Administrator"; the current one marked) and "Close"; Esc closes. No longer on the login screen or in the profile menu (owner decision, 2026-10-10) |
 | General | session expired: to `/login` with "Your session has expired. Sign in again."; no rights: "You do not have access to this page."; mail subject "Invitation to {appName}" |

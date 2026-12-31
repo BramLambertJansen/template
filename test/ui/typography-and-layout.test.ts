@@ -37,13 +37,14 @@ test('typografie-en-layout/AC-8: sessions-section.tsx no longer has a font-*, te
   expect(source).toMatch(/<Text as="span" tone="muted">/);
 });
 
-test('typografie-en-layout/AC-9: accounts-page.tsx no longer has text-sm or text-muted-foreground and uses Text', () => {
+// Spec page-buttons: the status line of the list is the range that PagedView shows.
+test('typografie-en-layout/AC-9: accounts-page.tsx no longer has text-sm or text-muted-foreground and uses PagedView', () => {
   const source = read('src/core/web/account/accounts/accounts-page.tsx');
   expectAbsent(source, /text-sm|text-muted-foreground/, {
     recognizes: ['text-sm', 'text-muted-foreground'],
     allows: ['size="sm" tone="muted"'],
   });
-  expect(source).toMatch(/<Text size="sm" tone="muted" aria-live="polite">/);
+  expect(source).toMatch(/<PagedView\b/);
 });
 
 test('typografie-en-layout/AC-10: Text, Heading, Stack and Inline are in the kit barrel', () => {

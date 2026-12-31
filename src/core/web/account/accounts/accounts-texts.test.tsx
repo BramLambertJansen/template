@@ -14,6 +14,7 @@ import { definePermissions } from '../../../shared/can.ts';
 import { defineRoles, type Roles } from '../../../shared/roles.ts';
 import { accountTexts } from '../../copy/account.ts';
 import { overrideTexts, type TextOverrides } from '../../copy/override.ts';
+import { uiTexts } from '../../copy/ui.ts';
 import { createQueryClient } from '../../lib/query.ts';
 import { ToastProvider } from '../../ui/toast.tsx';
 import { createAccountWeb } from '../create-account-web.ts';
@@ -53,7 +54,8 @@ const ANNA = {
 // The real list screen with the kit texts plus `own`; only the server is stubbed.
 async function show(own: TextOverrides<typeof accountTexts>, roles: Roles = defineRoles({})) {
   vi.stubGlobal('fetch', (url: string) => {
-    const body = url.endsWith('/api/me') ? ADMIN : { items: [ANNA], nextCursor: null };
+    const page = { items: [ANNA], page: 1, pageSize: 25, total: { count: 1, more: false } };
+    const body = url.endsWith('/api/me') ? ADMIN : page;
     return Promise.resolve(new Response(JSON.stringify(body)));
   });
   const account = createAccountWeb({
@@ -114,7 +116,7 @@ describe('account list texts', () => {
       accountTexts.accounts.allStatuses,
       accountTexts.accounts.sort,
       'Regular',
-      accountTexts.accounts.shown(1, false),
+      uiTexts.pageRange('1', '1', '1'),
     ]) {
       expect(own.text).toContain(part);
     }

@@ -1,15 +1,15 @@
 import { useSearch } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ACCOUNT_SORTS, STATUSES, type AccountItem } from '../../../shared/account/contracts.ts';
-import { uniqueById, useListSearch } from '../../lib/list-search.ts';
+import { useListSearch } from '../../lib/list-search.ts';
 import { AsyncView } from '../../ui/async-view.tsx';
 import { Button } from '../../ui/button.tsx';
 import { ListToolbar } from '../../ui/list-toolbar.tsx';
 import { Notice } from '../../ui/notice.tsx';
 import { PageHeader } from '../../ui/page-header.tsx';
+import { PagedView } from '../../ui/paged-view.tsx';
 import type { SelectOption } from '../../ui/select.tsx';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '../../ui/table.tsx';
-import { Text } from '../../ui/text.tsx';
 import { useAccount } from '../provider.tsx';
 import { useMe } from '../queries.ts';
 import { InviteDialog } from './invite-dialog.tsx';
@@ -87,11 +87,10 @@ function useFocusAfterRowChange(accounts: ReturnType<typeof useAccounts>) {
   const toRegion = useRef(false);
   const [change, setChange] = useState<RowChange | null>(null);
   const { data, dataUpdatedAt, errorUpdatedAt, isPlaceholderData } = accounts;
-  const rows = data?.pages.flatMap((page) => page.items);
-  const empty = rows !== undefined && rows.length === 0 && !isPlaceholderData;
+  const empty = data?.items.length === 0 && !isPlaceholderData;
   useEffect(() => {
     if (change === null || isPlaceholderData) return;
-    const current = data?.pages.flatMap((page) => page.items) ?? [];
+    const current = data?.items ?? [];
     const present = current.some((account) => account.id === change.id);
     if (present && Math.max(dataUpdatedAt, errorUpdatedAt) < change.since) return;
     setChange(null);
@@ -243,8 +242,8 @@ function AccountsToolbar({ route }: { route: AccountsSearch }) {
   );
 }
 
-// Account list (spec accountbeheer): loading, empty and error through AsyncView; "Meer laden" with the cursor; inviting
-// in a dialog.
+// Account list (spec accountbeheer): loading, empty and error through AsyncView; page numbers through PagedView (spec
+// page-buttons); inviting in a dialog.
 export function AccountsPage() {
   const { texts, contracts } = useAccount();
   // The router leaves invalid keys from the URL in place (it merges the search of the parent): clean again before use.
@@ -282,38 +281,19 @@ export function AccountsPage() {
         <AccountsToolbar route={route} />
         <AsyncView
           query={accounts}
-          isEmpty={(data) => data.pages.every((page) => page.items.length === 0)}
+          isEmpty={(data) => data.items.length === 0}
           emptyText={filtered ? texts.accounts.emptyFiltered : texts.accounts.empty}
         >
-          {(data) => {
-            const rows = uniqueById(data.pages.flatMap((page) => page.items));
-            return (
-              <div className="flex min-w-0 flex-col gap-4">
-                <Text size="sm" tone="muted" aria-live="polite">
-                  {accounts.isPlaceholderData
-                    ? texts.accounts.loading
-                    : texts.accounts.shown(rows.length, accounts.hasNextPage)}
-                </Text>
-                <AccountsTable
-                  items={rows}
-                  busy={accounts.isPlaceholderData}
-                  onMessage={setMessage}
-                  regionRef={focus.region}
-                />
-                {accounts.hasNextPage ? (
-                  <div>
-                    <Button
-                      variant="outline"
-                      busy={accounts.isFetchingNextPage}
-                      onClick={() => void accounts.fetchNextPage()}
-                    >
-                      {texts.accounts.more}
-                    </Button>
-                  </div>
-                ) : null}
-              </div>
-            );
-          }}
+          {(data) => (
+            <PagedView label={texts.accounts.title} result={data} busy={accounts.isPlaceholderData}>
+              <AccountsTable
+                items={data.items}
+                busy={accounts.isPlaceholderData}
+                onMessage={setMessage}
+                regionRef={focus.region}
+              />
+            </PagedView>
+          )}
         </AsyncView>
         <InviteDialog
           open={inviting}

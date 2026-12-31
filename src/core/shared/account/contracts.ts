@@ -1,9 +1,8 @@
 import { z } from 'zod';
 import { createContracts, type Contract } from '../contract.ts';
-import { pageSchema } from '../cursor.ts';
-import { MAX_EMAIL_LENGTH, MAX_ID_LENGTH, MAX_NAME_LENGTH, MAX_TIMESTAMP_LENGTH } from '../limits.ts';
-import { defineListSearch, type ListSearch } from '../list-search.ts';
+import { ACCOUNTS_PAGE_SIZE, MAX_EMAIL_LENGTH, MAX_ID_LENGTH, MAX_NAME_LENGTH } from '../limits.ts';
 import type { Roles } from '../roles.ts';
+import { defineTableSearch, tablePageSchema, type TableSearch } from '../table-search.ts';
 import { validationTexts as defaultValidationTexts, type ValidationTexts } from './validation-texts.ts';
 
 // The contracts of the account module (ADR 0124): the /me routes and account management (spec accountbeheer). Only
@@ -246,10 +245,10 @@ type AccountItemSchema = z.ZodObject<
 
 type InviteInput = z.ZodObject<{ name: z.ZodString; email: z.ZodEmail; role: RoleSchema }, z.core.$strict>;
 
-type AccountsSearch = ListSearch<{
+type AccountsSearch = TableSearch<{
   readonly sorts: typeof ACCOUNT_SORTS;
   readonly filters: { readonly role: Roles['names']; readonly status: typeof STATUSES };
-  readonly cursorKeys: Readonly<Record<(typeof ACCOUNT_SORTS)[number], readonly [number, number]>>;
+  readonly pageSize: number;
 }>;
 
 type MeContract = Contract<'GET', '/me', EmptyInput, MeOutput, AccountPermission>;
@@ -257,7 +256,7 @@ type AccountsListContract = Contract<
   'GET',
   '/accounts',
   AccountsSearch['api'],
-  ReturnType<typeof pageSchema<AccountItemSchema>>,
+  ReturnType<typeof tablePageSchema<AccountItemSchema>>,
   AccountPermission
 >;
 type InviteContract = Contract<
@@ -331,15 +330,12 @@ function createMe(roles: Roles): Pick<AccountContracts, 'meContract' | 'meOutput
 }
 
 // Search, filter and sort (spec lijstpagina): one schema for the API (strict) and the web route (validateSearch).
-// cursorKeys: the key after the sort is (createdAt, id) or (lower(name), id); lower() can lengthen a character
-// (İ → i + U+0307).
+// A table with page numbers (spec page-buttons).
 function createList(roles: Roles): Pick<AccountContracts, 'accountsListContract' | 'accountItem' | 'accountsSearch'> {
-  const timeKey = [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH] as const;
-  const nameKey = [2 * MAX_NAME_LENGTH, MAX_ID_LENGTH] as const;
-  const accountsSearch = defineListSearch({
+  const accountsSearch = defineTableSearch({
     sorts: ACCOUNT_SORTS,
     filters: { role: roles.names, status: STATUSES },
-    cursorKeys: { newest: timeKey, oldest: timeKey, 'name-asc': nameKey, 'name-desc': nameKey },
+    pageSize: ACCOUNTS_PAGE_SIZE,
   });
   const accountItem = z
     .object({
@@ -361,7 +357,7 @@ function createList(roles: Roles): Pick<AccountContracts, 'accountsListContract'
     method: 'GET',
     path: '/accounts',
     input: accountsSearch.api,
-    output: pageSchema(accountItem),
+    output: tablePageSchema(accountItem),
     permission: 'accounts:read',
   });
   return { accountsListContract, accountItem, accountsSearch };

@@ -1,15 +1,19 @@
 import { afterAll, afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { z } from 'zod';
 import { buildApp } from '../../src/api/app.ts';
 import { createServices } from '../../src/api/services.ts';
-import { accountContracts } from '../../src/shared/account.ts';
 import { RATE_LIMIT_MAX } from '../../src/core/shared/limits.ts';
 import { beginTestDb, createPool, type TestDb, type TestUser } from '../../src/core/api/db/testing.ts';
 import { APP_ORIGIN, createTestApp, required } from '../auth/harness.ts';
 
-const { accountsListContract } = accountContracts;
-
-// lijstpagina/AC-3 (spec lijstpagina): sort "Naam A-Z" and more than 25 accounts; "Meer laden" is the next cursor page
-// and the rows follow the sort without duplicate or missing rows. Against the real database, like accounts.int.test.ts.
+// lijstpagina/AC-3 (spec lijstpagina): sort "Naam A-Z" and more than 25 accounts; the next page is asked by number
+// (spec page-buttons) and the rows follow the sort without duplicate or missing rows. Against the real database, like
+// accounts.int.test.ts.
+const answerSchema = z.object({
+  items: z.array(z.object({ id: z.string(), name: z.string() })),
+  page: z.number(),
+  total: z.object({ count: z.number() }),
+});
 const { auth, pool: apiPool } = createTestApp();
 const services = createServices(auth);
 const pool = createPool(required('MIGRATOR_DATABASE_URL'));
@@ -35,10 +39,10 @@ async function list(user: TestUser, query: string) {
   });
   const response = await app.fetch(new Request(`${APP_ORIGIN}/api/accounts?${query}`));
   expect(response.status).toBe(200);
-  return accountsListContract.output.parse(await response.json());
+  return answerSchema.parse(await response.json());
 }
 
-describe('lijstpagina/AC-3 (API part): name A-Z with more than 25 accounts, cursor page by cursor page', () => {
+describe('lijstpagina/AC-3 (API part): name A-Z with more than 25 accounts, page by page', () => {
   test('the pages follow the sort without duplicate or missing rows', async () => {
     const admin = await db.asUser('admin', { name: 'Test Admin' });
     // Insert order deliberately not alphabetical: the order comes from the sort, not from the creation time.
@@ -48,15 +52,15 @@ describe('lijstpagina/AC-3 (API part): name A-Z with more than 25 accounts, curs
 
     const seen: { id: string; name: string }[] = [];
     let pages = 0;
-    let cursor: string | null = null;
+    let total: number;
     do {
-      const query: string = cursor === null ? 'sort=name-asc' : `sort=name-asc&cursor=${encodeURIComponent(cursor)}`;
-      const result = await list(admin, query);
+      const result = await list(admin, `sort=name-asc&page=${String(pages + 1)}`);
       expect(result.items.length).toBeLessThanOrEqual(25);
       seen.push(...result.items);
-      cursor = result.nextCursor;
+      total = result.total.count;
       pages += 1;
-    } while (cursor !== null);
+    } while (pages * 25 < total);
+    expect(seen).toHaveLength(total);
 
     expect(pages).toBeGreaterThan(1);
     expect(new Set(seen.map((item) => item.id)).size).toBe(seen.length);

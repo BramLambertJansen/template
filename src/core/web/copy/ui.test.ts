@@ -70,6 +70,47 @@ describe('uiTexts: wordings of the specs', () => {
     expect(uiTexts.notFoundTitle).toBe('Pagina niet gevonden');
   });
 
+  test.each([
+    [
+      'en',
+      [
+        '1 to 25 of 180',
+        'more than 10,000',
+        'Pages of Accounts',
+        'Page 3',
+        'Page 2 of 12',
+        'Previous page',
+        'Next page',
+      ],
+    ],
+    [
+      'nl',
+      [
+        '1 tot 25 van 180',
+        'meer dan 10.000',
+        'Pagina’s van Accounts',
+        'Pagina 3',
+        'Pagina 2 van 12',
+        'Vorige pagina',
+        'Volgende pagina',
+      ],
+    ],
+  ] as const)('page-buttons/AC-4: the texts of the page buttons (%s)', (language, expected) => {
+    const texts = uiTextSets[language];
+    // The numbers arrive formatted in the language.
+    const count = language === 'en' ? '10,000' : '10.000';
+
+    expect([
+      texts.pageRange('1', '25', '180'),
+      texts.moreThan(count),
+      texts.pagesOf('Accounts'),
+      texts.page('3'),
+      texts.pageOf('2', '12'),
+      texts.previousPage,
+      texts.nextPage,
+    ]).toStrictEqual(expected);
+  });
+
   test('ui-data-display, ui-collections and datumkiezer-fallback: lists and the calendar', () => {
     expect(uiTexts.noResults).toBe('Geen resultaten.');
     expect(uiTexts.clearFilters).toBe('Filters wissen');

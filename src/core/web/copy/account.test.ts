@@ -78,7 +78,6 @@ describe('accountTexts: account management, invitation and sign-out', () => {
       deleted: 'X is verwijderd.',
       invite: 'Account uitnodigen',
       empty: 'Nog geen accounts.',
-      more: 'Meer laden',
       search: 'Zoeken',
       searchHint: 'Zoek op naam of e-mailadres.',
       allRoles: 'Alle rollen',
@@ -86,10 +85,7 @@ describe('accountTexts: account management, invitation and sign-out', () => {
       sort: 'Sorteren',
       sorts: { newest: 'Nieuwste eerst', oldest: 'Oudste eerst', 'name-asc': 'Naam A–Z', 'name-desc': 'Naam Z–A' },
       emptyFiltered: 'Geen accounts gevonden. Pas je zoekopdracht of filters aan.',
-      loading: 'Bezig met laden…',
-      shown: 'X accounts getoond.',
     });
-    expect(accountTexts.accounts.shown(2, true)).toBe('2 accounts getoond. Er zijn er meer.');
   });
 
   test('account-module/AC-100: inviteDialog and invitation hold today’s texts and nothing besides', () => {

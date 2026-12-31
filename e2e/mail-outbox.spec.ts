@@ -31,7 +31,8 @@ async function inviteViaUi(page: Page, name: string, email: string): Promise<voi
   await dialog.getByLabel(copy.inviteDialog.email, { exact: true }).fill(email);
   await dialog.getByLabel(copy.inviteDialog.role, { exact: true }).selectOption({ label: roleLabels.user });
   await dialog.getByRole('button', { name: copy.inviteDialog.submit, exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText(copy.inviteDialog.sent(email));
+  const sent = page.getByRole('status').filter({ hasText: copy.inviteDialog.sent(email) });
+  await expect(sent).toHaveText(copy.inviteDialog.sent(email));
   await expect(dialog).toBeHidden();
 }
 
@@ -91,7 +92,8 @@ test('outbox/AC-30, outbox/AC-31 and outbox/AC-33: the list shows per state the 
   await scanAxe(page);
   await reinvite.click();
 
-  await expect(page.getByRole('status')).toHaveText(copy.inviteDialog.sent(people.failed.email));
+  const resent = page.getByRole('status').filter({ hasText: copy.inviteDialog.sent(people.failed.email) });
+  await expect(resent).toHaveText(copy.inviteDialog.sent(people.failed.email));
   await expect(page.getByText(CLAIMS_SENT)).toHaveCount(0);
   expect(csp).toStrictEqual([]);
 });

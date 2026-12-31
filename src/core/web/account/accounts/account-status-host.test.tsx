@@ -63,7 +63,8 @@ async function show(before: readonly Account[], after: readonly Account[], actio
     if (url.startsWith('/api/me'))
       return json(200, { id: 'admin-1', name: 'Admin', email: 'admin@x.test', role: 'admin', twoFactor: true });
     lists += 1;
-    return json(200, { items: lists === 1 ? before : after, nextCursor: null });
+    const items = lists === 1 ? before : after;
+    return json(200, { items, page: 1, pageSize: 25, total: { count: items.length, more: false } });
   });
   render(
     <ErrorTextsProvider texts={errorTexts}>
