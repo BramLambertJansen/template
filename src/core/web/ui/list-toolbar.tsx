@@ -97,7 +97,7 @@ function clearButton(label: string, onClick: () => void): ReactElement {
   return (
     <div className="flex flex-col gap-1.5">
       <span aria-hidden="true" className="invisible hidden text-base font-semibold md:block">
-        {label}
+        {'\u00a0'}
       </span>
       <Button variant="secondary" onClick={onClick}>
         {label}

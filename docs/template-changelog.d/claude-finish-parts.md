@@ -14,4 +14,7 @@ kind: changed
 - The name of the app stands more than once in the page and is a link: an own test that looks it up by its text, or
   counts the links in the menu sheet, may need a change (look inside the `nav` of the sheet for the menu items; a menu
   item looked up by name may need `exact: true`).
+- The narrow bar of `SidebarShell` keeps room for the name: with wide actions of your own (`topbarActions`) it can take
+  two rows on a small phone.
+- A language set of the app that replaces the core texts as a whole needs `homeLink`.
 - A start screen at another address than `/`: pass `homeHref` to the shell in your `AppLayout`.
