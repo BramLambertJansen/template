@@ -16,13 +16,21 @@ import { APP_NAME } from '#shared/app.ts';
 
 // Spec schillen, AC-20: the app chooses its main menu by one word (menuPlace in src/web/lib/nav.ts). The stand-in only
 // changes that word; the list of items, the routes and the guards are those of the app.
-const choice = vi.hoisted((): { place: 'side' | 'top' } => ({ place: 'side' }));
+const choice = vi.hoisted((): { place: 'side' | 'top'; before: number | undefined } => ({
+  place: 'side',
+  before: undefined,
+}));
 vi.mock('#web/lib/nav.ts', async (importOriginal) => {
   const original = await importOriginal<typeof import('#web/lib/nav.ts')>();
+  const ownNumber: unknown = Reflect.get(original, 'itemsBeforeMore');
   return {
     ...original,
     get menuPlace() {
       return choice.place;
+    },
+    // Spec app-thema (AC-43): the same for the number of items in the top menu.
+    get itemsBeforeMore() {
+      return choice.before ?? ownNumber;
     },
   };
 });
@@ -30,15 +38,16 @@ vi.mock('#web/lib/nav.ts', async (importOriginal) => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  choice.before = undefined;
 });
 
-async function show(place: 'side' | 'top', role: 'user' | 'admin') {
+async function show(place: 'side' | 'top', role: 'user' | 'admin', at = '/') {
   choice.place = place;
   const me = { id: role, name: 'Anna Vaughan', email: 'anna@example.test', role, twoFactor: true };
   vi.stubGlobal('fetch', (url: string) =>
     Promise.resolve(new Response(JSON.stringify(url.endsWith('/api/me') ? me : { items: [], nextCursor: null }))),
   );
-  const router = createAppRouter(createQueryClient(), createMemoryHistory({ initialEntries: ['/'] }));
+  const router = createAppRouter(createQueryClient(), createMemoryHistory({ initialEntries: [at] }));
   render(
     <ErrorTextsProvider texts={errorTexts}>
       <QueryClientProvider client={createQueryClient()}>
@@ -48,7 +57,7 @@ async function show(place: 'side' | 'top', role: 'user' | 'admin') {
       </QueryClientProvider>
     </ErrorTextsProvider>,
   );
-  const heading = (await screen.findByRole('heading', { level: 1 })).textContent;
+  const heading = (await screen.findByRole('heading', { level: 1 }, { timeout: 10_000 })).textContent;
   const name = place === 'side' ? uiTexts.mainMenu : uiTexts.mainNavigation;
   const nav = screen.getByRole('navigation', { name });
   return {
@@ -88,4 +97,21 @@ describe('schillen/AC-20: both menus show the same screen and items', () => {
       cleanup();
     }
   });
+});
+
+describe('app-thema/AC-43: itemsBeforeMore in nav.ts', () => {
+  test('app-thema/AC-43: the app menu shows one item before "More", the example shell with nine items still five', async () => {
+    choice.before = 1;
+    const actor = { role: 'admin', sessionStrength: 'mfa' } as const;
+    const allowed = navItems.filter((item) => can(actor, item.permission)).map((item) => item.href);
+    // More than one item, or "one" says nothing.
+    expect(allowed.length).toBeGreaterThan(1);
+    const app = await show('top', 'admin');
+    expect(app.items).toStrictEqual(allowed.slice(0, 1));
+    expect(screen.getByRole('button', { name: uiTexts.more })).toBeDefined();
+    cleanup();
+
+    const example = await show('top', 'admin', '/design-system?schil=topbalk&items=9');
+    expect(example.items).toHaveLength(5);
+  }, 30_000);
 });

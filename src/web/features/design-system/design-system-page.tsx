@@ -5,6 +5,7 @@ import { themes } from '#web/styles/themes.ts';
 import { PageHeader, Tabs, Text, ThemeScope } from '#web/ui/kit.ts';
 import { ComponentIndex } from './component-index.tsx';
 import { showExample, type ExampleTarget } from './example-targets.ts';
+import { LookAdjuster } from './look-adjuster.tsx';
 import { ThemePicker } from './theme-picker.tsx';
 import { sectionPanels } from './section-panels.tsx';
 import { tabs, sectionFrom } from './sections.ts';
@@ -54,6 +55,7 @@ export function DesignSystemPage() {
       <ComponentIndex search={nav.query} onSearchChange={nav.setQuery} onShow={nav.show} />
       <ThemePicker themes={themes} value={previewTheme} onChange={setPreviewTheme} />
       <ThemeScope theme={previewTheme}>
+        <LookAdjuster themes={themes} picked={previewTheme} />
         <Tabs
           label="Components by kind"
           value={nav.vak}

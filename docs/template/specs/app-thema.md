@@ -290,8 +290,8 @@ the default look; the owner lands it). Only the press of a text button changes i
   its own that block wins, in the preview as after pasting.
 - **The table "Componenttokens"** shows values of `<html>`, so it must follow: the section sends an event on `document` after
   each change of the sheet, the table subscribes to it and takes the computed values as its snapshot.
-- **Files** (kit in an app, as the whole folder): `src/web/features/design-system/look-adjuster.tsx` (new) (section and sheet),
-  `theme-lines.ts` (new) (choices → lines) and `theme-color.ts` (new) (hex ↔ `oklch`, contrast, text color, warning), the last two
+- **Files** (kit in an app, as the whole folder): `src/web/features/design-system/look-adjuster.tsx` (section and sheet),
+  `theme-lines.ts` (choices → lines) and `theme-color.ts` (hex ↔ `oklch`, contrast, text color, warning), the last two
   without DOM. The contrast sum exists only in tests now; it stays there too, as the independent check.
 - **All visible text verbatim** (English in every app, as the rest of the catalogue): heading "Adjust the look"; description "Try a
   color, rounding and space. This page looks different while you try; nothing is stored."; fields "Main color in light mode" or
@@ -447,20 +447,20 @@ the default look; the owner lands it). Only the press of a text button changes i
   example shell with nine items still five. Test: `src/web/features/layout/menu-place.test.tsx`
 - **app-thema/AC-44** — Given a choice, then `document.adoptedStyleSheets` holds one sheet more, with exactly the rules of the lines
   field; a next choice replaces its text; sheets of others stay; after "Start again" and after unmounting it is
-  gone. Test: `src/web/features/design-system/look-adjuster.test.tsx` (new)
+  gone. Test: `src/web/features/design-system/look-adjuster.test.tsx`
 - **app-thema/AC-45** — Given each combination of light color, dark color, rounding and space, with and without a theme, then the
   lines are the blocks and selectors of part E in that order and hold nothing that was not chosen, except `none` from AC-48.
-  Test: `src/web/features/design-system/theme-lines.test.ts` (new)
+  Test: `src/web/features/design-system/theme-lines.test.ts`
 - **app-thema/AC-46** — Given a color that is not `#` with six hex digits (`red`, `#fff`, `#12345g`, `#123456;--x:1`, empty), a
-  rounding or space outside its list, or a theme that is not in the registry, then nothing of it is in the lines. Test: `src/web/features/design-system/theme-lines.test.ts` (new)
+  rounding or space outside its list, or a theme that is not in the registry, then nothing of it is in the lines. Test: `src/web/features/design-system/theme-lines.test.ts`
 - **app-thema/AC-47** — Given a fixed list of at least 200 colors over the whole range, on the light and the dark default tokens, then
   `--primary` draws the hex value (at most 1 of 255 apart per channel), and the text color is the one of black and white with the
-  higher lowest contrast, at rest and on hover, by the sum in the tests. Test: `test/ui/contrast-adjuster.test.ts` (new)
+  higher lowest contrast, at rest and on hover, by the sum in the tests. Test: `test/ui/contrast-adjuster.test.ts`
 - **app-thema/AC-48** — Given the combinations of AC-45, then `--button-background-image: none` is in the lines exactly when a
-  color was chosen. Test: `src/web/features/design-system/theme-lines.test.ts` (new)
+  color was chosen. Test: `src/web/features/design-system/theme-lines.test.ts`
 - **app-thema/AC-49** — Given the colors and tokens of AC-47, then the warning shows exactly when the text at rest or on hover, or one of
   the five link pairs, is below 4.5 by the sum in the tests; and the shares of both hovers (90 %, `bg-row-hover`) equal
-  those in `button-recipe.ts` and `index.css`. Test: `test/ui/contrast-adjuster.test.ts` (new)
+  those in `button-recipe.ts` and `index.css`. Test: `test/ui/contrast-adjuster.test.ts`
 - **app-thema/AC-50** — Given a color, rounding and space chosen in light mode, then after a reload with the text of `theme.css`,
   the lines inserted at the place the instruction names, as a stylesheet, the computed styles of a primary `Button`,
   `Input`, `Card`, `Notice`, a selected tab and the top or side menu equal those of the preview, light and dark. Test: `e2e/app-theme.spec.ts`
@@ -471,14 +471,14 @@ the default look; the owner lands it). Only the press of a text button changes i
 - **app-thema/AC-53** — Given choices, then `<html>` and `localStorage` are unchanged; another screen has its usual look, and
   back on the page, after a reload and after "Start again" it says "Nothing chosen yet."; "Start again" keeps the focus. Test: `e2e/app-theme.spec.ts`
 - **app-thema/AC-54** — Given a choice, then the copy button puts exactly the shown lines on the clipboard. Test: `e2e/app-theme.spec.ts`
-- **app-thema/AC-55** — Given the section with a choice and a warning, at 320 px, in dark and in high contrast mode, then nothing sticks out,
+- **app-thema/AC-55** — Given the section with a choice and a warning, at 320 px, once in dark and once in light with high contrast, then nothing sticks out,
   `scanAxe` finds nothing and Tab reaches the fields and buttons in the order of part E. Test: `e2e/app-theme.spec.ts`
 - **app-thema/AC-56** — Given a color chosen in light mode, another in dark mode and then light again, then each field shows its own
   color, the lines hold both, and the block with the light color is the same text as before the first switch. Test: `e2e/app-theme.spec.ts`
 - **app-thema/AC-57** — Given lines for no theme and for a theme, inserted in a `theme.css` text of the test itself at the place the
-  instruction names, then `resolveTokens` and `themeBlocks` of the tests read exactly the chosen values, light and dark. Test: `test/ui/contrast-adjuster.test.ts` (new)
+  instruction names, then `resolveTokens` and `themeBlocks` of the tests read exactly the chosen values, light and dark. Test: `test/ui/contrast-adjuster.test.ts`
 - **app-thema/AC-58** — Given nothing chosen, then "Nothing chosen yet." stands there without lines field and copy button, there is no
-  sheet, and without CSS the color field has `#000000`; given another theme in the picker after a choice, then the same. Test: `src/web/features/design-system/look-adjuster.test.tsx` (new)
+  sheet, and without CSS the color field has `#000000`; given another theme in the picker after a choice, then the same. Test: `src/web/features/design-system/look-adjuster.test.tsx`
 - **app-thema/AC-59** — Given no theme and another rounding, then the value of `--card-radius` in the table "Componenttokens" follows. Test: `e2e/app-theme.spec.ts`
 - **app-thema/AC-60** — Given `--density-space: 0.5rem`, then the bar of a `Meter` is 28 px high. Test: `e2e/app-theme.spec.ts`
 - **app-thema/AC-61** — Given a light color that is readable in light mode and not in dark mode, then the warning comes on the switch to dark and
@@ -488,7 +488,7 @@ the default look; the owner lands it). Only the press of a text button changes i
 - **app-thema/AC-63** — Given a theme in the picker with its own `--primary` and `--background`, then the color field shows the color of that
   theme and the warning counts with its surfaces, not those of `<html>`. Test: `e2e/app-theme-template.spec.ts`
 - **app-thema/AC-64** — Given lines and a light color, then the texts below the lines field and below the color field are in the accessible
-  description of their field. Test: `src/web/features/design-system/look-adjuster.test.tsx` (new)
+  description of their field. Test: `src/web/features/design-system/look-adjuster.test.tsx`
 
 ## Edge cases
 

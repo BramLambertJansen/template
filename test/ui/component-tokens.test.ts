@@ -80,6 +80,7 @@ const COMPONENTS = [
   'notice',
   'toast',
   'shell',
+  'meter',
 ] as const;
 const BASE_GROUPS = ['focus-ring', 'layer', 'qr'] as const;
 const WIDE: readonly string[] = ['button', 'dialog', 'card', 'shell'];
@@ -122,7 +123,7 @@ describe('app-thema/AC-3: component tokens in components.css', () => {
     expect(componentTokenProblems(many(name, 11))).toStrictEqual([`${name} has 11 tokens (at most 10)`]);
   });
 
-  test.each(['control', 'table', 'badge', 'tabs', 'notice', 'toast'])(
+  test.each(['control', 'table', 'badge', 'tabs', 'notice', 'toast', 'meter'])(
     'app-thema/AC-3: %s may have six tokens, not seven',
     (name) => {
       expect(componentTokenProblems(many(name, 6))).toStrictEqual([]);
@@ -149,6 +150,9 @@ const CASE = /^(uppercase|lowercase|capitalize|normal-case)$/;
 const PX = /^px-([1-9][\d.]*|px)$/;
 const PY = /^py-([1-9][\d.]*|px)$/;
 const MAX_W = /^max-w-(3xs|2xs|xs|sm|md|lg|xl|[2-7]xl)$/;
+// Part E: the press comes from the token classes; `scale-100` (no press on a disabled button) is the only fixed scale.
+const SCALE = /^scale-(?!100$)/;
+const HEIGHT = /^h-(\d[\d.]*|px|\[.*\])$/;
 
 interface Recipe {
   readonly file: string;
@@ -160,8 +164,18 @@ const CONTROL_FORBIDDEN = [RADIUS, BORDER, PX, /^bg-background$/, /^text-foregro
 const RECIPES: readonly Recipe[] = [
   {
     file: 'button-recipe.ts',
-    required: ['rounded-button', 'font-button', 'px-button-x', 'border-button', 'shadow-button', 'case-button'],
-    forbidden: [RADIUS, WEIGHT, PX, BORDER, SHADOW, CASE],
+    required: [
+      'rounded-button',
+      'font-button',
+      'px-button-x',
+      'border-button',
+      'shadow-button',
+      'case-button',
+      'press-button',
+      'press-button-icon',
+      'scale-100',
+    ],
+    forbidden: [RADIUS, WEIGHT, PX, BORDER, SHADOW, CASE, SCALE],
   },
   {
     file: 'input.tsx',
@@ -197,6 +211,7 @@ const RECIPES: readonly Recipe[] = [
     required: ['rounded-toast', 'shadow-toast', 'border-toast'],
     forbidden: [RADIUS, SHADOW, BORDER],
   },
+  { file: 'meter.tsx', required: ['h-meter', 'meter-track'], forbidden: [HEIGHT] },
 ];
 
 function classWords(source: string): string[] {
@@ -241,6 +256,17 @@ describe('app-thema/AC-4: recipes of the first set', () => {
     ]);
     const tones = "'rounded-toast shadow-toast border-toast' : 'rounded-toast shadow-toast border-2'";
     expect(recipeProblems(toast, tones)).toStrictEqual(['fixed class border-2']);
+  });
+
+  test('app-thema/AC-4: a fixed scale in the button recipe or a fixed height in the meter fails', () => {
+    const button = RECIPES.find((recipe) => recipe.file === 'button-recipe.ts');
+    const meter = RECIPES.find((recipe) => recipe.file === 'meter.tsx');
+    if (button === undefined || meter === undefined) throw new Error('recipes missing');
+    const classes = button.required.join(' ');
+    expect(recipeProblems(button, `'${classes}'`)).toStrictEqual([]);
+    expect(recipeProblems(button, `'${classes} motion-safe:active:scale-96'`)).toStrictEqual(['fixed class scale-96']);
+    expect(recipeProblems(meter, "'h-meter meter-track' 'h-full'")).toStrictEqual([]);
+    expect(recipeProblems(meter, "'h-meter meter-track h-3.5'")).toStrictEqual(['fixed class h-3.5']);
   });
 });
 

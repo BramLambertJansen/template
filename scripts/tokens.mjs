@@ -20,7 +20,19 @@ const DARK = "[data-theme='dark']";
 const BASE_RULE_TOKENS = [['--font-family-heading', { group: 'typography', classes: [] }]];
 
 // Component tokens (spec app-thema, part A): the fixed list of component names; `focus-ring`, `layer` and `qr` are base groups.
-const COMPONENTS = ['button', 'control', 'card', 'dialog', 'table', 'badge', 'tabs', 'notice', 'toast', 'shell'];
+const COMPONENTS = [
+  'button',
+  'control',
+  'card',
+  'dialog',
+  'table',
+  'badge',
+  'tabs',
+  'notice',
+  'toast',
+  'shell',
+  'meter',
+];
 const BASE_GROUPS = ['focus-ring', 'layer', 'qr'];
 // A component token of the first set gets its own classes; `--control-h` keeps pointing to `--density-control`.
 const OWN_CLASS = new RegExp(`^--(${COMPONENTS.join('|')})-`);

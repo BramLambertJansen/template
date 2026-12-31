@@ -8,7 +8,7 @@ export const buttonBase =
   // `anywhere` only with large text on a phone: it lowers the smallest width to one letter, so elsewhere a button next
   // to text would break its label. `break-word` alone does not break the text of a flex box.
   'py-1 text-center large-text:wrap-anywhere ' +
-  'transition-button motion-safe:active:scale-96 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ' +
+  'transition-button motion-safe:active:press-button focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-background [&_svg]:size-4 [&_svg]:shrink-0 ' +
   // Disabled and busy (aria-disabled): one flat look for every variant, without hover, press or lowered opacity. The
   // inset line sets it apart from `secondary` without a change in size, and replaces the shadow.
@@ -27,7 +27,7 @@ export const buttonVariantMap = {
   },
   size: {
     md: '',
-    icon: 'min-w-control px-0',
+    icon: 'min-w-control px-0 motion-safe:active:press-button-icon',
   },
 } as const;
 

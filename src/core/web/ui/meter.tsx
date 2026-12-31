@@ -36,7 +36,7 @@ export function Meter({ label, value, max, valueText, tone = 'primary' }: MeterP
         aria-valuemax={max}
         aria-valuenow={shown}
         aria-valuetext={valueText}
-        className="h-3.5 overflow-hidden rounded-badge meter-track"
+        className="h-meter overflow-hidden rounded-badge meter-track"
       >
         <div
           className={cn('h-full rounded-badge meter-fill', tone === 'primary' ? 'bg-primary' : kindFill[tone])}

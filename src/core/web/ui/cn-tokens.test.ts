@@ -14,3 +14,16 @@ test.each([
 ])('app-thema: cn(%s) gives %s', (input, expected) => {
   expect(cn(input)).toBe(expected);
 });
+
+// Part E: the two press classes and `scale-none` set the same property, so the last one wins.
+const PRESS = 'motion-safe:active:press-button';
+test.each(['motion-safe:active:press-button-icon', 'motion-safe:active:scale-none'])(
+  'app-thema/AC-35: cn() keeps only %s after press-button with the same variants',
+  (later) => {
+    expect(cn(PRESS, later)).toBe(later);
+  },
+);
+
+test('app-thema/AC-35: cn() keeps press-button next to a scale of other variants', () => {
+  expect(cn(PRESS, 'aria-disabled:active:scale-100')).toBe(`${PRESS} aria-disabled:active:scale-100`);
+});

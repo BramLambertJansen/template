@@ -1,7 +1,7 @@
 import { uiTexts } from '../copy/ui.ts';
 import { createMemoryHistory, createRootRoute, createRouter, RouterContextProvider } from '@tanstack/react-router';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { SidebarShell } from './sidebar-shell.tsx';
 import type { NavItem } from './sidebar.tsx';
 import { TOPBAR_INLINE_ITEMS, TopbarShell } from './topbar-shell.tsx';
@@ -15,11 +15,17 @@ const NINE = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'N
   item(label, `/${label.toLowerCase()}`),
 );
 
-function show(nav: readonly NavItem<string>[], at = '/') {
+function show(nav: readonly NavItem<string>[], at = '/', inlineItems?: number) {
   const router = createRouter({ routeTree: createRootRoute(), history: createMemoryHistory({ initialEntries: [at] }) });
   return render(
     <RouterContextProvider router={router}>
-      <TopbarShell nav={nav} userName="Ada Admin" menuItems={[]} routeKey={at}>
+      <TopbarShell
+        nav={nav}
+        userName="Ada Admin"
+        menuItems={[]}
+        routeKey={at}
+        {...(inlineItems === undefined ? {} : { inlineItems })}
+      >
         <h1>Content</h1>
       </TopbarShell>
     </RouterContextProvider>,
@@ -120,5 +126,43 @@ describe('schillen/AC-7: shell without nav items', () => {
     const { container } = show(NINE);
     expect(screen.getByRole('button', { name: uiTexts.openMenu }).className).toContain('@3xl:hidden');
     expect(container.querySelector('dialog')).not.toBeNull();
+  });
+});
+
+const linksInBar = () =>
+  within(bar())
+    .queryAllByRole('link')
+    .map((link) => link.textContent);
+
+async function namesUnderMore(): Promise<(string | null)[]> {
+  fireEvent.keyDown(within(bar()).getByRole('button', { name: uiTexts.more }), { key: 'Enter' });
+  const menu = await screen.findByRole('menu');
+  return within(menu)
+    .getAllByRole('menuitem')
+    .map((entry) => entry.textContent);
+}
+
+const NAMES = NINE.map((entry) => entry.label);
+
+describe('app-thema/AC-41: inlineItems sets how many items stand in the bar', () => {
+  test.each([0, 3])('app-thema/AC-41: with %i that many are in the bar and the rest under "More"', async (count) => {
+    show(NINE, '/', count);
+    expect(linksInBar()).toStrictEqual(NAMES.slice(0, count));
+    expect(await namesUnderMore()).toStrictEqual(NAMES.slice(count));
+  });
+
+  test('app-thema/AC-41: with as many as there are items there is no "More"', () => {
+    show(NINE, '/', 9);
+    expect(linksInBar()).toStrictEqual(NAMES);
+    expect(screen.queryByRole('button', { name: uiTexts.more })).toBeNull();
+  });
+});
+
+describe('app-thema/AC-42: inlineItems that is not a whole number of 0 or more', () => {
+  test.each([-1, 2.5, Number.NaN])('app-thema/AC-42: %s throws and names the prop', (count) => {
+    // React reports the thrown render error on the console too.
+    const report = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(() => show(NINE, '/', count)).toThrow(/inlineItems/);
+    report.mockRestore();
   });
 });

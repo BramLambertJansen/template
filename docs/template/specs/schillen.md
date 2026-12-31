@@ -228,7 +228,7 @@ n/a — no external service.
 - **Top menu**: at most `inlineItems` items (by default `TOPBAR_INLINE_ITEMS`), the rest under "More" (AC-3 stays). The bar stays in view from `md` in a
   window at least 40rem high; a focused element never ends up behind it (`scroll-padding`, which follows the real height of the bar). The page color stands opaque behind the
   whole height of the bar and fades only below it, so the app name keeps its contrast. The items stand on a slightly
-  see-through surface: at most so see-through that text on it reaches 4.5 on any color behind it; opaque where the browser cannot blur,
+  see-through surface (`--shell-glass-opacity`, spec [app-thema](app-thema.md), part E): at most so see-through that text on it reaches 4.5 on any color behind it; opaque where the browser cannot blur,
   when the user asks for less transparency, and in high contrast mode. Actions and profile menu stand together on one pill of that surface, so
   each button keeps the background the app gave it.
 - **App name**: optional prop `appName` in `ShellProps`: at the top of the side menu, in its narrow bar (without the tile), at the start of the top bar and above the items in the sheet (`src/core/web/ui/shell-menu.tsx:79`). No heading. `AppLayout` passes `APP_NAME`.

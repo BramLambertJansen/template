@@ -11,7 +11,19 @@ import { declaredTokens } from './token-resolve.ts';
 const root = path.join(import.meta.dirname, '../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 
-const COMPONENT_NAMES = ['button', 'control', 'card', 'dialog', 'table', 'badge', 'tabs', 'notice', 'toast', 'shell'];
+const COMPONENT_NAMES = [
+  'button',
+  'control',
+  'card',
+  'dialog',
+  'table',
+  'badge',
+  'tabs',
+  'notice',
+  'toast',
+  'shell',
+  'meter',
+];
 const GROUP_NAMES = ['focus-ring', 'layer', 'qr'];
 const componentOf = (token: string) =>
   [...COMPONENT_NAMES, ...GROUP_NAMES]

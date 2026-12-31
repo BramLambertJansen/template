@@ -6,7 +6,7 @@ import { ApiError } from '#core/web/lib/api-client.ts';
 import { APP_NAME } from '#shared/app.ts';
 import { can } from '#shared/permissions.ts';
 import { copy } from '#web/copy/ui.ts';
-import { menuPlace, navItems } from '#web/lib/nav.ts';
+import { itemsBeforeMore, menuPlace, navItems } from '#web/lib/nav.ts';
 import { actorFromMe, expireSession, meQuery } from '#web/lib/session.ts';
 import {
   Button,
@@ -143,7 +143,10 @@ export function AppLayout() {
   };
   const onTop = choice === null ? menuPlace === 'top' : choice.schil === 'topbalk';
   return onTop ? (
-    <TopbarShell {...shellProps}>{content}</TopbarShell>
+    // The number is the app's own; an example shell keeps the default.
+    <TopbarShell {...shellProps} {...(choice === null ? { inlineItems: itemsBeforeMore } : {})}>
+      {content}
+    </TopbarShell>
   ) : (
     <SidebarShell {...shellProps}>{content}</SidebarShell>
   );
