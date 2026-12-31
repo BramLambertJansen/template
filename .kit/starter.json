@@ -223,7 +223,7 @@
     },
     {
       "path": "src",
-      "exclude": ["src/web/ui-language-nl.test.tsx"]
+      "exclude": ["src/web/ui-language-nl.test.tsx", "src/web/features/layout/menu-place.test.tsx"]
     },
     {
       "path": "db",

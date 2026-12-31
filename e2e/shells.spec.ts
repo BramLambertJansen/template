@@ -5,7 +5,7 @@ import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 import { signIn } from './support/own-account.ts';
-import { coreTexts, profileMenu } from './support/language.ts';
+import { coreTexts, mainMenu, profileMenu } from './support/language.ts';
 
 // Spec schillen, deel A, against the real stack: SidebarShell and TopbarShell via the shell switch on /design-system
 // (?schil=topbalk&items=9). A style variant (shell tokens, text at 200 %) is not in theme.css and is no inline style
@@ -200,11 +200,15 @@ test.describe('shells at 1280 px', () => {
     await expect(topNav(page)).toHaveCount(0);
     await expect(page.getByRole('main')).toHaveCount(1);
 
-    await open(page, `${accountPaths.accounts}?schil=topbalk&items=9`);
-    await expect(topNav(page)).toHaveCount(0);
+    // The menu of the app, on the side or on top: which one it has is its own choice, and schil does not change it.
+    await open(page, accountPaths.accounts);
+    await expect(mainMenu(page).getByRole('link').first()).toBeVisible();
+    const onTop = await topNav(page).count();
+    await open(page, `${accountPaths.accounts}?schil=${onTop === 0 ? 'topbalk' : 'sidebar'}&items=9`);
     // The real menu: it has links and none opens the example, so an example menu that leaks to this page is red.
-    await expect(sideNav(page).getByRole('link').first()).toBeVisible();
-    await expect(sideNav(page).locator('a[href*="schil="]')).toHaveCount(0);
+    await expect(mainMenu(page).getByRole('link').first()).toBeVisible();
+    await expect(mainMenu(page).locator('a[href*="schil="]')).toHaveCount(0);
+    await expect(topNav(page)).toHaveCount(onTop);
   });
 
   test('schillen/AC-9: after a click on an example item schil and items stay and exactly that item is active', async ({
@@ -328,6 +332,10 @@ test.describe('the side menu', () => {
     await page.keyboard.press('Escape');
     await expect(tip(page)).toHaveCount(0);
     await expect(last).toBeFocused();
+
+    const expand = shellAside(page).getByRole('button', { name: coreTexts.expandMenu });
+    await expand.hover();
+    await tipBeside(page, expand, coreTexts.expandMenu);
   });
 
   test('schillen/AC-26: one profile menu, at the bottom of the column and in view', async ({ page }) => {

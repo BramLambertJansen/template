@@ -15,6 +15,9 @@ kind: changed
 
 ### When updating
 
+- `test/ui/contrast-menu.test.ts` runs on the app's own theme. It turns red when `--muted-foreground` is too weak on
+  `--sidebar` (make it darker, in the dark theme lighter), or `--foreground` or `--sidebar-foreground` on the see-through
+  menu surface (that token, or `--popover`, which colours the surface).
 - `src/web/lib/nav.ts` and `src/web/features/layout/app-layout.tsx` are the app's own, so an app adds what follows by
   hand, each only when it wants it.
 - The menu on top: `export const menuPlace: 'side' | 'top' = 'side';` in `nav.ts`, and in `app-layout.tsx` render
