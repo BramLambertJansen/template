@@ -166,7 +166,8 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 - **`--button-background-image`**: class through `@utility`, and `hover:` sets no image, so the flat hover color of today
   still shows (piece 7 may draw its own hover image). It may be `none` or a `linear-gradient` whose color stops are each a
   token, a hex or `oklch` color, or a `color-mix(in oklab, …)` of two of those; the contrast test computes every stop against
-  `--primary-foreground` and refuses anything else.
+  `--primary-foreground` and refuses anything else, also stops that lie on both sides of it (one lighter, one darker): the
+  text would disappear halfway.
 - **`--font-family-heading`**: in `semantic.css` on `:root`, with `initial`. One base rule in `index.css`,
   `h1, h2, h3, h4 { font-family: var(--font-family-heading); }`: unset, the declaration is invalid and the heading inherits
   as today, also inside `ThemeScope`. That covers `Heading`, `PageTitle`, the titles of `Section` (there is no
@@ -318,8 +319,8 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   record. Test: `test/ui/default-look-template.test.ts` (new)
 - **app-thema/AC-26** — Given `--button-background-image` set to a gradient, then only the `primary` `Button` shows it, at
   rest; on hover it shows none and the hover color of today. Test: `e2e/app-theme.spec.ts`
-- **app-thema/AC-27** — Given `--button-background-image` with a color stop below 4.5:1 against `--primary-foreground`, or a
-  value of another form than part D allows for it, in light, dark or a theme, then the contrast test
+- **app-thema/AC-27** — Given `--button-background-image` with a color stop below 4.5:1 against `--primary-foreground`, stops on
+  both sides of that color, or a value of another form than part D allows for it, in light, dark or a theme, then the contrast test
   fails and names the value. Test: `test/ui/contrast-component-tokens.test.ts`
 - **app-thema/AC-28** — Given `--dialog-border-width: 0px`, then the modal `Dialog` has no border and the sheet is
   unchanged. Test: `e2e/app-theme.spec.ts`

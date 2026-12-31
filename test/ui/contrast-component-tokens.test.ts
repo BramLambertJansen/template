@@ -126,7 +126,12 @@ function imageProblems(tokens: Record<string, string>): string[] {
   if (stops === undefined) return [`${IMAGE} has a form that cannot be checked: ${value}`];
   const foreground = tokens['--primary-foreground'] ?? '';
   const weak = stops.some((stop) => contrast(foreground, oklchText(stop)) < MIN_TEXT);
-  return weak ? [`${IMAGE} has a stop below 4,5:1 on --primary-foreground: ${value}`] : [];
+  if (weak) return [`${IMAGE} has a stop below 4,5:1 on --primary-foreground: ${value}`];
+  // Between a lighter and a darker stop the gradient passes the colour of the text, which then disappears. The contrast
+  // with black rises with the luminance, so it orders two colours by lightness.
+  const lightness = (colour: string) => contrast(colour, 'oklch(0 0 0)');
+  const sides = new Set(stops.map((stop) => lightness(oklchText(stop)) > lightness(foreground)));
+  return sides.size > 1 ? [`${IMAGE} has stops on both sides of --primary-foreground: ${value}`] : [];
 }
 
 // Every theme of theme.css on top of the base, computed as a theme on the document (as contrast-themes.test.ts does).
@@ -223,6 +228,18 @@ describe.each<Mode>(['light', 'dark'])('app-thema/AC-27: the image on the primar
   ])('app-thema/AC-27: another form fails and names the value: %s', (_name, value) => {
     expect(problems(set(value), mode)).toStrictEqual([
       `${mode}: --button-background-image has a form that cannot be checked: ${value}`,
+    ]);
+  });
+
+  test('app-thema/AC-27: stops on both sides of --primary-foreground fail, although each reaches 4,5:1', () => {
+    // A mid grey as text colour: black and white both reach 4,5:1 against it.
+    const onGrey = (value: string) =>
+      problems(`${set(value)} :root { --primary-foreground: oklch(0.5636 0 0); }`, mode);
+    const gradient = 'linear-gradient(#000000, #ffffff)';
+    expect(onGrey('linear-gradient(#000000, #000000)')).toStrictEqual([]);
+    expect(onGrey('linear-gradient(#ffffff, #ffffff)')).toStrictEqual([]);
+    expect(onGrey(gradient)).toStrictEqual([
+      `${mode}: --button-background-image has stops on both sides of --primary-foreground: ${gradient}`,
     ]);
   });
 
