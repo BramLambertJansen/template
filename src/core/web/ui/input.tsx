@@ -1,5 +1,8 @@
-import type { ComponentProps } from 'react';
+import { Upload, X } from 'lucide-react';
+import { useEffect, useRef, useState, type ComponentProps } from 'react';
+import { Button } from './button.tsx';
 import { cn } from './cn.ts';
+import { useUiTexts } from './ui-language.tsx';
 
 // Border with 3:1 contrast (--input), 44 px high, focus ring; aria-invalid colours the border (Form/FormField sets it).
 export const inputBase =
@@ -8,15 +11,92 @@ export const inputBase =
   'focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 ' +
   'enabled:hover:border-foreground aria-[invalid=true]:border-destructive aria-[invalid=true]:enabled:hover:border-destructive';
 
-// Variant for type="file" (spec bestandsopslag, OV-11): only the button inside the field gets the style of a secondary
-// button; focus ring, border and aria-invalid stay those of the field. No drag-and-drop.
-export const inputFileButton =
-  'items-center py-1 file:me-3 file:cursor-pointer file:rounded-control file:border-none file:bg-secondary ' +
-  'file:px-control-x file:py-1 file:text-sm file:font-medium file:text-secondary-foreground';
+const fileNames = (input: HTMLInputElement) => Array.from(input.files ?? [], (file) => file.name).join(', ');
+
+// The names of the chosen files, read again after a change and after a native reset of the form. The reset event comes
+// before the input is emptied, hence the timer.
+function useFileNames() {
+  const wrapper = useRef<HTMLDivElement>(null);
+  const [names, setNames] = useState('');
+  useEffect(() => {
+    const input = wrapper.current?.querySelector('input');
+    const form = input?.form;
+    if (!input || !form) return;
+    let timer: number | undefined;
+    const readAfterReset = () => {
+      timer = window.setTimeout(() => {
+        setNames(fileNames(input));
+      }, 0);
+    };
+    form.addEventListener('reset', readAfterReset);
+    return () => {
+      form.removeEventListener('reset', readAfterReset);
+      window.clearTimeout(timer);
+    };
+  }, []);
+  return { wrapper, names, setNames };
+}
+
+// The file field (spec bestandsopslag, OV-11): the real input stays the visible box, with its native button and text
+// hidden; our text and icon lie on top without pointer events. In high contrast (forced colors) the browser may colour
+// the native text again, so there only that text shows. No drag-and-drop.
+function FileInput({ className, disabled, onChange, ...props }: Omit<ComponentProps<'input'>, 'type'>) {
+  const texts = useUiTexts();
+  const { wrapper, names, setNames } = useFileNames();
+  const removable = names !== '' && disabled !== true;
+  const remove = () => {
+    const input = wrapper.current?.querySelector('input');
+    if (!input) return;
+    input.value = '';
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    input.focus();
+  };
+  return (
+    <div ref={wrapper} className="relative min-w-0">
+      <input
+        {...props}
+        type="file"
+        disabled={disabled}
+        onChange={(event) => {
+          setNames(fileNames(event.target));
+          onChange?.(event);
+        }}
+        className={cn(
+          inputBase,
+          // The padding centres the native text, which only shows in forced colors.
+          'peer min-w-0 cursor-pointer pe-control text-transparent file:hidden forced-colors:py-2 forced-colors:text-control',
+          className,
+        )}
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 start-0 end-control flex items-center border-control border-transparent px-control-x peer-disabled:opacity-50 forced-colors:hidden"
+      >
+        <span className={cn('truncate text-base', names === '' ? 'text-muted-foreground' : 'text-control')}>
+          {names === '' ? texts.noFileChosen : names}
+        </span>
+      </span>
+      <div
+        className={cn(
+          'absolute inset-y-0 end-0 flex w-control items-center justify-center peer-disabled:opacity-50',
+          removable ? undefined : 'pointer-events-none',
+        )}
+      >
+        {removable ? (
+          <Button variant="ghost" size="icon" onClick={remove}>
+            <X aria-hidden="true" />
+            <span className="sr-only">{texts.removeFile}</span>
+          </Button>
+        ) : (
+          <Upload aria-hidden="true" className="size-4 text-muted-foreground" />
+        )}
+      </div>
+    </div>
+  );
+}
 
 /** @purpose One line box for typing text, a number, an email or a file. Also: text field, textbox, upload, search field. */
 export function Input({ className, type = 'text', ...props }: ComponentProps<'input'>) {
-  return (
-    <input type={type} className={cn(inputBase, type === 'file' ? inputFileButton : undefined, className)} {...props} />
-  );
+  if (type === 'file') return <FileInput className={className} {...props} />;
+  return <input type={type} className={cn(inputBase, className)} {...props} />;
 }

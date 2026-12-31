@@ -253,8 +253,11 @@ Per line an existing path from `docs/golden-path.md` (account management) and wh
   [page-buttons](page-buttons.md)), `EmptyState`, `Dialog` with `Form`, `FormField`, `FormErrorSummary`, `Button` (`primary` for uploading, `ghost`
   for downloading, `destructive` in the confirmation, `busy` during an action), `ConfirmDialog` for deleting, `Notice` (`tone=error`)
   for an error in the list, toasts through `useToast().success/error`.
-- **No new component**: there is no file picker in the kit. A variant of `Input` for `type="file"` (only styling of the button in the
-  field, same focus ring and `aria-invalid`), with a catalog row on `/design-system` (OV-11). No drag and drop.
+- **No new component**: there is no file picker in the kit. A variant of `Input` for `type="file"` (`src/core/web/ui/input.tsx:43`):
+  the real input stays the visible box (same height, focus ring and `aria-invalid` as a text field), its native button and text
+  are hidden, and on top lie the file names (or "No file chosen yet") and an upload icon that becomes a cross that takes the
+  files away; a native form reset empties the text too. In high contrast only the native text shows. With a catalog row on
+  `/design-system` (OV-11). No drag and drop.
   `FormField` demands a text value; the file field is therefore `Field` with `Input type="file"` through `useController` in the feature
   (`src/web/features/files/upload-dialog.tsx`), with the same aria wiring as `FormField` (build of part B).
 - **Formatting**: date through `format.date`; size through a new `format.bytes` in `src/core/web/lib/format.ts`: multiples of 1024, units
