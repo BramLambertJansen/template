@@ -43,6 +43,8 @@ export const MAX_AUDIT_TARGET_ID_LENGTH = 128;
 // Pagination (framework §5): an app may go smaller, never larger than MAX_PAGE_SIZE.
 export const DEFAULT_PAGE_SIZE = 25;
 export const MAX_PAGE_SIZE = 100;
+// A table counts at most this many rows and pages no further (spec table-pages): also the highest `page`.
+export const MAX_TABLE_ROWS = 10_000;
 // Page size of the account list (spec accountbeheer).
 export const ACCOUNTS_PAGE_SIZE = 25;
 // A cursor is never longer (spec lijstpagina, cursor budget, lesson #411): the input refuses a longer one and `encodeCursor`

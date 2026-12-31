@@ -6,7 +6,7 @@ import { unsafeCast } from './unsafe-cast.ts';
 
 // Shared search schema for list pages (spec lijstpagina): one definition, strict for the API (invalid → VALIDATION) and
 // with `.catch()` per field for `validateSearch` (invalid → default value, no error page).
-type Options = readonly [string, ...string[]];
+export type Options = readonly [string, ...string[]];
 
 // Per sort order the maximum UTF-16 length of each key part after the sort name (spec lijstpagina, key budget, lesson #444).
 type KeyLengths = readonly [number, ...number[]];
@@ -27,7 +27,7 @@ type CheckedConfig<Config extends ListSearchConfig> = Config & {
   };
 };
 
-type EnumOf<Values extends Options> = z.ZodEnum<{ [Value in Values[number]]: Value }>;
+export type EnumOf<Values extends Options> = z.ZodEnum<{ [Value in Values[number]]: Value }>;
 
 // The API input is a real `ZodObject` (strict), so `defineContract` accepts it as input.
 type ApiShape<Config extends ListSearchConfig> = {
@@ -41,7 +41,7 @@ type LimitShape<Config extends ListSearchConfig> = Config extends { readonly pag
   ? { readonly limit: z.ZodDefault<z.ZodCoercedNumber> }
   : unknown;
 
-type FilterValues<Config extends ListSearchConfig> = {
+export type FilterValues<Config extends Pick<ListSearchConfig, 'filters'>> = {
   readonly [Key in keyof Config['filters']]?: Config['filters'][Key][number];
 };
 
@@ -64,7 +64,7 @@ export interface ListSearch<Config extends ListSearchConfig> {
 
 const RESERVED_KEYS = ['q', 'sort', 'cursor', 'limit'];
 
-function withoutUndefined<Values extends Record<string, unknown>>(values: Values): Values {
+export function withoutUndefined<Values extends Record<string, unknown>>(values: Values): Values {
   return unsafeCast(
     Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)),
     'only keys with the value undefined are dropped',
@@ -72,7 +72,7 @@ function withoutUndefined<Values extends Record<string, unknown>>(values: Values
 }
 
 // Trimmed, empty = gone. The web drops invalid search text through `.catch()`.
-const query = z
+export const query = z
   .string()
   .trim()
   .max(MAX_SEARCH_LENGTH)
@@ -80,11 +80,11 @@ const query = z
   .transform((value) => (value === '' ? undefined : value));
 
 // TanStack Router reads `2026` as a number and `true` as a boolean; shared URLs must keep their text values.
-function webValue(value: unknown): unknown {
+export function webValue(value: unknown): unknown {
   return typeof value === 'number' || typeof value === 'boolean' ? String(value) : value;
 }
 
-const webQuery = z.preprocess(webValue, query);
+export const webQuery = z.preprocess(webValue, query);
 
 // Refuses, when the contract loads, a sort order whose cursor can grow longer than MAX_CURSOR_LENGTH, so that this does
 // not first surface in production as an INTERNAL_ERROR from `encodeCursor` (spec lijstpagina/AC-13, AC-14).
@@ -114,7 +114,7 @@ function checkCursorKeys(sorts: Options, cursorKeys: unknown): ReadonlyMap<strin
 }
 
 // The `limit` field of the API schema, or nothing without `pageSize`. An invalid `pageSize` throws when the contract loads.
-function limitShape(pageSize: unknown): { limit?: z.ZodDefault<z.ZodCoercedNumber> } {
+export function limitShape(pageSize: unknown): { limit?: z.ZodDefault<z.ZodCoercedNumber> } {
   if (pageSize === undefined) return {};
   if (typeof pageSize !== 'number' || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
     const got = typeof pageSize === 'number' ? String(pageSize) : `a ${typeof pageSize}`;
