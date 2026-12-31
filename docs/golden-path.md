@@ -22,7 +22,7 @@ For a resource with an owner per row (ADR 0047). Name: plural, kebab-case, Engli
 runs it; `--dry-run` shows the plan without writing, and if a target already exists, it writes nothing.
 
 1. **Without a spec:** `pnpm new:resource <name>` creates `docs/specs/<name>.md` (status `proposed`) with the derived routes,
-   permissions and policies; roles, fields, visibility for an admin, deleted accounts and texts are open questions, deliberately at the top, under an `OV-1 ⚠ open` line that blocks `approved` until the owner answers them; the section "Copy the shape of" points to `src/api/routes/files.ts`, also for deleting your own row (and, by analogy, changing it: `.returning()`, 0 rows is `NOT_FOUND`), and for the table to `src/web/features/design-system/paged-view-example.tsx` (`PagedView` around `DataTable`). The generated list is a table with page numbers, with an index `(owner_id, created_at desc, id desc)` in its migration; `src/web/features/files/files-page.tsx` is the example of a "Load more" list.
+   permissions and policies; roles, fields, visibility for an admin, deleted accounts and texts are open questions, deliberately at the top, under an `OV-1 ⚠ open` line that blocks `approved` until the owner answers them; the section "Copy the shape of" points to `src/api/routes/files.ts`, also for deleting your own row (and, by analogy, changing it: `.returning()`, 0 rows is `NOT_FOUND`), and for the table to `src/web/features/design-system/paged-view-example.tsx` (`PagedView` around `DataTable`). The generated list is a table with page numbers, with an index `(owner_id, created_at desc, id desc)` in its migration.
 2. **Spec `approved`:** `pnpm new:resource <name> --roles user,admin` creates workflow step 2 (contract, handlers that return
    501), without tests:
    - new: `src/shared/contracts/<name>.ts`, `db/migrations/<timestamp>_<name>.sql` (table pattern from
@@ -351,7 +351,7 @@ layout component is invisible to it and it reports that as an error; give the ro
    `node scripts/kit/code-map.mjs --components <words>`. An own component has its `/** @purpose … */` line above it, is
    exported in `src/web/ui/index.ts`, with its example in `src/web/features/app-examples/examples.tsx`, and has its row in `docs/design/style-book.md`; a new kit component
    is exported in `src/web/ui/kit.ts`, with its example in `src/web/features/design-system/`. The list and dialog example is the
-   files feature: `src/web/features/files/files-page.tsx` (a "Load more" list), `upload-dialog.tsx` there.
+   files feature: `src/web/features/files/files-page.tsx`, `upload-dialog.tsx` there.
    A table or data gallery has page numbers (spec [page-buttons](template/specs/page-buttons.md)): `PagedView` around
    `DataTable` or blocks, inside `AsyncView`, with `busy={query.isPlaceholderData}`
    (`src/core/web/ui/paged-view.tsx`; shape `src/web/features/design-system/paged-view-example.tsx`). The query is
@@ -360,12 +360,14 @@ layout component is invisible to it and it reports that as an error; give the ro
    with the sort orders newest and oldest.
    Choosing a filter with `setFilter` keeps the place on the page (`src/core/web/lib/list-search.ts:60`).
    A list that loads more (`defineListSearch`, `uniqueById`) is always `DataTable` with `loadMore`, inside `AsyncView`
-   with `refresh`, so that a failed next page leaves the loaded rows in place (shape:
-   `src/web/features/files/files-page.tsx`; spec [resource-generator](template/specs/resource-generator.md)). The rows
-   go through `uniqueById`, because `DataTable` rejects duplicate ids. Every sort order of such a list names in
-   `cursorKeys` the maximum length of its key parts; `defineListSearch` fails at load time on a key that is too long,
-   and the route builds the cursor with `search.encodeCursor` (`src/api/routes/files.ts`). A plain `Table`
-   only for a fixed table without pagination or load button.
+   with `refresh`, so that a failed next page leaves the loaded rows in place (shape: the "DataTable" example in
+   `src/web/features/design-system/data-display-examples.tsx` for the button,
+   `src/core/web/ui/async-view-next-page.test.tsx` for a failed next page; spec
+   [resource-generator](template/specs/resource-generator.md)). The rows go through `uniqueById`, because `DataTable`
+   rejects duplicate ids. Every sort order of such a list names in `cursorKeys` the maximum length of its key parts;
+   `defineListSearch` fails at load time on a key that is too long, and the route builds the cursor with
+   `search.encodeCursor(sort, parts)` (`src/core/shared/list-search.ts`). A plain `Table` only for a fixed table
+   without pagination or load button.
 10. **Route** with guard: `src/web/routes/_app/bestanden.tsx` (a screen of the account module has a thin route file instead:
     `src/web/routes/_app/admin/accounts.tsx`, spec [account-module](template/specs/account-module.md)); menu item per role in `src/web/lib/nav.ts`;
     `src/web/lib/nav-guard.test.tsx` requires per role that a visible item leads to a route that the guard lets through.
