@@ -821,7 +821,7 @@ src/core/web/ui/tabs.tsx: tabIndex = -1
 src/core/web/ui/tabs.tsx: min-w-0
 src/core/web/ui/tabs.tsx: @container overflow-x-auto py-2
 src/core/web/ui/tabs.tsx: tabs-line
-src/core/web/ui/tabs.tsx: min-h-control min-w-max flex-1 rounded-tabs font-medium whitespace-nowrap
+src/core/web/ui/tabs.tsx: min-h-control min-w-max flex-1 rounded-tabs px-3 text-base font-medium whitespace-nowrap
 src/core/web/ui/tabs.tsx: text-muted-foreground enabled:hover:text-foreground aria-selected:text-foreground
 src/core/web/ui/tabs.tsx: focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring
 src/core/web/ui/tabs.tsx: disabled:cursor-not-allowed disabled:opacity-50
