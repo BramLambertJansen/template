@@ -165,9 +165,10 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 
 - **`--button-background-image`**: class through `@utility`, and `hover:` sets no image, so the flat hover color of today
   still shows (piece 7 may draw its own hover image). It may be `none` or a `linear-gradient` whose color stops are each a
-  token, a hex or `oklch` color, or a `color-mix(in oklab, …)` of two of those; the contrast test computes every stop against
-  `--primary-foreground` and refuses anything else, also stops that lie on both sides of it (one lighter, one darker): the
-  text would disappear halfway.
+  token, a hex or `oklch` color, or a `color-mix(in oklab, …)` of two of those; the contrast test computes every stop, and
+  sixteen steps between two neighbouring stops as a browser blends them (in sRGB when every stop is a hex color, otherwise
+  in oklab), against `--primary-foreground` and refuses anything else. Two good stops can have a middle that is too weak,
+  or that passes the color of the text.
 - **`--font-family-heading`**: in `semantic.css` on `:root`, with `initial`. One base rule in `index.css`,
   `h1, h2, h3, h4 { font-family: var(--font-family-heading); }`: unset, the declaration is invalid and the heading inherits
   as today, also inside `ThemeScope`. That covers `Heading`, `PageTitle`, the titles of `Section` (there is no
@@ -197,7 +198,7 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 - **Record of the default look**, from the source, without a browser: `test/ui/fixtures/default-look.txt`, derived
   anew by a template-only unit test and compared with `toMatchFileSnapshot`. Every line names its file, so a diff line says
   where the change is. Two parts:
-  - per file of `src/core/web/ui` (tests left out; files sorted), a line for the file and one per string that holds a class,
+  - per file of `src/core/web/ui` (also in a subfolder; tests left out; files sorted), a line for the file and one per string that holds a class,
     both in source order (so swapped variants and the order that `cn` decides on show). `hover:`, `disabled:`, `placeholder:`, `data-[…]`,
     `dark:`, `md:` and closed parts are all in it. `src/core/web/account` is left out: it holds layout classes only
     (R-UI-04), no component look;
@@ -207,7 +208,9 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   template part and JSX attribute string (TypeScript syntax tree) for which Tailwind with `index.css` generates CSS, plus
   the markers `group` and `peer`. A string that is a variant value of the source index (`components()` in
   `scripts/kit/catalog.mjs`, field `variants`) counts too, so another default (`defaultVariants`) or another fixed choice
-  (`variant="ghost"`) shows, although no class changes. So classes in constants, variant maps and lookups are seen. A harmless word such as
+  (`variant="ghost"`) shows, although no class changes. A recorded string that is the value of a property carries the name of
+  that property, so two swapped variant keys show. Also recorded, each with its name: a constant passed to `cn` or `cva`,
+  and a number or boolean as JSX attribute or as default of a prop (`level={2}`, `framed = false`). So classes in constants, variant maps and lookups are seen. A harmless word such as
   `table` in another string is recorded too.
 - **Reused**: the in-test Tailwind compile of `test/ui/semantic-tokens-3b.test.ts:19-29` (the public `compile`), comment stripping as `rules()` in `test/ui/token-resolve.ts:27-33`,
   and the string walk of `rails/eslint/classes-kit.mjs:105-119` as the shape to follow (that rule reads only `className`,
@@ -217,7 +220,7 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   is written and passes; the deletion and new content then show in the git diff. The failure message: "The default look
   changes. Name the component and the value in a changelog fragment (docs/template-changelog.d/), then record anew:
   pnpm exec vitest run test/ui/default-look-template.test.ts -u".
-- **What the record does not see**: a changed DOM structure or condition that picks a class, the merge logic of `cn`, Tailwind itself, the browser, layout classes of the account screens.
+- **What the record does not see**: a changed DOM structure, a computed value or a condition that picks a class, the merge logic of `cn`, Tailwind itself, the browser, layout classes of the account screens.
   The measured baseline (AC-1, AC-2, AC-18) and the screen check stay for that. A refactor of classes without a visible
   change also asks for a new record.
 - **Floors stay**: none of the new values touches height or focus ring (`--control-h`, `--focus-ring-*`), and the contrast
@@ -306,7 +309,8 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 - **app-thema/AC-20** — Given the files of `src/core/web/ui` and the four core style files, then what is derived from them
   equals the record, and the failure message is the one quoted in part D. Test: `test/ui/default-look-template.test.ts`
 - **app-thema/AC-21** — Given sample sources with a changed `hover:` class, a changed `placeholder:` class, another
-  `defaultVariants` value, another `variant="…"` or a new component file (also one without classes), then the derived text differs in a line that names the file.
+  `defaultVariants` value, another `variant="…"`, two swapped variant keys, a constant left out of or moved in `cn`, another
+  number or boolean as attribute or default of a prop, or a new component file (also one without classes), then the derived text differs in a line that names the file.
   Test: `test/ui/default-look-template.test.ts`
 - **app-thema/AC-22** — Given sample styles with a changed token default or a changed `@utility` rule, then the derived text
   differs in a line that names the style file and the token or utility. Test: `test/ui/default-look-template.test.ts`
@@ -319,8 +323,8 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   record. Test: `test/ui/default-look-template.test.ts`
 - **app-thema/AC-26** — Given `--button-background-image` set to a gradient, then only the `primary` `Button` shows it, at
   rest; on hover it shows none and the hover color of today. Test: `e2e/app-theme.spec.ts`
-- **app-thema/AC-27** — Given `--button-background-image` with a color stop below 4.5:1 against `--primary-foreground`, stops on
-  both sides of that color, or a value of another form than part D allows for it, in light, dark or a theme, then the contrast test
+- **app-thema/AC-27** — Given `--button-background-image` with a color stop, or a step between two stops, below 4.5:1 against
+  `--primary-foreground`, or a value of another form than part D allows for it, in light, dark or a theme, then the contrast test
   fails and names the value. Test: `test/ui/contrast-component-tokens.test.ts`
 - **app-thema/AC-28** — Given `--dialog-border-width: 0px`, then the modal `Dialog` has no border and the sheet is
   unchanged. Test: `e2e/app-theme.spec.ts`

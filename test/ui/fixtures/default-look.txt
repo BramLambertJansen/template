@@ -7,6 +7,7 @@ src/core/web/ui/accordion.tsx: w-full justify-between whitespace-normal text-sta
 src/core/web/ui/accordion.tsx: min-w-0 break-words
 src/core/web/ui/accordion.tsx: min-w-0 px-3 py-4 break-words
 src/core/web/ui/accordion.tsx: single
+src/core/web/ui/accordion.tsx: headingLevel = 3
 src/core/web/ui/accordion.tsx: single
 src/core/web/ui/accordion.tsx: single
 src/core/web/ui/accordion.tsx: min-w-0 rounded-lg border
@@ -29,15 +30,19 @@ src/core/web/ui/async-view.tsx: outline
 src/core/web/ui/async-view.tsx: text-sm text-muted-foreground
 src/core/web/ui/avatar.tsx
 src/core/web/ui/avatar.tsx: inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full
-src/core/web/ui/avatar.tsx: size-6 text-sm
-src/core/web/ui/avatar.tsx: size-9 text-sm
-src/core/web/ui/avatar.tsx: size-12 text-base
-src/core/web/ui/avatar.tsx: md
+src/core/web/ui/avatar.tsx: sm = size-6 text-sm
+src/core/web/ui/avatar.tsx: md = size-9 text-sm
+src/core/web/ui/avatar.tsx: lg = size-12 text-base
+src/core/web/ui/avatar.tsx: size = md
 src/core/web/ui/avatar.tsx: sm
 src/core/web/ui/avatar.tsx: md
 src/core/web/ui/avatar.tsx: lg
 src/core/web/ui/avatar.tsx: md
+src/core/web/ui/avatar.tsx: decorative = false
+src/core/web/ui/avatar.tsx: cn className
+src/core/web/ui/avatar.tsx: cn classes
 src/core/web/ui/avatar.tsx: object-cover
+src/core/web/ui/avatar.tsx: cn classes
 src/core/web/ui/avatar.tsx: bg-secondary font-semibold text-secondary-foreground
 src/core/web/ui/breadcrumbs.tsx
 src/core/web/ui/breadcrumbs.tsx: flex min-w-0 flex-wrap items-center gap-2
@@ -46,6 +51,7 @@ src/core/web/ui/breadcrumbs.tsx: min-w-0 break-words text-foreground underline u
 src/core/web/ui/breadcrumbs.tsx: size-4 shrink-0
 src/core/web/ui/breadcrumbs.tsx: min-w-0 break-words
 src/core/web/ui/bulk-actions.tsx
+src/core/web/ui/bulk-actions.tsx: busy = false
 src/core/web/ui/bulk-actions.tsx: flex flex-col gap-3 rounded-md border p-4
 src/core/web/ui/bulk-actions.tsx: text-sm font-medium
 src/core/web/ui/bulk-actions.tsx: flex min-w-0 flex-wrap gap-2
@@ -55,29 +61,40 @@ src/core/web/ui/button-recipe.ts: inline-flex min-h-control items-center justify
 src/core/web/ui/button-recipe.ts: shadow-button py-1 text-center
 src/core/web/ui/button-recipe.ts: transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
 src/core/web/ui/button-recipe.ts: focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0
-src/core/web/ui/button-recipe.ts: bg-primary bg-button-image text-primary-foreground hover:bg-primary/90 hover:bg-none
-src/core/web/ui/button-recipe.ts: bg-secondary text-secondary-foreground hover:bg-secondary/80
-src/core/web/ui/button-recipe.ts: border-button border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground
-src/core/web/ui/button-recipe.ts: bg-background text-foreground hover:bg-accent hover:text-accent-foreground
-src/core/web/ui/button-recipe.ts: bg-destructive text-destructive-foreground hover:bg-destructive/90
-src/core/web/ui/button-recipe.ts: min-w-control px-0
-src/core/web/ui/button-recipe.ts: primary
-src/core/web/ui/button-recipe.ts: md
+src/core/web/ui/button-recipe.ts: primary = bg-primary bg-button-image text-primary-foreground hover:bg-primary/90 hover:bg-none
+src/core/web/ui/button-recipe.ts: secondary = bg-secondary text-secondary-foreground hover:bg-secondary/80
+src/core/web/ui/button-recipe.ts: outline = border-button border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground
+src/core/web/ui/button-recipe.ts: ghost = bg-background text-foreground hover:bg-accent hover:text-accent-foreground
+src/core/web/ui/button-recipe.ts: destructive = bg-destructive text-destructive-foreground hover:bg-destructive/90
+src/core/web/ui/button-recipe.ts: icon = min-w-control px-0
+src/core/web/ui/button-recipe.ts: cn buttonBase
+src/core/web/ui/button-recipe.ts: variant = primary
+src/core/web/ui/button-recipe.ts: size = md
 src/core/web/ui/button.tsx
+src/core/web/ui/button.tsx: asChild = false
+src/core/web/ui/button.tsx: busy = false
 src/core/web/ui/button.tsx: aria-busy:cursor-wait
+src/core/web/ui/button.tsx: cn className
 src/core/web/ui/card.tsx
 src/core/web/ui/card.tsx: div
 src/core/web/ui/card.tsx: flex flex-col gap-6 rounded-card border-card-width bg-card py-card-y text-card-foreground shadow-card
+src/core/web/ui/card.tsx: cn className
 src/core/web/ui/card.tsx: div
 src/core/web/ui/card.tsx: flex flex-col gap-1.5 px-6
+src/core/web/ui/card.tsx: cn className
 src/core/web/ui/card.tsx: text-lg leading-none font-semibold
+src/core/web/ui/card.tsx: cn className
 src/core/web/ui/card.tsx: p
 src/core/web/ui/card.tsx: text-sm text-muted-foreground
+src/core/web/ui/card.tsx: cn className
 src/core/web/ui/card.tsx: div
 src/core/web/ui/card.tsx: px-6
+src/core/web/ui/card.tsx: cn className
 src/core/web/ui/card.tsx: div
 src/core/web/ui/card.tsx: flex items-center gap-2 px-6
+src/core/web/ui/card.tsx: cn className
 src/core/web/ui/centered-card.tsx
+src/core/web/ui/centered-card.tsx: preview = false
 src/core/web/ui/centered-card.tsx: div
 src/core/web/ui/centered-card.tsx: flex items-center justify-center
 src/core/web/ui/centered-card.tsx: flex items-center justify-center bg-muted p-4
@@ -89,6 +106,7 @@ src/core/web/ui/checkbox.tsx: input
 src/core/web/ui/checkbox.tsx: flex min-h-control items-center gap-3 text-sm font-medium text-foreground
 src/core/web/ui/checkbox.tsx: size-5 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
 src/core/web/ui/checkbox.tsx: focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50
+src/core/web/ui/checkbox.tsx: cn className
 src/core/web/ui/cn.ts
 src/core/web/ui/cn.ts: card
 src/core/web/ui/cn.ts: dialog
@@ -111,11 +129,14 @@ src/core/web/ui/combobox.tsx: outline
 src/core/web/ui/confirm-dialog.tsx
 src/core/web/ui/confirm-dialog.tsx: flex min-w-0 flex-col items-start gap-2
 src/core/web/ui/confirm-dialog.tsx: error
+src/core/web/ui/confirm-dialog.tsx: destructive = true
+src/core/web/ui/confirm-dialog.tsx: busy = false
 src/core/web/ui/confirm-dialog.tsx: alertdialog
 src/core/web/ui/confirm-dialog.tsx: outline
 src/core/web/ui/confirm-dialog.tsx: destructive
 src/core/web/ui/confirm-dialog.tsx: primary
 src/core/web/ui/copy-button.tsx
+src/core/web/ui/copy-button.tsx: disabled = false
 src/core/web/ui/copy-button.tsx: flex min-w-0 flex-col items-start gap-2
 src/core/web/ui/copy-button.tsx: outline
 src/core/web/ui/csv.ts
@@ -129,6 +150,7 @@ src/core/web/ui/date-input.tsx: input
 src/core/web/ui/date-input.tsx: flex min-w-0 items-center gap-2
 src/core/web/ui/date-input.tsx: h-control min-w-0 flex-1
 src/core/web/ui/date-input.tsx: [&::-webkit-calendar-picker-indicator]:hidden
+src/core/web/ui/date-input.tsx: cn className
 src/core/web/ui/date-input.tsx: outline
 src/core/web/ui/date-input.tsx: icon
 src/core/web/ui/date-input.tsx: h-control shrink-0
@@ -142,12 +164,12 @@ src/core/web/ui/dialog.tsx: modal
 src/core/web/ui/dialog.tsx: sheet
 src/core/web/ui/dialog.tsx: dialog
 src/core/web/ui/dialog.tsx: alertdialog
-src/core/web/ui/dialog.tsx: m-auto w-dialog-modal max-w-dialog rounded-dialog border-dialog bg-popover text-popover-foreground
-src/core/web/ui/dialog.tsx: my-0 ms-0 me-auto h-dvh max-h-none w-72 max-w-dialog-sheet border-e bg-sidebar text-sidebar-foreground
-src/core/web/ui/dialog.tsx: transition-dialog-sheet transition-discrete duration-normal ease-out
-src/core/web/ui/dialog.tsx: -translate-x-full open:translate-x-0 starting:open:-translate-x-full
-src/core/web/ui/dialog.tsx: backdrop:transition-dialog-backdrop backdrop:transition-discrete backdrop:duration-normal
-src/core/web/ui/dialog.tsx: backdrop:opacity-0 open:backdrop:opacity-100 starting:open:backdrop:opacity-0
+src/core/web/ui/dialog.tsx: modal = m-auto w-dialog-modal max-w-dialog rounded-dialog border-dialog bg-popover text-popover-foreground
+src/core/web/ui/dialog.tsx: sheet = my-0 ms-0 me-auto h-dvh max-h-none w-72 max-w-dialog-sheet border-e bg-sidebar text-sidebar-foreground
+src/core/web/ui/dialog.tsx: sheet = transition-dialog-sheet transition-discrete duration-normal ease-out
+src/core/web/ui/dialog.tsx: sheet = -translate-x-full open:translate-x-0 starting:open:-translate-x-full
+src/core/web/ui/dialog.tsx: sheet = backdrop:transition-dialog-backdrop backdrop:transition-discrete backdrop:duration-normal
+src/core/web/ui/dialog.tsx: sheet = backdrop:opacity-0 open:backdrop:opacity-100 starting:open:backdrop:opacity-0
 src/core/web/ui/dialog.tsx: ghost
 src/core/web/ui/dialog.tsx: icon
 src/core/web/ui/dialog.tsx: flex items-start justify-between gap-4
@@ -158,7 +180,9 @@ src/core/web/ui/dialog.tsx: text-base font-semibold
 src/core/web/ui/dialog.tsx: text-lg leading-none font-semibold
 src/core/web/ui/dialog.tsx: text-sm text-muted-foreground
 src/core/web/ui/dialog.tsx: modal
+src/core/web/ui/dialog.tsx: dismissible = true
 src/core/web/ui/dialog.tsx: dialog
+src/core/web/ui/dialog.tsx: closeLast = false
 src/core/web/ui/dialog.tsx: sheet
 src/core/web/ui/dialog.tsx: alertdialog
 src/core/web/ui/dialog.tsx: p-0 shadow-dialog
@@ -176,6 +200,9 @@ src/core/web/ui/dropdown-menu.tsx
 src/core/web/ui/dropdown-menu.tsx: start
 src/core/web/ui/dropdown-menu.tsx: end
 src/core/web/ui/dropdown-menu.tsx: end
+src/core/web/ui/dropdown-menu.tsx: modal = false
+src/core/web/ui/dropdown-menu.tsx: asChild = true
+src/core/web/ui/dropdown-menu.tsx: sideOffset = 4
 src/core/web/ui/dropdown-menu.tsx: z-dropdown min-w-48 rounded-md border bg-popover p-1 text-popover-foreground shadow-md
 src/core/web/ui/dropdown-menu.tsx: flex min-h-control cursor-default items-center rounded-sm px-3 text-sm outline-none select-none
 src/core/web/ui/dropdown-menu.tsx: data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground
@@ -184,6 +211,7 @@ src/core/web/ui/dropdown-menu.tsx: data-[disabled]:cursor-not-allowed data-[disa
 src/core/web/ui/editable-section.tsx
 src/core/web/ui/editable-section.tsx: flex min-w-0 flex-col gap-4 rounded-md border p-4
 src/core/web/ui/editable-section.tsx: flex flex-wrap items-center justify-between gap-3
+src/core/web/ui/editable-section.tsx: tabIndex = -1
 src/core/web/ui/editable-section.tsx: font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
 src/core/web/ui/editable-section.tsx: outline
 src/core/web/ui/empty-state.tsx
@@ -196,6 +224,7 @@ src/core/web/ui/error-reference.tsx: text-sm text-muted-foreground
 src/core/web/ui/error-reference.tsx: font-mono break-all
 src/core/web/ui/error-texts.tsx
 src/core/web/ui/export-csv-button.tsx
+src/core/web/ui/export-csv-button.tsx: disabled = false
 src/core/web/ui/export-csv-button.tsx: flex min-w-0 flex-col items-start gap-2
 src/core/web/ui/export-csv-button.tsx: outline
 src/core/web/ui/field.tsx
@@ -213,6 +242,7 @@ src/core/web/ui/form-checkbox-field.tsx: text-sm text-muted-foreground
 src/core/web/ui/form-checkbox-field.tsx: text-sm font-medium text-destructive
 src/core/web/ui/form-combobox-field.tsx
 src/core/web/ui/form-error-summary.tsx
+src/core/web/ui/form-error-summary.tsx: tabIndex = -1
 src/core/web/ui/form-error-summary.tsx: rounded-md border border-destructive p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
 src/core/web/ui/form-error-summary.tsx: font-semibold text-destructive
 src/core/web/ui/form-error-summary.tsx: flex flex-col items-start gap-1
@@ -221,15 +251,19 @@ src/core/web/ui/form-error-summary.tsx: ghost
 src/core/web/ui/form-error-summary.tsx: h-auto whitespace-normal text-start
 src/core/web/ui/form-radio-group-field.tsx
 src/core/web/ui/form.tsx
+src/core/web/ui/form.tsx: noValidate = true
 src/core/web/ui/form.tsx: flex flex-col gap-4
+src/core/web/ui/form.tsx: tabIndex = -1
 src/core/web/ui/form.tsx: rounded-md border border-destructive px-3 py-2 text-sm font-medium text-destructive
 src/core/web/ui/form.tsx: flex flex-col-reverse gap-2 sm:flex-row sm:justify-end
 src/core/web/ui/form.tsx: contents
 src/core/web/ui/gallery.tsx
+src/core/web/ui/gallery.tsx: enlarged = false
 src/core/web/ui/gallery.tsx: flex aspect-video items-center justify-center rounded-lg bg-muted p-4 text-muted-foreground
 src/core/web/ui/gallery.tsx: max-h-full w-full object-contain
 src/core/web/ui/gallery.tsx: aspect-video w-full rounded-lg object-cover
 src/core/web/ui/gallery.tsx: group
+src/core/web/ui/gallery.tsx: tabIndex = -1
 src/core/web/ui/gallery.tsx: min-w-0
 src/core/web/ui/gallery.tsx: grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3
 src/core/web/ui/gallery.tsx: min-w-0
@@ -242,36 +276,44 @@ src/core/web/ui/gallery.tsx: max-w-full whitespace-normal
 src/core/web/ui/gallery.tsx: dialog
 src/core/web/ui/gallery.tsx: min-w-0 break-words
 src/core/web/ui/gallery.tsx: flex max-h-96 min-h-0 flex-col gap-2 overflow-y-auto
+src/core/web/ui/gallery.tsx: enlarged = true
 src/core/web/ui/gallery.tsx: break-words
 src/core/web/ui/heading.tsx
 src/core/web/ui/heading.tsx: font-semibold
-src/core/web/ui/heading.tsx: text-xl
-src/core/web/ui/heading.tsx: text-lg
-src/core/web/ui/heading.tsx: text-base
+src/core/web/ui/heading.tsx: 2 = text-xl
+src/core/web/ui/heading.tsx: 3 = text-lg
+src/core/web/ui/heading.tsx: 4 = text-base
+src/core/web/ui/heading.tsx: cn className
 src/core/web/ui/image.tsx
 src/core/web/ui/image.tsx: w-full rounded-lg
-src/core/web/ui/image.tsx: aspect-square
-src/core/web/ui/image.tsx: aspect-video
-src/core/web/ui/image.tsx: aspect-3/4
-src/core/web/ui/image.tsx: video
+src/core/web/ui/image.tsx: square = aspect-square
+src/core/web/ui/image.tsx: video = aspect-video
+src/core/web/ui/image.tsx: portrait = aspect-3/4
+src/core/web/ui/image.tsx: ratio = video
 src/core/web/ui/image.tsx: square
 src/core/web/ui/image.tsx: video
 src/core/web/ui/image.tsx: portrait
 src/core/web/ui/image.tsx: video
+src/core/web/ui/image.tsx: decorative = false
+src/core/web/ui/image.tsx: cn classes
 src/core/web/ui/image.tsx: flex items-center justify-center bg-muted p-4 text-muted-foreground
+src/core/web/ui/image.tsx: cn className
+src/core/web/ui/image.tsx: cn classes
 src/core/web/ui/image.tsx: object-cover
+src/core/web/ui/image.tsx: cn className
 src/core/web/ui/inline.tsx
 src/core/web/ui/inline.tsx: flex flex-row flex-wrap
-src/core/web/ui/inline.tsx: items-start
-src/core/web/ui/inline.tsx: items-center
-src/core/web/ui/inline.tsx: items-baseline
-src/core/web/ui/inline.tsx: justify-start
-src/core/web/ui/inline.tsx: justify-between
-src/core/web/ui/inline.tsx: justify-end
-src/core/web/ui/inline.tsx: sm
-src/core/web/ui/inline.tsx: center
-src/core/web/ui/inline.tsx: start
+src/core/web/ui/inline.tsx: start = items-start
+src/core/web/ui/inline.tsx: center = items-center
+src/core/web/ui/inline.tsx: baseline = items-baseline
+src/core/web/ui/inline.tsx: start = justify-start
+src/core/web/ui/inline.tsx: between = justify-between
+src/core/web/ui/inline.tsx: end = justify-end
+src/core/web/ui/inline.tsx: gap = sm
+src/core/web/ui/inline.tsx: align = center
+src/core/web/ui/inline.tsx: justify = start
 src/core/web/ui/inline.tsx: div
+src/core/web/ui/inline.tsx: cn className
 src/core/web/ui/input.tsx
 src/core/web/ui/input.tsx: flex min-h-control w-full rounded-control border-control border-input bg-control px-control-x text-base text-control
 src/core/web/ui/input.tsx: placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
@@ -280,12 +322,16 @@ src/core/web/ui/input.tsx: aria-[invalid=true]:border-destructive
 src/core/web/ui/input.tsx: items-center py-1 file:me-3 file:cursor-pointer file:rounded-control file:border-none file:bg-secondary
 src/core/web/ui/input.tsx: file:px-control-x file:py-1 file:text-sm file:font-medium file:text-secondary-foreground
 src/core/web/ui/input.tsx: input
+src/core/web/ui/input.tsx: cn inputBase
+src/core/web/ui/input.tsx: cn inputFileButton
+src/core/web/ui/input.tsx: cn className
 src/core/web/ui/internal-link.ts
 src/core/web/ui/keep-field-focus.ts
 src/core/web/ui/list-toolbar.tsx
 src/core/web/ui/list-toolbar.tsx: flex flex-col gap-4
 src/core/web/ui/list-toolbar.tsx: flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end
 src/core/web/ui/list-toolbar.tsx: md:min-w-64 md:flex-1
+src/core/web/ui/list-toolbar.tsx: clearable = true
 src/core/web/ui/list-toolbar.tsx: secondary
 src/core/web/ui/list-toolbar.tsx: flex flex-wrap gap-2
 src/core/web/ui/list-toolbar.tsx: outline
@@ -303,13 +349,14 @@ src/core/web/ui/nav-link.tsx: flex min-h-control items-center gap-3 rounded-md p
 src/core/web/ui/nav-link.tsx: hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2
 src/core/web/ui/nav-link.tsx: focus-visible:ring-ring aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground
 src/core/web/ui/nav-link.tsx: [&_svg]:size-4 [&_svg]:shrink-0
+src/core/web/ui/nav-link.tsx: cn className
 src/core/web/ui/notice.tsx
 src/core/web/ui/notice.tsx: rounded-notice border-notice px-3 py-2 text-sm
-src/core/web/ui/notice.tsx: border-border bg-muted text-foreground
-src/core/web/ui/notice.tsx: border-destructive bg-background font-medium text-destructive
-src/core/web/ui/notice.tsx: border-success bg-background font-medium text-success
-src/core/web/ui/notice.tsx: border-warning bg-background font-medium text-warning
-src/core/web/ui/notice.tsx: info
+src/core/web/ui/notice.tsx: info = border-border bg-muted text-foreground
+src/core/web/ui/notice.tsx: error = border-destructive bg-background font-medium text-destructive
+src/core/web/ui/notice.tsx: success = border-success bg-background font-medium text-success
+src/core/web/ui/notice.tsx: warning = border-warning bg-background font-medium text-warning
+src/core/web/ui/notice.tsx: tone = info
 src/core/web/ui/notice.tsx: info
 src/core/web/ui/notice.tsx: info
 src/core/web/ui/notice.tsx: error
@@ -321,15 +368,23 @@ src/core/web/ui/offline-notice.tsx: warning
 src/core/web/ui/offline-notice.tsx: success
 src/core/web/ui/offline-notice.tsx: print:hidden
 src/core/web/ui/page-header.tsx
+src/core/web/ui/page-header.tsx: documentTitle = true
+src/core/web/ui/page-header.tsx: preview = false
 src/core/web/ui/page-header.tsx: flex flex-wrap items-center justify-between gap-4
 src/core/web/ui/page-header.tsx: text-2xl font-semibold tracking-tight
 src/core/web/ui/page-header.tsx: flex flex-wrap gap-2
 src/core/web/ui/page-title.tsx
+src/core/web/ui/page-title.tsx: documentTitle = true
+src/core/web/ui/page-title.tsx: preview = false
+src/core/web/ui/page-title.tsx: tabIndex = -1
 src/core/web/ui/page-title.tsx: focus:outline-none
+src/core/web/ui/page-title.tsx: cn className
 src/core/web/ui/password-input.tsx
 src/core/web/ui/password-input.tsx: input
 src/core/web/ui/password-input.tsx: flex min-w-0 items-center gap-2
 src/core/web/ui/password-input.tsx: h-control min-w-0 flex-1
+src/core/web/ui/password-input.tsx: cn className
+src/core/web/ui/password-input.tsx: spellCheck = false
 src/core/web/ui/password-input.tsx: secondary
 src/core/web/ui/password-input.tsx: outline
 src/core/web/ui/password-input.tsx: icon
@@ -351,30 +406,42 @@ src/core/web/ui/relative-time.tsx: sr-only
 src/core/web/ui/route-error.tsx
 src/core/web/ui/route-error.tsx: div
 src/core/web/ui/route-error.tsx: div
+src/core/web/ui/route-error.tsx: preview = false
 src/core/web/ui/route-error.tsx: p-6
 src/core/web/ui/route-error.tsx: text-foreground
 src/core/web/ui/route-error.tsx: flex flex-col items-start gap-3 p-6
 src/core/web/ui/route-error.tsx: text-2xl font-semibold
 src/core/web/ui/route-error.tsx: text-destructive
 src/core/web/ui/route-error.tsx: outline
+src/core/web/ui/route-error.tsx: preview = false
 src/core/web/ui/route-error.tsx: p-6
 src/core/web/ui/route-error.tsx: text-2xl font-semibold
 src/core/web/ui/section.tsx
+src/core/web/ui/section.tsx: landmark = true
+src/core/web/ui/section.tsx: framed = false
 src/core/web/ui/section.tsx: flex flex-col gap-4
+src/core/web/ui/section.tsx: level = 2
 src/core/web/ui/section.tsx: flex flex-col gap-1
+src/core/web/ui/section.tsx: level = 2
 src/core/web/ui/section.tsx: muted
 src/core/web/ui/section.tsx: flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-4
 src/core/web/ui/select.tsx
 src/core/web/ui/select.tsx: relative
+src/core/web/ui/select.tsx: cn inputBase
 src/core/web/ui/select.tsx: appearance-none pe-10
+src/core/web/ui/select.tsx: cn className
 src/core/web/ui/select.tsx: pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground
 src/core/web/ui/shell-frame.tsx
+src/core/web/ui/shell-frame.tsx: enabled = true
 src/core/web/ui/shell-frame.tsx: hidden
+src/core/web/ui/shell-frame.tsx: value = true
 src/core/web/ui/shell-frame.tsx: min-h-dvh
+src/core/web/ui/shell-frame.tsx: cn className
 src/core/web/ui/shell-frame.tsx: print:block
 src/core/web/ui/shell-frame.tsx: sr-only rounded-md bg-background text-sm text-foreground focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-toast focus:inline-flex focus:min-h-control focus:items-center focus:px-3 focus:ring-2 focus:ring-ring print:hidden
 src/core/web/ui/shell-frame.tsx: flex min-w-0 flex-1 flex-col
 src/core/web/ui/shell-frame.tsx: px-shell-content pt-shell-content empty:hidden md:px-shell-content-wide print:hidden
+src/core/web/ui/shell-frame.tsx: tabIndex = -1
 src/core/web/ui/shell-frame.tsx: mx-auto w-full max-w-shell-main min-w-0 flex-1 p-shell-content focus:outline-none md:p-shell-content-wide print:max-w-none print:p-0
 src/core/web/ui/shell-frame.tsx: px-shell-content pb-shell-content text-sm text-muted-foreground md:px-shell-content-wide print:hidden
 src/core/web/ui/shell-menu.tsx
@@ -388,18 +455,19 @@ src/core/web/ui/sidebar-shell.tsx: md:hidden
 src/core/web/ui/sidebar.tsx
 src/core/web/ui/sidebar.tsx: flex flex-col gap-shell-nav p-3 print:hidden
 src/core/web/ui/stack.tsx
-src/core/web/ui/stack.tsx: gap-1
-src/core/web/ui/stack.tsx: gap-2
-src/core/web/ui/stack.tsx: gap-4
-src/core/web/ui/stack.tsx: gap-6
-src/core/web/ui/stack.tsx: gap-8
+src/core/web/ui/stack.tsx: xs = gap-1
+src/core/web/ui/stack.tsx: sm = gap-2
+src/core/web/ui/stack.tsx: md = gap-4
+src/core/web/ui/stack.tsx: lg = gap-6
+src/core/web/ui/stack.tsx: xl = gap-8
 src/core/web/ui/stack.tsx: flex flex-col
-src/core/web/ui/stack.tsx: md
+src/core/web/ui/stack.tsx: gap = md
 src/core/web/ui/stack.tsx: div
 src/core/web/ui/stack.tsx: section
 src/core/web/ui/stack.tsx: ul
 src/core/web/ui/stack.tsx: ol
 src/core/web/ui/stack.tsx: div
+src/core/web/ui/stack.tsx: cn className
 src/core/web/ui/stat-tile.tsx
 src/core/web/ui/stat-tile.tsx: self-start px-0 text-card-foreground underline underline-offset-4 hover:bg-transparent hover:text-card-foreground aria-[current=page]:bg-transparent aria-[current=page]:text-card-foreground
 src/core/web/ui/stat-tile.tsx: group
@@ -411,23 +479,32 @@ src/core/web/ui/stat-tile.tsx: flex items-center gap-1 text-sm text-muted-foregr
 src/core/web/ui/stat-tile.tsx: size-4 shrink-0
 src/core/web/ui/status-badge.tsx
 src/core/web/ui/status-badge.tsx: inline-flex items-center rounded-badge px-2 py-1 text-sm font-badge
-src/core/web/ui/status-badge.tsx: bg-muted text-muted-foreground
-src/core/web/ui/status-badge.tsx: bg-accent text-accent-foreground
-src/core/web/ui/status-badge.tsx: bg-destructive text-destructive-foreground
-src/core/web/ui/status-badge.tsx: bg-success text-success-foreground
-src/core/web/ui/status-badge.tsx: bg-warning text-warning-foreground
-src/core/web/ui/status-badge.tsx: neutral
+src/core/web/ui/status-badge.tsx: neutral = bg-muted text-muted-foreground
+src/core/web/ui/status-badge.tsx: accent = bg-accent text-accent-foreground
+src/core/web/ui/status-badge.tsx: destructive = bg-destructive text-destructive-foreground
+src/core/web/ui/status-badge.tsx: success = bg-success text-success-foreground
+src/core/web/ui/status-badge.tsx: warning = bg-warning text-warning-foreground
+src/core/web/ui/status-badge.tsx: tone = neutral
 src/core/web/ui/status-badge.tsx: span
+src/core/web/ui/status-badge.tsx: cn className
 src/core/web/ui/table.tsx
 src/core/web/ui/table.tsx: table
+src/core/web/ui/table.tsx: tabIndex = 0
 src/core/web/ui/table.tsx: relative w-full overflow-x-auto rounded-lg border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none
 src/core/web/ui/table.tsx: w-full caption-bottom text-sm
+src/core/web/ui/table.tsx: cn className
 src/core/web/ui/table.tsx: bg-table-header [&_tr]:border-table-row
+src/core/web/ui/table.tsx: cn className
 src/core/web/ui/table.tsx: [&_tr:last-child]:border-0
+src/core/web/ui/table.tsx: cn className
 src/core/web/ui/table.tsx: border-table-row
+src/core/web/ui/table.tsx: cn className
 src/core/web/ui/table.tsx: h-11 px-3 text-left align-middle font-medium whitespace-nowrap text-table-header
+src/core/web/ui/table.tsx: cn className
 src/core/web/ui/table.tsx: px-3 py-table-cell-y align-middle whitespace-nowrap
+src/core/web/ui/table.tsx: cn className
 src/core/web/ui/tabs.tsx
+src/core/web/ui/tabs.tsx: tabIndex = -1
 src/core/web/ui/tabs.tsx: min-w-0
 src/core/web/ui/tabs.tsx: flex max-w-full gap-2 overflow-x-auto border-b py-2
 src/core/web/ui/tabs.tsx: ghost
@@ -435,29 +512,37 @@ src/core/web/ui/tabs.tsx: shrink-0 rounded-tabs
 src/core/web/ui/tabs.tsx: border-tabs-indicator border-b-primary bg-accent text-accent-foreground
 src/core/web/ui/tabs.tsx: py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
 src/core/web/ui/testing.tsx
+src/core/web/ui/testing.tsx: session = false
+src/core/web/ui/testing.tsx: strict = false
 src/core/web/ui/testing.tsx: print:hidden
-src/core/web/ui/testing.tsx: hidden
-src/core/web/ui/testing.tsx: hidden
+src/core/web/ui/testing.tsx: name = hidden
+src/core/web/ui/testing.tsx: name = hidden
 src/core/web/ui/text-link.tsx
 src/core/web/ui/text-link.tsx: inline-flex min-h-control items-center self-start rounded-sm text-sm font-medium text-primary underline
 src/core/web/ui/text-link.tsx: underline-offset-4 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
 src/core/web/ui/text-link.tsx: focus-visible:ring-offset-2 focus-visible:ring-offset-background
+src/core/web/ui/text-link.tsx: cn textLinkClasses
+src/core/web/ui/text-link.tsx: cn className
 src/core/web/ui/text.tsx
-src/core/web/ui/text.tsx: text-sm
-src/core/web/ui/text.tsx: text-base
-src/core/web/ui/text.tsx: text-foreground
-src/core/web/ui/text.tsx: text-muted-foreground
-src/core/web/ui/text.tsx: font-normal
-src/core/web/ui/text.tsx: font-medium
-src/core/web/ui/text.tsx: base
-src/core/web/ui/text.tsx: default
-src/core/web/ui/text.tsx: normal
+src/core/web/ui/text.tsx: sm = text-sm
+src/core/web/ui/text.tsx: base = text-base
+src/core/web/ui/text.tsx: default = text-foreground
+src/core/web/ui/text.tsx: muted = text-muted-foreground
+src/core/web/ui/text.tsx: normal = font-normal
+src/core/web/ui/text.tsx: medium = font-medium
+src/core/web/ui/text.tsx: size = base
+src/core/web/ui/text.tsx: tone = default
+src/core/web/ui/text.tsx: weight = normal
 src/core/web/ui/text.tsx: p
 src/core/web/ui/text.tsx: span
 src/core/web/ui/text.tsx: div
 src/core/web/ui/text.tsx: p
+src/core/web/ui/text.tsx: cn className
 src/core/web/ui/textarea.tsx
+src/core/web/ui/textarea.tsx: rows = 3
+src/core/web/ui/textarea.tsx: cn inputBase
 src/core/web/ui/textarea.tsx: resize-y py-2
+src/core/web/ui/textarea.tsx: cn className
 src/core/web/ui/theme-scope.tsx
 src/core/web/ui/theme-scope.tsx: contents
 src/core/web/ui/theme-toggle.tsx
@@ -499,8 +584,10 @@ src/core/web/ui/topbar.tsx: rounded-full
 src/core/web/ui/topbar.tsx: flex size-9 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground
 src/core/web/ui/ui-language.tsx
 src/core/web/ui/unsaved-changes-guard.tsx
+src/core/web/ui/unsaved-changes-guard.tsx: busy = false
 src/core/web/ui/wizard.tsx
 src/core/web/ui/wizard.tsx: outline
+src/core/web/ui/wizard.tsx: headingLevel = 2
 src/core/web/ui/wizard.tsx: flex min-w-0 flex-col gap-4
 src/core/web/ui/wizard.tsx: flex min-w-0 flex-wrap gap-x-4 gap-y-2 text-sm
 src/core/web/ui/wizard.tsx: flex min-w-0 max-w-full items-center gap-2 break-words
@@ -511,6 +598,7 @@ src/core/web/ui/wizard.tsx: border-foreground
 src/core/web/ui/wizard.tsx: min-w-0
 src/core/web/ui/wizard.tsx: min-w-0
 src/core/web/ui/wizard.tsx: flex flex-col gap-4
+src/core/web/ui/wizard.tsx: tabIndex = -1
 src/core/web/ui/wizard.tsx: font-semibold break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
 src/core/web/ui/wizard.tsx: text-xl
 src/core/web/ui/wizard.tsx: text-lg

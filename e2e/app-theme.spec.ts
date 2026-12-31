@@ -109,10 +109,14 @@ for (const width of [375, 1280]) {
       await openActions(page);
       const button = (name: string) => region(page, 'Button').getByRole('button', { name, exact: true });
       const primary = button('primary');
-      const rest = (await styles(primary))['background-color'];
+      const rest = (await styles(primary))['background-color'] ?? '';
+      // Without its own color the button would be see-through wherever the image is absent.
+      const transparent = 'rgba(0, 0, 0, 0)';
+      expect(rest).not.toBe(transparent);
       await primary.hover();
-      await expect(primary).not.toHaveCSS('background-color', rest ?? '');
+      await expect(primary).not.toHaveCSS('background-color', rest);
       const hover = (await styles(primary))['background-color'] ?? '';
+      expect(hover).not.toBe(transparent);
       await neutral(page);
 
       await addStyle(
@@ -120,6 +124,7 @@ for (const width of [375, 1280]) {
         `${OVERRIDE} { --button-background-image: linear-gradient(var(--primary), var(--primary)); }`,
       );
       await expect(primary).toHaveCSS('background-image', /^linear-gradient\(/);
+      await expect(primary).toHaveCSS('background-color', rest);
       for (const variant of ['secondary', 'outline', 'ghost', 'destructive'])
         await expect(button(variant)).toHaveCSS('background-image', 'none');
       await scanAxe(page);

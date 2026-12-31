@@ -32,14 +32,23 @@ function toPx(value: string): number {
 
 // Spec app-thema, part D (AC-27): --button-background-image is `none` or a linear-gradient whose colour stops are each a
 // token, a hex or oklch() colour, or a color-mix(in oklab, …) of two of those; every stop reaches 4,5:1 against
-// --primary-foreground. Colours are mixed in Oklab, as the browser does.
+// --primary-foreground, and so does every step between two stops. color-mix() mixes in Oklab; a gradient blends in sRGB
+// when every stop is a hex colour, otherwise in Oklab, as the browser does.
 type Lab = readonly [number, number, number];
+type Rgb = readonly [number, number, number]; // bytes
 
 const toLinear = (channel: number) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
 
-function hexLab(hex: string): Lab {
+function hexRgb(value: string): Rgb | undefined {
+  const hex = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(value)?.[1];
+  if (hex === undefined) return undefined;
   const full = hex.length === 3 ? hex.replace(/./g, '$&$&') : hex;
-  const [r = 0, g = 0, b = 0] = [0, 2, 4].map((at) => toLinear(parseInt(full.slice(at, at + 2), 16) / 255));
+  const [r = 0, g = 0, b = 0] = [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16));
+  return [r, g, b];
+}
+
+function rgbLab(rgb: Rgb): Lab {
+  const [r = 0, g = 0, b = 0] = rgb.map((byte) => toLinear(byte / 255));
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -67,8 +76,8 @@ function split(value: string, separator: RegExp): string[] {
 }
 
 function plainColor(value: string): Lab | undefined {
-  const hex = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(value)?.[1];
-  if (hex !== undefined) return hexLab(hex);
+  const rgb = hexRgb(value);
+  if (rgb !== undefined) return rgbLab(rgb);
   const oklch = /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\s*\)$/.exec(value);
   if (oklch === null) return undefined;
   const [l, chroma, hue] = [Number(oklch[1]), Number(oklch[3]), (Number(oklch[4]) * Math.PI) / 180];
@@ -105,16 +114,42 @@ function oklchText([l, a, b]: Lab): string {
 
 const DIRECTION = /^(to (top|bottom|left|right)( (top|bottom|left|right))?|-?[\d.]+(deg|turn|rad))$/;
 
+interface Stop {
+  readonly lab: Lab;
+  readonly rgb: Rgb | undefined; // only of a hex colour
+}
+
 // The colour of every stop, or undefined when the value has another form than the allowed linear-gradient.
-function gradientStops(value: string): Lab[] | undefined {
+function gradientStops(value: string): Stop[] | undefined {
   const inside = /^linear-gradient\((.*)\)$/.exec(value)?.[1];
   if (inside === undefined || split(value, /,/).length !== 1) return undefined;
   const parts = split(inside, /,/);
-  const stops = (DIRECTION.test(parts[0] ?? '') ? parts.slice(1) : parts).map((part) =>
-    color(part.replace(/(\s+(-?[\d.]+(%|px|rem|em)|0)){1,2}$/, '')),
-  );
+  const stops = (DIRECTION.test(parts[0] ?? '') ? parts.slice(1) : parts).map((part) => {
+    const written = part.replace(/(\s+(-?[\d.]+(%|px|rem|em)|0)){1,2}$/, '');
+    const lab = color(written);
+    return lab === undefined ? undefined : { lab, rgb: hexRgb(written) };
+  });
   if (stops.length < 2 || stops.some((stop) => stop === undefined)) return undefined;
   return stops.filter((stop) => stop !== undefined);
+}
+
+const STEPS = 16;
+const blend = (from: Lab, to: Lab, share: number): Lab => [
+  from[0] + (to[0] - from[0]) * share,
+  from[1] + (to[1] - from[1]) * share,
+  from[2] + (to[2] - from[2]) * share,
+];
+
+// The colours on the way from each stop to the next, in sRGB when every stop is a hex colour, otherwise in Oklab.
+function inBetween(stops: readonly Stop[]): Lab[] {
+  const hex = stops.every((stop) => stop.rgb !== undefined);
+  return stops.slice(1).flatMap((to, index) => {
+    const from = stops[index] ?? to;
+    return Array.from({ length: STEPS - 1 }, (_, step) => {
+      const share = (step + 1) / STEPS;
+      return hex && from.rgb && to.rgb ? rgbLab(blend(from.rgb, to.rgb, share)) : blend(from.lab, to.lab, share);
+    });
+  });
 }
 
 const IMAGE = '--button-background-image';
@@ -125,13 +160,12 @@ function imageProblems(tokens: Record<string, string>): string[] {
   const stops = gradientStops(value);
   if (stops === undefined) return [`${IMAGE} has a form that cannot be checked: ${value}`];
   const foreground = tokens['--primary-foreground'] ?? '';
-  const weak = stops.some((stop) => contrast(foreground, oklchText(stop)) < MIN_TEXT);
-  if (weak) return [`${IMAGE} has a stop below 4,5:1 on --primary-foreground: ${value}`];
-  // Between a lighter and a darker stop the gradient passes the colour of the text, which then disappears. The contrast
-  // with black rises with the luminance, so it orders two colours by lightness.
-  const lightness = (colour: string) => contrast(colour, 'oklch(0 0 0)');
-  const sides = new Set(stops.map((stop) => lightness(oklchText(stop)) > lightness(foreground)));
-  return sides.size > 1 ? [`${IMAGE} has stops on both sides of --primary-foreground: ${value}`] : [];
+  const weak = (lab: Lab) => contrast(foreground, oklchText(lab)) < MIN_TEXT;
+  if (stops.some((stop) => weak(stop.lab)))
+    return [`${IMAGE} has a stop below 4,5:1 on --primary-foreground: ${value}`];
+  return inBetween(stops).some(weak)
+    ? [`${IMAGE} drops below 4,5:1 between two stops on --primary-foreground: ${value}`]
+    : [];
 }
 
 // Every theme of theme.css on top of the base, computed as a theme on the document (as contrast-themes.test.ts does).
@@ -231,16 +265,53 @@ describe.each<Mode>(['light', 'dark'])('app-thema/AC-27: the image on the primar
     ]);
   });
 
-  test('app-thema/AC-27: stops on both sides of --primary-foreground fail, although each reaches 4,5:1', () => {
+  const between = (value: string) =>
+    `--button-background-image drops below 4,5:1 between two stops on --primary-foreground: ${value}`;
+  // The image problems with a text colour of the test's own.
+  const onText = (text: string, value: string) =>
+    imageProblems(resolveTokens(`${BASE}\n${set(value)} :root { --primary-foreground: ${text}; }`, mode));
+  const [white, nearBlack] = ['oklch(1 0 0)', 'oklch(0.1 0 0)'];
+
+  test('app-thema/AC-27: two good hex stops with a weak middle fail, as the browser blends them in sRGB', () => {
+    expect(onText(nearBlack, 'linear-gradient(#ff0000, #ff0000)')).toStrictEqual([]);
+    expect(onText(nearBlack, 'linear-gradient(#008c00, #008c00)')).toStrictEqual([]);
+    const gradient = 'linear-gradient(#ff0000, #008c00)';
+    expect(onText(nearBlack, gradient)).toStrictEqual([between(gradient)]);
+  });
+
+  test('app-thema/AC-27: with a stop that is not a hex colour the same two are blended in oklab', () => {
+    const gradient = 'linear-gradient(color-mix(in oklab, #ff0000, #ff0000), #008c00)';
+    expect(onText(nearBlack, gradient)).toStrictEqual([]);
+  });
+
+  test('app-thema/AC-27: a saturated hex stop just above 4,5:1 passes, just below fails', () => {
+    expect(onText(white, 'linear-gradient(#ee0000, #ee0000)')).toStrictEqual([]);
+    const gradient = 'linear-gradient(#ef0000, #ef0000)';
+    expect(onText(white, gradient)).toStrictEqual([weak(gradient)]);
+  });
+
+  test('app-thema/AC-27: a three-digit hex colour is read as its six digits', () => {
+    expect(onText(white, 'linear-gradient(#e00, #e00)')).toStrictEqual([]);
+  });
+
+  test('app-thema/AC-27: a weak stop only in the dark block of a theme fails in dark and passes in light', () => {
+    const value = 'linear-gradient(#111111, #111111)';
+    const theme = [
+      "[data-app-theme='x'] { --radius: 0px; }",
+      "[data-app-theme='x'][data-theme='dark'],\n[data-theme='dark'] [data-app-theme='x'] {",
+      `  --button-background-image: ${value};\n}`,
+    ].join('\n');
+    expect(themeImageProblems(theme, mode)).toStrictEqual(mode === 'dark' ? [`theme x: ${weak(value)}`] : []);
+  });
+
+  test('app-thema/AC-27: a gradient that passes the colour of the text fails, although each stop reaches 4,5:1', () => {
     // A mid grey as text colour: black and white both reach 4,5:1 against it.
     const onGrey = (value: string) =>
       problems(`${set(value)} :root { --primary-foreground: oklch(0.5636 0 0); }`, mode);
     const gradient = 'linear-gradient(#000000, #ffffff)';
     expect(onGrey('linear-gradient(#000000, #000000)')).toStrictEqual([]);
     expect(onGrey('linear-gradient(#ffffff, #ffffff)')).toStrictEqual([]);
-    expect(onGrey(gradient)).toStrictEqual([
-      `${mode}: --button-background-image has stops on both sides of --primary-foreground: ${gradient}`,
-    ]);
+    expect(onGrey(gradient)).toStrictEqual([`${mode}: ${between(gradient)}`]);
   });
 
   test('app-thema/AC-27: a weak stop in a theme fails and names the theme and the value', () => {

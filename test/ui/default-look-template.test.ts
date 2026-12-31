@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { manifestFiles } from '../../scripts/kit/starter-assemble.mjs';
@@ -62,6 +63,15 @@ describe('app-thema/AC-20: the record', () => {
   });
 });
 
+describe('app-thema/AC-20: the style files', () => {
+  test('app-thema/AC-20: the record reads every style file of the core', () => {
+    const onDisk = readdirSync(path.join(ROOT, 'src/core/web/styles'), { recursive: true, encoding: 'utf8' })
+      .filter((name) => name.endsWith('.css'))
+      .map((name) => `src/core/web/styles/${name}`);
+    expect(onDisk.toSorted()).toStrictEqual(Object.keys(coreSources().styles).toSorted());
+  });
+});
+
 describe('app-thema/AC-21: a changed source shows in a line that names the file', () => {
   test.each([
     ['a hover: class', 'hover:bg-primary/90', 'hover:bg-primary/80'],
@@ -71,6 +81,30 @@ describe('app-thema/AC-21: a changed source shows in a line that names the file'
     ['two classes swapped', 'bg-primary hover:bg-primary/90', 'hover:bg-primary/90 bg-primary'],
   ])('app-thema/AC-21: %s', (_name, from, to) => {
     const changed = changedSample(from, to);
+    expect(changed.length).toBeGreaterThan(0);
+    expect(changed.filter((line) => !line.startsWith(`${UI}: `))).toStrictEqual([]);
+  });
+
+  const map = (first: string, second: string) => `const map = { ${first}: 'bg-primary', ${second}: 'bg-secondary' };`;
+  const joined = (first: string, second: string) =>
+    `const map = { ${first}: 'bg-primary ' + 'p-2', ${second}: 'bg-secondary ' + 'p-4' };`;
+
+  test.each([
+    ['two swapped variant keys', map('primary', 'secondary'), map('secondary', 'primary')],
+    ['two swapped keys of joined strings', joined('modal', 'sheet'), joined('sheet', 'modal')],
+    ['a constant left out of cn', "cn(inputBase, 'pe-10');", "cn('pe-10');"],
+    ['a constant moved in cn', "cn(inputBase, 'py-2');", "cn('py-2', inputBase);"],
+    ['a constant left out of a condition in cn', "cn(busy ? fileBase : undefined, 'p-2');", "cn('p-2');"],
+    ['a constant left out of cva', 'cva(base, {});', 'cva(other, {});'],
+    ['a number as attribute', '<Heading level={2} />;', '<Heading level={3} />;'],
+    ['a negative number as attribute', '<Menu sideOffset={4} />;', '<Menu sideOffset={-4} />;'],
+    ['a boolean as attribute without value', '<Section framed />;', '<Section />;'],
+    ['a boolean as attribute', '<Section framed={false} />;', '<Section framed={true} />;'],
+    ['a number as default of a prop', 'function T({ rows = 3 }) {}', 'function T({ rows = 8 }) {}'],
+    ['a boolean as default of a prop', 'function T({ framed = false }) {}', 'function T({ framed = true }) {}'],
+    ['a number as default of a parameter', 'const f = (size = 2) => size;', 'const f = (size = 4) => size;'],
+  ])('app-thema/AC-21: %s', (_name, before, after) => {
+    const changed = differences(ofUi(before), ofUi(after));
     expect(changed.length).toBeGreaterThan(0);
     expect(changed.filter((line) => !line.startsWith(`${UI}: `))).toStrictEqual([]);
   });

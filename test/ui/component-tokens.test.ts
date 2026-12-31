@@ -145,7 +145,6 @@ const RADIUS = /^rounded(-(none|xs|sm|md|lg|xl|2xl|3xl|full))?$/;
 const SHADOW = /^shadow(-(2xs|xs|sm|md|lg|xl|2xl|none))?$/;
 const WEIGHT = /^font-(thin|light|normal|medium|semibold|bold)$/;
 const BORDER = /^border(-\d+)?$/;
-const BARE_BORDER = /^border$/;
 const CASE = /^(uppercase|lowercase|capitalize|normal-case)$/;
 const PX = /^px-([1-9][\d.]*|px)$/;
 const PY = /^py-([1-9][\d.]*|px)$/;
@@ -183,7 +182,7 @@ const RECIPES: readonly Recipe[] = [
   {
     file: 'dialog.tsx',
     required: ['rounded-dialog', 'shadow-dialog', 'max-w-dialog', 'border-dialog'],
-    forbidden: [RADIUS, SHADOW, MAX_W, BARE_BORDER],
+    forbidden: [RADIUS, SHADOW, MAX_W, BORDER],
   },
   {
     file: 'table.tsx',
@@ -196,7 +195,7 @@ const RECIPES: readonly Recipe[] = [
   {
     file: 'toast.tsx',
     required: ['rounded-toast', 'shadow-toast', 'border-toast'],
-    forbidden: [RADIUS, SHADOW, BARE_BORDER],
+    forbidden: [RADIUS, SHADOW, BORDER],
   },
 ];
 
@@ -231,6 +230,17 @@ describe('app-thema/AC-4: recipes of the first set', () => {
       'missing bg-table-header',
       'fixed class bg-muted',
     ]);
+  });
+
+  test('app-thema/AC-4: a fixed border width in dialog or toast fails, also next to the token class', () => {
+    const dialog = RECIPES.find((recipe) => recipe.file === 'dialog.tsx');
+    const toast = RECIPES.find((recipe) => recipe.file === 'toast.tsx');
+    if (dialog === undefined || toast === undefined) throw new Error('recipes missing');
+    expect(recipeProblems(dialog, "'rounded-dialog shadow-dialog max-w-dialog border-dialog border'")).toStrictEqual([
+      'fixed class border',
+    ]);
+    const tones = "'rounded-toast shadow-toast border-toast' : 'rounded-toast shadow-toast border-2'";
+    expect(recipeProblems(toast, tones)).toStrictEqual(['fixed class border-2']);
   });
 });
 

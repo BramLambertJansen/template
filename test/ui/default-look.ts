@@ -5,7 +5,7 @@ import ts from 'typescript';
 import { components } from '../../scripts/kit/catalog.mjs';
 
 // Spec app-thema, part D: the record of the default look, derived from the source. Per file of the kit's UI one line for
-// the file and one per string that holds a class; then the four core style files, one line per block and declaration.
+// the file, one per string that holds a class and one per constant in cn()/cva() and number or boolean choice; then the four core style files, one line per block and declaration.
 // Template only: neither this helper nor its test or record goes to the starter.
 const ROOT = path.join(import.meta.dirname, '../..');
 const UI_DIR = 'src/core/web/ui';
@@ -33,7 +33,7 @@ const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8');
 const contents = (files: readonly string[]) => Object.fromEntries(files.map((file) => [file, read(file)]));
 
 export function coreSources(): Sources {
-  const ui = readdirSync(path.join(ROOT, UI_DIR))
+  const ui = readdirSync(path.join(ROOT, UI_DIR), { recursive: true, encoding: 'utf8' })
     .filter((name) => /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name))
     .sort();
   return {
@@ -91,15 +91,64 @@ function isText(node: ts.Node): node is ts.LiteralLikeNode {
   );
 }
 
+// The property whose value this string is, also as part of a joined or template string.
+function propertyOf(node: ts.Node): string | undefined {
+  const parent = node.parent;
+  if (ts.isPropertyAssignment(parent)) return parent.initializer === node ? parent.name.getText() : undefined;
+  const joins = ts.isBinaryExpression(parent) || ts.isTemplateExpression(parent) || ts.isTemplateSpan(parent);
+  return joins || ts.isParenthesizedExpression(parent) ? propertyOf(parent) : undefined;
+}
+
+// An argument of cn() or cva(), also behind a condition.
+function isPassed(node: ts.Node): boolean {
+  const parent = node.parent;
+  if (ts.isCallExpression(parent))
+    return (
+      ['cn', 'cva'].includes(parent.expression.getText()) && parent.arguments.some((argument) => argument === node)
+    );
+  if (ts.isConditionalExpression(parent)) return parent.condition !== node && isPassed(parent);
+  if (ts.isBinaryExpression(parent)) return parent.right === node && isPassed(parent);
+  return false;
+}
+
+// A number or boolean as written, or undefined.
+function fixedValue(node: ts.Expression): string | undefined {
+  const value = ts.isPrefixUnaryExpression(node) ? node.operand : node;
+  const boolean = value.kind === ts.SyntaxKind.TrueKeyword || value.kind === ts.SyntaxKind.FalseKeyword;
+  return boolean || ts.isNumericLiteral(value) ? node.getText() : undefined;
+}
+
+// `name = value` for a number or boolean as JSX attribute or as default of a prop or parameter.
+function choice(node: ts.Node): string | undefined {
+  let value: string | undefined;
+  if (ts.isJsxAttribute(node)) {
+    const { initializer } = node;
+    if (initializer === undefined) value = 'true';
+    else if (ts.isJsxExpression(initializer) && initializer.expression !== undefined)
+      value = fixedValue(initializer.expression);
+  } else if ((ts.isBindingElement(node) || ts.isParameter(node)) && node.initializer !== undefined) {
+    value = fixedValue(node.initializer);
+  } else return undefined;
+  return value === undefined ? undefined : `${node.name.getText()} = ${value}`;
+}
+
+// What one node adds to the record, without the file name.
+function entry(node: ts.Node, rules: LookRules): string | undefined {
+  if (ts.isIdentifier(node)) return node.text !== 'undefined' && isPassed(node) ? `cn ${node.text}` : undefined;
+  if (!isText(node)) return choice(node);
+  const words = rules.variantValues.has(node.text)
+    ? [node.text]
+    : node.text.split(/\s+/).filter((word) => word !== '' && rules.isClass(word));
+  if (words.length === 0) return undefined;
+  const property = propertyOf(node);
+  return `${property === undefined ? '' : `${property} = `}${words.join(' ')}`;
+}
+
 function uiLines(file: string, source: string, rules: LookRules): string[] {
   const lines = [file];
   const visit = (node: ts.Node) => {
-    if (isText(node)) {
-      const words = rules.variantValues.has(node.text)
-        ? [node.text]
-        : node.text.split(/\s+/).filter((word) => word !== '' && rules.isClass(word));
-      if (words.length > 0) lines.push(`${file}: ${words.join(' ')}`);
-    }
+    const text = entry(node, rules);
+    if (text !== undefined) lines.push(`${file}: ${text}`);
     ts.forEachChild(node, visit);
   };
   visit(ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX));

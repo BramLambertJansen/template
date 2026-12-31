@@ -344,12 +344,18 @@ const heading = (page: Page, level: number) =>
     ? page.getByRole('heading', { level })
     : page.getByRole('heading', { level, name: `Level ${String(level)} heading`, exact: true });
 
-// Text, a button and a field outside every heading.
+// Text, a button and a field outside every heading. The paragraph (tab layout) and the tab are inside the ThemeScope
+// of the page, the body and the theme picker outside it.
 const notHeadings = (page: Page) => [
   page.locator('body'),
+  page.getByText('Default text in the base size.', { exact: true }),
   sectionTabs(page).getByRole('tab', { selected: true }),
   themeSelect(page),
 ];
+const scopedField = (page: Page) =>
+  region(page, 'Form, Field and Input').getByRole('textbox', { name: 'Email address', exact: true });
+// Another tab of the same page, so an added style and the chosen theme stay.
+const openTab = (page: Page, name: string) => sectionTabs(page).getByRole('tab', { name, exact: true }).click();
 
 async function fonts(locators: readonly Locator[]): Promise<string[]> {
   const result: string[] = [];
@@ -381,14 +387,18 @@ for (const width of [375, 1280]) {
     test('app-thema/AC-30: --font-family-heading in the theme of a ThemeScope applies to the headings inside it only', async ({
       page,
     }) => {
-      await openCatalogue(page, 'layout');
+      await openCatalogue(page, 'formulieren');
       await themeSelect(page).selectOption({ label: themeLabels.zacht });
-      const outside = [heading(page, 1), ...notHeadings(page)];
-      const before = await fonts(outside);
+      const field = await fontOf(scopedField(page));
+      await openTab(page, 'Navigation and layout');
+      const others = [heading(page, 1), ...notHeadings(page)];
+      const before = await fonts(others);
 
       await addStyle(page, `[data-app-theme='zacht'] { --font-family-heading: ${HEADING_FONT}; }`);
       for (const level of [2, 3, 4]) await expect(heading(page, level)).toHaveCSS('font-family', HEADING_FONT);
-      expect(await fonts(outside)).toStrictEqual(before);
+      expect(await fonts(others)).toStrictEqual(before);
+      await openTab(page, 'Forms');
+      expect(await fontOf(scopedField(page))).toBe(field);
     });
 
     test('app-thema/AC-31: the example in theme.css without its comment marks gives Button its radius, not Input', async ({
