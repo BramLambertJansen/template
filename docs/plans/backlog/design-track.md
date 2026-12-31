@@ -195,7 +195,7 @@ Pieces 1, 3 and 9 can start together. Piece 6 can run beside 2 and 4. After 7, p
 ## Points of the owner after seeing the new look
 
 Of 31 December 2026. Pieces 16 to 20 come after piece 10 and before 12: the default look may still change now, and no longer after the first real app; and pieces 12 to 15 build on these components.
-The order is a proposal until the owner says yes. Each piece still starts with its own plan card.
+The owner said yes to this order on 31 December 2026. Each piece still starts with its own plan card.
 
 Each point has one place. **Base** is the design itself, in `src/core/web`: every app gets it. **Rule** is for whoever designs or builds a screen: in the skill `design`, or in the component when that can hold it.
 **Repair** is a fault in a component that exists.
