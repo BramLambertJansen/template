@@ -90,7 +90,7 @@ tablePage(tx, {
 - **One `from` and one `where`.** They go into the rows and into the count, by the helper. There is no second place to give a condition, and no option for a count of one's own. A join that drops or doubles rows stands in `from`, so it counts too.
 - **One statement**, so rows and total come from the same moment and it costs one round trip (R-ARCH-06):
   - the count: `count(*)` over `select 1 from <from> where <where> limit 10001`;
-  - the rows, inside: `<from>` and `<where>` in the order, each row with its number in that same order (`row_number()`), with as limit the number `least(page * limit, 10000)`, filled in as a value, so that the planner knows it;
+  - the rows, inside: `<from>` and `<where>` in the order, with as limit the number `least(page * limit, 10000)`, filled in as a value, so that the planner knows it. One level above, each row gets its number in that same order (`row_number()`): numbered below the limit, page 1 without a matching index would sort every row that matches;
   - the rows, outside: ordered again on that number, with the offset and the limit of the page. SQL promises no order of an inner query to the outer one;
   - the offset follows from the count, in the statement itself: the page asked for, or the last page that exists.
 - No rows means that nothing matches: page 1, `{ count: 0, more: false }`.
