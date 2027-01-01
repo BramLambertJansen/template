@@ -108,6 +108,16 @@ describe('page (lijstpagina/AC-8)', () => {
   });
 });
 
+describe('loading (loading-and-messages/AC-27)', () => {
+  test('loading-and-messages/AC-27: the AsyncView of the page gets a table skeleton with columns.length', () => {
+    const page = content('src/web/features/kit-probe-notities/kit-probe-notities-page.tsx');
+    const view = /<AsyncView\b[\s\S]*?<\/AsyncView>/.exec(page)?.[0] ?? '';
+
+    expect(view).toMatch(/skeleton=\{\s*<Skeleton\s+shape="table"\s+columns=\{columns\.length\}\s*\/>\s*\}/);
+    expect(page).toMatch(/import \{[^}]*\bSkeleton,[^}]*\} from '#web\/ui\/index\.ts';/);
+  });
+});
+
 describe('texts (lijstpagina/AC-8)', () => {
   test('search, sort and empty-with-filters verbatim from the spec', () => {
     // Only the block of the new resource counts: 'Zoeken' and 'Nieuwste eerst' are already in the block of accounts.

@@ -6,7 +6,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { createAccountContracts } from '../../../shared/account/contracts.ts';
 import { defineAccountPaths } from '../../../shared/account/paths.ts';
@@ -15,6 +15,7 @@ import { defineRoles } from '../../../shared/roles.ts';
 import { accountTexts } from '../../copy/account.ts';
 import { coreErrorTexts } from '../../copy/errors.ts';
 import { overrideTexts, type TextOverrides } from '../../copy/override.ts';
+import { uiTexts } from '../../copy/ui.ts';
 // Loaded up front, so the first load of the client does not run inside a `waitFor`.
 import '../../lib/auth.ts';
 import { createQueryClient } from '../../lib/query.ts';
@@ -46,8 +47,9 @@ function server(input: unknown): Promise<Response> {
   return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
 }
 
-function show(texts: TextOverrides<typeof accountTexts> = {}) {
-  vi.stubGlobal('fetch', server);
+function show(texts: TextOverrides<typeof accountTexts> = {}, answer: (input: unknown) => Promise<Response> = server) {
+  vi.stubGlobal('fetch', answer);
+  const queryClient = createQueryClient();
   const roles = defineRoles({});
   const paths = defineAccountPaths({});
   const account = createAccountWeb({
@@ -67,7 +69,7 @@ function show(texts: TextOverrides<typeof accountTexts> = {}) {
   render(
     <ErrorTextsProvider texts={coreErrorTexts}>
       <AccountProvider account={account}>
-        <QueryClientProvider client={createQueryClient()}>
+        <QueryClientProvider client={queryClient}>
           <ToastProvider>
             <RouterProvider router={router} />
           </ToastProvider>
@@ -75,6 +77,7 @@ function show(texts: TextOverrides<typeof accountTexts> = {}) {
       </AccountProvider>
     </ErrorTextsProvider>,
   );
+  return queryClient;
 }
 
 async function read(title: string) {
@@ -121,5 +124,66 @@ describe('own account page', () => {
     expect(own.text).toBe(
       kit.text.replace(accountTexts.account.title, title).replaceAll(accountTexts.login.visibilityLabel, label),
     );
+  });
+});
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+
+// A request that waits until release() is called.
+function held() {
+  let release: (response: Response) => void = () => undefined;
+  const response = new Promise<Response>((resolve) => {
+    release = resolve;
+  });
+  const answer = (body: unknown) =>
+    act(async () => {
+      release(json(body));
+      await response;
+    });
+  return { response, release: answer };
+}
+
+describe('loading the own account page', () => {
+  test('loading-and-messages/AC-23: the loading status stays the same element when the user has come and the sessions not', async () => {
+    const me = held();
+    const sessions = held();
+    const client = show({}, (input) => (String(input).includes('/api/me/sessions') ? sessions : me).response);
+    const status = await screen.findByRole('status');
+
+    await me.release(ME);
+    await waitFor(() => {
+      const data = client
+        .getQueryCache()
+        .getAll()
+        .map((query) => query.state.data);
+      expect(data).toContainEqual(expect.objectContaining({ email: ME.email }));
+    });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    // toBe: the same element, not one that looks the same.
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status.textContent).toBe(uiTexts.loading);
+    await sessions.release({ items: ITEMS });
+    await screen.findByText('Safari on iOS');
+  });
+
+  test('loading-and-messages/AC-24: a failed request for the sessions keeps its error in the Sessions section', async () => {
+    show({}, (input) =>
+      Promise.resolve(
+        String(input).includes('/api/me/sessions')
+          ? json({ code: 'FORBIDDEN', requestId: 'req-sessions' }, 403)
+          : json(ME),
+      ),
+    );
+    const alert = await screen.findByRole('alert');
+    const heading = (name: string) => screen.getByRole('heading', { level: 2, name });
+    const texts = accountTexts.account;
+
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(alert.closest('section')).toBe(heading(texts.sessions.title).closest('section'));
+    expect(within(alert).getByRole('button', { name: uiTexts.retry })).toBeDefined();
+    for (const title of [texts.name.title, texts.password.title, texts.email.title])
+      expect(heading(title)).toBeDefined();
   });
 });

@@ -249,6 +249,8 @@
         "e2e/field-as-one-template.spec.ts",
         "e2e/tabs-and-row-actions-template.spec.ts",
         "e2e/fixtures/tabs-row-actions-harness.js",
+        "e2e/loading-and-messages-template.spec.ts",
+        "e2e/fixtures/loading-and-messages-harness.js",
         "e2e/fixtures/app-theme-baseline.json",
         "e2e/fixtures/app-theme/semantic.css",
         "e2e/fixtures/app-theme/button-radius.css",

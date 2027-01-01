@@ -121,6 +121,30 @@ describe('tabs-and-row-actions/AC-14: the line of the tabs per theme', () => {
   });
 });
 
+// Spec loading-and-messages: the line of a message, on the message and on its track. A missing token is a problem too.
+function toastLineProblems(css: string): string[] {
+  return [...themeBlocks(css)].flatMap(([name, theme]) =>
+    MODES.flatMap((mode) => {
+      const tokens = themed(theme, mode);
+      const line = tokens['--toast-line-color'];
+      return ['--popover', '--secondary']
+        .filter((surface) => line === undefined || contrast(line, tokens[surface] ?? '') < 3)
+        .map((surface) => `theme ${name} (${mode}): --toast-line-color on ${surface} < 3:1`);
+    }),
+  );
+}
+
+describe('loading-and-messages/AC-39: the line of a message per theme', () => {
+  test('loading-and-messages/AC-39: reaches 3:1 on the message and on its track in every theme, light and dark', () => {
+    expect(toastLineProblems(THEME)).toStrictEqual([]);
+  });
+
+  test('loading-and-messages/AC-39: a theme with a pale line fails with theme, mode and surface', () => {
+    const pale = "[data-app-theme='x'] { --toast-line-color: var(--popover); }";
+    expect(toastLineProblems(pale)).toContain('theme x (light): --toast-line-color on --popover < 3:1');
+  });
+});
+
 describe('app-thema/AC-12: contrast per theme', () => {
   // No fixed theme names (an app removes or replaces the samples); the failure cases use their own theme `x`.
   test('app-thema/AC-12: the test computes every theme from the registry and knows the pairs', () => {

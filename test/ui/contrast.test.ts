@@ -140,6 +140,16 @@ describe.each<Theme>(['light', 'dark'])('the line of the tabs (%s)', (theme) => 
   });
 });
 
+// Spec loading-and-messages: the line that shows how long a message still stays, on the message and on its track.
+describe.each<Theme>(['light', 'dark'])('the line of a message (%s)', (theme) => {
+  test.each(['--popover', '--secondary'])('loading-and-messages/AC-38: --toast-line-color on %s ≥ 3:1', (surface) => {
+    const values = resolveTokens(`${componentCss}\n${css}`, theme);
+    const line = values['--toast-line-color'];
+    expect(line).toBeDefined();
+    expect(contrast(line ?? '', values[surface] ?? '')).toBeGreaterThanOrEqual(3);
+  });
+});
+
 describe('the contrast test itself', () => {
   test('every variant of Button has a pair in this test', () => {
     expect(Object.keys(BUTTON_PAIRS).sort()).toStrictEqual(Object.keys(buttonVariantMap.variant).sort());
