@@ -173,7 +173,7 @@ function ToastCard({ toast }: { readonly toast: ToastItem }) {
       }}
       onBlur={(event) => {
         if (event.currentTarget.contains(event.relatedTarget)) return;
-        focus.leave();
+        focus.leave(event);
         release(toast.id, 'focus');
       }}
       className={cn(
@@ -188,8 +188,8 @@ function ToastCard({ toast }: { readonly toast: ToastItem }) {
         aria-label={uiTexts.close}
         onClick={(event) => {
           dismiss(toast.id);
-          // A click without a press of a pointer: Enter or Space.
-          if (event.detail === 0) focus.goBack();
+          // A click without a press of a pointer, on the button with the focus: Enter or Space.
+          if (event.detail === 0 && document.activeElement === event.currentTarget) focus.goBack();
         }}
       >
         <X aria-hidden="true" />

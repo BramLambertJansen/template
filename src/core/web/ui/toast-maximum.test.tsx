@@ -115,3 +115,49 @@ describe('loading-and-messages: the maximum', () => {
     },
   );
 });
+
+// Focuses the button of the page and then the close button of E1.
+function enterMessage() {
+  setup();
+  add('E1');
+  const origin = screen.getByRole('button', { name: 'origin' });
+  act(() => {
+    origin.focus();
+  });
+  act(() => {
+    closeButton('E1').focus();
+  });
+  return origin;
+}
+
+describe('loading-and-messages: the focus and another window', () => {
+  // The browser sends blur and later focus, both without a related element; the button stays the active element.
+  test('loading-and-messages/AC-54: after a switch to another window and back, closing with the keyboard still goes back', () => {
+    const origin = enterMessage();
+    fireEvent.blur(closeButton('E1'));
+    fireEvent.focus(closeButton('E1'));
+    fireEvent.click(closeButton('E1'));
+
+    expect(document.activeElement).toBe(origin);
+  });
+
+  test('loading-and-messages/AC-56: a push-out while another window has the focus still goes back', () => {
+    const origin = enterMessage();
+    fireEvent.blur(closeButton('E1'));
+    add('E2', 'E3', 'E4');
+
+    expect(screen.queryByText('E1')).toBeNull();
+    expect(document.activeElement).toBe(origin);
+  });
+
+  test('loading-and-messages/AC-55: a click by a helper program, without the focus on the button, moves no focus', () => {
+    enterMessage();
+    const elsewhere = screen.getByRole('button', { name: 'add S1' });
+    act(() => {
+      elsewhere.focus();
+    });
+    fireEvent.click(closeButton('E1'));
+
+    expect(document.activeElement).toBe(elsewhere);
+  });
+});

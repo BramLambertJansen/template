@@ -246,7 +246,9 @@ Browser criteria measure with motion allowed, unless the criterion says otherwis
 | A message that comes while its place is under a still pointer | it pauses, as the pointer is on it | n/a |
 | A message in the middle goes | those above it move down at once, after it has slid out | n/a |
 | A dialog is open | messages stay behind it, as today | n/a |
-| The element the focus came from is gone | the focus is not moved, as today | n/a |
+| The element the focus came from is gone, or cannot take the focus | the focus is not moved, as today | n/a |
+| The user goes to another window while the focus is in a message, and comes back | the kit still knows where the focus came from (AC-54, AC-56 in `src/core/web/ui/toast-maximum.test.tsx`) | n/a |
+| A helper program clicks the close button without the focus on it | the kit moves no focus (AC-55 in `src/core/web/ui/toast-maximum.test.tsx`) | n/a |
 | A theme with a very small `--density-space` | the line can touch the close button; `--toast-line-height: 0px` takes it away | n/a |
 | A browser without `round()` in CSS | with reduced motion the line runs smoothly instead of in steps | n/a |
 

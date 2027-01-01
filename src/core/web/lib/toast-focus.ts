@@ -20,12 +20,14 @@ export function useReturnFocus(toasts: readonly { readonly id: number }[]) {
   return useMemo(
     () => ({
       enter: (id: number, event: FocusEvent) => {
-        inside.current = id;
         const from: Element | null = event.relatedTarget;
-        if (from === null || from.closest('[data-toaster]') === null) origin.current = from;
+        // Still inside: the window got the focus back.
+        if (inside.current !== id && (from === null || from.closest('[data-toaster]') === null)) origin.current = from;
+        inside.current = id;
       },
-      leave: () => {
-        inside.current = null;
+      // When the window loses the focus, the element stays the active one: that is no leaving.
+      leave: (event: FocusEvent) => {
+        if (document.activeElement !== event.target) inside.current = null;
       },
       // A message that is closed or cleared is not pushed out.
       forget: (id?: number) => {

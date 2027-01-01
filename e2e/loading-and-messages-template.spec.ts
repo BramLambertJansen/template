@@ -868,6 +868,7 @@ for (const mode of ['light', 'dark'] as const) {
       const set: unknown = Reflect.get(Object(root), 'setAttribute');
       if (typeof set === 'function') Reflect.apply(set, root, ['data-theme', theme]);
     }, mode);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
     await onElement(
       page.locator('body'),
       `async (body, [file, spec]) => {

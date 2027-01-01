@@ -24,7 +24,7 @@ async function compiled(candidates: string[]): Promise<string> {
   return compiler.build(candidates);
 }
 
-const RADII = ['button', 'control', 'card', 'badge', 'tabs', 'notice', 'dialog', 'toast'] as const;
+const RADII = ['button', 'control', 'card', 'badge', 'tabs', 'notice', 'dialog', 'toast', 'skeleton'] as const;
 
 // A radius that is 0 when --radius is 0: --radius itself, or a multiple of it.
 const FOLLOWS = /^(0rem|calc\(0rem \* [\d.]+\))$/;
@@ -43,7 +43,7 @@ describe('--radius: 0rem alone squares the app', () => {
 
   test('no recipe of those components fixes a round corner of its own', () => {
     const files = readdirSync(path.join(root, UI)).filter((file) => /\.tsx?$/.test(file) && !file.includes('.test.'));
-    // Avatars and the step numbers of the wizard are round on purpose.
+    // Avatars and the step numbers of the wizard are round on purpose; so is the avatar of a list skeleton, in index.css.
     const round = files.filter((file) => read(`${UI}/${file}`).includes('rounded-full'));
     expect(round.sort()).toStrictEqual(['avatar.tsx', 'topbar.tsx', 'wizard.tsx']);
   });
@@ -59,8 +59,9 @@ const SURFACES = ['--background', '--card'];
 
 // The sRGB channels (0 to 1, gamma encoded) of an oklch() colour, and the WCAG contrast of two such colours.
 function srgb(oklch: string): number[] {
-  const [, l = 0, c = 0, h = 0] = (/^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(oklch) ?? []).map(Number);
-  expect(oklch).toMatch(/^oklch\(/);
+  const match = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(oklch);
+  if (match === null) throw new Error(`not an oklch(): ${oklch}`);
+  const [, l = 0, c = 0, h = 0] = match.map(Number);
   const [a, b] = [c * Math.cos((h * Math.PI) / 180), c * Math.sin((h * Math.PI) / 180)];
   const [x = 0, y = 0, z = 0] = [
     l + 0.3963377774 * a + 0.2158037573 * b,
