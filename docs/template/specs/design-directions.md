@@ -35,7 +35,7 @@ n/a — no external service; the sketch page loads nothing from outside.
 
 No screen, component, command or dependency is added. The pictures come from `scripts/kit/measure-design.mjs`, which takes the whole page, also what sticks out sideways, and shows a font given as `data:` (both tried on 1 January 2027, with the Chromium of this session started by hand; see the test plan).
 
-**What the agent checks** is one sentence in one file: the opening sentence of "Character". Every outcome but "not decided yet" removes it. Who skips gets the line on the base through the brief of the screen, in the PR that the owner lands anyway; who chooses gets two pieces, first the look, then the screen with the components it needs. A fresh session that builds the look still meets the sentence; the choice in its piece sends it to step 6. Whether it is the first own screen is not checked: after an unattended first screen the offer would never come. So an older app that still has the sentence gets the question too, until it is answered (OV-1).
+**What the agent checks** is one sentence in one file: the opening sentence of "Character". Every outcome but "not decided yet" removes it. Who skips gets the line on the base through the brief or spec of the screen, in the PR that the owner lands anyway; who chooses gets two pieces, first the look, then the screen with the components it needs. A fresh session that builds the look still meets the sentence; the choice in its piece sends it to step 6. Whether it is the first own screen is not checked: after an unattended first screen the offer would never come. So an older app that still has the sentence gets the question too, until it is answered (OV-1).
 
 ### The skill, step 3
 
@@ -87,7 +87,7 @@ Before the yes on the plan card you write only the sketch page. After the answer
 
 One question, among those of `intake`: directions, the base or later, with your advice. Name the cost: a round of questions, sketches to look at, and a small change to land before the first screen. Another look was asked for: no offer, go to step 2.
 
-- **The base:** the brief of the screen says that this line takes the place of the opening sentence: `The owner chose the base of the framework on <date>.`
+- **The base:** the brief or spec says that this line takes the place of the opening sentence: `The owner chose the base of the framework on <date>.`
 - **Later:** the sentence stays, and the next new screen offers it again.
 
 ## 2. Ask what you do not know
@@ -149,7 +149,7 @@ The owner lands it. After that nobody asks about style until the owner wants ano
 - **design-directions/AC-2** — Given the style book of this repository, then the first line under "Character" is the sentence that the sheet quotes under "When", and that sentence holds the words that the skill quotes. Test: `test/rails/design-directions.test.ts`
 - **design-directions/AC-3** — Given the sheet, then it has at most 6144 bytes and the six steps above in that order; a sample with one byte more is refused. Test: `test/rails/design-directions.test.ts`
 - **design-directions/AC-4** — Given the sheet, then before step 1 stand the three cases under "Not" and "Before the yes on the plan card you write only the sketch page.", literally. Test: `test/rails/design-directions.test.ts`
-- **design-directions/AC-5** — Given step 1, then it names the cost and holds the line for the base, and that line does not hold the words that the skill quotes, so the offer does not come back; and it holds, literally, that the brief of the screen names that line, and the line on "Later". Test: `test/rails/design-directions.test.ts`
+- **design-directions/AC-5** — Given step 1, then it names the cost and holds the line for the base, and that line does not hold the words that the skill quotes, so the offer does not come back; and it holds, literally, that the brief or spec names that line, and the line on "Later". Test: `test/rails/design-directions.test.ts`
 - **design-directions/AC-6** — Given step 3, then it holds, literally, the sentence that begins with "No script", the two on fonts and the one on the base as comparison. Test: `test/rails/design-directions.test.ts`
 - **design-directions/AC-7** — Given step 3, then it holds, literally, "not only in colour, font or radius", "Two that differ only there are one direction.", the sentence on decoration, the one on covering the name and "Two strong ones are better than a weak third."; and step 4 holds, literally, the question that begins with "Without the words, the colours and the fonts". Test: `test/rails/design-directions.test.ts`
 - **design-directions/AC-8** — Given step 3, then the paragraph "With each" has the five points above in that order; a sample without one is refused. Test: `test/rails/design-directions.test.ts`

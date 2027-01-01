@@ -158,7 +158,7 @@ describe('design-directions/AC-5: the offer, the base and later', () => {
     expect(
       missing(step(1), [
         'Name the cost: a round of questions, sketches to look at, and a small change to land before the first screen.',
-        '- **The base:** the brief of the screen says that this line takes the place of the opening sentence:',
+        '- **The base:** the brief or spec says that this line takes the place of the opening sentence:',
         '- **Later:** the sentence stays, and the next new screen offers it again.',
       ]),
     ).toStrictEqual([]);

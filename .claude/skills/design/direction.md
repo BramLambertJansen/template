@@ -18,7 +18,7 @@ Before the yes on the plan card you write only the sketch page. After the answer
 
 One question, among those of `intake`: directions, the base or later, with your advice. Name the cost: a round of questions, sketches to look at, and a small change to land before the first screen. Another look was asked for: no offer, go to step 2.
 
-- **The base:** the brief of the screen says that this line takes the place of the opening sentence: `The owner chose the base of the framework on <date>.`
+- **The base:** the brief or spec says that this line takes the place of the opening sentence: `The owner chose the base of the framework on <date>.`
 - **Later:** the sentence stays, and the next new screen offers it again.
 
 ## 2. Ask what you do not know
