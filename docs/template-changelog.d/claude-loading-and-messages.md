@@ -19,7 +19,8 @@ kind: changed
   longer pushes out an error, so four messages can show.
 - After closing a message with the keyboard the focus goes back to where it was; after a click or a tap nothing changes.
 - The catalogue page is 2.3 kB larger. `src/web/bundle-budget.ts` belongs to the app: when
-  `test/ui/bundle-budget.test.ts` turns red on `/design-system`, set `catalogus` to 320 there, as the template did.
+  `test/ui/bundle-budget.test.ts` turns red on `/design-system`, set `catalogus` to 320 there, as the template did. What
+  every screen loads grows by 1 kB; an app with more lists of its own can go over `entry`, and raises that too.
 - New tokens `--toast-line-height`, `--toast-line-color`, `--toast-enter-duration`, `--skeleton-color`,
   `--skeleton-radius`, `--skeleton-delay` and `--skeleton-duration`. Look at the gray rows in your own colors, and set
   `--skeleton-color` when they are too faint.
