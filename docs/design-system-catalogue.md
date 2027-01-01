@@ -35,7 +35,7 @@ The examples come with the following usage recipes.
 
 | You are building | Recipe |
 |---|---|
-| A table, tabs, gallery or filters | [Data display and navigation](ui-data-display.md) |
+| A table, row actions, tabs, gallery or filters | [Data display and navigation](ui-data-display.md) |
 | A searchable select field, accordion or list | [Combobox and collections](ui-collections.md) |
 | A date field, password field, breadcrumb trail or copy button | [Input and utilities](ui-input-utilities.md) |
 | An editable detail, a form with unsaved changes or a bulk action | [Form and list patterns](ui-ux-patterns.md) |

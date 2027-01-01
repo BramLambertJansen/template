@@ -9,7 +9,7 @@ const SHEET = '.claude/skills/design/adopt.md';
 const NEW_SCREEN = '.claude/skills/new-screen/SKILL.md';
 const NEW_COMPONENT = '.claude/skills/new-component/SKILL.md';
 const UX = '.claude/review/ux.md';
-const MAX_BYTES = 6144;
+const MAX_BYTES = 6656;
 
 const skill = read(SKILL);
 const sheet = read(SHEET);
@@ -130,10 +130,10 @@ describe('design-skill/AC-1: frontmatter, size and the link to the sheet', () =>
   const ROW = '| Design or house style | colours | the look: read [the sheet](adopt.md) | no |\n';
   const VALID = `${HEAD}## ${STEP_1}\n\n| Source | You see | It decides | It does not |\n|---|---|---|---|\n${ROW}`;
 
-  test('design-skill/AC-1: the check accepts a sample of exactly 6144 bytes and refuses one more', () => {
+  test('design-skill/AC-1: the check accepts a sample of exactly 6656 bytes and refuses one more', () => {
     const full = VALID + 'x'.repeat(MAX_BYTES - Buffer.byteLength(VALID));
     expect(frontProblems(full)).toStrictEqual([]);
-    expect(frontProblems(`${full}x`)).toStrictEqual(['more than 6144 bytes']);
+    expect(frontProblems(`${full}x`)).toStrictEqual(['more than 6656 bytes']);
   });
 
   test('design-skill/AC-1: the check refuses a second link, a link elsewhere and a description without the wish', () => {
@@ -168,6 +168,21 @@ describe('design-skill/AC-2: steps, sources and rows', () => {
 
   test('design-skill/AC-2: the skill has the seven steps, the four sources and the three rows', () => {
     expect(shapeProblems(skill)).toStrictEqual([]);
+  });
+});
+
+describe('tabs-and-row-actions/AC-39: which control for what', () => {
+  // Spec tabs-and-row-actions, "The rules in the skill `design`", literally.
+  const RULES = [
+    '- Tabs switch parts of one page, pills filter or choose, a button does something, a link goes somewhere.',
+    '- Actions in a table row (`RowActions`): an icon for a clear first one, the rest and delete behind three dots.',
+    '- What belongs to one field (clear, show, search) stands inside it, as an icon with a name.',
+    '- A choice from a list is a `Select` or `Combobox`. A button at work shows it is busy.',
+  ];
+
+  test('tabs-and-row-actions/AC-39: step 5 of the skill ends with the four rules', () => {
+    const lines = section(skill, '5. Make it work').trimEnd().split('\n');
+    expect(lines.slice(-RULES.length)).toStrictEqual(RULES);
   });
 });
 

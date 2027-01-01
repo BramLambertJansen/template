@@ -97,6 +97,30 @@ function contrastProblems(css: string): string[] {
   return [...themeBlocks(css)].flatMap(([name, theme]) => MODES.flatMap((mode) => modeProblems(name, theme, mode)));
 }
 
+// Spec tabs-and-row-actions: the line under the chosen tab, on the page and on a card. A missing token is a problem too.
+function indicatorProblems(css: string): string[] {
+  return [...themeBlocks(css)].flatMap(([name, theme]) =>
+    MODES.flatMap((mode) => {
+      const tokens = themed(theme, mode);
+      const line = tokens['--tabs-indicator-color'];
+      return ['--background', '--card']
+        .filter((surface) => line === undefined || contrast(line, tokens[surface] ?? '') < 3)
+        .map((surface) => `theme ${name} (${mode}): --tabs-indicator-color on ${surface} < 3:1`);
+    }),
+  );
+}
+
+describe('tabs-and-row-actions/AC-14: the line of the tabs per theme', () => {
+  test('tabs-and-row-actions/AC-14: reaches 3:1 on the page and on a card in every theme, light and dark', () => {
+    expect(indicatorProblems(THEME)).toStrictEqual([]);
+  });
+
+  test('tabs-and-row-actions/AC-14: a theme with a pale line fails with theme, mode and surface', () => {
+    const pale = "[data-app-theme='x'] { --tabs-indicator-color: var(--background); }";
+    expect(indicatorProblems(pale)).toContain('theme x (light): --tabs-indicator-color on --background < 3:1');
+  });
+});
+
 describe('app-thema/AC-12: contrast per theme', () => {
   // No fixed theme names (an app removes or replaces the samples); the failure cases use their own theme `x`.
   test('app-thema/AC-12: the test computes every theme from the registry and knows the pairs', () => {

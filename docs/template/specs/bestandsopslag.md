@@ -250,8 +250,8 @@ Per line an existing path from `docs/golden-path.md` (account management) and wh
 
 - **Existing components** (from `node scripts/kit/facts.mjs componenten`): `PageHeader`, `AsyncView`, `DataTable` (columns name,
   size, uploaded on), `PagedView` around it (range and page buttons, the page in the address; spec
-  [page-buttons](page-buttons.md)), `EmptyState`, `Dialog` with `Form`, `FormField`, `FormErrorSummary`, `Button` (`primary` for uploading, `ghost`
-  for downloading, `destructive` in the confirmation, `busy` during an action), `ConfirmDialog` for deleting, `Notice` (`tone=error`)
+  [page-buttons](page-buttons.md)), `EmptyState`, `Dialog` with `Form`, `FormField`, `FormErrorSummary`, `Button` (`primary` for uploading,
+  `destructive` in the confirmation, `busy` during an action), `RowActions` (spec [tabs-and-row-actions](tabs-and-row-actions.md)), `ConfirmDialog` for deleting, `Notice` (`tone=error`)
   for an error in the list, toasts through `useToast().success/error`.
 - **No new component**: there is no file picker in the kit. A variant of `Input` for `type="file"` (`src/core/web/ui/input.tsx:49`):
   the real input stays the visible box (same height, focus ring and `aria-invalid` as a text field), its native button and text
@@ -290,7 +290,7 @@ Per line an existing path from `docs/golden-path.md` (account management) and wh
   | Form without a file | "Choose a file." |
   | Range and page buttons | those of `PagedView` (spec [page-buttons](page-buttons.md), design 4) |
   | Empty state | "You have no files yet." |
-  | Row buttons | "Download" / "Delete" |
+  | Row buttons | the icon "Download"; the menu "Actions for {filename}" with "Delete" |
   | Confirmation title | "Delete file?" |
   | Confirmation text | ""{name}" will be permanently deleted. This cannot be undone." |
   | Toasts | "File uploaded." / "File deleted." |
@@ -301,7 +301,7 @@ Per line an existing path from `docs/golden-path.md` (account management) and wh
   | `STORAGE_UNAVAILABLE` | "Files are not available right now. Try again later." |
 
   Other messages (for example `NOT_FOUND`, `VALIDATION`) use the existing texts from `src/core/web/copy/errors.ts`.
-- **Focus order and keyboard**: page title → upload button → table (per row download, delete) → page buttons. The dialog puts focus on the
+- **Focus order and keyboard**: page title → upload button → table (per row download, menu) → page buttons. The dialog puts focus on the
   file field and gives it back to the upload button after closing; after a delete the focus goes to the table or the empty state. Everything works with Tab, Enter and Escape.
 
 ## Acceptance criteria

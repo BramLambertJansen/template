@@ -15,7 +15,7 @@ const twMerge = extendTailwindMerge({
       'max-w': [{ 'max-w': ['dialog'] }],
       'border-w': [{ border: ['button', 'control', 'card-width', 'dialog', 'notice', 'toast'] }],
       'bg-image': [{ bg: ['button-image'] }],
-      'border-w-b': [{ border: ['table-row', 'tabs-indicator'] }],
+      'border-w-b': [{ border: ['table-row'] }],
       'bg-color': [{ bg: ['control', 'table-header'] }],
       'text-color': [{ text: ['control', 'table-header'] }],
       'text-transform': ['case-button'],

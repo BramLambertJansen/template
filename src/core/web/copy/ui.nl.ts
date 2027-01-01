@@ -18,6 +18,7 @@ export const uiTextsNl = {
   openMenu: 'Menu openen',
   profileMenuLabel: (initials: string) => `Profielmenu ${initials}`,
   close: 'Sluiten',
+  rowActions: 'Acties',
   noResults: 'Geen resultaten.',
   clearFilters: 'Filters wissen',
   pageRange: (from: string, to: string, total: string) => `${from} tot ${to} van ${total}`,

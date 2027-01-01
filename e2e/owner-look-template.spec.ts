@@ -53,6 +53,18 @@ async function keyboardFocus(page: Page, locator: Locator) {
   await expect(locator).toBeFocused();
 }
 
+// The thick line of a tablist. Through an argument of the page: e2e has no DOM types.
+async function tabLine(tabs: Locator) {
+  await tabs.evaluate((element: unknown) => {
+    Reflect.set(globalThis, '__element', element);
+  });
+  return tabs.page().evaluate<{ width: string; color: string; left: string }>(`(() => {
+    const style = getComputedStyle(window.__element, '::after');
+    return { width: style.borderBottomWidth === '0px' ? style.borderTopWidth : style.borderBottomWidth,
+      color: style.borderBottomWidth === '0px' ? style.borderTopColor : style.borderBottomColor, left: style.left };
+  })()`);
+}
+
 test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
@@ -157,7 +169,19 @@ test('in high contrast mode card, dialog, toast and notice have a border and the
   await open(page, 'acties');
   await page.emulateMedia({ forcedColors: 'active' });
   const tabs = page.getByRole('tablist', { name: 'Components by kind' });
-  await expect(tabs.getByRole('tab', { selected: true })).toHaveCSS('border-bottom-width', '3px');
+  // Spec tabs-and-row-actions: the line under the chosen tab is the ::after of the tablist, drawn with a border.
+  const selected = tabs.getByRole('tab', { selected: true });
+  const offLine = async () => {
+    const line = await tabLine(tabs);
+    const [list, tab] = [await tabs.boundingBox(), await selected.boundingBox()];
+    if (list === null || tab === null || line.width !== '3px') return Number.POSITIVE_INFINITY;
+    return Math.abs(list.x + Number.parseFloat(line.left) - tab.x);
+  };
+  await expect.poll(offLine).toBeLessThanOrEqual(1);
+  expect((await tabLine(tabs)).color).not.toBe(
+    await page.evaluate<string>('getComputedStyle(document.body).backgroundColor'),
+  );
+  await expect(selected).toHaveCSS('border-bottom-width', '0px');
   await expect(tabs.getByRole('tab', { selected: false }).first()).toHaveCSS('border-bottom-width', '0px');
 
   await region(page, 'Dialog').getByRole('button', { name: 'Open dialog', exact: true }).click();
@@ -191,18 +215,46 @@ test('a box inside a card surface has a 1px border and no shadow, and a table th
   await expect(table).not.toHaveCSS('box-shadow', 'none');
 });
 
-test('the focus ring of the first and last trigger of an accordion stays inside its round box', async ({ page }) => {
+// Spec tabs-and-row-actions: the heading fills the box, so its ring is drawn inwards and rounds with the box.
+test('tabs-and-row-actions/AC-18: the focus ring of the first and last heading of an accordion lies inside its round box', async ({
+  page,
+}) => {
   await open(page, 'gegevens');
   const triggers = region(page, 'Accordion').locator('button[aria-controls]');
-  for (const trigger of [triggers.first(), triggers.last()]) {
-    const box = await trigger.locator('xpath=ancestor::div[contains(@class, "surface")][1]').boundingBox();
+  for (const [trigger, corner] of [
+    [triggers.first(), 'border-top-left-radius'],
+    [triggers.last(), 'border-bottom-left-radius'],
+  ] as const) {
+    const around = trigger.locator('xpath=ancestor::div[contains(@class, "surface")][1]');
+    const box = await around.boundingBox();
+    await keyboardFocus(page, trigger);
     const inner = await trigger.boundingBox();
     if (box === null || inner === null) throw new Error('no box');
-    // The ring reaches 4px outside the trigger.
-    expect(inner.x - box.x).toBeGreaterThanOrEqual(4);
-    expect(box.x + box.width - (inner.x + inner.width)).toBeGreaterThanOrEqual(4);
+    expect(inner.x).toBeGreaterThanOrEqual(box.x - 0.5);
+    expect(inner.x + inner.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+    // The ring is an inset shadow, or an outline drawn inwards; nothing of it is drawn outside the heading.
+    await expect.poll(() => ringSides(trigger)).toStrictEqual({ inside: true, outside: false });
+    const radius = (await around.evaluate(readStyles, [corner]))[corner];
+    expect(radius).not.toBe('0px');
+    await expect(trigger).toHaveCSS(corner, radius ?? '');
   }
 });
+
+async function ringSides(locator: Locator) {
+  const style = await locator.evaluate(readStyles, ['box-shadow', 'outline-style', 'outline-width', 'outline-offset']);
+  const shadow = style['box-shadow'] ?? 'none';
+  const drawn = (shadow === 'none' ? [] : shadow.split(/,(?![^(]*\))/)).filter(
+    (layer) =>
+      !/rgba\(0, 0, 0, 0\)|\/ 0\)/.test(layer) &&
+      (layer.match(/-?[\d.]+px/g) ?? []).some((size) => Number.parseFloat(size) !== 0),
+  );
+  const width = style['outline-style'] === 'none' ? 0 : Number.parseFloat(style['outline-width'] ?? '0');
+  const offset = Number.parseFloat(style['outline-offset'] ?? '0');
+  return {
+    inside: drawn.some((layer) => layer.trim().endsWith('inset')) || (width > 0 && offset <= -width),
+    outside: drawn.some((layer) => !layer.trim().endsWith('inset')) || (width > 0 && offset > -width),
+  };
+}
 
 // A new box with a copy of the primary example, after it. As text: e2e has no DOM types.
 const addCopy = (page: Page, box: string, { label, before = '' }: { label: string; before?: string }) =>

@@ -368,7 +368,7 @@ PR 3, the file list:
 - **page-buttons/AC-38** — Given `/bestanden?q=x&page=2`, then the screen asks page 2 without `q`. Test: `src/web/features/files/files-page.test.tsx`
 - **page-buttons/AC-39** — Given one file that is deleted, then the empty state shows and has the focus. Test: `src/web/features/files/files-page.test.tsx`
 - **page-buttons/AC-49** — Given a download that is still running, when the user goes to page 2 and the download then fails, then its message shows; when another user signed in meanwhile, no message shows. Test: `src/web/features/files/files-page.test.tsx`
-- **page-buttons/AC-50** — Given page 2 that is loading, then "Download" and "Delete" in the old rows are busy, not disabled, and a click on them does nothing; when page 2 is there, they work. Test: `src/web/features/files/files-page.test.tsx`
+- **page-buttons/AC-50** — Given page 2 that is loading, then "Download" and the menu button in the old rows are busy, not disabled, and a click on them does nothing; when page 2 is there, they work. Test: `src/web/features/files/files-page.test.tsx`
 
 ## Edge cases
 

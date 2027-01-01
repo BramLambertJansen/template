@@ -1,6 +1,6 @@
+import { Eye } from 'lucide-react';
 import { useState } from 'react';
 import {
-  Button,
   Checkbox,
   DataTable,
   DownloadJsonButton,
@@ -8,6 +8,7 @@ import {
   Gallery,
   Input,
   ListToolbar,
+  RowActions,
   Section,
   Tabs,
   type CsvColumn,
@@ -153,15 +154,19 @@ function DataTableExample() {
             selectAllLabel: 'Select all visible rows',
           }}
           rowActions={(row) => (
-            <Button
-              variant="ghost"
-              disabled={busy}
-              onClick={() => {
-                setMessage(row.name);
-              }}
-            >
-              View
-            </Button>
+            <RowActions
+              label={`Actions for ${row.name}`}
+              busy={busy}
+              shown={[
+                {
+                  label: 'View',
+                  icon: Eye,
+                  onSelect: () => {
+                    setMessage(row.name);
+                  },
+                },
+              ]}
+            />
           )}
           actionsLabel="Actions"
           loadMore={{
@@ -215,6 +220,41 @@ function TabsExamples() {
   );
 }
 
+function RowActionsExamples() {
+  const [busy, setBusy] = useState(false);
+  const [chosen, setChosen] = useState('');
+  const view = {
+    label: 'View',
+    icon: Eye,
+    onSelect: () => {
+      setChosen('View');
+    },
+  };
+  const menu = ['Rename', 'Delete'].map((label) => ({
+    label,
+    onSelect: () => {
+      setChosen(label);
+    },
+  }));
+  return (
+    <Section id="example-row-actions" title="RowActions" description="The actions of one table row." framed>
+      <p>The most used action is an icon with a tip; the rest and delete stand behind three dots.</p>
+      <Checkbox
+        label="Row busy"
+        checked={busy}
+        onChange={(event) => {
+          setBusy(event.target.checked);
+        }}
+      />
+      <RowActions label="Actions for the first example" busy={busy} shown={[view]} menu={menu} />
+      <RowActions label="Actions for the second example" busy={busy} menu={menu} />
+      <p role="status" aria-label="Chosen action">
+        {chosen}
+      </p>
+    </Section>
+  );
+}
+
 function GalleryExamples() {
   return (
     <>
@@ -262,6 +302,7 @@ export function DataDisplayExamples() {
       <DataTableExample />
       <DownloadJsonExample />
       <TabsExamples />
+      <RowActionsExamples />
       <GalleryExamples />
     </>
   );

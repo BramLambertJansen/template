@@ -204,7 +204,7 @@ const RECIPES: readonly Recipe[] = [
     forbidden: [/^bg-muted$/, /^text-muted-foreground$/, /^border-b(-\d+)?$/, PY],
   },
   { file: 'status-badge.tsx', required: ['rounded-badge', 'font-badge'], forbidden: [RADIUS, WEIGHT] },
-  { file: 'tabs.tsx', required: ['rounded-tabs', 'border-tabs-indicator'], forbidden: [RADIUS] },
+  { file: 'tabs.tsx', required: ['rounded-tabs', 'tabs-line'], forbidden: [RADIUS] },
   { file: 'notice.tsx', required: ['rounded-notice', 'border-notice'], forbidden: [RADIUS, BORDER] },
   {
     file: 'toast.tsx',

@@ -2,15 +2,21 @@ src/core/web/ui/accordion.tsx
 src/core/web/ui/accordion.tsx: single
 src/core/web/ui/accordion.tsx: multiple
 src/core/web/ui/accordion.tsx: min-w-0 border-b last:border-b-0
-src/core/web/ui/accordion.tsx: ghost
-src/core/web/ui/accordion.tsx: w-full justify-between whitespace-normal text-start break-words aria-disabled:cursor-not-allowed
+src/core/web/ui/accordion.tsx: flex min-h-16 w-full items-center justify-between gap-3 rounded-card px-5 py-4 text-start text-base
+src/core/web/ui/accordion.tsx: font-semibold not-aria-disabled:hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2
+src/core/web/ui/accordion.tsx: focus-visible:outline-ring aria-disabled:cursor-not-allowed aria-disabled:opacity-50
 src/core/web/ui/accordion.tsx: min-w-0 break-words
-src/core/web/ui/accordion.tsx: min-w-0 px-5 py-4 break-words
+src/core/web/ui/accordion.tsx: uses cn
+src/core/web/ui/accordion.tsx: size-5 shrink-0 text-muted-foreground transition-transform
+src/core/web/ui/accordion.tsx: uses state
+src/core/web/ui/accordion.tsx: uses open
+src/core/web/ui/accordion.tsx: rotate-180
+src/core/web/ui/accordion.tsx: min-w-0 px-5 pb-5 break-words
 src/core/web/ui/accordion.tsx: single
 src/core/web/ui/accordion.tsx: headingLevel = 3
 src/core/web/ui/accordion.tsx: single
 src/core/web/ui/accordion.tsx: single
-src/core/web/ui/accordion.tsx: surface min-w-0 rounded-card border-card-width bg-card p-1 text-card-foreground
+src/core/web/ui/accordion.tsx: surface min-w-0 rounded-card border-card-width bg-card text-card-foreground
 src/core/web/ui/action-row.tsx
 src/core/web/ui/action-row.tsx: count = 0
 src/core/web/ui/action-row.tsx: unavailable = false
@@ -514,7 +520,9 @@ src/core/web/ui/nav-counter.tsx: uses place
 src/core/web/ui/nav-counter.tsx: sr-only
 src/core/web/ui/nav-item.tsx
 src/core/web/ui/nav-item.tsx: fixed z-dropdown -translate-y-1/2 ps-3
-src/core/web/ui/nav-item.tsx: block rounded-control bg-primary px-3 py-1.5 text-sm font-medium whitespace-nowrap text-primary-foreground
+src/core/web/ui/nav-item.tsx: uses cn
+src/core/web/ui/nav-item.tsx: uses TIP_BUBBLE
+src/core/web/ui/nav-item.tsx: block px-3 py-1.5
 src/core/web/ui/nav-item.tsx: relative justify-center px-0
 src/core/web/ui/nav-item.tsx: flex size-5 items-center justify-center text-base font-semibold
 src/core/web/ui/nav-item.tsx: sr-only
@@ -616,6 +624,19 @@ src/core/web/ui/route-error.tsx: outline
 src/core/web/ui/route-error.tsx: preview = false
 src/core/web/ui/route-error.tsx: p-6
 src/core/web/ui/route-error.tsx: text-2xl font-semibold tracking-title
+src/core/web/ui/row-actions.tsx
+src/core/web/ui/row-actions.tsx: tip-above inline-flex
+src/core/web/ui/row-actions.tsx: uses cn
+src/core/web/ui/row-actions.tsx: uses TIP_BUBBLE
+src/core/web/ui/row-actions.tsx: px-2 py-0.5
+src/core/web/ui/row-actions.tsx: busy = false
+src/core/web/ui/row-actions.tsx: flex items-center gap-1
+src/core/web/ui/row-actions.tsx: ghost
+src/core/web/ui/row-actions.tsx: icon
+src/core/web/ui/row-actions.tsx: text-muted-foreground
+src/core/web/ui/row-actions.tsx: ghost
+src/core/web/ui/row-actions.tsx: icon
+src/core/web/ui/row-actions.tsx: text-muted-foreground
 src/core/web/ui/section.tsx
 src/core/web/ui/section.tsx: landmark = true
 src/core/web/ui/section.tsx: framed = false
@@ -704,8 +725,6 @@ src/core/web/ui/sidebar-shell.tsx: uses collapsed
 src/core/web/ui/sidebar-shell.tsx: contents md:hidden
 src/core/web/ui/sidebar-shell.tsx: contents
 src/core/web/ui/sidebar.tsx
-src/core/web/ui/sidebar.tsx: resize
-src/core/web/ui/sidebar.tsx: resize
 src/core/web/ui/sidebar.tsx: collapsed = false
 src/core/web/ui/sidebar.tsx: uses cn
 src/core/web/ui/sidebar.tsx: relative flex flex-col gap-shell-nav p-3 print:hidden
@@ -800,15 +819,12 @@ src/core/web/ui/table.tsx: uses className
 src/core/web/ui/tabs.tsx
 src/core/web/ui/tabs.tsx: tabIndex = -1
 src/core/web/ui/tabs.tsx: min-w-0
-src/core/web/ui/tabs.tsx: flex max-w-full gap-2 overflow-x-auto py-2
-src/core/web/ui/tabs.tsx: ghost
-src/core/web/ui/tabs.tsx: uses cn
-src/core/web/ui/tabs.tsx: shrink-0 rounded-tabs
-src/core/web/ui/tabs.tsx: uses state
-src/core/web/ui/tabs.tsx: uses visible
-src/core/web/ui/tabs.tsx: uses item
-src/core/web/ui/tabs.tsx: uses id
-src/core/web/ui/tabs.tsx: border-tabs-indicator border-b-primary-foreground bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground
+src/core/web/ui/tabs.tsx: @container overflow-x-auto py-2
+src/core/web/ui/tabs.tsx: tabs-line
+src/core/web/ui/tabs.tsx: min-h-control min-w-max flex-1 rounded-tabs px-3 text-base font-medium whitespace-nowrap
+src/core/web/ui/tabs.tsx: text-muted-foreground enabled:hover:text-foreground aria-selected:text-foreground
+src/core/web/ui/tabs.tsx: focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring
+src/core/web/ui/tabs.tsx: disabled:cursor-not-allowed disabled:opacity-50
 src/core/web/ui/tabs.tsx: py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
 src/core/web/ui/testing.tsx
 src/core/web/ui/testing.tsx: session = false
@@ -853,6 +869,11 @@ src/core/web/ui/theme-scope.tsx: contents
 src/core/web/ui/theme-toggle.tsx
 src/core/web/ui/theme-toggle.tsx: ghost
 src/core/web/ui/theme-toggle.tsx: icon
+src/core/web/ui/tip.tsx
+src/core/web/ui/tip.tsx: rounded-control bg-primary text-sm font-medium whitespace-nowrap text-primary-foreground
+src/core/web/ui/tip.tsx: anchored = false
+src/core/web/ui/tip.tsx: resize
+src/core/web/ui/tip.tsx: resize
 src/core/web/ui/toast.tsx
 src/core/web/ui/toast.tsx: success
 src/core/web/ui/toast.tsx: error
@@ -1132,8 +1153,10 @@ src/core/web/styles/components.css: :root, [data-app-theme] | --table-cell-paddi
 src/core/web/styles/components.css: :root, [data-app-theme] | --table-row-height: 4.5rem;
 src/core/web/styles/components.css: :root, [data-app-theme] | --badge-radius: calc(var(--radius) * 999);
 src/core/web/styles/components.css: :root, [data-app-theme] | --badge-font-weight: var(--weight-semibold);
-src/core/web/styles/components.css: :root, [data-app-theme] | --tabs-indicator-width: 0px;
-src/core/web/styles/components.css: :root, [data-app-theme] | --tabs-radius: calc(var(--radius) * 999);
+src/core/web/styles/components.css: :root, [data-app-theme] | --tabs-indicator-width: 3px;
+src/core/web/styles/components.css: :root, [data-app-theme] | --tabs-indicator-color: var(--primary);
+src/core/web/styles/components.css: :root, [data-app-theme] | --tabs-radius: calc(var(--radius) * 0.6);
+src/core/web/styles/components.css: :root, [data-app-theme] | --tabs-row-width: 26.25rem;
 src/core/web/styles/components.css: :root, [data-app-theme] | --notice-radius: var(--radius);
 src/core/web/styles/components.css: :root, [data-app-theme] | --notice-border-width: 0px;
 src/core/web/styles/components.css: :root, [data-app-theme] | --toast-radius: var(--radius);
@@ -1442,10 +1465,64 @@ src/core/web/styles/index.css: @utility text-table-header {
 src/core/web/styles/index.css: @utility text-table-header | color: var(--table-header-fg);
 src/core/web/styles/index.css: @utility border-table-row {
 src/core/web/styles/index.css: @utility border-table-row | border-bottom-width: var(--table-row-border);
-src/core/web/styles/index.css: @utility border-tabs-indicator {
-src/core/web/styles/index.css: @utility border-tabs-indicator | border-bottom-width: var(--tabs-indicator-width);
-src/core/web/styles/index.css: @utility border-tabs-indicator > @media (forced-colors: active) {
-src/core/web/styles/index.css: @utility border-tabs-indicator > @media (forced-colors: active) | border-bottom-width: max(3px, var(--tabs-indicator-width));
+src/core/web/styles/index.css: @utility tabs-line {
+src/core/web/styles/index.css: @utility tabs-line | --indicator: var(--tabs-indicator-width);
+src/core/web/styles/index.css: @utility tabs-line | position: relative;
+src/core/web/styles/index.css: @utility tabs-line | display: flex;
+src/core/web/styles/index.css: @utility tabs-line | width: max-content;
+src/core/web/styles/index.css: @utility tabs-line | min-width: min(100%, var(--tabs-row-width));
+src/core/web/styles/index.css: @utility tabs-line | isolation: isolate;
+src/core/web/styles/index.css: @utility tabs-line > &::before {
+src/core/web/styles/index.css: @utility tabs-line > &::before | content: '';
+src/core/web/styles/index.css: @utility tabs-line > &::before | position: absolute;
+src/core/web/styles/index.css: @utility tabs-line > &::before | z-index: -1;
+src/core/web/styles/index.css: @utility tabs-line > &::before | bottom: 0;
+src/core/web/styles/index.css: @utility tabs-line > &::before | inset-inline-start: 0;
+src/core/web/styles/index.css: @utility tabs-line > &::before | width: max(100%, 100cqi);
+src/core/web/styles/index.css: @utility tabs-line > &::before | border-bottom-width: 1px;
+src/core/web/styles/index.css: @utility tabs-line > @media (forced-colors: active) {
+src/core/web/styles/index.css: @utility tabs-line > @media (forced-colors: active) | --indicator: max(3px, var(--tabs-indicator-width));
+src/core/web/styles/index.css: @utility tabs-line > & > [aria-selected='true'] {
+src/core/web/styles/index.css: @utility tabs-line > & > [aria-selected='true'] | border-bottom: var(--indicator) solid var(--tabs-indicator-color);
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) {
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) | anchor-scope: --tabs-chosen;
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) | padding-bottom: var(--indicator);
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) > & > [aria-selected='true'] {
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) > & > [aria-selected='true'] | anchor-name: --tabs-chosen;
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) > & > [aria-selected='true'] | border-bottom-width: 0;
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) > &::after {
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) > &::after | content: '';
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) > &::after | position: absolute;
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) > &::after | position-anchor: --tabs-chosen;
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) > &::after | bottom: 0;
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) > &::after | inset-inline-start: anchor(start);
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) > &::after | inset-inline-end: anchor(end);
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) > &::after | border-bottom: var(--indicator) solid var(--tabs-indicator-color);
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) > &::after | transition-property: inset-inline-start, inset-inline-end;
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) > &::after | transition-duration: calc(var(--motion-normal) * 2), var(--motion-normal);
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) > &::after | transition-timing-function: var(--motion-ease-standard);
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) > &[data-forward='false']::after {
+src/core/web/styles/index.css: @utility tabs-line > @supports (anchor-scope: --x) > &[data-forward='false']::after | transition-duration: var(--motion-normal), calc(var(--motion-normal) * 2);
+src/core/web/styles/index.css: @utility tip-above {
+src/core/web/styles/index.css: @utility tip-above | position: relative;
+src/core/web/styles/index.css: @utility tip-above | anchor-scope: --tip-above;
+src/core/web/styles/index.css: @utility tip-above > & > button {
+src/core/web/styles/index.css: @utility tip-above > & > button | anchor-name: --tip-above;
+src/core/web/styles/index.css: @utility tip-above > & > [aria-expanded='true'] ~ span {
+src/core/web/styles/index.css: @utility tip-above > & > [aria-expanded='true'] ~ span | display: none;
+src/core/web/styles/index.css: @utility tip-above > & > span {
+src/core/web/styles/index.css: @utility tip-above > & > span | position: absolute;
+src/core/web/styles/index.css: @utility tip-above > & > span | bottom: 100%;
+src/core/web/styles/index.css: @utility tip-above > & > span | inset-inline-end: 0;
+src/core/web/styles/index.css: @utility tip-above > & > span | z-index: var(--layer-dropdown);
+src/core/web/styles/index.css: @utility tip-above > & > span | outline: 1px solid transparent;
+src/core/web/styles/index.css: @utility tip-above > & > span | outline-offset: -1px;
+src/core/web/styles/index.css: @utility tip-above > & > span > @supports (anchor-scope: --x) {
+src/core/web/styles/index.css: @utility tip-above > & > span > @supports (anchor-scope: --x) | position: fixed;
+src/core/web/styles/index.css: @utility tip-above > & > span > @supports (anchor-scope: --x) | position-anchor: --tip-above;
+src/core/web/styles/index.css: @utility tip-above > & > span > @supports (anchor-scope: --x) | position-area: block-start span-inline-start;
+src/core/web/styles/index.css: @utility tip-above > & > span > @supports (anchor-scope: --x) | position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+src/core/web/styles/index.css: @utility tip-above > & > span > @supports (anchor-scope: --x) | inset: auto;
 src/core/web/styles/index.css: @utility border-notice {
 src/core/web/styles/index.css: @utility border-notice | border-width: var(--notice-border-width);
 src/core/web/styles/index.css: @utility border-notice > @media (forced-colors: active) {

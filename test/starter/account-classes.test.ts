@@ -27,6 +27,7 @@ const SEED_ACCOUNT_TESTS: Record<string, string> = {
   'src/api/domain/mail-language.test.ts': 'the app mail language, including the invitation texts',
   'src/shared/email-length.test.ts': 'the limits of the app, passed to the module',
   'src/web/copy/app-language.test.ts': 'the texts of the app, in its language',
+  'src/web/copy/row-actions-names.test.ts': 'the names of the row menus of the app and the module',
   'src/web/copy/word-list-en.test.ts': 'the English texts of the app',
   'src/web/copy/word-list.test.ts': 'the Dutch texts of the app',
   'src/web/features/files/files-page.test.tsx': 'the files screen',

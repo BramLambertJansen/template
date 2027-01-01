@@ -20,6 +20,8 @@ export const uiTextsEn = {
   // WCAG 2.5.3 (label in name): the visible initials are part of the accessible name of the profile button.
   profileMenuLabel: (initials: string) => `Profile menu ${initials}`,
   close: 'Close',
+  // The tip of the three dots in a table row (RowActions); their accessible name starts with it.
+  rowActions: 'Actions',
   // Empty DataTable and Gallery without their own emptyContent; ListToolbar: clear all filters and the search term.
   noResults: 'No results.',
   clearFilters: 'Clear filters',

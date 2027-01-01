@@ -128,6 +128,18 @@ describe.each<Theme>(['light', 'dark'])('contrast (%s)', (theme) => {
   });
 });
 
+// Spec tabs-and-row-actions: the line under the chosen tab is a component token, so it is resolved with components.css.
+const componentCss = read('core/web/styles/components.css');
+
+describe.each<Theme>(['light', 'dark'])('the line of the tabs (%s)', (theme) => {
+  test.each(['--background', '--card'])('tabs-and-row-actions/AC-52: --tabs-indicator-color on %s ≥ 3:1', (surface) => {
+    const values = resolveTokens(`${componentCss}\n${css}`, theme);
+    const line = values['--tabs-indicator-color'];
+    expect(line).toBeDefined();
+    expect(contrast(line ?? '', values[surface] ?? '')).toBeGreaterThanOrEqual(3);
+  });
+});
+
 describe('the contrast test itself', () => {
   test('every variant of Button has a pair in this test', () => {
     expect(Object.keys(BUTTON_PAIRS).sort()).toStrictEqual(Object.keys(buttonVariantMap.variant).sort());

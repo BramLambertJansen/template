@@ -443,6 +443,9 @@ for (const [which, darkColor] of [
     await openAdjust(page, 'acties');
     await themeSelect(page).selectOption({ label: themeLabels.strak });
     const usual = await lookInBothModes(page, true);
+    // This theme draws a line under the chosen tab, or the comparison of that part below would say nothing.
+    for (const size of ['width', 'border-bottom-width'])
+      expect(Number.parseFloat(usual.light['tab']?.[size] ?? '')).toBeGreaterThan(0);
     await colorField(page).fill('#336699');
     await section(page).getByRole('combobox', { name: 'Rounding', exact: true }).selectOption({ index: 5 });
     await section(page).getByRole('combobox', { name: 'Space', exact: true }).selectOption({ index: 5 });

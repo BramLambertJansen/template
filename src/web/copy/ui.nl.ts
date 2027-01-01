@@ -28,6 +28,7 @@ export const appUiTextsNl = {
     empty: 'Je hebt nog geen bestanden.',
     download: 'Downloaden',
     delete: 'Verwijderen',
+    rowActions: (filename: string) => `Acties voor ${filename}`,
     uploaded: 'Bestand geüpload.',
     uploadFailed: (name: string, error: string) => `Uploaden van "${name}" is niet gelukt. ${error}`,
     deleted: 'Bestand verwijderd.',

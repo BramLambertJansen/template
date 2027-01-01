@@ -35,7 +35,8 @@ No network search, free input or multiselect in this version.
 Give items with a stable id, title, content and optionally disabled. Mode single (default) has at most one open id;
 multiple can keep several items open. Use defaultValue for local state, or value/onValueChange for a
 controlled instance. Open ids are readonly string arrays; unknown ids open no other item.
-headingLevel is 2, 3 or 4, default 3. Triggers are existing Buttons. Panels stay mounted when they are hidden,
+headingLevel is 2, 3 or 4, default 3. Each trigger is a plain button over the full width of one box, with a chevron
+that turns (`src/core/web/ui/accordion.tsx:44`); it follows `--card-*`, `--border` and `--ring`, without tokens of its own. Panels stay mounted when they are hidden,
 so content is kept; closed content cannot be reached with Tab. If the parent closes a panel while focus is
 inside it, focus returns to the trigger. Disabled triggers use aria-disabled and do not toggle; they stay focusable
 for recovery from a panel the parent closed. No extra region landmarks are added.

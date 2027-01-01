@@ -21,6 +21,7 @@ export { ErrorTextsProvider, useErrorText } from '#core/web/ui/error-texts.tsx';
 export { UiLanguageProvider, useFormat, useUiLocale, useUiTexts } from '#core/web/ui/ui-language.tsx';
 export { ErrorReference, type ErrorReferenceProps } from '#core/web/ui/error-reference.tsx';
 export { DropdownMenu, type MenuItem } from '#core/web/ui/dropdown-menu.tsx';
+export { RowActions, type RowActionsProps, type RowAction } from '#core/web/ui/row-actions.tsx';
 export { Field } from '#core/web/ui/field.tsx';
 export { Form, FormField, useZodForm } from '#core/web/ui/form.tsx';
 export { Input } from '#core/web/ui/input.tsx';

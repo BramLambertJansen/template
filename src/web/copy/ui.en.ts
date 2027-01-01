@@ -30,6 +30,8 @@ export const appUiTextsEn = {
     empty: 'You have no files yet.',
     download: 'Download',
     delete: 'Delete',
+    // The accessible name of the three dots of a row.
+    rowActions: (filename: string) => `Actions for ${filename}`,
     uploaded: 'File uploaded.',
     // The upload failed after the dialog was closed.
     uploadFailed: (name: string, error: string) => `Could not upload "${name}". ${error}`,

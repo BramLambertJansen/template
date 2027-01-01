@@ -71,6 +71,12 @@ const groups: readonly ExampleTarget[] = [
     text: 'Arrow keys move the focus; Enter activates. Input is kept.',
   },
   {
+    names: ['RowActions'],
+    id: 'example-row-actions',
+    section: 'gegevens',
+    text: 'Icons and three dots, with a switch for a busy row.',
+  },
+  {
     names: ['Gallery', 'GalleryImage'],
     id: 'example-gallery',
     section: 'gegevens',

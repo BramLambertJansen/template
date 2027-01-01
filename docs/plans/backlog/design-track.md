@@ -216,13 +216,13 @@ Each point has one place. **Base** is the design itself, in `src/core/web`: ever
 | 12 | The accordion lines up, and its heading does not act as a button | each heading is a button with its own shape, which clashes with the frame | base | 19 |
 
 Compared with the owner's design on 31 December 2026. Points 1, 2, 6, 7, 8, 9 and 12 are already right there: the code follows the design. Points 3, 4, 10 and 11 change in the design too, and
-point 5 gets an example there; the owner changes it. Look at the design again at the start of each piece. In the design every row action is behind the three dots, also edit and delete: the card of piece
-19 asks which it becomes.
+point 5 gets an example there; the owner changes it. Look at the design again at the start of each piece. In the design every row action is behind the three dots, also edit and delete; the owner
+chose with the card of piece 19: the most used action an icon, the rest and delete behind the dots.
 
 What becomes a rule, for the skill `design` unless a component holds it:
 
 - Tabs switch between parts of one page. Pills filter or choose. A button does something. A link goes somewhere.
-- A row shows at most the standard actions (open, edit, delete) as icons, each with a name for a screen reader; the rest is behind three dots. A component for row actions holds this.
+- Actions in a table row: an icon for a clear first one, the rest and delete behind three dots. `RowActions` holds this.
 - What belongs to one field (clear, show, search) stands inside that field, as an icon with a name.
 - A list, table or card that loads shows its own shape as a skeleton; a button that works shows it is busy.
 - One dropdown for every choice from a list; the native one only inside the kit.
@@ -267,7 +267,7 @@ Route: ultra: a skill
 Lands: the owner
 
 20. Loading and messages
-Gives: points 8 and 11: skeletons in the shape of a list, table or card, and messages that slide in and out with a visible timer.
+Gives: points 8 and 11: skeletons in the shape of a list, table or card, and messages that slide in and out with a visible timer. The rule on skeletons goes into the skill `design` with it.
 Blocked by: piece 17
 Done when:
 - nothing jumps when the content comes; a fast answer shows no flash of a skeleton

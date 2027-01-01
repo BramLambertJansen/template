@@ -1,7 +1,8 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import type { CanActor } from '../../shared/can.ts';
 import { cn } from './cn.ts';
-import { sideItem, type NavItem, type NavTip, type TipCause } from './nav-item.tsx';
+import { sideItem, type NavItem } from './nav-item.tsx';
+import { useNavTip, type NavTip } from './tip.tsx';
 import { useUiTexts } from './ui-language.tsx';
 
 // Navigation per role (ADR 0040): the app registers items with a permission; the sidebar shows only what can() allows.
@@ -21,59 +22,6 @@ function byGroup(items: readonly NavItem<string>[]) {
   const loose = items.filter((item) => item.group === undefined);
   const names = [...new Set(items.flatMap((item) => (item.group === undefined ? [] : [item.group])))];
   return { loose, groups: names.map((name) => ({ name, items: items.filter((item) => item.group === name) })) };
-}
-
-interface TipState {
-  readonly id: string;
-  readonly item: Element;
-  readonly hover: boolean;
-  readonly focus: boolean;
-  readonly top: number;
-  readonly left: number;
-}
-
-function placeOf(item: Element) {
-  const rect = item.getBoundingClientRect();
-  return { top: rect.top + rect.height / 2, left: rect.right };
-}
-
-// The name of a collapsed item: beside the item and computed from it, so the scrolling list does not cut it off. It shows
-// on hover and on keyboard focus, and stays while the pointer is on it (it stands inside the link). Escape hides it
-// without moving the focus; scrolling hides a tip of the pointer, a tip of the focus moves with its item.
-function useNavTip(): NavTip {
-  const [tip, setTip] = useState<TipState | null>(null);
-  const show = (id: string, item: Element, by: TipCause) => {
-    setTip((now) => {
-      const same = now?.item === item ? now : { hover: false, focus: false };
-      return { ...same, [by]: true, id, item, ...placeOf(item) };
-    });
-  };
-  const leave = (by: TipCause) => {
-    setTip((now) => {
-      if (now === null) return null;
-      const next = { ...now, [by]: false };
-      return next.hover || next.focus ? next : null;
-    });
-  };
-  const shown = tip !== null;
-  useEffect(() => {
-    if (!shown) return;
-    const follow = () => {
-      setTip((now) => (now?.focus === true ? { ...now, hover: false, ...placeOf(now.item) } : null));
-    };
-    const dismiss = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setTip(null);
-    };
-    window.addEventListener('scroll', follow, true);
-    window.addEventListener('resize', follow);
-    document.addEventListener('keydown', dismiss);
-    return () => {
-      window.removeEventListener('scroll', follow, true);
-      window.removeEventListener('resize', follow);
-      document.removeEventListener('keydown', dismiss);
-    };
-  }, [shown]);
-  return { tip, show, leave };
 }
 
 interface SidebarProps {
