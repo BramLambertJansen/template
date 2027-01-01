@@ -11,6 +11,7 @@ export {
   type ShellProps,
 } from '#core/web/ui/shell-frame.tsx';
 export { AsyncView } from '#core/web/ui/async-view.tsx';
+export { Skeleton, type SkeletonProps } from '#core/web/ui/skeleton.tsx';
 export { Button, buttonBase, buttonVariantMap, buttonVariants, type ButtonProps } from '#core/web/ui/button.tsx';
 export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '#core/web/ui/card.tsx';
 export { CenteredCard } from '#core/web/ui/centered-card.tsx';

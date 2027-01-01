@@ -145,7 +145,7 @@ not in `semantic.css`: `unknown`, often a typo; an override of a token without a
   foreground; a custom value must reach 4.5:1 in light and dark (`test/ui/contrast-status.test.ts`). `StatusBadge` and
   `Notice` have the tones `success` and `warning`; `Notice` then gives `role="status"`, only `error` is `role="alert"`.
 - Layers: `z-sticky` < `z-dropdown` < `z-overlay` < `z-modal` < `z-toast` (`--layer-*`,
-  `src/core/web/styles/components.css:85-89`).
+  `src/core/web/styles/components.css:116-120`).
   A `<dialog>` is in the top layer and needs no z-index; the skip link uses `focus:z-toast`.
 - Motion: `duration-fast` (150 ms, also the default of `transition-*`), `duration-normal` (200 ms), `ease-standard` and
   `ease-out` (`--motion-*`, `src/core/web/styles/semantic.css:65-68`); `ease-in` and `ease-in-out` do not exist. With
@@ -157,8 +157,8 @@ not in `semantic.css`: `unknown`, often a typo; an override of a token without a
 ### Component tokens
 
 Spec: [app-thema](template/specs/app-thema.md), part A. Shape and color of the first set (Button, the input fields,
-Card, Dialog, Table, StatusBadge, Tabs, Notice, Toast) come from tokens `--<component>-<eigenschap>` in
-`src/core/web/styles/components.css:6-113`, at most ten for button, dialog, card and shell and six for every other
+Card, Dialog, Table, StatusBadge, Tabs, Notice, Toast) and of Meter and Skeleton come from tokens
+`--<component>-<eigenschap>` in `src/core/web/styles/components.css:6-111`, at most ten for button, dialog, card and shell and six for every other
 component; the default refers to a semantic token or is a literal value (shadow, border width, image). Classes: via
 `@theme inline` where Tailwind has a namespace (`rounded-button`, `shadow-card`, `font-badge`, `px-button-x`,
 `max-w-dialog`, `src/core/web/styles/index.css:120-146`), otherwise `@utility` (`border-button`, `case-button`,
@@ -180,6 +180,11 @@ component; the default refers to a semantic token or is a literal value (shadow,
 - Boxes (`Card`, `Table`, `List`, `Accordion`, tiles, framed sections, empty states) share the card's surface
   (`@utility surface`): inside a card or a dialog they have a 1px border and no shadow. Cards, dialogs, toasts and
   notices have no border by default; high contrast mode draws one.
+- `--toast-line-height` (`0px` = no line, the clock still runs), `--toast-line-color` and `--toast-enter-duration`
+  (`0ms` = there at once) set the line and the sliding of a message; it slides out in `--motion-normal`.
+- `--skeleton-color`, `--skeleton-radius`, `--skeleton-delay` (how long nothing shows) and `--skeleton-duration` (one
+  breath from full to faint, `0ms` stands still) set the gray bars (`@utility skeleton-bar` in
+  `src/core/web/styles/index.css`). Check the bars in your own colors and set `--skeleton-color` when they are too faint.
 - `--font-family-heading` (`semantic.css`, not a component token) sets the typeface of `h1` to `h4`; unset, they
   inherit. The app serves its font files.
 - The list with default and computed value is in the section "Componenttokens" (tab Basics) on `/design-system`

@@ -36,7 +36,9 @@ export function mixedColor(value: string): string {
   const mix = /^color-mix\(in oklab, (oklch\([^)]*\)) ([\d.]+)%, (oklch\([^)]*\))\)$/.exec(value);
   if (mix === null) return value;
   const lab = (color: string): [number, number, number] => {
-    const [, l = 0, c = 0, h = 0] = (/^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(color) ?? []).map(Number);
+    const match = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(color);
+    if (match === null) throw new Error(`not an oklch(): ${color}`);
+    const [, l = 0, c = 0, h = 0] = match.map(Number);
     return [l, c * Math.cos((h * Math.PI) / 180), c * Math.sin((h * Math.PI) / 180)];
   };
   const share = Number(mix[2]) / 100;

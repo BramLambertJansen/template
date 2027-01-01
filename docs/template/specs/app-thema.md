@@ -63,7 +63,7 @@ n/a — no external service.
   component token, or a literal value if no semantic token exists for it (shadow, border width `1px`,
   `text-transform: none`, the current maximum width of the dialog). The look without an app theme does not change.
 - **Component names**: a fixed list in `test/ui/component-tokens.test.ts`: `button`, `control`, `card`, `dialog`, `table`,
-  `badge`, `tabs`, `notice`, `toast`, `shell` (spec [schillen](schillen.md)), `meter` (part E), plus the existing base groups `focus-ring`,
+  `badge`, `tabs`, `notice`, `toast`, `shell` (spec [schillen](schillen.md)), `meter` (part E), `skeleton` (four tokens, spec [loading-and-messages](loading-and-messages.md)), plus the existing base groups `focus-ring`,
   `layer` and `qr`, which fall outside the limit of six. `--control-h` counts toward `control`.
 - **Source file per component** (which the source test of AC-4 reads): `src/core/web/ui/button-recipe.ts`, `input.tsx` (and the
   other input fields), `card.tsx`, `dialog.tsx`, `table.tsx`, `status-badge.tsx`, `tabs.tsx`, `notice.tsx`, `toast.tsx`.
@@ -87,7 +87,7 @@ n/a — no external service.
 - **First set** (OV-1): `button` (radius, font-weight, padding-x, border-width, shadow, text-transform), `control` (h,
   radius, border-width, bg, fg, padding-x), `card` (radius, shadow, border-width, padding-y), `dialog` (radius, shadow,
   max-width), `table` (header-bg, header-fg, row-border, cell-padding-y), `badge` (radius, font-weight), `tabs`
-  (indicator-width, radius; since spec [tabs-and-row-actions](tabs-and-row-actions.md) also indicator-color, row-width), `notice` (radius, border-width), `toast` (radius, shadow). `--card-padding-y` replaces the
+  (indicator-width, radius; since spec [tabs-and-row-actions](tabs-and-row-actions.md) also indicator-color, row-width), `notice` (radius, border-width), `toast` (radius, shadow; with the border width of part D and, since spec [loading-and-messages](loading-and-messages.md), line-height, line-color and enter-duration it has six). `--card-padding-y` replaces the
   current `py-6` in `card.tsx` with the same value. The shell gets its tokens in the spec schillen.
 - **What a component token can never do**: a control lower than 44 px (the existing `max()` in `--control-h` stays), a
   focus ring narrower than 2 px, or a color pair below the contrast of R-UI-06. For the focus ring there will be an input token

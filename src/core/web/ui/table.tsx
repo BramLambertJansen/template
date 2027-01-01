@@ -1,6 +1,9 @@
 import type { ComponentProps, Ref } from 'react';
 import { cn } from './cn.ts';
 
+// The frame of a table, shared with the table of Skeleton.
+export const tableFrame = 'surface relative w-full rounded-card border-card-width bg-card text-card-foreground';
+
 // Table (spec accountbeheer). The wrapper scrolls horizontally itself, so the page does not get wider at 375 px.
 // relative: otherwise an absolute element (sr-only column header) attaches to the page and sticks out of view.
 // Scrollable with the keyboard (WCAG 2.1.1, axe scrollable-region-focusable): the wrapper is focusable and has a name.
@@ -19,7 +22,10 @@ export function Table({
       role="region"
       aria-label={label}
       tabIndex={0}
-      className="surface relative w-full overflow-x-auto rounded-card border-card-width bg-card text-card-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className={cn(
+        tableFrame,
+        'overflow-x-auto focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+      )}
     >
       <table className={cn('w-full caption-bottom text-sm', className)} {...props} />
     </div>

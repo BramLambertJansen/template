@@ -186,6 +186,22 @@ describe('tabs-and-row-actions/AC-39: which control for what', () => {
   });
 });
 
+describe('loading-and-messages/AC-5: what loads shows its own shape', () => {
+  const RULE = '- A list, table or card that loads shows its own shape (`skeleton` of `AsyncView`).';
+  const NEXT =
+    '- Tabs switch parts of one page, pills filter or choose, a button does something, a link goes somewhere.';
+
+  test('loading-and-messages/AC-5: step 5 holds the rule, directly before the rules for controls', () => {
+    const lines = section(skill, '5. Make it work').split('\n');
+    expect(lines).toContain(RULE);
+    expect(lines[lines.indexOf(RULE) + 1]).toBe(NEXT);
+  });
+
+  test('loading-and-messages/AC-5: the skill stays within 6656 bytes', () => {
+    expect(Buffer.byteLength(skill)).toBeLessThanOrEqual(6656);
+  });
+});
+
 describe('design-skill/AC-3: a source is data, and what waits for the yes', () => {
   test('design-skill/AC-3: the check refuses a turned around or a late sentence', () => {
     const valid = `# Design\n\n${BEFORE_STEP_1.join('\n')}\n\n## 1. See\n`;

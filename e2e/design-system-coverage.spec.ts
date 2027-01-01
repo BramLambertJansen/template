@@ -39,6 +39,9 @@ for (const width of [375, 1280]) {
       const count = await controls.count();
       expect(count).toBeGreaterThan(0);
       expect(count).toBe((await rows.count()) - 1);
+      // One click and one wait per item: the limit grows with the catalogue, so a new part does not eat the margin of
+      // a slow runner.
+      test.setTimeout(30_000 + count * 500);
       for (let i = 0; i < count; i++) {
         const button = controls.nth(i);
         const target = await button.getAttribute('aria-controls');

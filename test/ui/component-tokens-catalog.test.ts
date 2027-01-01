@@ -23,6 +23,7 @@ const COMPONENT_NAMES = [
   'toast',
   'shell',
   'meter',
+  'skeleton',
 ];
 const GROUP_NAMES = ['focus-ring', 'layer', 'qr'];
 const componentOf = (token: string) =>

@@ -17,7 +17,9 @@ The components refuse input that does not meet this; an empty list of rows or it
 Give rows, getRowId, columns and a label. A column has id, header and cell(row); sortable makes the header operable
 when sort/onSortChange are given too. DataTable does not sort data itself: the parent handles sorting locally or
 in the query. Without sort props the table stays static. Use AsyncView outside the table for loading/error/empty with
-queries.
+queries, with `skeleton={<Skeleton shape="table" columns={…} />}`: `columns` counts every column, also the one for
+`selection` and the one for `rowActions`. The skeleton uses the parts of `Table`, so it follows the `--table-*` and
+`--card-*` tokens (`src/core/web/ui/skeleton.tsx`).
 
 `selection` is optional and managed by the parent. Pass `selectedIds`, `onSelectionChange`,
 `selectionLabel` and `selectAllLabel` in it: the last two name the checkboxes for screen readers.

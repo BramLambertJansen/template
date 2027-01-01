@@ -9,6 +9,7 @@ import { Notice } from '../../ui/notice.tsx';
 import { PageHeader } from '../../ui/page-header.tsx';
 import { PagedView } from '../../ui/paged-view.tsx';
 import type { SelectOption } from '../../ui/select.tsx';
+import { Skeleton } from '../../ui/skeleton.tsx';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '../../ui/table.tsx';
 import { useAccount } from '../provider.tsx';
 import { useMe } from '../queries.ts';
@@ -283,6 +284,7 @@ export function AccountsPage() {
           query={accounts}
           isEmpty={(data) => data.items.length === 0}
           emptyText={filtered ? texts.accounts.emptyFiltered : texts.accounts.empty}
+          skeleton={<Skeleton shape="table" columns={6} />}
         >
           {(data) => (
             <PagedView label={texts.accounts.title} result={data} busy={accounts.isPlaceholderData}>

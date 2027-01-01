@@ -32,8 +32,11 @@ and with working examples on `/design-system`. No new API route, permission, mig
   the same branches. Background refresh keeps the same mounted content and shows a status; after an error its own
   stale warning with retry replaces the default notice. Exception to the 4xx rule: if only the next page of an
   infinite list fails, the data always stays, also on a 4xx and without `refresh` ([one main, errors in a confirmation
-  and a failed next page](ui-kit-correctness.md), spec web-kit-correctheid). Skeletons need a concrete layout and are
-  outside this first build.
+  and a failed next page](ui-kit-correctness.md), spec web-kit-correctheid).
+- While the first load runs `AsyncView` shows gray rows after 300 ms, by default three lines; give a list, table or
+  card its own shape with `skeleton` (`src/core/web/ui/skeleton.tsx`, spec loading-and-messages). "Loading…" is only for
+  a screen reader. One `AsyncView` for loads that follow each other, so it is heard once
+  (`src/core/web/account/own-account/account-page.tsx`).
 - `EditableSection` is a controlled detail/edit section: existing DescriptionList as summary, existing Form
   as editor. Opening focuses the section heading; closing restores focus to Bewerken if the editor focus is lost or is on
   its own heading, also when a confirmation dialog closes in the same render (then after the closing). A deliberate

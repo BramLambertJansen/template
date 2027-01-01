@@ -67,7 +67,7 @@ n/a — no external service.
 - Existing components: `AsyncView` (with the existing option `refresh`), `DataTable` with `loadMore`, `ListToolbar`, `PageHeader`,
   `Text`. No new component; `src/core` does not change.
 - States per screen (generated list):
-  - loading: the text from AsyncView;
+  - loading: the rows of a table as a `Skeleton`, with the text from AsyncView for a screen reader (spec [loading-and-messages](loading-and-messages.md));
   - empty: `empty` or `emptyFiltered`;
   - error on the first page: the error view of AsyncView;
   - loading more: the DataTable button shows `loadingMore` and has `aria-busy`;

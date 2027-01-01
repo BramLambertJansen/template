@@ -44,7 +44,8 @@ src/core/web/ui/async-view.tsx: flex flex-col items-start gap-2
 src/core/web/ui/async-view.tsx: text-sm text-muted-foreground
 src/core/web/ui/async-view.tsx: flex flex-col items-start gap-2
 src/core/web/ui/async-view.tsx: outline
-src/core/web/ui/async-view.tsx: text-sm text-muted-foreground
+src/core/web/ui/async-view.tsx: skeleton-wait w-full
+src/core/web/ui/async-view.tsx: sr-only
 src/core/web/ui/async-view.tsx: flex flex-col items-start gap-3
 src/core/web/ui/async-view.tsx: text-sm text-destructive
 src/core/web/ui/async-view.tsx: outline
@@ -206,6 +207,7 @@ src/core/web/ui/combobox.tsx: pe-control-2
 src/core/web/ui/combobox.tsx: pe-control
 src/core/web/ui/combobox.tsx: uses props
 src/core/web/ui/combobox.tsx: uses className
+src/core/web/ui/combobox.tsx: list
 src/core/web/ui/confirm-dialog.tsx
 src/core/web/ui/confirm-dialog.tsx: flex min-w-0 flex-col items-start gap-2
 src/core/web/ui/confirm-dialog.tsx: error
@@ -735,6 +737,45 @@ src/core/web/ui/sidebar.tsx: mx-2 my-2 border-t
 src/core/web/ui/sidebar.tsx: uses collapsed
 src/core/web/ui/sidebar.tsx: sr-only
 src/core/web/ui/sidebar.tsx: px-4 pt-4 pb-1 text-sm text-muted-foreground
+src/core/web/ui/skeleton.tsx
+src/core/web/ui/skeleton.tsx: lines
+src/core/web/ui/skeleton.tsx: list
+src/core/web/ui/skeleton.tsx: card
+src/core/web/ui/skeleton.tsx: table
+src/core/web/ui/skeleton.tsx: w-full
+src/core/web/ui/skeleton.tsx: w-3/4
+src/core/web/ui/skeleton.tsx: w-11/12
+src/core/web/ui/skeleton.tsx: w-2/3
+src/core/web/ui/skeleton.tsx: w-5/6
+src/core/web/ui/skeleton.tsx: round = false
+src/core/web/ui/skeleton.tsx: uses cn
+src/core/web/ui/skeleton.tsx: skeleton-bar
+src/core/web/ui/skeleton.tsx: uses className
+src/core/web/ui/skeleton.tsx: h-3
+src/core/web/ui/skeleton.tsx: uses WIDTHS
+src/core/web/ui/skeleton.tsx: uses index
+src/core/web/ui/skeleton.tsx: uses WIDTHS
+src/core/web/ui/skeleton.tsx: uses length
+src/core/web/ui/skeleton.tsx: flex h-lh items-center
+src/core/web/ui/skeleton.tsx: uses cn
+src/core/web/ui/skeleton.tsx: uses tableFrame
+src/core/web/ui/skeleton.tsx: overflow-hidden
+src/core/web/ui/skeleton.tsx: w-full table-fixed text-sm
+src/core/web/ui/skeleton.tsx: h-3 w-1/2
+src/core/web/ui/skeleton.tsx: flex min-h-control items-center
+src/core/web/ui/skeleton.tsx: size-9
+src/core/web/ui/skeleton.tsx: h-3 w-1/2
+src/core/web/ui/skeleton.tsx: h-3 w-2/3
+src/core/web/ui/skeleton.tsx: h-3 w-3/4
+src/core/web/ui/skeleton.tsx: h-3 w-1/2
+src/core/web/ui/skeleton.tsx: h-3 w-12
+src/core/web/ui/skeleton.tsx: table
+src/core/web/ui/skeleton.tsx: list
+src/core/web/ui/skeleton.tsx: card
+src/core/web/ui/skeleton.tsx: text-xl
+src/core/web/ui/skeleton.tsx: h-5 w-2/5
+src/core/web/ui/skeleton.tsx: flex flex-col gap-3
+src/core/web/ui/skeleton.tsx: flex flex-col gap-3
 src/core/web/ui/stack.tsx
 src/core/web/ui/stack.tsx: xs = gap-1
 src/core/web/ui/stack.tsx: sm = gap-2
@@ -791,9 +832,12 @@ src/core/web/ui/status-badge.tsx: uses badgeVariants
 src/core/web/ui/status-badge.tsx: uses tone
 src/core/web/ui/status-badge.tsx: uses className
 src/core/web/ui/table.tsx
+src/core/web/ui/table.tsx: surface relative w-full rounded-card border-card-width bg-card text-card-foreground
 src/core/web/ui/table.tsx: table
 src/core/web/ui/table.tsx: tabIndex = 0
-src/core/web/ui/table.tsx: surface relative w-full overflow-x-auto rounded-card border-card-width bg-card text-card-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none
+src/core/web/ui/table.tsx: uses cn
+src/core/web/ui/table.tsx: uses tableFrame
+src/core/web/ui/table.tsx: overflow-x-auto focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none
 src/core/web/ui/table.tsx: uses cn
 src/core/web/ui/table.tsx: w-full caption-bottom text-sm
 src/core/web/ui/table.tsx: uses className
@@ -877,16 +921,22 @@ src/core/web/ui/tip.tsx: resize
 src/core/web/ui/toast.tsx
 src/core/web/ui/toast.tsx: success
 src/core/web/ui/toast.tsx: error
+src/core/web/ui/toast.tsx: error
+src/core/web/ui/toast.tsx: success
 src/core/web/ui/toast.tsx: success
 src/core/web/ui/toast.tsx: success
 src/core/web/ui/toast.tsx: error
 src/core/web/ui/toast.tsx: error
+src/core/web/ui/toast.tsx: uses cn
+src/core/web/ui/toast.tsx: toast-motion pointer-events-auto relative flex items-start gap-2 rounded-toast border-toast bg-popover py-2.5 ps-4 pe-2.5 text-sm shadow-toast
 src/core/web/ui/toast.tsx: uses isError
-src/core/web/ui/toast.tsx: pointer-events-auto flex items-start gap-2 rounded-toast border-toast border-destructive bg-popover py-2.5 ps-4 pe-2.5 text-sm font-medium text-destructive shadow-toast
-src/core/web/ui/toast.tsx: pointer-events-auto flex items-start gap-2 rounded-toast border-toast border-border bg-popover py-2.5 ps-4 pe-2.5 text-sm text-popover-foreground shadow-toast
+src/core/web/ui/toast.tsx: border-destructive font-medium text-destructive
+src/core/web/ui/toast.tsx: border-border text-popover-foreground
 src/core/web/ui/toast.tsx: min-w-0 flex-1 self-center break-words
 src/core/web/ui/toast.tsx: ghost
 src/core/web/ui/toast.tsx: icon
+src/core/web/ui/toast.tsx: toast-line absolute inset-x-5 bottom-1.5
+src/core/web/ui/toast.tsx: toast-line-fill
 src/core/web/ui/toast.tsx: success
 src/core/web/ui/toast.tsx: error
 src/core/web/ui/toast.tsx: pointer-events-none fixed inset-x-4 bottom-4 z-toast flex flex-col items-end gap-2 sm:start-auto sm:w-96 print:hidden
@@ -1162,6 +1212,13 @@ src/core/web/styles/components.css: :root, [data-app-theme] | --notice-border-wi
 src/core/web/styles/components.css: :root, [data-app-theme] | --toast-radius: var(--radius);
 src/core/web/styles/components.css: :root, [data-app-theme] | --toast-shadow: 0 1px 2px oklch(0.3 0.04 262 / 0.08), 0 20px 40px -14px oklch(0.3 0.06 262 / 0.35);
 src/core/web/styles/components.css: :root, [data-app-theme] | --toast-border-width: 0px;
+src/core/web/styles/components.css: :root, [data-app-theme] | --toast-line-height: 3px;
+src/core/web/styles/components.css: :root, [data-app-theme] | --toast-line-color: var(--primary);
+src/core/web/styles/components.css: :root, [data-app-theme] | --toast-enter-duration: 340ms;
+src/core/web/styles/components.css: :root, [data-app-theme] | --skeleton-color: color-mix(in oklab, var(--muted-foreground) 20%, var(--secondary));
+src/core/web/styles/components.css: :root, [data-app-theme] | --skeleton-radius: calc(var(--radius) * 999);
+src/core/web/styles/components.css: :root, [data-app-theme] | --skeleton-delay: 300ms;
+src/core/web/styles/components.css: :root, [data-app-theme] | --skeleton-duration: 1600ms;
 src/core/web/styles/components.css: :root, [data-app-theme] | --shell-sidebar-width: 16rem;
 src/core/web/styles/components.css: :root, [data-app-theme] | --shell-sidebar-collapsed-width: 4.5rem;
 src/core/web/styles/components.css: :root, [data-app-theme] | --shell-topbar-height: 3.5rem;
@@ -1586,6 +1643,59 @@ src/core/web/styles/index.css: @utility meter-fill > @media (forced-colors: acti
 src/core/web/styles/index.css: @utility row-unavailable {
 src/core/web/styles/index.css: @utility row-unavailable | background-color: color-mix(in oklab, var(--card) 45%, var(--background));
 src/core/web/styles/index.css: @utility row-unavailable | color: var(--muted-foreground);
+src/core/web/styles/index.css: @keyframes skeleton-breathe {
+src/core/web/styles/index.css: @keyframes skeleton-breathe > to {
+src/core/web/styles/index.css: @keyframes skeleton-breathe > to | opacity: 0.6;
+src/core/web/styles/index.css: @utility skeleton-bar {
+src/core/web/styles/index.css: @utility skeleton-bar | border-radius: var(--skeleton-radius);
+src/core/web/styles/index.css: @utility skeleton-bar | background-color: var(--skeleton-color);
+src/core/web/styles/index.css: @utility skeleton-bar > @media (prefers-reduced-motion: no-preference) {
+src/core/web/styles/index.css: @utility skeleton-bar > @media (prefers-reduced-motion: no-preference) | animation: skeleton-breathe var(--skeleton-duration) var(--motion-ease-standard) infinite alternate;
+src/core/web/styles/index.css: @utility skeleton-bar > @media (prefers-contrast: more) {
+src/core/web/styles/index.css: @utility skeleton-bar > @media (prefers-contrast: more) | background-color: var(--muted-foreground);
+src/core/web/styles/index.css: @utility skeleton-bar > @media (forced-colors: active) {
+src/core/web/styles/index.css: @utility skeleton-bar > @media (forced-colors: active) | background-color: GrayText;
+src/core/web/styles/index.css: @utility skeleton-bar > &[data-round] {
+src/core/web/styles/index.css: @utility skeleton-bar > &[data-round] | border-radius: 9999px;
+src/core/web/styles/index.css: @keyframes skeleton-hold {
+src/core/web/styles/index.css: @keyframes skeleton-hold > from, to {
+src/core/web/styles/index.css: @keyframes skeleton-hold > from, to | visibility: hidden;
+src/core/web/styles/index.css: @keyframes skeleton-fade {
+src/core/web/styles/index.css: @keyframes skeleton-fade > from {
+src/core/web/styles/index.css: @keyframes skeleton-fade > from | opacity: 0;
+src/core/web/styles/index.css: @utility skeleton-wait {
+src/core/web/styles/index.css: @utility skeleton-wait | animation: skeleton-hold 0s var(--skeleton-delay) backwards, skeleton-fade var(--motion-normal) var(--motion-ease-standard) var(--skeleton-delay) backwards;
+src/core/web/styles/index.css: @keyframes toast-in {
+src/core/web/styles/index.css: @keyframes toast-in > from {
+src/core/web/styles/index.css: @keyframes toast-in > from | opacity: 0;
+src/core/web/styles/index.css: @keyframes toast-in > from | translate: 0 calc(100% + 24px);
+src/core/web/styles/index.css: @keyframes toast-out {
+src/core/web/styles/index.css: @keyframes toast-out > to {
+src/core/web/styles/index.css: @keyframes toast-out > to | opacity: 0;
+src/core/web/styles/index.css: @keyframes toast-out > to | translate: 0 calc(100% + 24px);
+src/core/web/styles/index.css: @utility toast-motion {
+src/core/web/styles/index.css: @utility toast-motion > @media (prefers-reduced-motion: no-preference) {
+src/core/web/styles/index.css: @utility toast-motion > @media (prefers-reduced-motion: no-preference) | animation: toast-in var(--toast-enter-duration) var(--motion-ease-out) backwards;
+src/core/web/styles/index.css: @utility toast-motion > @media (prefers-reduced-motion: no-preference) > &[data-leaving] {
+src/core/web/styles/index.css: @utility toast-motion > @media (prefers-reduced-motion: no-preference) > &[data-leaving] | animation: toast-out var(--motion-normal) cubic-bezier(0.4, 0, 1, 1) forwards;
+src/core/web/styles/index.css: @utility toast-line {
+src/core/web/styles/index.css: @utility toast-line | border-radius: calc(var(--radius) * 999);
+src/core/web/styles/index.css: @utility toast-line | height: var(--toast-line-height);
+src/core/web/styles/index.css: @utility toast-line | overflow: hidden;
+src/core/web/styles/index.css: @utility toast-line | background-color: var(--secondary);
+src/core/web/styles/index.css: @utility toast-line > @media (forced-colors: active) {
+src/core/web/styles/index.css: @utility toast-line > @media (forced-colors: active) | background-color: transparent;
+src/core/web/styles/index.css: @utility toast-line-fill {
+src/core/web/styles/index.css: @utility toast-line-fill | display: block;
+src/core/web/styles/index.css: @utility toast-line-fill | border-radius: inherit;
+src/core/web/styles/index.css: @utility toast-line-fill | height: 100%;
+src/core/web/styles/index.css: @utility toast-line-fill | width: calc(var(--toast-left) * 100%);
+src/core/web/styles/index.css: @utility toast-line-fill | background-color: var(--toast-line-color);
+src/core/web/styles/index.css: @utility toast-line-fill > @media (prefers-reduced-motion: reduce) {
+src/core/web/styles/index.css: @utility toast-line-fill > @media (prefers-reduced-motion: reduce) > @supports (width: round(up, 1px, 1px)) {
+src/core/web/styles/index.css: @utility toast-line-fill > @media (prefers-reduced-motion: reduce) > @supports (width: round(up, 1px, 1px)) | width: calc(round(up, var(--toast-left), 0.2) * 100%);
+src/core/web/styles/index.css: @utility toast-line-fill > @media (forced-colors: active) {
+src/core/web/styles/index.css: @utility toast-line-fill > @media (forced-colors: active) | background-color: CanvasText;
 src/core/web/styles/index.css: :root[data-bottom-bar] [data-toaster] {
 src/core/web/styles/index.css: :root[data-bottom-bar] [data-toaster] | bottom: var(--bottom-bar-room);
 src/core/web/styles/index.css: @utility fill-qr-light {

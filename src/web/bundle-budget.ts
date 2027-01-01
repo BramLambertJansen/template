@@ -14,8 +14,10 @@ export const bundleBudgetKb = {
   entry: 180,
   // The heaviest ordinary screen: entry plus layout plus route.
   zwaarsteRoute: 285,
-  // /design-system (admins only): the catalogue with all components, separate so it does not set the size.
-  catalogus: 310,
+  // /design-system (admins only): the catalogue with all components, separate so it does not set the size. Raised from
+  // 310 to 320 on 2027-01-01: Skeleton and sliding messages (spec loading-and-messages) brought it from 307,6 to 309,9,
+  // and an app with one own screen to 312,0.
+  catalogus: 320,
   // /login on top of the entry. Tight, so the barrel src/web/ui does not pull all components into every screen again
   // (without "sideEffects" in package.json that was about 72).
   loginBovenEntry: 45,

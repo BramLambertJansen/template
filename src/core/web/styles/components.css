@@ -74,6 +74,17 @@
   --toast-radius: var(--radius);
   --toast-shadow: 0 1px 2px oklch(0.3 0.04 262 / 0.08), 0 20px 40px -14px oklch(0.3 0.06 262 / 0.35);
   --toast-border-width: 0px;
+  /* The line in a success message that shows how long it still stays; 0px = no line. 0ms = a message is there at once. */
+  --toast-line-height: 3px;
+  --toast-line-color: var(--primary);
+  --toast-enter-duration: 340ms;
+
+  /* The gray bars of a Skeleton. Nothing shows until the delay; one duration is one breath from full to faint, 0ms
+     stands still. */
+  --skeleton-color: color-mix(in oklab, var(--muted-foreground) 20%, var(--secondary));
+  --skeleton-radius: calc(var(--radius) * 999);
+  --skeleton-delay: 300ms;
+  --skeleton-duration: 1600ms;
 
   /* Shells (spec schillen): sizes of SidebarShell, TopbarShell and ShellFrame. The default is the layout from before the
      tokens; --shell-content-max none = no maximum width for main. From md the content padding is one and a half times

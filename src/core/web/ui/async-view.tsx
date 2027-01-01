@@ -4,6 +4,7 @@ import { ApiError } from '../lib/api-client.ts';
 import { Button } from './button.tsx';
 import { ErrorReference } from './error-reference.tsx';
 import { useErrorText } from './error-texts.tsx';
+import { Skeleton } from './skeleton.tsx';
 import { useUiTexts } from './ui-language.tsx';
 
 interface AsyncViewProps<Data> {
@@ -13,6 +14,8 @@ interface AsyncViewProps<Data> {
   readonly emptyText?: string;
   readonly emptyContent?: ReactNode;
   readonly refresh?: { readonly refreshingLabel: string; readonly staleLabel: string };
+  // What shows while the first load runs, by default three lines of Skeleton.
+  readonly skeleton?: ReactNode;
   readonly children: (data: Data) => ReactNode;
 }
 
@@ -112,19 +115,25 @@ function retainsData<Data>(query: AsyncViewProps<Data>['query']): boolean {
   return query.data !== undefined && !(error instanceof ApiError && error.status < 500 && error.status !== 429);
 }
 
+// The first load. Delay and fade are CSS (skeleton-wait): while hidden the skeleton takes its room and the status is not
+// heard.
+const loadingView = (text: string, skeleton: ReactNode) => (
+  <div className="skeleton-wait w-full">
+    <p role="status" className="sr-only">
+      {text}
+    </p>
+    {skeleton ?? <Skeleton />}
+  </div>
+);
+
 // Loading, error, empty and data in one place (framework §5): features never read isLoading or isError themselves.
 /** @purpose Handles loading, failed, empty and loaded states of a query. Also: spinner, fetch, retry, pending, request. */
-export function AsyncView<Data>({ query, isEmpty, emptyText, emptyContent, refresh, children }: AsyncViewProps<Data>) {
+export function AsyncView<Data>({ query, children, ...options }: AsyncViewProps<Data>) {
+  const { isEmpty, emptyText, emptyContent, refresh, skeleton } = options;
   const errorText = useErrorText();
   const uiTexts = useUiTexts();
   const nextPage = useNextPageFailed(query);
-  if (query.isPending) {
-    return (
-      <p role="status" className="text-sm text-muted-foreground">
-        {uiTexts.loading}
-      </p>
-    );
-  }
+  if (query.isPending) return loadingView(uiTexts.loading, skeleton);
   if (query.isError && !retainsData(query) && !nextPage) {
     return (
       <div role="alert" className="flex flex-col items-start gap-3">

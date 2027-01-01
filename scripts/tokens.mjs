@@ -32,6 +32,7 @@ const COMPONENTS = [
   'toast',
   'shell',
   'meter',
+  'skeleton',
 ];
 const BASE_GROUPS = ['focus-ring', 'layer', 'qr'];
 // A component token of the first set gets its own classes; `--control-h` keeps pointing to `--density-control`.

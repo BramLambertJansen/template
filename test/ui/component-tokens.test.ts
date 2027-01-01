@@ -81,6 +81,7 @@ const COMPONENTS = [
   'toast',
   'shell',
   'meter',
+  'skeleton',
 ] as const;
 const BASE_GROUPS = ['focus-ring', 'layer', 'qr'] as const;
 const WIDE: readonly string[] = ['button', 'dialog', 'card', 'shell'];
@@ -123,7 +124,7 @@ describe('app-thema/AC-3: component tokens in components.css', () => {
     expect(componentTokenProblems(many(name, 11))).toStrictEqual([`${name} has 11 tokens (at most 10)`]);
   });
 
-  test.each(['control', 'table', 'badge', 'tabs', 'notice', 'toast', 'meter'])(
+  test.each(['control', 'table', 'badge', 'tabs', 'notice', 'toast', 'meter', 'skeleton'])(
     'app-thema/AC-3: %s may have six tokens, not seven',
     (name) => {
       expect(componentTokenProblems(many(name, 6))).toStrictEqual([]);

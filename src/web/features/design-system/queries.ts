@@ -60,6 +60,22 @@ export function useNextPageExampleQuery() {
   });
 }
 
+// Spec loading-and-messages: there at once, and after each press of the button only two seconds later.
+const SLOW_EXAMPLE = ['Anna', 'Bert', 'Cor'];
+
+export function useSlowExampleQuery(run: number) {
+  return useQuery({
+    queryKey: ['design-system', 'slow', run],
+    ...(run === 0 ? { initialData: SLOW_EXAMPLE } : {}),
+    gcTime: 0,
+    staleTime: Infinity,
+    queryFn: () =>
+      new Promise<string[]>((resolve) => {
+        setTimeout(resolve, 2000, SLOW_EXAMPLE);
+      }),
+  });
+}
+
 // Local sample data only; these queries make no API call (design-system/AC-10).
 export function useEmptyExampleQuery() {
   return useQuery({ queryKey: ['design-system', 'empty'], queryFn: () => Promise.resolve<string[]>([]) });

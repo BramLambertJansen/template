@@ -29,6 +29,7 @@ import { PagedViewExample } from './paged-view-example.tsx';
 import { RefreshErrorExample, RefreshExample } from './refresh-example.tsx';
 import { RelativeTimeSection } from './relative-time-examples.tsx';
 import { ShellsSection } from './shell-examples.tsx';
+import { SkeletonSection } from './skeleton-examples.tsx';
 import { TextLinkSection } from './text-link-example.tsx';
 import { TokensExamples } from './tokens-examples.tsx';
 import { TrialScreenExamples } from './trial-screen-examples.tsx';
@@ -76,6 +77,7 @@ export const sectionPanels: Readonly<Record<SectionId, ReactNode>> = {
       <ToastSection />
       <StatusSections />
       <AsyncAndErrorSections />
+      <SkeletonSection />
     </Panel>
   ),
   gegevens: (
