@@ -55,8 +55,14 @@ const answer = (items: readonly unknown[], page = 1, count = items.length) =>
   reply(200, { items, page, pageSize: 25, total: { count, more: false } });
 
 // deleteWorks: a DELETE takes that file away; without it a DELETE fails with a server error. hold: there are two pages,
-// and page 2 and a download wait until release() is called with that part of their address.
-function show({ address = '/bestanden', files = [A, B], deleteWorks = false, hold = false } = {}) {
+// and page 2 and a download wait until release() is called with that part of their address. listGate: the list waits for it.
+function show({
+  address = '/bestanden',
+  files = [A, B],
+  deleteWorks = false,
+  hold = false,
+  listGate = Promise.resolve(),
+} = {}) {
   const calls: string[] = [];
   const held = new Map<string, (response: Promise<Response>) => void>();
   const release = async (part: 'page=2' | '/download', response: Promise<Response>) => {
@@ -88,7 +94,7 @@ function show({ address = '/bestanden', files = [A, B], deleteWorks = false, hol
     }
     // Page 2 is asked: 26 files, so that it exists.
     if (input.includes('page=2')) return answer(left, 2, 26);
-    return answer(left);
+    return listGate.then(() => answer(left));
   });
   const queryClient = createQueryClient();
   const history = createMemoryHistory({ initialEntries: [address] });
@@ -252,4 +258,21 @@ test('page-buttons/AC-50: while a chosen page loads the buttons in the rows are 
   });
   await chooseDelete('invoice.pdf');
   expect(await screen.findByRole('alertdialog', { name: copy.files.deleteDialog.title })).toBeTruthy();
+});
+
+test('loading-and-messages/AC-26: the skeleton of the file list has as many columns as the table that follows', async () => {
+  let open: () => void = () => undefined;
+  const listGate = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  show({ listGate });
+  const skeleton = (await screen.findByRole('status')).nextElementSibling;
+  const columns = skeleton?.querySelectorAll('thead th').length;
+
+  expect(skeleton?.getAttribute('aria-hidden')).toBe('true');
+  open();
+  await rowOf('quote.pdf');
+  const real = screen.getAllByRole('columnheader').length;
+  expect(real).toBeGreaterThan(3);
+  expect(columns).toBe(real);
 });
