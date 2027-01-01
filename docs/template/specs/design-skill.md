@@ -145,6 +145,7 @@ Search a component for each part, one by one, on what it must do ("Facts" in the
 - Words or an icon carry a state too, never colour alone. Nothing works only by dragging, hovering or motion. Label an action by what it does.
 - What the source asks against these rules or the rules for screens: the nearest that passes, with the difference in the report.
 - What was missing in step 2 is built, or named as not built.
+- A list, table or card that loads shows its own shape (`skeleton` of `AsyncView`).
 - Tabs switch parts of one page, pills filter or choose, a button does something, a link goes somewhere.
 - Actions in a table row (`RowActions`): an icon for a clear first one, the rest and delete behind three dots.
 - What belongs to one field (clear, show, search) stands inside it, as an icon with a name.

@@ -56,6 +56,8 @@ the real navigation and top bar; providers are demonstrated through their visibl
 - **PagedView:** 30 local rows, 4 per page, the page in the address. "Show as blocks" switches between table and
   cards; ticked rows are counted over all pages; "Export this page" writes the rows shown.
 - **Failed next page:** Load more fails the first time; the rows stay and Try again fetches the rest.
+- **Skeleton:** the four shapes, and below them a choice of shape with "Load slowly", which shows the skeleton for two
+  seconds and then the real list, table, card or lines (`src/web/features/design-system/skeleton-examples.tsx`).
 - **AsyncView:** choose Result, Loading, Error with retry or Empty: default text. Loading stays; Try again recovers from the local error. Every new choice of Error with retry starts with an error again.
   Empty: default text shows the default text; the other EmptyState example demonstrates custom empty content with a
   description and an action.

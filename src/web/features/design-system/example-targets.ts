@@ -219,6 +219,12 @@ const groups: readonly ExampleTarget[] = [
     text: 'Choose loading, error, empty or result; after an error Try again works.',
   },
   {
+    names: ['Skeleton'],
+    id: 'example-skeleton',
+    section: 'meldingen',
+    text: 'Shapes; slow load.',
+  },
+  {
     names: ['Card', 'CardHeader', 'CardTitle', 'CardDescription', 'CardContent', 'CardFooter'],
     id: 'example-card',
     section: 'gegevens',

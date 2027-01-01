@@ -202,7 +202,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 
 - **Existing components:** `PageHeader`, `Section`, `Card`, `Form`/`FormField`, `Input`, `Button`, `Notice`, `Table`, `AsyncView`, `ConfirmDialog`,
   `CenteredCard` (for `/email-bevestigen`). No new component.
-- **States per screen:** name/password/email: empty, busy (button off, "Bezig…"), error per field or message, success (`Notice`). Sessions: loading, error
+- **States per screen:** the page loading: gray lines from one `AsyncView` for the user and the sessions (spec [loading-and-messages](loading-and-messages.md)); name/password/email: empty, busy (button off, "Bezig…"), error per field or message, success (`Notice`). Sessions: loading, error
   via `AsyncView` (empty is impossible: the current session is always listed), busy per row. `/email-bevestigen`: ready, busy, success, error. Stale: n/a.
 - **All visible text verbatim:**
 

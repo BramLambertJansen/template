@@ -159,7 +159,7 @@ Route: ultra: a skill
 Lands: the owner
 
 13. Bottom menu and table as cards on the phone
-Gives: the same bottom menu for both menu kinds: four places at most, or three and "More". A table becomes cards.
+Gives: the same bottom menu for both menu kinds: four places at most, or three and "More". A table becomes cards, and its skeleton with it.
 Blocked by: pieces 8 and 10
 Done when:
 - everything of "accessible and responsive by default" holds, also with the fixed menu
@@ -274,12 +274,12 @@ Done when:
 - a screen reader hears "Loading" once
 - the timer waits while the mouse or the focus is on the message
 - with less motion asked for, nothing moves
-Route: full
+Route: ultra: a skill, and core that every screen uses
 Lands: the owner
 ```
 
-Still to choose, on the card of the piece: whether an error message also goes by itself (piece 20; someone who reads slowly can miss it, WCAG 2.2.1). Chosen for piece 18: the phone shows the styled dropdown
-too (spec [field-as-one](../../template/specs/field-as-one.md)).
+Chosen for piece 18: the phone shows the styled dropdown too (spec [field-as-one](../../template/specs/field-as-one.md)). Chosen for piece 20: an error message stays until it is closed, because someone
+who reads slowly can miss it; only a fourth error at the same time pushes out the oldest (spec [loading-and-messages](../../template/specs/loading-and-messages.md)).
 
 ## Releases to the starter
 

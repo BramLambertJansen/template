@@ -9,6 +9,7 @@ import {
   ListToolbar,
   PagedView,
   PageHeader,
+  Skeleton,
   useFormat,
   type DataTableColumn,
   type SelectOption,
@@ -56,6 +57,7 @@ export function __Name__Page() {
         query={query}
         isEmpty={(data) => data.items.length === 0}
         emptyText={filtered ? copy.__nameCamel__.emptyFiltered : copy.__nameCamel__.empty}
+        skeleton={<Skeleton shape="table" columns={columns.length} />}
       >
         {(data) => (
           <PagedView label={copy.__nameCamel__.title} result={data} busy={query.isPlaceholderData}>

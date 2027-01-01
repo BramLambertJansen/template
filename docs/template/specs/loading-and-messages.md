@@ -41,7 +41,7 @@ One new component, `Skeleton`, and one new option on `AsyncView`. `useToast` kee
 
 ### Skeleton
 
-New in `src/core/web/ui/skeleton.tsx` (new), exported through `src/web/ui/kit.ts`. The nearest component is `AsyncView`: it knows when something loads, but shows only a word.
+New in `src/core/web/ui/skeleton.tsx`, exported through `src/web/ui/kit.ts`. The nearest component is `AsyncView`: it knows when something loads, but shows only a word.
 
 ```ts
 export type SkeletonProps =
@@ -70,7 +70,7 @@ readonly skeleton?: ReactNode; // default <Skeleton />
 
 | Token (`skeleton`, 4 of at most 6) | Default | Meaning |
 |---|---|---|
-| `--skeleton-bg` | `color-mix(in oklab, var(--muted-foreground) 20%, var(--secondary))` | color of a bar |
+| `--skeleton-color` | `color-mix(in oklab, var(--muted-foreground) 20%, var(--secondary))` | color of a bar |
 | `--skeleton-radius` | `calc(var(--radius) * 999)` | corners of a bar; the round of a list stays round |
 | `--skeleton-delay` | `300ms` | how long nothing shows; `0ms` shows it at once |
 | `--skeleton-duration` | `1600ms` | one breath from full to faint; `0ms` stands still |
@@ -158,74 +158,74 @@ Browser criteria measure with motion allowed, unless the criterion says otherwis
 
 **Skeleton**
 
-- **loading-and-messages/AC-1** — Given each shape with `rows`, then it draws that number of rows (lines in a card), and a table also a heading and in every row `columns` cells; without props it draws three lines. Test: `src/core/web/ui/skeleton.test.tsx` (new)
-- **loading-and-messages/AC-2** — Given each shape, then the whole is `aria-hidden` and holds no element that can have the focus. Test: `src/core/web/ui/skeleton.test.tsx` (new)
-- **loading-and-messages/AC-3** — Given the account list at 375 and 1280 px, when the data comes, then the top, left and width of the frame, the height of the heading and the top and height of the first three rows differ by at most 1px from those of the skeleton, and nothing above the list moves. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-4** — The same as AC-3 for the file list. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-6** — Given `--table-row-height: 3rem`, then the rows of the skeleton and those of the account list, which have a button, are equally high, to 1px. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-7** — Given a real `List` of three items with an `Avatar`, a title and a description, then the skeleton of a list has the same frame and row heights, to 1px. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-8** — Given a table skeleton, then an app that sets `--table-row-height: 6rem`, `--card-radius` and `--card-border-width` gets those in the skeleton too. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-9** — Given each shape at 320 px with text at 200 %, then neither it nor the page scrolls sideways. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-10** — Given reduced motion, then the bars stand still at full opacity. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-11** — Given high contrast mode, then the bars differ in color from the background. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-12** — Given `prefers-contrast: more`, then a bar has the color `--muted-foreground`. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-13** — Given the default look, light and dark, then `--skeleton-bg` has a contrast of at least 1.25:1 with `--background` and with `--card`. Test: `test/ui/owner-look-template.test.ts`
+- **loading-and-messages/AC-1** — Given each shape with `rows`, then it draws that number of rows (lines in a card), and a table also a heading and in every row `columns` cells; without props it draws three lines. Test: `src/core/web/ui/skeleton.test.tsx`
+- **loading-and-messages/AC-2** — Given each shape, then the whole is `aria-hidden` and holds no element that can have the focus. Test: `src/core/web/ui/skeleton.test.tsx`
+- **loading-and-messages/AC-3** — Given the account list at 375 and 1280 px, when the data comes, then the top, left and width of the frame, the height of the heading and the top and height of the first three rows differ by at most 1px from those of the skeleton, and nothing above the list moves. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-4** — The same as AC-3 for the file list. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-6** — Given `--table-row-height: 3rem`, then the rows of the skeleton and those of the account list, which have a button, are equally high, to 1px. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-7** — Given a real `List` of three items with an `Avatar`, a title and a description, then the skeleton of a list has the same frame and row heights, to 1px. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-8** — Given a table skeleton, then an app that sets `--table-row-height: 6rem`, `--card-radius` and `--card-border-width` gets those in the skeleton too. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-9** — Given each shape at 320 px with text at 200 %, then neither it nor the page scrolls sideways. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-10** — Given reduced motion, then the bars stand still at full opacity. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-11** — Given high contrast mode, then the bars differ in color from the background. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-12** — Given `prefers-contrast: more`, then a bar has the color `--muted-foreground`. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-13** — Given the default look, light and dark, then `--skeleton-color` has a contrast of at least 1.25:1 with `--background` and with `--card`. Test: `test/ui/owner-look-template.test.ts`
 - **loading-and-messages/AC-14** — Given the default look, light and dark, then a bar at its faintest, with the opacity that the keyframes in `index.css` name, has a contrast of at least 1.2:1 with `--background` and with `--card`. Test: `test/ui/owner-look-template.test.ts`
-- **loading-and-messages/AC-15** — Given an app that sets the four `--skeleton-*` tokens, then color, corners, delay and duration follow; with `--skeleton-duration: 0ms` the bars stand still at full opacity. Test: `e2e/loading-and-messages-template.spec.ts` (new)
+- **loading-and-messages/AC-15** — Given an app that sets the four `--skeleton-*` tokens, then color, corners, delay and duration follow; with `--skeleton-duration: 0ms` the bars stand still at full opacity. Test: `e2e/loading-and-messages-template.spec.ts`
 
 **AsyncView**
 
-- **loading-and-messages/AC-16** — Given a first load, then until 300 ms the wrapper has `visibility: hidden` and the status cannot be found by its role, and after it the wrapper is visible and the status can be found; the wrapper has the same place and size before and after. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-17** — Given an answer within the delay, then the wrapper had `visibility: visible` in no frame. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-18** — Given the skeleton 10 ms after the delay, then it is visible with an opacity above 0 and below 0.2; with reduced motion the opacity is then 1, and before 300 ms it is still hidden. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-19** — Given `--skeleton-delay: 0ms`, then the wrapper is visible in the first frame. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-20** — Given a load during which the parent renders again, then there is one `role="status"` with exactly the text `loading`, and it stays the same element. Test: `src/core/web/ui/async-view-skeleton.test.tsx` (new)
-- **loading-and-messages/AC-21** — Given no `skeleton`, then three lines show; given one, then that node and no lines. Test: `src/core/web/ui/async-view-skeleton.test.tsx` (new)
-- **loading-and-messages/AC-22** — Given data that is refetched, or a next page that loads, then no skeleton shows and the content stays mounted. Test: `src/core/web/ui/async-view-skeleton.test.tsx` (new)
+- **loading-and-messages/AC-16** — Given a first load, then until 300 ms the wrapper has `visibility: hidden` and the status cannot be found by its role, and after it the wrapper is visible and the status can be found; the wrapper has the same place and size before and after. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-17** — Given an answer within the delay, then the wrapper had `visibility: visible` in no frame. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-18** — Given the skeleton 10 ms after the delay, then it is visible with an opacity above 0 and below 0.2; with reduced motion the opacity is then 1, and before 300 ms it is still hidden. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-19** — Given `--skeleton-delay: 0ms`, then the wrapper is visible in the first frame. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-20** — Given a load during which the parent renders again, then there is one `role="status"` with exactly the text `loading`, and it stays the same element. Test: `src/core/web/ui/async-view-skeleton.test.tsx`
+- **loading-and-messages/AC-21** — Given no `skeleton`, then three lines show; given one, then that node and no lines. Test: `src/core/web/ui/async-view-skeleton.test.tsx`
+- **loading-and-messages/AC-22** — Given data that is refetched, or a next page that loads, then no skeleton shows and the content stays mounted. Test: `src/core/web/ui/async-view-skeleton.test.tsx`
 - **loading-and-messages/AC-23** — Given the own account page, when the user has come and the sessions not yet, then the loading status is the same element as before. Test: `src/core/web/account/own-account/account-page.test.tsx`
 - **loading-and-messages/AC-24** — Given the own account page, when the request for the sessions fails, then the sections for name, password and email show, and the only error stands inside the Sessions section, with a button to try again. Test: `src/core/web/account/own-account/account-page.test.tsx`
-- **loading-and-messages/AC-25** — Given the account list that loads, then its skeleton has as many columns as the table that follows. Test: `src/core/web/account/accounts/accounts-skeleton.test.tsx` (new)
+- **loading-and-messages/AC-25** — Given the account list that loads, then its skeleton has as many columns as the table that follows. Test: `src/core/web/account/accounts/accounts-skeleton.test.tsx`
 - **loading-and-messages/AC-26** — Given the file list that loads, then its skeleton has as many columns as the table that follows. Test: `src/web/features/files/files-page.test.tsx`
 - **loading-and-messages/AC-27** — Given a page made by `pnpm new:resource`, then its `AsyncView` gets a table skeleton with `columns.length`. Test: `test/rails/new-resource-list.test.ts`
 
 **The clock and the line**
 
-- **loading-and-messages/AC-28** — Given a success message, then `--toast-left` is 1 at the start, 0.4 after 3000 ms (to one frame) and at most one frame above 0 when it leaves at 5000 ms. Test: `src/core/web/ui/toast-line.test.tsx` (new)
-- **loading-and-messages/AC-29** — Given ten pauses of different length, by hover and by focus, then the line stands still in each of them at exactly the part of the time that is left, and the message leaves after 5000 ms of running time in all. Test: `src/core/web/ui/toast-line.test.tsx` (new)
-- **loading-and-messages/AC-30** — Given two success messages, when one is pointed at, then both lines stand still; a message that comes meanwhile keeps a full line until the pause ends. Test: `src/core/web/ui/toast-line.test.tsx` (new)
-- **loading-and-messages/AC-31** — Given that no frame is drawn (a background tab), then the message still leaves at 5000 ms; when frames come back after 3000 ms, the first one sets the line to 0.4. Test: `src/core/web/ui/toast-line.test.tsx` (new)
-- **loading-and-messages/AC-32** — Given a running countdown, then the kit asks for frames; during a pause, with only an error message, after the last success message has left, and after the provider is unmounted, it asks for none and none is left waiting. Test: `src/core/web/ui/toast-line.test.tsx` (new)
-- **loading-and-messages/AC-33** — Given an error message, then it has no line, and it is still there after ten minutes. Test: `src/core/web/ui/toast-line.test.tsx` (new)
-- **loading-and-messages/AC-34** — Given a success message in the default look, then the line is 3px high, 20px from both sides and 6px from the bottom, and lies over neither the text nor the button, also at 320 px with text at 200 %. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-35** — Given `dir="rtl"`, then the line stays at the right side and shrinks towards it. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-36** — Given reduced motion, then the line has only the lengths 5, 4, 3, 2 and 1 fifth, one after the other, and the message leaves after 5 seconds. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-37** — Given high contrast mode, then the fill of the line differs in color from the message. Test: `e2e/loading-and-messages-template.spec.ts` (new)
+- **loading-and-messages/AC-28** — Given a success message, then `--toast-left` is 1 at the start, 0.4 after 3000 ms (to one frame) and at most one frame above 0 when it leaves at 5000 ms. Test: `src/core/web/ui/toast-line.test.tsx`
+- **loading-and-messages/AC-29** — Given ten pauses of different length, by hover and by focus, then the line stands still in each of them at exactly the part of the time that is left, and the message leaves after 5000 ms of running time in all. Test: `src/core/web/ui/toast-line.test.tsx`
+- **loading-and-messages/AC-30** — Given two success messages, when one is pointed at, then both lines stand still; a message that comes meanwhile keeps a full line until the pause ends. Test: `src/core/web/ui/toast-line.test.tsx`
+- **loading-and-messages/AC-31** — Given that no frame is drawn (a background tab), then the message still leaves at 5000 ms; when frames come back after 3000 ms, the first one sets the line to 0.4. Test: `src/core/web/ui/toast-line.test.tsx`
+- **loading-and-messages/AC-32** — Given a running countdown, then the kit asks for frames; during a pause, with only an error message, after the last success message has left, and after the provider is unmounted, it asks for none and none is left waiting. Test: `src/core/web/ui/toast-line.test.tsx`
+- **loading-and-messages/AC-33** — Given an error message, then it has no line, and it is still there after ten minutes. Test: `src/core/web/ui/toast-line.test.tsx`
+- **loading-and-messages/AC-34** — Given a success message in the default look, then the line is 3px high, 20px from both sides and 6px from the bottom, and lies over neither the text nor the button, also at 320 px with text at 200 %. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-35** — Given `dir="rtl"`, then the line stays at the right side and shrinks towards it. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-36** — Given reduced motion, then the line has only the lengths 5, 4, 3, 2 and 1 fifth, one after the other, and the message leaves after 5 seconds. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-37** — Given high contrast mode, then the fill of the line differs in color from the message. Test: `e2e/loading-and-messages-template.spec.ts`
 - **loading-and-messages/AC-38** — Given the default look, light and dark, then `--toast-line-color` has a contrast of at least 3:1 with `--popover` and with `--secondary`. Test: `test/ui/contrast.test.ts`
 - **loading-and-messages/AC-39** — The same as AC-38 for every theme of the app. Test: `test/ui/contrast-themes.test.ts`
 
 **Sliding and leaving**
 
-- **loading-and-messages/AC-40** — Given a new message, then it starts its own height plus 24px below its place with opacity 0, ends in its place with opacity 1, and the page gets no scrollbar. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-41** — Given a message that is closed, then it slides down over the same distance to opacity 0, is not seen in its old place again, and is then gone from the page. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-42** — Given a phone with a bar at the bottom of the window, when a message above it is closed, then its opacity is 0 at the end of its way, over the bar. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-43** — Given reduced motion, when a message comes, then it is in its place with opacity 1 in the next frame; when it is closed, it is gone within 100 ms. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-44** — Given an element that reports a running animation of 200 ms, when the message leaves, then it is gone after 200 ms although no animation event ever comes. Test: `src/core/web/ui/toast-leave.test.tsx` (new)
-- **loading-and-messages/AC-45** — Given an element without `getAnimations`, with no running animation, or with one of 0 ms, when the message leaves, then it is gone in the same effect, without any timer having run. Test: `src/core/web/ui/toast-leave.test.tsx` (new)
-- **loading-and-messages/AC-46** — Given a message that is leaving, then it is `inert`, pauses no countdown and does not count for the maximum. Test: `src/core/web/ui/toast-leave.test.tsx` (new)
-- **loading-and-messages/AC-47** — Given a leaving message and others, when `clear()` is called, then all are gone at once and no timer is left. Test: `src/core/web/ui/toast-leave.test.tsx` (new)
-- **loading-and-messages/AC-48** — Given a leaving message, when the provider is unmounted, then no timer is left. Test: `src/core/web/ui/toast-leave.test.tsx` (new)
-- **loading-and-messages/AC-49** — Given an app that sets `--toast-line-height: 0px`, `--toast-enter-duration: 0ms` and `--motion-normal: 0ms`, then a success message has no line, is in place in the first frame, leaves after 5 seconds and is gone within 100 ms. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-50** — Given an app that sets `--toast-line-color` and another `--toast-line-height`, then the line has them. Test: `e2e/loading-and-messages-template.spec.ts` (new)
+- **loading-and-messages/AC-40** — Given a new message, then it starts its own height plus 24px below its place with opacity 0, ends in its place with opacity 1, and the page gets no scrollbar. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-41** — Given a message that is closed, then it slides down over the same distance to opacity 0, is not seen in its old place again, and is then gone from the page. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-42** — Given a phone with a bar at the bottom of the window, when a message above it is closed, then its opacity is 0 at the end of its way, over the bar. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-43** — Given reduced motion, when a message comes, then it is in its place with opacity 1 in the next frame; when it is closed, it is gone within 100 ms. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-44** — Given an element that reports a running animation of 200 ms, when the message leaves, then it is gone after 200 ms although no animation event ever comes. Test: `src/core/web/ui/toast-leave.test.tsx`
+- **loading-and-messages/AC-45** — Given an element without `getAnimations`, with no running animation, or with one of 0 ms, when the message leaves, then it is gone in the same effect, without any timer having run. Test: `src/core/web/ui/toast-leave.test.tsx`
+- **loading-and-messages/AC-46** — Given a message that is leaving, then it is `inert`, pauses no countdown and does not count for the maximum. Test: `src/core/web/ui/toast-leave.test.tsx`
+- **loading-and-messages/AC-47** — Given a leaving message and others, when `clear()` is called, then all are gone at once and no timer is left. Test: `src/core/web/ui/toast-leave.test.tsx`
+- **loading-and-messages/AC-48** — Given a leaving message, when the provider is unmounted, then no timer is left. Test: `src/core/web/ui/toast-leave.test.tsx`
+- **loading-and-messages/AC-49** — Given an app that sets `--toast-line-height: 0px`, `--toast-enter-duration: 0ms` and `--motion-normal: 0ms`, then a success message has no line, is in place in the first frame, leaves after 5 seconds and is gone within 100 ms. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-50** — Given an app that sets `--toast-line-color` and another `--toast-line-height`, then the line has them. Test: `e2e/loading-and-messages-template.spec.ts`
 
 **Maximum and focus**
 
-- **loading-and-messages/AC-51** — Given an error, then a success, then another success, when a fourth message comes, then the first success is gone and the error stays. Test: `src/core/web/ui/toast-maximum.test.tsx` (new)
-- **loading-and-messages/AC-52** — Given three errors, when a success comes, then all four show; when a second success comes, then only the first success is gone. Test: `src/core/web/ui/toast-maximum.test.tsx` (new)
-- **loading-and-messages/AC-53** — Given three errors, when a fourth comes, then only the oldest error is gone; with a success beside the three, that one goes too. Test: `src/core/web/ui/toast-maximum.test.tsx` (new)
-- **loading-and-messages/AC-54** — Given the focus on a button of the page and then on the close button of a message, when it is closed with Enter or with Space, then the focus is on the button of the page, also when the focus went through another message first. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-55** — Given the focus in a field of the page, when a message is closed with a mouse click, then the kit gives the focus to no element: it is where the browser leaves it. Test: `e2e/loading-and-messages-template.spec.ts` (new)
-- **loading-and-messages/AC-56** — Given the focus inside a message that is pushed out by the maximum, then the focus goes back to where it came from. Test: `src/core/web/ui/toast-maximum.test.tsx` (new)
-- **loading-and-messages/AC-57** — Given the four shapes and a success and an error message, in light and in dark, then `scanAxe` finds nothing and no CSP violation is reported. Test: `e2e/loading-and-messages-template.spec.ts` (new)
+- **loading-and-messages/AC-51** — Given an error, then a success, then another success, when a fourth message comes, then the first success is gone and the error stays. Test: `src/core/web/ui/toast-maximum.test.tsx`
+- **loading-and-messages/AC-52** — Given three errors, when a success comes, then all four show; when a second success comes, then only the first success is gone. Test: `src/core/web/ui/toast-maximum.test.tsx`
+- **loading-and-messages/AC-53** — Given three errors, when a fourth comes, then only the oldest error is gone; with a success beside the three, that one goes too. Test: `src/core/web/ui/toast-maximum.test.tsx`
+- **loading-and-messages/AC-54** — Given the focus on a button of the page and then on the close button of a message, when it is closed with Enter or with Space, then the focus is on the button of the page, also when the focus went through another message first. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-55** — Given the focus in a field of the page, when a message is closed with a mouse click, then the kit gives the focus to no element: it is where the browser leaves it. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-56** — Given the focus inside a message that is pushed out by the maximum, then the focus goes back to where it came from. Test: `src/core/web/ui/toast-maximum.test.tsx`
+- **loading-and-messages/AC-57** — Given the four shapes and a success and an error message, in light and in dark, then `scanAxe` finds nothing and no CSP violation is reported. Test: `e2e/loading-and-messages-template.spec.ts`
 
 **The skill**
 
@@ -269,13 +269,13 @@ Browser criteria measure with motion allowed, unless the criterion says otherwis
 - **Starter:** `e2e/loading-and-messages-template.spec.ts` and its harness, if it gets one, go in the `exclude` of `e2e` in `.kit/starter.json`. Helpers in `e2e/support` get no value that an app may set.
 - **Docs:** `docs/golden-path.md` (the paragraph on messages, and the step on lists), `docs/ui-data-display.md` (`skeleton` with a table), `docs/ui-kit-basics.md` (component tokens), `docs/ui-ux-patterns.md` (loading), `docs/design-system-catalogue.md`, and the design track: the choice on error messages with its exception, route ultra for piece 20, and at piece 13 that a table skeleton becomes cards together with the table.
 - **Bundle:** the budget in `src/web/bundle-budget.ts` is not raised.
-- **API of the kit:** nothing is removed. Changelog fragment `docs/template-changelog.d/claude-loading-and-messages.md` (new), kind `changed`, with under "When updating":
+- **API of the kit:** nothing is removed. Changelog fragment `docs/template-changelog.d/claude-loading-and-messages.md`, kind `changed`, with under "When updating":
   - every `AsyncView` shows gray lines after 300 ms; the word "Loading…" is there only for a screen reader. Give a list, table or card its own shape with `skeleton`;
   - an app test that waits for the visible word keeps working, but one that asks for it within 300 ms in a browser must wait;
   - messages slide and fade; a browser test that allows motion waits until a message is in place before it measures it;
   - an error message stays until it is closed, with one exception: a fourth error pushes out the oldest. A success no longer pushes out an error, so four messages can show;
   - after closing a message with the keyboard the focus goes back to where it was; after a click or a tap nothing changes;
-  - the new tokens; look at the gray rows in your own colors, and set `--skeleton-bg` when they are too faint.
+  - the new tokens; look at the gray rows in your own colors, and set `--skeleton-color` when they are too faint.
 - **Checks:** `check:catalog` (an example per shape), `check:budget` (a growing skill needs a `Factory-growth:` line in the PR), `ui:check`, `ratchet`, lint rail `classes-kit`. No migration, policy or permission check.
 
 ## Out of scope

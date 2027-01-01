@@ -102,12 +102,12 @@ describe.each<Mode>(['light', 'dark'])('the bars of a skeleton (%s)', (mode) => 
     return drawn(tokens, `var(${name})`);
   };
 
-  test.each(SURFACES)('loading-and-messages/AC-13: --skeleton-bg has at least 1.25:1 with %s', (surface) => {
-    expect(srgbContrast(srgb(colour('--skeleton-bg')), srgb(colour(surface)))).toBeGreaterThanOrEqual(1.25);
+  test.each(SURFACES)('loading-and-messages/AC-13: --skeleton-color has at least 1.25:1 with %s', (surface) => {
+    expect(srgbContrast(srgb(colour('--skeleton-color')), srgb(colour(surface)))).toBeGreaterThanOrEqual(1.25);
   });
 
   test.each(SURFACES)('loading-and-messages/AC-14: a bar at its faintest has at least 1.2:1 with %s', (surface) => {
-    const bar = srgb(colour('--skeleton-bg'));
+    const bar = srgb(colour('--skeleton-color'));
     const under = srgb(colour(surface));
     const opacity = faintest();
     const mixed = bar.map((channel, index) => channel * opacity + (under[index] ?? 0) * (1 - opacity));

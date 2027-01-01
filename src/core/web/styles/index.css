@@ -699,6 +699,116 @@
   color: var(--muted-foreground);
 }
 
+/* A bar of a Skeleton (spec loading-and-messages). It breathes only when motion is fine: the reduced-motion rule above
+   would shorten an endless animation, and that flickers. High contrast mode drops backgrounds, so there GrayText. */
+@keyframes skeleton-breathe {
+  to {
+    opacity: 0.6;
+  }
+}
+
+@utility skeleton-bar {
+  border-radius: var(--skeleton-radius);
+  background-color: var(--skeleton-color);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: skeleton-breathe var(--skeleton-duration) var(--motion-ease-standard) infinite alternate;
+  }
+
+  @media (prefers-contrast: more) {
+    background-color: var(--muted-foreground);
+  }
+
+  @media (forced-colors: active) {
+    background-color: GrayText;
+  }
+
+  /* The round of a list stays round whatever the corners of the bars are, as an Avatar does. */
+  &[data-round] {
+    border-radius: 9999px;
+  }
+}
+
+/* What loads waits hidden for --skeleton-delay and then fades in (AsyncView). The wait is an animation of its own with
+   no length, so with a delay of 0ms it is visible in the first frame. */
+@keyframes skeleton-hold {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes skeleton-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility skeleton-wait {
+  animation:
+    skeleton-hold 0s var(--skeleton-delay) backwards,
+    skeleton-fade var(--motion-normal) var(--motion-ease-standard) var(--skeleton-delay) backwards;
+}
+
+/* A message slides in from below and out the same way, and fades: above a bar at the bottom of a phone the way ends over
+   that bar. With reduced motion there is no animation at all, so nothing is waited for. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(100% + 24px);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    translate: 0 calc(100% + 24px);
+  }
+}
+
+@utility toast-motion {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: toast-in var(--toast-enter-duration) var(--motion-ease-out) backwards;
+
+    &[data-leaving] {
+      animation: toast-out var(--motion-normal) cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+  }
+}
+
+/* The line of a success message: how much of its time is left, --toast-left (1 to 0), set by the countdown. The width
+   shrinks, so the ends stay round and it runs towards the start of the reading direction. With reduced motion it stands
+   in five steps. */
+@utility toast-line {
+  /* A pill that squares with --radius 0, as a button does; the fill follows. */
+  border-radius: calc(var(--radius) * 999);
+  height: var(--toast-line-height);
+  overflow: hidden;
+  background-color: var(--secondary);
+
+  @media (forced-colors: active) {
+    background-color: transparent;
+  }
+}
+
+@utility toast-line-fill {
+  display: block;
+  border-radius: inherit;
+  height: 100%;
+  width: calc(var(--toast-left) * 100%);
+  background-color: var(--toast-line-color);
+
+  @media (prefers-reduced-motion: reduce) {
+    @supports (width: round(up, 1px, 1px)) {
+      width: calc(round(up, var(--toast-left), 0.2) * 100%);
+    }
+  }
+
+  @media (forced-colors: active) {
+    background-color: CanvasText;
+  }
+}
+
 /* Messages stand above a bar at the bottom of the window (ToastProvider). */
 :root[data-bottom-bar] [data-toaster] {
   bottom: var(--bottom-bar-room);

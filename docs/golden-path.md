@@ -9,8 +9,12 @@ document, not the roles: they stay as framework §8 requires them. The
 The existing toast API is `useToast().success/error/clear`, with `ToastProvider` in `src/web/main.tsx`; the provider renders the messages itself, once for the whole app, also on
 `/login` and `/uitnodiging` and across a shell switch (spec schillen), except when the signed-in layout goes away: it then calls `clear`, as when another user turns out to be signed in, so a message shown just before or on leaving it does not stay. A separate `<Toaster />` no longer exists.
 A success message disappears after five seconds of active time, even when a screen creates it from a mount effect.
-Hover and focus pause the countdowns; a new message does not restart existing countdowns. Error messages stay until they
-are closed or pushed out by the existing maximum. Regressions: `src/core/web/ui/toast-effect-timers.test.tsx`.
+Hover and focus pause the countdowns; a new message does not restart existing countdowns, and a line in the message shows
+how much is left (`src/core/web/lib/toast-countdowns.ts`). Messages slide in and out (`toast-motion`,
+`src/core/web/styles/index.css`). An error message stays until it is closed, with one exception: a fourth error pushes
+out the oldest. A success never pushes out an error, so four messages can show (`withinMaximum`,
+`src/core/web/ui/toast.tsx`). After a close with the keyboard the focus goes back to where it was
+(`src/core/web/lib/toast-focus.ts`). Regressions: `src/core/web/ui/toast-effect-timers.test.tsx`.
 Update this usage example when the placement changes; the agent instruction does not need to change with it.
 
 Copy from account management (spec `docs/template/specs/accountbeheer.md`). Order as in the workflow (framework §8): first the brief (full) or the spec (ultra),
@@ -361,6 +365,9 @@ layout component is invisible to it and it reports that as an error; give the ro
    `useQuery(useTablePage({ search, queryKey, fetchPage }))` (`src/core/web/lib/table-page.ts`), and `useListSearch`
    sets the page and drops it on another search, filter or sort order. `new:resource` builds this from the templates,
    with the sort orders newest and oldest.
+   A list, table or card shows its own shape while it loads: give `AsyncView` a `skeleton`
+   (`src/core/web/ui/skeleton.tsx`), for a table `<Skeleton shape="table" columns={…} />` with every column, also those
+   for ticks and actions (`src/web/features/files/files-page.tsx`).
    Choosing a filter with `setFilter` keeps the place on the page (`src/core/web/lib/list-search.ts:60`).
    A list that loads more (`defineListSearch`, `uniqueById`) is always `DataTable` with `loadMore`, inside `AsyncView`
    with `refresh`, so that a failed next page leaves the loaded rows in place (shape: the "DataTable" example in

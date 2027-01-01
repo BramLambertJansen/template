@@ -16,16 +16,16 @@ export function AccountPage(): ReactNode {
   const { texts } = useAccount();
   const me = useMe();
   // Started alongside `me`. While the list is still coming in, the page shows one loading message instead of sections
-  // with their own loader; an error then stays limited to the Sessies section (AsyncView with retry).
+  // with their own loader; an error then stays limited to the Sessies section (AsyncView with retry). One AsyncView for
+  // both loads, so its status stays the same element: heard once, and the delay starts once.
   const sessions = useSessions();
+  const data = me.data;
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title={texts.account.title} />
-      <AsyncView query={me}>
-        {(data) =>
-          sessions.isPending ? (
-            <AsyncView query={sessions}>{() => null}</AsyncView>
-          ) : (
+      <AsyncView<unknown> query={data !== undefined && sessions.isPending ? sessions : me}>
+        {() =>
+          data === undefined ? null : (
             <div className="flex flex-col gap-8">
               <NameSection name={data.name} />
               <PasswordSection />

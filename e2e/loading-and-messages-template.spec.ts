@@ -338,7 +338,7 @@ test('loading-and-messages/AC-15: colour, corners, delay and duration of the bar
   await openPage(page);
   await addStyle(
     page,
-    ':root { --skeleton-bg: rgb(1, 2, 3); --skeleton-radius: 3px; --skeleton-delay: 900ms; --skeleton-duration: 5000ms; }',
+    ':root { --skeleton-color: rgb(1, 2, 3); --skeleton-radius: 3px; --skeleton-delay: 900ms; --skeleton-duration: 5000ms; }',
   );
   const host = await mount(page, { skeletons: [{ shape: 'lines' }] });
   for (const bar of await readBars(host)) {
@@ -352,8 +352,9 @@ test('loading-and-messages/AC-15: colour, corners, delay and duration of the bar
   await addStyle(page, ':root { --skeleton-duration: 0ms; }');
   for (let frame = 0; frame < 3; frame += 1) for (const bar of await readBars(host)) expect(bar.opacity).toBe(1);
 
-  const view = await mount(page, { view: {} }, FREEZE);
-  const wrapper = wrapperIn(view.last());
+  await openPage(page);
+  await addStyle(page, ':root { --skeleton-delay: 900ms; }');
+  const wrapper = wrapperIn(await mount(page, { view: {} }, FREEZE));
   await seek(wrapper, 899);
   expect(await styleValue(wrapper, 'visibility')).toBe('hidden');
   await seek(wrapper, 901);
