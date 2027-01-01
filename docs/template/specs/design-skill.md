@@ -120,7 +120,7 @@ Accessible and working on a phone is never a question.
 
 Read the style book, `docs/design/style-book.md`: the screen follows its character, do and don't, and the good example nearest to it. Open the nearest existing screen, and do title, main action, numbers, lists and spacing the same way.
 
-"Character" says "until the owner chooses a direction", or the owner wants another look: first read {direction.md}.
+"Character" says "until the owner chooses a direction", or the owner wants another look: first read {direction.md}, also unattended.
 
 ## 4. Give every part a source
 
@@ -162,7 +162,7 @@ Open the overview picture of each new or changed screen ("Pictures of a screen" 
 Short and plain, under `## Evidence` in the PR body file, which the `reviewer` gets; a subagent hands it to the main session:
 
 1. The read-back, with the choices made, any order the source held and each difference from the source.
-2. The table of parts: part, source (reused, adapted, new), component, file. Fill it from the imports of the finished screen, not from memory: the `reviewer` compares the two and judges the pictures.
+2. The table of parts: part, source (reused, adapted, new), component, file. Fill it from the imports of the finished screen: the `reviewer` compares the two and judges the pictures.
 3. What the owner still decides: every new part by name.
 4. What you did not check, such as missing pictures.
 ````
@@ -190,7 +190,7 @@ Before the yes on the plan card only steps 1 to 3 of this sheet (route, mode, me
 | 4 Tokens | 4, with two changed lines, below |
 | 5 Components | gone: step 4 of `SKILL.md`; that a variant has no arbitrary values is a rule for screens with a check |
 | 6 Fonts | 5, word for word |
-| 7 Mapping document | 6, word for word, with these sentences before "In an app": `An order that the reference held is named in it, in your own words.` and, since spec [design-directions](design-directions.md), `Once you write under "Character", its opening sentence goes, so that nobody offers a direction after this.` |
+| 7 Mapping document | 6, word for word, with these sentences before "In an app": `An order that the reference held is named in it, in your own words.` and, since spec [design-directions](design-directions.md), `Once you write the look of the app under "Character", its opening sentence goes, so that nobody offers a direction after this.` |
 | 8 Proof | 7: `` **Proof.** `pnpm test:unit`: the contrast tests and the font guard read `theme.css`. `pnpm lint`, and `pnpm ui:check`, which also makes the pictures. The `reviewer` lays those next to the mapping document. `` |
 
 The changed lines of step 4:

@@ -43,7 +43,7 @@ Accessible and working on a phone is never a question.
 
 Read the style book, `docs/design/style-book.md`: the screen follows its character, do and don't, and the good example nearest to it. Open the nearest existing screen, and do title, main action, numbers, lists and spacing the same way.
 
-"Character" says "until the owner chooses a direction", or the owner wants another look: first read [direction.md](direction.md).
+"Character" says "until the owner chooses a direction", or the owner wants another look: first read [direction.md](direction.md), also unattended.
 
 ## 4. Give every part a source
 
@@ -85,6 +85,6 @@ Open the overview picture of each new or changed screen ("Pictures of a screen" 
 Short and plain, under `## Evidence` in the PR body file, which the `reviewer` gets; a subagent hands it to the main session:
 
 1. The read-back, with the choices made, any order the source held and each difference from the source.
-2. The table of parts: part, source (reused, adapted, new), component, file. Fill it from the imports of the finished screen, not from memory: the `reviewer` compares the two and judges the pictures.
+2. The table of parts: part, source (reused, adapted, new), component, file. Fill it from the imports of the finished screen: the `reviewer` compares the two and judges the pictures.
 3. What the owner still decides: every new part by name.
 4. What you did not check, such as missing pictures.

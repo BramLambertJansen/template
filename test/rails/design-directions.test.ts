@@ -46,7 +46,7 @@ test('design-directions: the check for literal sentences finds a turned around o
 
 describe('design-directions/AC-1: the line in step 3 of the skill', () => {
   const LINE =
-    /^"Character" says "until the owner chooses a direction", or the owner wants another look: first read \[[^\]]+\]\((?:\.\/)?direction\.md\)\.$/;
+    /^"Character" says "until the owner chooses a direction", or the owner wants another look: first read \[[^\]]+\]\((?:\.\/)?direction\.md\), also unattended\.$/;
   function skillProblems(text: string): string[] {
     const paragraphs = section(text, '3. Look at the app')
       .split(/\n\s*\n/)
@@ -59,7 +59,7 @@ describe('design-directions/AC-1: the line in step 3 of the skill', () => {
     ];
   }
   const line =
-    '"Character" says "until the owner chooses a direction", or the owner wants another look: first read [it](direction.md).';
+    '"Character" says "until the owner chooses a direction", or the owner wants another look: first read [it](direction.md), also unattended.';
   const made = (three: string, four: string) => `## 3. Look at the app\n\n${three}\n\n## 4. Give\n\n${four}\n`;
 
   test('design-directions/AC-1: the check refuses a second link and the line in another step', () => {
@@ -127,11 +127,7 @@ describe('design-directions/AC-3: size and steps of the sheet', () => {
 test('design-directions/AC-4: the three cases under "Not" and the one thing written before the yes', () => {
   expect(
     missing(beforeStep1(sheet), [
-      '**Not:**',
-      '- In the repository of the template itself; `docs/app.md` says so.',
-      '- With a real design, house style or theme: that is `adopt.md`.',
-      '- When nobody can answer: an unattended run, "ask nothing", a subagent. The base holds for now, the sentence stays, and the report says that the choice is open.',
-      'Before the yes on the plan card you write only the sketch page.',
+      '**Not:** - In the repository of the template itself; `docs/app.md` says so. - With a real design, house style or theme: that is `adopt.md`. - When nobody can answer: an unattended run, "ask nothing", a subagent. The base holds for now, the sentence stays, and the report says that the choice is open. Before the yes on the plan card you write only the sketch page.',
     ]),
   ).toStrictEqual([]);
 });
@@ -162,6 +158,7 @@ describe('design-directions/AC-5: the offer, the base and later', () => {
     expect(
       missing(step(1), [
         'Name the cost: a round of questions, sketches to look at, and a small change to land before the first screen.',
+        '- **The base:** the brief of the screen says that this line takes the place of the opening sentence:',
         '- **Later:** the sentence stays, and the next new screen offers it again.',
       ]),
     ).toStrictEqual([]);
@@ -174,7 +171,7 @@ test('design-directions/AC-6: step 3 on scripts, fonts and the base as compariso
     missing(step(3), [
       'No script, nothing from outside, invented data.',
       'A font, also that of the app, only as `data:`.',
-      'A new one needs a licence that step 5 of `adopt.md` allows; otherwise the fonts of the system.',
+      'A new one needs a licence and an origin that step 5 of `adopt.md` allows; otherwise the fonts of the system.',
       'The base comes first, to compare; it does not count as a direction.',
     ]),
   ).toStrictEqual([]);
@@ -257,8 +254,8 @@ test('design-directions/AC-10: the menu stands apart, with the heading of both g
     missing(step(3), ['**The menu** stands apart from the direction and is the same in each.', `"${HEADING}"`]),
   ).toStrictEqual([]);
   for (const file of GOLDEN_PATHS) expect(headings(read(file)), file).toContain(HEADING);
-  expectAbsent(flat(sheet), /\bmenu\b[^.]*\bbottom\b|\bbottom\b[^.]*\bmenu\b/i, {
-    recognizes: ['a menu at the bottom', 'the bottom menu'],
+  expectAbsent(flat(sheet), /\bbottom\b/i, {
+    recognizes: ['a menu at the bottom', 'the bottom menu', 'The menu stands apart. At the bottom on a phone.'],
     allows: ['The main menu: on top or on the side'],
   });
 });
@@ -280,7 +277,7 @@ describe('design-directions/AC-11: the command of step 4', () => {
     const three = '`.runner-output/design/<name>/`';
     const run = (rest: string) => `\`node scripts/kit/measure-design.mjs <page.html> --name <name>${rest}\``;
     expect(commandProblems(three, run(''))).toStrictEqual([]);
-    expect(commandProblems(three, run(' --wide'))).toHaveLength(1);
+    expect(commandProblems(three, run(' --wide'))).toStrictEqual(['refused: measure-design.mjs: unknown flag --wide']);
     expect(commandProblems(three, run(' --out elsewhere'))).toStrictEqual(['output in elsewhere']);
   });
 
@@ -305,6 +302,7 @@ describe('design-directions/AC-12: step 6 writes the choice down', () => {
     expect(
       missing(six, [
         'so exact that someone who never saw the sketch can build it.',
+        'Your own words, no sentence from an example.',
         '**Not in this change:** the sketch page, and what values cannot do. That becomes a component when a screen needs it, through step 4 of the skill.',
       ]),
     ).toStrictEqual([]);
@@ -329,7 +327,7 @@ test('design-directions/AC-14: the recipe "Other mood" and step 6 of adopt.md na
     .split('\n')
     .find((one) => one.startsWith('6. **Mapping document**'));
   expect(six).toContain(
-    'Once you write under "Character", its opening sentence goes, so that nobody offers a direction after this. In an app, character',
+    'Once you write the look of the app under "Character", its opening sentence goes, so that nobody offers a direction after this. In an app, character',
   );
 });
 
@@ -358,7 +356,13 @@ test('design-directions/AC-16: an app that has a direction, and a piece per scre
   expect(missing(step(6), ['Another look: each screen that has to change is a piece of its own.'])).toStrictEqual([]);
 });
 
-test('design-directions/AC-17: nobody has looked, and never a public address', () => {
-  expect(missing(step(4), ['say that nobody has looked at it'])).toStrictEqual([]);
+test('design-directions/AC-17: no old picture, nothing from outside, nobody has looked, and never a public address', () => {
+  expect(
+    missing(step(4), [
+      'Open `1280.png` only after exit code 0 and with nothing under `blocked` in styles.json: a failed run leaves the old picture.',
+      'search the page for outside addresses',
+      'say that nobody has looked at it',
+    ]),
+  ).toStrictEqual([]);
   expect(missing(step(5), ['never at a public address'])).toStrictEqual([]);
 });
