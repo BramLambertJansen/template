@@ -90,8 +90,16 @@ function useToasts() {
 /** @purpose Shows short floating messages about a result; a screen calls useToast for one. Also: snackbar, popup notification, saved, feedback. */
 export function ToastProvider({ children }: { readonly children: ReactNode }) {
   const { toasts, add, leave, remove, empty } = useToasts();
-  const { start, drop, prune, hold, release, watchLine } = useCountdowns(leave);
   const focus = useReturnFocus(toasts);
+  // A message goes by its time or by a click; only the maximum pushes one out.
+  const sendOff = useCallback(
+    (id: number) => {
+      focus.forget(id);
+      leave(id);
+    },
+    [focus, leave],
+  );
+  const { start, drop, prune, hold, release, watchLine } = useCountdowns(sendOff);
 
   useEffect(() => {
     const staying = toasts.filter((toast) => !toast.leaving);
@@ -101,11 +109,10 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
 
   const dismiss = useCallback(
     (id: number) => {
-      focus.forget(id);
       drop(id);
-      leave(id);
+      sendOff(id);
     },
-    [focus, drop, leave],
+    [drop, sendOff],
   );
 
   const api = useMemo<ToastApi>(

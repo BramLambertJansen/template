@@ -10,11 +10,11 @@ export function useReturnFocus(toasts: readonly { readonly id: number }[]) {
     if (origin.current instanceof HTMLElement && origin.current.isConnected) origin.current.focus();
   }, []);
 
-  // React sends no blur for an element that it removes.
+  // React sends no blur for an element that it removes; the focus then falls to the body.
   useLayoutEffect(() => {
     if (inside.current === null || toasts.some((toast) => toast.id === inside.current)) return;
     inside.current = null;
-    goBack();
+    if (document.activeElement === document.body) goBack();
   }, [toasts, goBack]);
 
   return useMemo(
@@ -29,7 +29,7 @@ export function useReturnFocus(toasts: readonly { readonly id: number }[]) {
       leave: (event: FocusEvent) => {
         if (document.activeElement !== event.target) inside.current = null;
       },
-      // A message that is closed or cleared is not pushed out.
+      // A message that is closed or cleared, or whose time ends, is not pushed out.
       forget: (id?: number) => {
         if (id === undefined || inside.current === id) inside.current = null;
       },

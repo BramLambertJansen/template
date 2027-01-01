@@ -248,6 +248,7 @@ Browser criteria measure with motion allowed, unless the criterion says otherwis
 | A dialog is open | messages stay behind it, as today | n/a |
 | The element the focus came from is gone, or cannot take the focus | the focus is not moved, as today | n/a |
 | The user goes to another window while the focus is in a message, and comes back | the kit still knows where the focus came from (AC-54, AC-56 in `src/core/web/ui/toast-maximum.test.tsx`) | n/a |
+| The time of a success ends, or a push-out comes after the page moved the focus itself, while another window has the focus | the kit moves no focus (AC-56 in `src/core/web/ui/toast-maximum.test.tsx`) | n/a |
 | A helper program clicks the close button without the focus on it | the kit moves no focus (AC-55 in `src/core/web/ui/toast-maximum.test.tsx`) | n/a |
 | A theme with a very small `--density-space` | the line can touch the close button; `--toast-line-height: 0px` takes it away | n/a |
 | A browser without `round()` in CSS | with reduced motion the line runs smoothly instead of in steps | n/a |
@@ -259,15 +260,17 @@ Browser criteria measure with motion allowed, unless the criterion says otherwis
   - `test/ui/fixtures/default-look.txt`, recorded anew with the command in `test/ui/default-look.ts`; the reviewer reads the diff.
   - `test/ui/component-tokens.test.ts`: `skeleton` in the fixed list `COMPONENTS` and among the components with six tokens. `test/ui/component-tokens-catalog.test.ts`: `skeleton` in the fixed list `COMPONENT_NAMES`.
   - `test/ui/owner-look-template.test.ts` (it stays in the template, so the colors of an app never make AC-13 or AC-14 red there), `test/ui/contrast.test.ts`, `test/ui/contrast-themes.test.ts`, `test/rails/design-skill.test.ts`, `test/rails/new-resource-list.test.ts`, `account-page.test.tsx` and `files-page.test.tsx` get new cases, no changed ones.
+  - `test/ui/oklch-contrast.ts` (a helper of the contrast tests) refuses a color in a mix that it cannot read, where it took black.
+  - `e2e/design-system-coverage.spec.ts`: only its time limit, which grows with the number of parts, because a slow runner went over the fixed 30 s; it waits for the content, so the delay is no problem.
 - **Existing tests that must stay green unchanged:**
-  - they wait for the word or the role: `src/core/web/ui/async-view.test.tsx`, `src/web/features/design-system/catalogue-states.test.tsx`, `e2e/design-system-coverage.spec.ts` (it waits, so the delay is no problem), and every other `async-view*.test.tsx`;
+  - they wait for the word or the role: `src/core/web/ui/async-view.test.tsx`, `src/web/features/design-system/catalogue-states.test.tsx`, and every other `async-view*.test.tsx`;
   - "Loading…" of `PagedView`, which does not change: `paged-view.test.tsx`, `table-page.test.tsx`, `src/web/accounts-status-line.test.tsx`;
   - messages: `toast.test.tsx` and `toast-effect-timers.test.tsx` (gone at exactly 5000 ms, the maximum with one error and with three), `src/web/session-switch-messages.test.tsx`, `e2e/trial-screen.spec.ts` (place above the bottom bar), `e2e/kit-shell.spec.ts` and `e2e/offline-and-print.spec.ts` (class `z-toast`), and `e2e/owner-look-template.spec.ts`, which measures the border of a message in high contrast mode;
   - tabs-and-row-actions/AC-39 in `test/rails/design-skill.test.ts`: step 5 still ends with its four rules;
   - `e2e/fixtures/app-theme-baseline.json`: the message keeps its padding, border and shadow, so no entry changes. The browser tests ask for less motion by default (`playwright.config.ts`), so nothing slides in them.
 - **Living specs, updated in this PR by the main session:** [app-thema](app-thema.md) (`toast` has six tokens, `skeleton` is a new group of four in the list of components), [design-skill](design-skill.md) (the text of step 5), [resource-generator](resource-generator.md) ("loading: the text from AsyncView"), [eigen-account](eigen-account.md) (loading of the page), [schillen](schillen.md) only if its text on the maximum proves untrue. No criterion of these becomes untrue.
 - **Generator:** `scripts/kit/templates/page.tsx.tmpl`.
-- **Catalogue:** a section `Skeleton` in "Notices and status" with the four shapes, and an example with a choice of shape and a button that loads for two seconds and then shows the real list, table or card; the seven new tokens in `src/web/features/design-system/component-tokens.ts`.
+- **Catalogue:** a section `Skeleton` in "Notices and status" with the four shapes, and an example with a button for the list and one for the table that loads for two seconds and then shows the real one, as high as its skeleton; the seven new tokens in `src/web/features/design-system/component-tokens.ts`.
 - **Starter:** `e2e/loading-and-messages-template.spec.ts` and its harness, if it gets one, go in the `exclude` of `e2e` in `.kit/starter.json`. Helpers in `e2e/support` get no value that an app may set.
 - **Docs:** `docs/golden-path.md` (the paragraph on messages, and the step on lists), `docs/ui-data-display.md` (`skeleton` with a table), `docs/ui-kit-basics.md` (component tokens), `docs/ui-ux-patterns.md` (loading), `docs/design-system-catalogue.md`, and the design track: the choice on error messages with its exception, route ultra for piece 20, and at piece 13 that a table skeleton becomes cards together with the table.
 - **Bundle:** the budget in `src/web/bundle-budget.ts` is not raised.

@@ -757,8 +757,6 @@ src/core/web/ui/skeleton.tsx: uses index
 src/core/web/ui/skeleton.tsx: uses WIDTHS
 src/core/web/ui/skeleton.tsx: uses length
 src/core/web/ui/skeleton.tsx: flex h-lh items-center
-src/core/web/ui/skeleton.tsx: h-3
-src/core/web/ui/skeleton.tsx: uses width
 src/core/web/ui/skeleton.tsx: uses cn
 src/core/web/ui/skeleton.tsx: uses tableFrame
 src/core/web/ui/skeleton.tsx: overflow-hidden
@@ -766,14 +764,15 @@ src/core/web/ui/skeleton.tsx: w-full table-fixed text-sm
 src/core/web/ui/skeleton.tsx: h-3 w-1/2
 src/core/web/ui/skeleton.tsx: flex min-h-control items-center
 src/core/web/ui/skeleton.tsx: size-9
-src/core/web/ui/skeleton.tsx: w-1/2
-src/core/web/ui/skeleton.tsx: w-2/3
-src/core/web/ui/skeleton.tsx: w-3/4
-src/core/web/ui/skeleton.tsx: w-1/2
+src/core/web/ui/skeleton.tsx: h-3 w-1/2
+src/core/web/ui/skeleton.tsx: h-3 w-2/3
+src/core/web/ui/skeleton.tsx: h-3 w-3/4
+src/core/web/ui/skeleton.tsx: h-3 w-1/2
 src/core/web/ui/skeleton.tsx: h-3 w-12
 src/core/web/ui/skeleton.tsx: table
 src/core/web/ui/skeleton.tsx: list
 src/core/web/ui/skeleton.tsx: card
+src/core/web/ui/skeleton.tsx: text-xl
 src/core/web/ui/skeleton.tsx: h-5 w-2/5
 src/core/web/ui/skeleton.tsx: flex flex-col gap-3
 src/core/web/ui/skeleton.tsx: flex flex-col gap-3

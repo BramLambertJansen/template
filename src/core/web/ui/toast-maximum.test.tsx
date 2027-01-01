@@ -116,16 +116,16 @@ describe('loading-and-messages: the maximum', () => {
   );
 });
 
-// Focuses the button of the page and then the close button of E1.
-function enterMessage() {
+// Focuses the button of the page and then the close button of the message.
+function enterMessage(name = 'E1') {
   setup();
-  add('E1');
+  add(name);
   const origin = screen.getByRole('button', { name: 'origin' });
   act(() => {
     origin.focus();
   });
   act(() => {
-    closeButton('E1').focus();
+    closeButton(name).focus();
   });
   return origin;
 }
@@ -148,6 +148,36 @@ describe('loading-and-messages: the focus and another window', () => {
 
     expect(screen.queryByText('E1')).toBeNull();
     expect(document.activeElement).toBe(origin);
+  });
+
+  test('loading-and-messages/AC-56: a success whose time ends while another window has the focus is no push-out', () => {
+    const origin = enterMessage('S1');
+    const back = vi.spyOn(origin, 'focus');
+    fireEvent.blur(closeButton('S1'));
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+
+    expect(screen.queryByText('S1')).toBeNull();
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  test('loading-and-messages/AC-56: a push-out takes the focus from no other element', () => {
+    enterMessage();
+    fireEvent.blur(closeButton('E1'));
+    const elsewhere = screen.getByRole('button', { name: 'add S1' });
+    // The page moves the focus in the background: a window without the focus gets no events for it.
+    const stop = (event: Event) => {
+      event.stopImmediatePropagation();
+    };
+    window.addEventListener('focusout', stop, { capture: true });
+    act(() => {
+      elsewhere.focus();
+    });
+    window.removeEventListener('focusout', stop, { capture: true });
+    add('E2', 'E3', 'E4');
+
+    expect(document.activeElement).toBe(elsewhere);
   });
 
   test('loading-and-messages/AC-55: a click by a helper program, without the focus on the button, moves no focus', () => {

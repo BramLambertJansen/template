@@ -64,9 +64,8 @@ export function useNextPageExampleQuery() {
 const SLOW_EXAMPLE = ['Anna', 'Bert', 'Cor'];
 
 export function useSlowExampleQuery(run: number) {
-  const instance = useId();
   return useQuery({
-    queryKey: ['design-system', 'slow', instance, run],
+    queryKey: ['design-system', 'slow', run],
     ...(run === 0 ? { initialData: SLOW_EXAMPLE } : {}),
     gcTime: 0,
     staleTime: Infinity,

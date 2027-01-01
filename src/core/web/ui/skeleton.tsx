@@ -20,7 +20,7 @@ const bar = (className: string, round = false) => (
 const line = (index: number) => bar(cn('h-3', WIDTHS[index % WIDTHS.length]));
 
 // A line of text as high as the real one, with a bar in it.
-const textLine = (width: string) => <div className="flex h-lh items-center">{bar(cn('h-3', width))}</div>;
+const textLine = (size: string) => <div className="flex h-lh items-center">{bar(size)}</div>;
 
 function table(columns: number, rows: number) {
   return (
@@ -58,8 +58,8 @@ function list(rows: number) {
           <ListItem
             key={row}
             leading={bar('size-9', true)}
-            title={textLine(row % 2 === 0 ? 'w-1/2' : 'w-2/3')}
-            description={textLine(row % 2 === 0 ? 'w-3/4' : 'w-1/2')}
+            title={textLine(row % 2 === 0 ? 'h-3 w-1/2' : 'h-3 w-2/3')}
+            description={textLine(row % 2 === 0 ? 'h-3 w-3/4' : 'h-3 w-1/2')}
             actions={bar('h-3 w-12')}
           />
         ))}
@@ -77,7 +77,8 @@ export function Skeleton(props: SkeletonProps) {
   if (props.shape === 'card') {
     return (
       <Card aria-hidden="true">
-        <CardHeader>{bar('h-5 w-2/5')}</CardHeader>
+        {/* The size of CardTitle, so the title takes the same room. */}
+        <CardHeader className="text-xl">{textLine('h-5 w-2/5')}</CardHeader>
         <CardContent className="flex flex-col gap-3">{lines}</CardContent>
       </Card>
     );
