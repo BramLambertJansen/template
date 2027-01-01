@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: approved
 namespace: design-directions
 ---
 
@@ -207,6 +207,6 @@ Task 6, verbatim:
 
 ## Open questions
 
-- **OV-1** — When does an app get the question? (a) At the next new screen as long as nothing was chosen, so also an app that already has screens, and "later" brings it back; (b) only at the very first own screen. Recommendation: (a). With (b) an app whose first screen was made without you never gets the question, and you can skip it in one click.
-- **OV-2** — Are the sketches in light only? (a) Yes, you see dark in the change after your choice; (b) also in dark, so twice as many pictures. Recommendation: (a). The choice is about the idea, and dark is checked before you land it; a colour may still shift a little in dark to stay readable.
+- **OV-1 ✅ decided: (a)** (owner, 1 January 2027) — When does an app get the question? (a) At the next new screen as long as nothing was chosen, so also an app that already has screens, and "later" brings it back; (b) only at the very first own screen. Recommendation: (a). With (b) an app whose first screen was made without you never gets the question, and you can skip it in one click.
+- **OV-2 ✅ decided: (a)** (owner, 1 January 2027) — Are the sketches in light only? (a) Yes, you see dark in the change after your choice; (b) also in dark, so twice as many pictures. Recommendation: (a). The choice is about the idea, and dark is checked before you land it; a colour may still shift a little in dark to stay readable.
 - **OV-3 ✅ decided** — A sketch page with two or three directions side by side, phone and computer, with price and advice on the menu; nothing changes in the app before the choice; each app may skip it; directions as real screens are off (owner, 1 January 2027).
