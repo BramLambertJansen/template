@@ -129,7 +129,9 @@ n/a — no external service.
   `applyStoredTheme` and `setAppTheme` (R-LAYER-02), so that core does not import the app's registry.
 - **One example theme** (owner, 2027-01-02; two others before that): the template ships `podium` ("Podium": a concert
   night in wine red, poster letters, flat blocks without shadow, two fonts of its own), with a block in `theme.css` for light
-  and dark. The values are those of the owner's design. What the design does outside values stays out: lists as lines, icons
+  and dark. The values are those of the owner's design, with four differences: the light orange is a shade darker, as the design's
+  misses 3:1 on the empty part of a bar; the large figure keeps the default size and the text font, the weight of headings is that of a button (700, the design 800), and the menu bars have the color of a
+  popover. Every corner follows `--radius`. What the design does outside values stays out: lists as lines, icons
   without a disc, a chosen item that turns round, and the heavy card to the edge of the screen. It proves that two looks
   work in one app: the default and this one. The e2e and the contrast test compute with it. Without a choice `:root`
   applies: the default look stays the same. An app removes or replaces it.

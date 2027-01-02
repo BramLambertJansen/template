@@ -233,8 +233,8 @@ for (const width of [375, 1280]) {
 }
 
 // Spec app-thema, part C: the theme picker on /design-system (AC-16) and ThemeScope inside a document theme (AC-14),
-// with the bundled theme Podium from src/web/styles/theme.css. Podium keeps the default --radius and sets
-// --button-radius itself: it is told apart from the default look by its colors, its fonts and that radius.
+// with the bundled theme Podium from src/web/styles/theme.css. Podium keeps the default --radius and derives
+// a smaller --button-radius from it: it is told apart from the default look by its colors, its fonts and that radius.
 const themeSelect = (page: Page) => page.getByRole('combobox', { name: coreTexts.appTheme, exact: true });
 const primaryButton = (page: Page) => region(page, 'Button').getByRole('button', { name: 'primary', exact: true });
 
@@ -321,11 +321,10 @@ test('app-thema/AC-14: ThemeScope with podium in a squared document uses podium 
   await addStyle(page, SQUARED);
   await page.evaluate("document.documentElement.setAttribute('data-app-theme', 'squared')");
 
-  // Inside: the colors of podium and its own --button-radius. Podium sets no --radius, so that one is inherited from
-  // the document, and so is the radius of a tab, which the default derives from it.
+  // Inside: the colors of podium. Podium sets no --radius, so that one is inherited from the document; the corners that
+  // it derives from it follow, and so does the radius of a tab, which the default derives from it.
   await expect(primaryButton(page)).toHaveCSS('background-color', podiumPrimary);
-  await expect(primaryButton(page)).toHaveCSS('border-radius', '14px');
-  expect((await page.locator(SCOPE).evaluate(readStyles, ['--radius']))['--radius']).toBe('0rem');
+  await expect(primaryButton(page)).toHaveCSS('border-radius', '0px');
   await expect(sectionTabs(page).getByRole('tab', { name: 'Actions', exact: true })).toHaveCSS('border-radius', '0px');
   // Outside (the picker itself): squared.
   await expect(select).toHaveCSS('border-radius', '0px');

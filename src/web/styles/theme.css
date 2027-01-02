@@ -36,10 +36,17 @@
   src: url('./fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2') format('woff2');
 }
 
+/* Until the poster letter is there: a letter of the system at about its width, so a title does not jump. */
+@font-face {
+  font-family: 'Podium Fallback';
+  src: local('Arial Bold'), local('Arial'), local('Liberation Sans Bold'), local('Roboto');
+  size-adjust: 68%;
+}
+
 /* Podium: a concert night. Poster letters, one field of wine red, flat blocks without shadow. */
 [data-app-theme='podium'] {
   --font-family-sans: 'Sofia Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-family-heading: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+  --font-family-heading: 'Sofia Sans Extra Condensed Variable', 'Podium Fallback', sans-serif;
   --type-xl: 1.75rem;
   --type-2xl: 2.75rem;
   --type-2xl-leading: 2.75rem;
@@ -70,19 +77,20 @@
   --hero-glow: oklch(0.5 0.185 22);
   --hero-deep: oklch(0.33 0.13 5);
   --chart-1: oklch(0.52 0.12 240);
-  --chart-2: oklch(0.62 0.16 55);
+  --chart-2: oklch(0.6 0.155 55);
   --chart-3: oklch(0.53 0.1 145);
   --chart-4: oklch(0.52 0.19 8);
-  --button-radius: 0.875rem;
+  /* Every corner follows the one --radius, as in the default look: 1.25rem gives those of the design. */
+  --button-radius: calc(var(--radius) * 0.7);
   --button-shadow: none;
   --button-background-image: none;
-  --control-radius: 0.875rem;
+  --control-radius: calc(var(--radius) * 0.7);
   --control-bg: var(--popover);
-  --card-radius: 1.25rem;
+  --card-radius: var(--radius);
   --card-shadow: none;
-  --badge-radius: 0.5rem;
-  --notice-radius: 1rem;
-  --toast-radius: 1.125rem;
+  --badge-radius: calc(var(--radius) * 0.4);
+  --notice-radius: calc(var(--radius) * 0.8);
+  --toast-radius: calc(var(--radius) * 0.9);
   --shell-glass-opacity: 100%;
   --meter-height: 1rem;
 }
