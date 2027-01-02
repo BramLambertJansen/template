@@ -108,9 +108,9 @@ No separate arrow-key engine. IDs stay unique between instances; unknown/removed
 ### List and DescriptionList
 
 List and ListItem are native ul/li with readonly ReactNode children. List optionally gets a name via aria-label;
-ListItem offers the composition slots title, description, leading and actions. Titles and actions are separate content: no
+ListItem offers the composition slots title, trailing (an amount at the end of the line of the title), description, leading and actions. Titles and actions are separate content: no
 enclosing clickable row with nested buttons. Existing NavLink/Button may go in the fitting slots.
-One default presentation, no extra compact variant in this tranche. Responsive wrapping prevents page overflow.
+One default presentation, no extra compact variant in this tranche; a theme can draw lines in place of the box (spec [app-thema](app-thema.md), part F). Responsive wrapping prevents page overflow.
 
 DescriptionList shows native dl/dt/dd from a readonly items array with a stable id, term and ReactNode value.
 Terms are above their value on mobile and next to it from the existing md breakpoint. Empty children/items produce

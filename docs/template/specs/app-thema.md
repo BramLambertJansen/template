@@ -27,6 +27,7 @@ Build in parts, each its own PR:
 | **C — themes** | theme registry, `[data-app-theme]`, `ThemeScope`, contrast per theme, theme picker on `/design-system` | AC-11 to AC-17 |
 | **D — adjustable look** (piece 6, ultra) | more values, limit ten for some components, source record of the default look, override example | AC-20 to AC-31 |
 | **E — easy to adjust** (piece 17, ultra) | press, top menu surface, bar and number of menu items adjustable; color, rounding and space live in the catalogue | AC-32 to AC-64 |
+| **F — parts of the look** (piece 14b, ultra) | menu bars, heading weight, figure, row amounts, lists as lines, icons without a disc, rounding of what is chosen; Podium uses them | AC-65 to AC-124 |
 
 ## Goal
 
@@ -63,7 +64,7 @@ n/a — no external service.
   component token, or a literal value if no semantic token exists for it (shadow, border width `1px`,
   `text-transform: none`, the current maximum width of the dialog). The look without an app theme does not change.
 - **Component names**: a fixed list in `test/ui/component-tokens.test.ts`: `button`, `control`, `card`, `dialog`, `table`,
-  `badge`, `tabs`, `notice`, `toast`, `shell` (spec [schillen](schillen.md)), `meter` (part E), `skeleton` (four tokens, spec [loading-and-messages](loading-and-messages.md)), plus the existing base groups `focus-ring`,
+  `badge`, `tabs`, `notice`, `toast`, `shell` (spec [schillen](schillen.md)), `meter` (part E), `skeleton` (four tokens, spec [loading-and-messages](loading-and-messages.md)), `menu`, `bottom-menu`, `heading`, `figure`, `list` and `avatar` (part F), plus the existing base groups `focus-ring`,
   `layer` and `qr`, which fall outside the limit of six. `--control-h` counts toward `control`.
 - **Source file per component** (which the source test of AC-4 reads): `src/core/web/ui/button-recipe.ts`, `input.tsx` (and the
   other input fields), `card.tsx`, `dialog.tsx`, `table.tsx`, `status-badge.tsx`, `tabs.tsx`, `notice.tsx`, `toast.tsx`.
@@ -129,10 +130,9 @@ n/a — no external service.
   `applyStoredTheme` and `setAppTheme` (R-LAYER-02), so that core does not import the app's registry.
 - **One example theme** (owner, 2027-01-02; two others before that): the template ships `podium` ("Podium": a concert
   night in wine red, poster letters, flat blocks without shadow, two fonts of its own), with a block in `theme.css` for light
-  and dark. The values are those of the owner's design, with four differences: the light orange is a shade darker, as the design's
-  misses 3:1 on the empty part of a bar; the large figure keeps the default size and the text font, the weight of headings is that of a button (700, the design 800), and the menu bars have the color of a
-  popover. Every corner follows `--radius`. What the design does outside values stays out: lists as lines, icons
-  without a disc, a chosen item that turns round, and the heavy card to the edge of the screen. It proves that two looks
+  and dark. The values are those of the owner's design; the light orange is a shade darker, as the design's
+  misses 3:1 on the empty part of a bar, and part F names the other differences. Every corner but that of the menu bars follows `--radius`. What
+  the design does outside values stays out: the heavy card to the edge of the screen. It proves that two looks
   work in one app: the default and this one. The e2e and the contrast test compute with it. Without a choice `:root`
   applies: the default look stays the same. An app removes or replaces it.
 - **CSS**: a theme is a block `[data-app-theme='<naam>'] { … }` in `src/web/styles/theme.css`, with optionally
@@ -315,7 +315,124 @@ the default look; the owner lands it). Only the press of a text button changes i
 - **Keyboard and focus**: color, rounding, space, "Start again", lines, copy. Texts below a field are tied to it with
   `aria-describedby` (`Field` gives the id, `-hulp`). No choice moves the focus; "Start again" is never disabled, so it keeps it.
 
+**Part F — parts of the look** (piece 14b of the design track, owner's yes of 2027-01-02; route **ultra**: core and the
+contrast checks; the owner lands it). Five fixed things become values of `theme.css`. Without a new value the look stays
+exactly the same (the few exceptions for an app with other values of its own, and the edge for who asks for more contrast, stand under "an app that updates"); Podium sets them, and no screen knows it.
+
+*The values* — all in `components.css` on `:root, [data-app-theme]`. In the first column: how many the component has after this
+part, and its limit. No limit changes; `menu`, `shell` and `button` are then full.
+
+| Component (count, limit) | Value name, default | Drawn by | An app sets | Podium |
+|---|---|---|---|---|
+| `menu` (new: 6, 6) | `--menu-bg: var(--popover)` | the row of items in the top bar | a color | `var(--card)` |
+| | `--menu-fg: var(--sidebar-foreground)` | the items there and "More" | a color, 4.5:1 on the bar | not set |
+| | `--menu-ring: var(--ring)` | the focus ring there | a color, 3:1 on the bar | not set (5.95:1, dark 10.57:1) |
+| | `--menu-current-fill: var(--button-background-image) var(--primary)` | the current item in every menu (side, collapsed, sheet, top, bottom) and a "More" that holds it | a color, or a `linear-gradient` and a color | `oklch(0.885 0.075 62)` |
+| | `--menu-current-fg: var(--primary-foreground)` | its text and icon | a color, 4.5:1 on the fill | `oklch(0.34 0.1 20)` |
+| | `--menu-current-font-weight: var(--weight-medium)` | its letters, and the lines of its icon with them | a weight | `700` (the others: 500) |
+| `bottom-menu` (new: 4, 6) | `--bottom-menu-bg: var(--menu-bg)` | the bar on a phone | a color | `oklch(0.31 0.11 350)` |
+| | `--bottom-menu-fg: var(--menu-fg)` | its items and "More" | a color, 4.5:1 on the bar | `var(--p-white)` |
+| | `--bottom-menu-ring: var(--menu-ring)` | the focus ring there | a color, 3:1 on the bar | `var(--p-white)` (13.86:1; its own `--ring` has 2.08:1) |
+| | `--bottom-menu-gap: 16px` | the room under the bar; beside it seven eighths of that | a length from `0px`; `0px` = to the edge of the screen | `0px` |
+| `shell` (9 → 10, 10) | `--shell-menu-radius: var(--button-radius)` | the rounding of both bars | a length | `1.75rem` |
+| `button` (9 → 10, 10) | `--button-chosen-radius: var(--button-radius)` | a pressed chip, the current page number, the current item in every menu | a length | `calc(var(--radius) * 999)` |
+| `heading` (new: 1, 6) | `--heading-font-weight: var(--weight-semibold)` | `h1` to `h4` of the kit, the value of `StatTile` and the app name | a weight | `800` |
+| `figure` (new: 1, 6) | `--figure-font-family: initial` | the value of `StatTile`, plain and heavy | a font family | `var(--font-family-heading)` |
+| `list` (new: 2, 6) | `--list-look: cards` | `ActionRow`, `List`, `ListItem`, the cards of a table on a phone | `cards` or `lines` | `lines` |
+| | `--list-amount-font: initial` | the amount (`trailing`) of `ActionRow` and `ListItem` | weight, size in rem, line height, family | `800 1.625rem/1 var(--font-family-heading)` |
+| `avatar` (new: 1, 6) | `--avatar-icon-look: disc` | `Avatar` with `icon` and `kind` | `disc` or `plain` | `plain` |
+
+*What exists already and gets no new value*
+
+- Hover in every menu: `--sidebar-accent` with `--sidebar-accent-foreground`. Fill and text go together, so they are readable on any bar. In Podium that pair equals
+  the new fill of the current item, so Podium sets it to `var(--secondary)` and `var(--secondary-foreground)`.
+- A flat bar: `--shell-glass-opacity: 100%` (then no blur shows either); its shadow is that of a card, `--card-shadow`.
+- The size of the large figure and of titles: `--type-figure`, `--type-2xl`, `--type-xl` and their leading. Podium sets
+  `--type-figure: clamp(2rem, 24vw, 6.5rem)` and `--type-figure-leading: 0.9`; its titles keep their size.
+- The heavy card's gradient (`--hero`, `--hero-glow`, `--hero-deep`).
+
+*Why in this form*
+
+- **`--menu-current-fill`** is drawn with the `background` shorthand, so one value holds image and color, and an app that gives only a color is rid of the gradient of
+  `--primary`. The default gives the gradient over `--primary` as now, and with `--button-background-image: none` it reads `none` and the color, which is the color alone. Its name does not end in `-bg`: the pairs
+  `-bg` with `-fg` are read as flat colors, and this one is not.
+- **`--bottom-menu-gap`** is a length, so it works in every supported browser and values between are allowed.
+- **Words for lists and icons** (`--list-look`, `--avatar-icon-look`), read only in `@container style(…)`, which asks the
+  value of the parent element. So the default classes stay as they are, a value with a typing error draws the default, and
+  one line in `theme.css` is enough. Tailwind and Lightning CSS keep the rule (tried with the versions of this repository). A browser without it
+  (our lowest versions, Safari 16.4 and Firefox 128) draws cards and discs in the colors of the theme. That is why the pairs of cards and discs stay tested for a theme with `lines` or `plain` too (OV-12).
+- **`initial`** as for `--font-family-heading`: the declaration is invalid, so the text keeps the font around it. `--list-amount-font` is the
+  whole `font` shorthand, one value instead of three, because weight, size and family of an amount are chosen together.
+- **One current item for all menus**: the menus are one list in other places; the two bars differ in surface, not in
+  what "here" looks like (OV-13).
+
+*What tells the current item apart* (R-UI-06, WCAG 2.2 AA)
+
+- A fill of 3:1 on the surface around it does, by itself. In the default look it has 18.11:1 in light and at least 13.42:1 in dark, with the lightest color of the gradient 11.58:1 and 13.71:1.
+- In light Podium it has 1.28:1 on the top bar and the side menu (9.68:1 on the phone bar, 12.36:1 in dark). There the heavier letter is the second cue, for everyone: 700 against 500, and the lines of the icon 2.8 against 2 (units of its drawing of 24; on an icon of 20 px 2.3 against 1.7 px), both in a color of 8.61:1. The
+  icon counts because the collapsed side menu has no words.
+- So the contrast test asks of every theme: on each menu surface the fill reaches 3:1, **or** the weight is at least 200 above `--weight-medium`. A weight that is no number is refused always, as the lines of the icon are computed from it. The default look passes on the fill.
+- What this does not do: WCAG has no number for weight, so 200 is a limit of our own. Who sees little contrast still does not see the round shape in light Podium, and a heavier letter is seen by comparing. An item without an icon shows its first letter
+  in the collapsed menu, which is semibold for every item: there only the fill tells it apart. For them the 2 px edge comes with `prefers-contrast: more` (new, in every look) and in high contrast mode (as now). A screen reader hears `aria-current`, as now.
+
+*The components, the smallest change each*
+
+- **Private variables** start with `--_`: nobody sets them, and they are in no list of values. `--bottom-menu-room` keeps its name, because apps use it (spec [schillen](schillen.md)).
+- **`@utility glass`** mixes `var(--_menu-surface, var(--popover))` in place of `var(--popover)`, also in its three opaque fallbacks. The pill with the actions sets no `--_menu-surface` and stays as it is.
+- **The two bars**: new `@utility menu-bar` on the `nav` in the top bar, in place of `rounded-button`: rounding `--shell-menu-radius`, `--_menu-surface` from `--menu-bg`, `--sidebar-foreground` and `--foreground` from `--menu-fg`, `--ring` from `--menu-ring`. The existing `bottom-menu-bar`
+  does the same with the `--bottom-menu-*` values. So `NavLink` and the ghost "More" need no classes per bar. This is safe only because nothing of an app stands in
+  these two `nav` elements: the list of "More" is in a portal or a `dialog` beside the bar, and the actions stand in the other pill.
+- **Hover**: new `@utility menu-hover` gives `--accent` and `--accent-foreground` the `--sidebar-accent` pair, on both `nav` elements and on the `div` around the collapse button of the side menu. Ghost buttons use `--accent`, so without it "More" and that button look like the
+  current page under the pointer in a theme like Podium.
+- **`NavLink`, `MORE_ACTIVE`**: `bg-primary bg-button-image text-primary-foreground` becomes one `@utility menu-current` under the same variants: `background: var(--menu-current-fill)`, color, weight, rounding `--button-chosen-radius`, and for its `svg`
+  `stroke-width: calc(2px + (var(--menu-current-font-weight) - var(--weight-medium)) * 0.004px)`, which is the 2 of now while the weights are equal. The edge in high contrast mode stays; `prefers-contrast: more` draws the same.
+- **Width**: a heavier word is a little wider. In the bottom bar the places are equal columns and a long name is cut off, in the side menu and the sheet an item has the full width, so nothing moves, also at 320 px. In the top bar, which shows only from 48rem,
+  the items beside it move a few pixels when the page changes.
+- **The bottom bar** (`g` = `--bottom-menu-gap`, `s` = the private `--_menu-safe: env(safe-area-inset-bottom, 0px)` on `:root`, 0 in the template, OV-14; all in `index.css`, in px as now):
+
+  | What | Formula | 16px (default) | 0px |
+  |---|---|---|---|
+  | room under the bar | `g`, plus `s` when `g` is above 0: `min(s, g * 999)` | 16 px | 0 |
+  | beside the bar | `g * 0.875` | 14 px | 0 |
+  | taken into the bar | `e = max(0px, 16px - g)` | 0 | 16 px |
+  | inside it: above, beside, below the places | `6px + e * 0.25`, `+ e * 0.5`, `+ e * 0.625` and the rest of `s` | 6, 6, 6 px | 10, 14, 16 px |
+  | rounding above | `min(--shell-menu-radius, 28px + g * 99999)` | `--shell-menu-radius` | at most 28 px |
+  | rounding below | `min(--shell-menu-radius, g * 99999)` | `--shell-menu-radius` | 0 |
+  | `--bottom-menu-room` | the bar of now `+ max(16px, g) + 12px + s` | as now | as now |
+
+  The bar takes its height from the room, less 12 px, `g` and the part of `s` under it. So messages, `BulkActions` and the end of the page need no change. The limit of 28 px is there because `--shell-menu-radius` follows a very large button radius by default: without it a bar of
+  80 px gets corners of 80 px and the first and last item stick out. With it every item lies inside at `0px`, square or round, at 320 to 767 px with one to four places (computed). The factor 99999 has to be far above the 999 of
+  `--button-radius`: with 999 the default rounding itself would change a little (AC-67).
+- **`Button`**: `buttonVariantMap.variant.primary` gets `aria-pressed:rounded-chosen aria-[current=page]:rounded-chosen` (`--radius-chosen` in
+  `@theme inline`). Only `primary`: a chosen chip and the current page number are `primary` already, while `ThemeToggle` and the eye of `PasswordInput` are pressed too but
+  are ghost buttons and no choice out of a row. No transition of the rounding.
+- **Headings**: `font-semibold` becomes `font-heading` (`--font-weight-heading` in `@theme inline`) where it stands on an `h1` to `h4` or on the button that is its content: `heading.tsx`, `page-header.tsx`,
+  `centered-card.tsx`, `route-error.tsx` (two), `card.tsx`, `dialog.tsx` (two), `editable-section.tsx`, `form-error-summary.tsx`, `accordion.tsx`, `wizard.tsx` (the heading, not the steps); and on both values in `stat-tile.tsx`.
+- **The app name** beside its tile (`shell-menu.tsx`) gets `font-heading` and, with `@utility heading-face`, `--font-family-heading`; its size stays. By default that is the font and weight of now. The letter in the tile stays as it is.
+- **`StatTile`**: both values also get `font-figure` (the family, through `@theme inline`).
+- **`ActionRow`**: an inner `span` with `@utility list-amount` (`font: var(--list-amount-font)`) in the one of `trailing`, which keeps its `text-base`; and `@utility list-row`.
+- **`ListItem`** gets an optional `trailing`, the name and meaning it has on `ActionRow`: an amount at the end of the line of the title, with the same inner `span`. Without it
+  the elements are as now. The trial screen hands its amount over in it, in place of a `span` with classes in the title. That is the one screen that changes, and its look does not.
+- **`list-row`**, only with `lines`: no surface, rounding, shadow or side edges; a line of 1 px in `--border` below, also under the last row; 4 px padding at the sides; the height and the padding above and below stay. Hover keeps `bg-row-hover`, except on an
+  unavailable row. With the focus the row lies above its neighbours (`position: relative`, `z-index: 1`), so the whole ring shows. The gap between rows goes: a `ul` or `ol` whose `li` holds
+  an `ActionRow`, directly or in one `div`, has `row-gap: 0`.
+- **`List`** (`@utility list-box`) and **`ListItem`**, only with `lines`: the same for the `ul`, whose lines between items exist; items 4 px at the sides.
+- **`table-cards`**, only with `lines`: the same for each card of a table on a phone, without a gap between them, and the line with "select all" 4 px at the sides too. From `md` up a table stays a table in its frame, with its own values.
+- **`Avatar`**, only with `plain`: a custom variant `icon-plain` takes the fill and the edge away and gives the icon the color of its kind (`text-chart-1` to `-4`, literal in `kind.ts`). The box is then two thirds as wide as
+  high and the icon keeps its size, so the words stand closer to it. Initials and photos keep their round.
+- **`Skeleton`** follows by itself: it draws `List` and `table-cards`.
+- `cn` learns `rounded-chosen`, `font-heading` and `menu-current` (it replaces a background, image, text color, weight and rounding before it).
+
+*Found by search and not changed*: `Breadcrumbs` and the link of `StatTile` (a `NavLink`, never the current one), the current item in the list of `DropdownMenu` (a popup row), `Tabs` (its chosen tab has a line, with values of its own),
+the steps of `Wizard`, `Topbar`, framed `Section`, `Accordion`, `EditableSection` and `Gallery` (boxes, no lists), and the weight of `DescriptionList`, labels and column headings.
+
+*Where Podium differs from its design*: in dark mode the current item is light orange in every menu, in the design dark red in the wide bar (OV-13); under the pointer an item of the phone bar gets a light fill, in the design only light orange text; one
+rounding for both bars (the design 1.5rem and 1.75rem); initials keep their round, where the design has a small block with corners of 0.5rem; titles keep their size and letter spacing (the large title belongs to the colored field);
+chips keep their border; the chosen item does not slide from rounding to rounding.
+
 ### Parts
+
+Part F: no new component. Parts: `NavLink`, `Button`, `ActionRow`, `List`, `ListItem`, `Avatar`, `StatTile`, all existing. Part E:
 
 | Part | Component |
 |---|---|
@@ -337,6 +454,10 @@ the default look; the owner lands it). Only the press of a text button changes i
 - `src/web/ui/token-swatch.tsx` — example of a token on `/design-system`.
 - `src/web/features/design-system/theme-picker.tsx` — a choice on `/design-system` that is not stored.
 - `e2e/support/screen-measure.ts` — a constructed stylesheet added to and taken out of `adoptedStyleSheets` under the CSP.
+- `src/core/web/styles/index.css` — part F: `table-cards` (another look of the same elements, with `&[class]` where it must win) and `border-button` (a value without a Tailwind namespace).
+- `src/core/web/ui/action-row.tsx` — part F: `trailing`, for the same prop on `ListItem`.
+- `test/ui/contrast-menu.test.ts` — part F: a pair and the form of a value, tried on a theme of the test itself.
+- `e2e/app-theme-template.spec.ts` — part F: a record of computed styles that a missing file puts in the log (`expectBaseline`).
 
 ## Acceptance criteria
 
@@ -500,6 +621,86 @@ the default look; the owner lands it). Only the press of a text button changes i
 - **app-thema/AC-64** — Given lines and a light color, then the texts below the lines field and below the color field are in the accessible
   description of their field. Test: `src/web/features/design-system/look-adjuster.test.tsx`
 
+**Part F** ("a bar": the row of items in the top bar, or the bottom bar; each test sets its own values, so `e2e/app-theme.spec.ts` holds in an app with any theme. "A contrast test fails" means: on `:root` and in a theme, light and dark, and it names theme, mode and value)
+
+*The default look*
+
+- **app-thema/AC-65** — Given the default tokens, light and dark, then each value that follows another resolves to what was drawn there before: `--menu-bg` and `--bottom-menu-bg` to `--popover`, `--menu-fg` and `--bottom-menu-fg` to `--sidebar-foreground`, `--menu-ring` and `--bottom-menu-ring` to `--ring`,
+  `--menu-current-fill` to `--button-background-image` followed by `--primary`, `--menu-current-fg` to `--primary-foreground`, `--menu-current-font-weight` to `--weight-medium`, `--shell-menu-radius` and `--button-chosen-radius` to `--button-radius`, `--heading-font-weight` to `--weight-semibold`. Test: `test/ui/component-tokens.test.ts`
+- **app-thema/AC-66** — Given the default tokens, then `--bottom-menu-gap` is `16px`, `--list-look` `cards`, `--avatar-icon-look` `disc`, and `--figure-font-family` and `--list-amount-font` are `initial`. Test: `test/ui/component-tokens.test.ts`
+- **app-thema/AC-67** — Given no theme, at 375 and 1280 px, light and dark, then the computed styles of the changed parts equal the record `e2e/fixtures/theme-parts-baseline.json` (new), made before the build (Test plan): `ActionRow` (at rest, hover, focus, unavailable) with its amount, `List` and `ListItem`, a table card, `Avatar` with an icon,
+  initials and a photo, both looks of `StatTile`, `h1` to `h4` and the titles of `Card` and `Dialog`, the app name, a chosen chip, the current page number, and in the side menu, collapsed, in the top bar, the bottom bar and the sheet an item at rest, under the pointer, with the focus and current, the bar itself and a "More" at rest and current.
+  Test: `e2e/theme-parts-template.spec.ts`
+- **app-thema/AC-68** — Given a theme on a part of the app that sets only `--primary`, `--button-radius` and `--weight-semibold`, then on an element in it `--menu-current-fill`, `--button-chosen-radius` and `--heading-font-weight` follow, a `Heading` in it has that weight, and outside it nothing changes. Test: `e2e/app-theme.spec.ts`
+
+*Menus*
+
+- **app-thema/AC-69** — Given `--menu-bg`, `--menu-fg`, `--menu-ring` and `--shell-menu-radius`, then the row of items in the top bar has them, "More" included, while the pill with the actions, the list of "More" and the side menu keep their colors. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-70** — Given `--bottom-menu-bg`, `--bottom-menu-fg` and `--bottom-menu-ring`, then at 375 px the bar, its items and its "More" have them, while the list "More" from below and the top bar at 1280 px do not. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-71** — Given an `--accent` equal to `--menu-current-fill` and another `--sidebar-accent`, then in the top bar an item and "More" under the pointer have the `--sidebar-accent` pair, and the current item keeps its own. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-72** — Given the same values, then an item and "More" in the bottom bar under the pointer have the `--sidebar-accent` pair. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-73** — Given the same values, then the collapse button of the side menu under the pointer has the `--sidebar-accent` pair, wide and collapsed. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-74** — Given a color as `--menu-current-fill`, `--menu-current-fg` and `--menu-current-font-weight: 700`, then the current item in the wide side menu has that color without an image, that text and that weight; the other items and a primary `Button` do not. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-75** — Given the same values and the collapsed side menu, then the current item has that fill and the lines of its icon are 2.8 wide, of the others 2. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-76** — Given the same values, then the current item in the top bar, and a "More" there whose list holds it, have fill, text and weight. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-77** — Given the same values, then the current item in the bottom bar, a "More" there whose list holds it, and that item in the list from below have fill, text and weight. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-78** — Given `--menu-current-font-weight: 700` at 320 px, four items and each of them current in turn, then every place keeps its width and the page does not scroll sideways. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-79** — Given `--bottom-menu-gap: 0px` at 320 x 900 and 375 x 900 px, then the bar reaches from the left to the right edge and to the bottom of the window, each place is at least 44 by 44 px, and at the end of the page the last control and a message stand above the bar. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-80** — Given only `--bottom-menu-gap: 0px`, at 320 and 375 px, then the first and the last place, each as current item, lie inside the drawn bar: points along their drawn outline, found by asking the page what stands there, hit the bar once the item lets them through. Without the limit of 28 px the same reading fails. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-81** — Given `--bottom-menu-gap` of `8px` and of `24px`, then the bar stands that far above the bottom of the window and 7 and 21 px from the sides, and at the end of the page the last control stands above it. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-82** — Given a safe area of 34 px (the test sets `--_menu-safe`) and the default gap, then the bar stands 50 px above the bottom of the window, is as high as without it, and the room grows by 34 px. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-83** — Given the same safe area and `--bottom-menu-gap: 0px`, then the bar reaches the bottom of the window, its places end at least 34 px above that and are as high as without it, and the room grows by 34 px. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-84** — Given `index.css`, then `--_menu-safe` is `env(safe-area-inset-bottom, 0px)`. Test: `test/ui/component-tokens-words.test.ts` (new)
+- **app-thema/AC-85** — Given `--menu-fg` or `--bottom-menu-fg` below 4.5 on its see-through bar over black or white, then a contrast test fails; `--foreground` on the pill with the actions keeps the same check. Test: `test/ui/contrast-menu.test.ts`
+- **app-thema/AC-86** — Given `--menu-ring` below 3 on `--menu-bg`, or `--bottom-menu-ring` below 3 on `--bottom-menu-bg`, then a contrast test fails. Test: `test/ui/contrast-menu.test.ts`
+- **app-thema/AC-87** — Given `--menu-current-fg` below 4.5 on a color of `--menu-current-fill`, the steps between two colors of a gradient counted as in AC-27, then a contrast test fails. Test: `test/ui/contrast-menu.test.ts`
+- **app-thema/AC-88** — Given `--menu-current-fill` in another form than a color, `none` and a color, or a `linear-gradient` of AC-27 and a color (`url(x)`, a gradient alone, two colors), then a contrast test fails and says which forms are allowed. Test: `test/ui/contrast-menu.test.ts`
+- **app-thema/AC-89** — Given a fill with a color below 3 on `--menu-bg`, `--bottom-menu-bg` or `--sidebar`, and a `--menu-current-font-weight` less than 200 above `--weight-medium` (a lighter one too), then a contrast test fails, names the surface and says both ways out; with 200 or more above, or with every color of the fill at 3, it passes. Given a weight that is not a number (`bold`), then it fails whatever the fill. Test: `test/ui/contrast-menu.test.ts`
+- **app-thema/AC-90** — Given `--bottom-menu-gap` in another form than a number of 0 or more with `px` or `rem` (`0`, `-4px`, `5%`, `edge`), then a test fails and names the value. Test: `test/ui/component-tokens-words.test.ts` (new)
+- **app-thema/AC-91** — Given `--list-look` or `--avatar-icon-look` with anything but its two words (`line`, `1`, `"lines"`, `none`), then a test fails and names the value and the two words. Test: `test/ui/component-tokens-words.test.ts` (new)
+- **app-thema/AC-92** — Given `--list-amount-font` in another form than `initial` or a weight of 1 to 1000, a size in rem, a line height of 1 or more without a unit, and a family (`800 26px/1 x`, `1.5rem x`, `800 1.5rem/0.8 x`), then a test fails and names the value. Test: `test/ui/component-tokens-words.test.ts` (new)
+- **app-thema/AC-93** — Given the built style of `index.css`, then the two words are read only in `@container style(…)` blocks, each with the word that is not the default. Test: `test/ui/component-tokens-words.test.ts` (new)
+
+*What is chosen, headings, figure and amounts*
+
+- **app-thema/AC-94** — Given `--button-chosen-radius`, then the pressed primary chip of the trial screen has it and the other chips keep `--button-radius`. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-95** — Given `--button-chosen-radius`, then the current page number has it and the other numbers keep `--button-radius`. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-96** — Given `--button-chosen-radius`, then the current item has it in the side menu, the top bar and the bottom bar, and the other items keep `--button-radius`. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-97** — Given `--button-chosen-radius`, then a primary `Button` that is no choice, and `ThemeToggle` in dark mode, keep `--button-radius`. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-98** — Given `--heading-font-weight`, then `PageTitle`, `Heading` at each level, the titles of `Card`, `Dialog`, `EditableSection` and `Accordion` and both values of `StatTile` have it; a `Button`, a field label and a column heading do not. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-99** — Given `--heading-font-weight` and `--font-family-heading`, then the app name has both in the side menu, the top bar, the narrow bar and the sheet; the letter in its tile does not. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-100** — Given Podium at 320 px and the name "Customer Service Northeast Netherlands", then the app name stays on one line, is cut off with an ellipsis, covers no button, and the page does not scroll sideways. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-101** — Given `--figure-font-family`, then both values of `StatTile` have it, and label, description and trend do not. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-102** — Given `--list-amount-font`, then the amount of an `ActionRow` and of a `ListItem` has its weight, size and family, and title and description do not. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-103** — Given a `ListItem` with `trailing`, then it stands after the title and before the description in reading order; without `trailing` the elements and classes are as before. Test: `src/core/web/ui/collections.test.tsx`
+
+*Lists and icons*
+
+- **app-thema/AC-104** — Given `--list-look: lines`, then an `ActionRow` has no fill, rounding, shadow or edge at the sides and above, a line of 1 px below, 4 px at the sides and at least 44 px of height, and the rows of a `ul` touch. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-105** — Given `lines` and the pointer on an `ActionRow` that can be pressed, then it has the fill of `bg-row-hover` and keeps its line. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-106** — Given `lines`, then a `List` has no fill, rounding, shadow or side edges, a line between its items and below the last, and its items 4 px at the sides. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-107** — Given `lines` and a `DataTable` with its tick boxes shown, then at 375 px each of its cards looks as the row of AC-104, a box can still be pressed over 44 by 44 px and the page does not scroll sideways; at 1280 px its frame and cells are as with `cards`. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-108** — Given `lines` and the keyboard on the middle one of three `ActionRow`s, then the ring of at least 2 px is seen on all four sides (pixels read beside the row, with the next row under the pointer). Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-109** — Given `lines` and an unavailable `ActionRow`, then it has no fill, also under the pointer, its words have `--muted-foreground`, and a press does nothing. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-110** — Given `lines`, then a `List` and an `ActionRow` inside a `Card` and inside a `Dialog` have no edge at the sides either, and nothing sticks out at 320 px. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-111** — Given `lines` and high contrast mode, then the line below each `ActionRow`, each item and each table card is there. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-112** — Given a theme with `lines` and `--card-foreground` below 4.5 on `--background` or `--popover`, then a contrast test fails; the same theme with `cards` passes. With `lines` a `--card-foreground` below 4.5 on `--card` fails too. Test: `test/ui/contrast-themes.test.ts`
+- **app-thema/AC-113** — Given `--avatar-icon-look: plain`, then an `Avatar` with an icon has no fill and no edge, its icon has the color of its kind and the size it has on a disc, and the box is narrower than high; initials and a photo keep their round. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-114** — Given a theme with `plain` and a kind below 3 on `--background`, `--card`, `--popover` or the hover of a row, then a contrast test fails; with `disc` those on `--background`, `--popover` and the hover do not count. The pairs of trial-screen/AC-11, the icon on its disc included, count with both words. Test: `test/ui/contrast-kinds.test.ts`
+- **app-thema/AC-115** — Given `prefers-contrast: more`, then the current item in each menu and a "More" that holds it have an edge of 2 px; without it and without high contrast mode they have none. Test: `e2e/theme-parts-template.spec.ts` (new)
+
+*Podium*
+
+- **app-thema/AC-116** — Given the trial screen at 375 px with Podium chosen on it and no other step, then the bar is dark and at the edge of the screen, and the chosen kind is round while the others are not. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-117** — Given the same, then product rows and orders have a line and no fill, the icons no disc, and the amounts the heading font at 26 px and weight 800. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-118** — Given the same, then the large figure, the title and the app name have the heading font and weight 800. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-119** — Given Podium and then "Default" chosen there, then the parts of AC-116 to AC-118 have their look from before. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-120** — Given the trial screen in Podium, then `checkScreen` finds nothing at its widths, light and dark, text at 200 % included. Test: `e2e/app-theme-template.spec.ts`
+- **app-thema/AC-121** — Given the account list in Podium, then `checkScreen` finds nothing at its widths, light and dark, text at 200 % included. Test: `e2e/app-theme-template.spec.ts`
+- **app-thema/AC-122** — Given both shells with nine items in Podium at 320, 375 and 1280 px, light and dark, then `scanAxe` finds nothing, closed and with "More" open, and the page does not scroll sideways. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-123** — Given the trial screen in Podium at 320 px, text at 100 % and at 200 %, then the amount of the large figure stands on one line inside its card. Test: `e2e/theme-parts-template.spec.ts` (new)
+- **app-thema/AC-124** — Given `menu-current` after `bg-primary`, `bg-button-image`, `text-foreground`, `font-medium` or `rounded-button` with the same variants, then `cn` keeps only `menu-current`; `rounded-chosen` replaces `rounded-button`, and `font-heading` replaces `font-semibold`. Test: `src/core/web/ui/cn-tokens.test.ts`
+
 ## Edge cases
 
 | Situation | Behaviour |
@@ -517,9 +718,49 @@ the default look; the owner lands it). Only the press of a text button changes i
 | An app (starter) | gets no record and no test for it: its look is its own |
 | Part E: more items than fit beside the actions | the names are cut off, then the bar sticks out; the app's choice, and its `pnpm ui:check` shows it |
 | Part E: a theme from the picker | messages, open lists and the menu of the app stand outside its `ThemeScope` and do not follow, as with the picker today |
+| Part F: an invalid value | a word: the default look (AC-91 finds it first). A color, a fill or a rounding: the browser draws none (no fill, square); the contrast test refuses a color or fill it cannot read, a rounding is the app's own. `--list-amount-font`: the font of the text around it (AC-92). `--bottom-menu-gap`, also a `0` without `px`: bar and room lose their sizes, so a test stops it (AC-90) |
+| Part F: a count or a person in the place of the icon | initials and photo keep their round, also with `plain`; the count of `ActionRow` is a pill of its own at the end of the row and stays |
+| Part F: a list inside a card or a dialog | lines on that surface, without a second box (AC-110); the contrast is counted there too (AC-112, AC-114) |
+| Part F: a row that is sold out | no fill; the words muted, the icon gray as now; still reachable (AC-109) |
+| Part F: a selected row | nothing new: the ticked box in a table, the count in an `ActionRow`. Neither depends on the fill of the row |
+| Part F: "One less" beside a product row | the line runs under the row only, so it is shorter while a product is chosen |
+| Part F: an `ActionRow` outside a `ul` or `ol`, or deeper in an `li` than one `div` | has its line; the gap of its own parent stays |
+| Part F: the keyboard on a row without a surface | the same ring as on a card, in front of the rows beside it (AC-108) |
+| Part F: the collapsed side menu | the current item is its icon, with heavier lines if the weight is, on `--menu-current-fill` with `--button-chosen-radius` (AC-75); the counter on its corner keeps the warning pair |
+| Part F: the list "More" | lies on `--popover` (top) or `--sidebar` (from below), never on the color of the bar; from below the current item has the look of AC-77 |
+| Part F: a dark bar under a light page, while typing or on a phone on its side | as in spec [schillen](schillen.md), part D: the bar moves out of view or is not there |
+| Part F: less transparency or a browser without blur | the bar is opaque in its own color, not in `--popover` |
+| Part F: high contrast mode | the system draws the colors: the bars have an edge, the current item 2 px, rows their line; an icon without a disc has the color of the text |
+| Part F: a bottom menu in a `ThemeScope` | its room follows the gap of the document, its colors those of the scope; set the gap for the whole document |
+| Part F: printing | no bars; lines and icons as on the screen, in the light theme |
 
 ## Also affects
 
+- Part F, **an app that updates**: its look stays the same unless it sets one of the new values, with these exceptions, all in the changelog:
+  - "More" in a bar has the text color of the items beside it, and "More" and the collapse button have their hover pair. That shows only in an app whose `--sidebar-foreground` or `--sidebar-accent` pair differs from `--foreground` or the `--accent` pair;
+  - the app name has the typeface of headings, in an app that sets `--font-family-heading`;
+  - who asks the system for more contrast sees an edge around the current item;
+  - in an app whose page asks for the whole screen (`viewport-fit=cover`) the bottom bar moves above the line of the phone;
+  - the test of AC-89 can fail where a `--primary` does not stand out on an own `--sidebar`: that is a fault that was there, and the message gives the two ways out.
+
+  An app that already declares one of these names sees it take effect. Its own `src/web/bundle-budget.ts` stays at 15 kB, which the style of the
+  kit can now pass: the changelog gives the line to raise it. Its own headings with `font-semibold` do not follow `--heading-font-weight` until they use `Heading` or `font-heading`.
+  Undo in an app: delete the lines; of this build: revert the PR (no data).
+- Part F, existing tests that change: `test/ui/component-tokens.test.ts` (six new names, among the six-token components; the list of AC-4 gets `heading.tsx`, `stat-tile.tsx`, `list.tsx`), `test/ui/component-tokens-catalog.test.ts` (the list),
+  `test/ui/contrast-menu.test.ts` (the surface is now read from the value of each bar, and the current item from `--menu-current-*`; its limits stay), `test/ui/contrast-kinds.test.ts` and `test/ui/contrast-themes.test.ts` (pairs that
+  come on top with `plain` or `lines`), `src/core/web/ui/heading.test.tsx` and `src/core/web/ui/section-heading.test.tsx` (`font-heading` in place of `font-semibold`), `src/core/web/ui/cn-tokens.test.ts` (rows added),
+  `e2e/app-theme-template.spec.ts` (the ids of AC-120 and AC-121 on two tests that exist).
+- Part F, the record `test/ui/fixtures/default-look.txt` is made anew (AC-20). No default of an existing value changes in it. Besides the new values its diff shows the class changes named in "The components" and the
+  changed and new utilities, because the record also holds the class strings of the kit. `test/ui/fixtures/tokens-for-app-theme.json` and `e2e/fixtures/app-theme-baseline.json` stay as they are.
+- Part F, code: `components.css`, `index.css`, `cn.ts`, `kind.ts`, `nav-link.tsx`, `topbar-shell.tsx`, `bottom-menu.tsx`, `shell-menu.tsx`, `button-recipe.ts`, `action-row.tsx`, `list.tsx`, `avatar.tsx`, the files under "Headings", `src/web/styles/theme.css` (Podium), `src/web/bundle-budget.ts` (CSS 15 → 18),
+  `src/web/features/design-system/component-tokens.ts`, `trial-screen-overview.tsx`, `collection-examples.tsx` (an example of `trailing`), `scripts/tokens.mjs` (list of component names).
+  `.kit/starter.json`: `e2e/theme-parts-template.spec.ts` (new) and its record in the exclude list of `e2e`, both also in `test/scripts/starter-classes.test.ts`; `test/ui/component-tokens-words.test.ts` (new) needs no line, it falls under `test/ui/component-tokens*.test.ts`.
+- Part F, docs: `docs/design/_style-recipes.md` ("Adjust": all values of the menus together in one list, because their names start in four ways: `--menu-*`, `--bottom-menu-*`, `--shell-menu-radius`, `--shell-glass-opacity`, `--shell-bottom-menu-height`, `--button-chosen-radius`, and the `--sidebar-accent` pair for hover; then one example for headings, figure, lists and icons),
+  `docs/ui-kit-basics.md` ("Component tokens", `Avatar`, `ActionRow`), `docs/ui-collections.md` (`trailing`, lines), `docs/plans/backlog/design-track.md` (piece 14b; the colored field to the edge of the screen stays open),
+  changelog fragment `docs/template-changelog.d/claude-theme-parts.md` (new). R-UI-01 does not change.
+- Part F, other living specs, changed with this spec: [schillen](schillen.md) (surface, current page, room, values, AC-28), [trial-screen](trial-screen.md) (the amount of `ListItem`, the round icon), [ui-data-display](ui-data-display.md) (the card with `lines`, AC-22 and AC-23), [typografie-en-layout](typografie-en-layout.md) (AC-4 and AC-7: the
+  class of the weight) and [ui-collections](ui-collections.md) (`trailing`, lines).
+- Part F, no action that changes data, so nothing to log; `check:migrations`, `check:secdef` and `test:db` are not touched.
 - Part E, existing tests that change, because the owner changed the look or the list grew: `e2e/owner-look-template.spec.ts` (press
   0.96 → 0.985, icon button added); `test/ui/contrast-menu.test.ts` (reads the opacity from the tokens, not from `glass`; its
   too thin example sets the token); `test/ui/component-tokens.test.ts` (`meter` in the list, among the six-token
@@ -571,6 +812,8 @@ the default look; the owner lands it). Only the press of a text button changes i
 - Shells and layouts (spec schillen).
 - Part E: storing a look, changing `theme.css` from the page, other colors than the main one, shadows and fonts; the press of
   `ActionRow`; a slider or color picker as a component.
+- Part F: the colored field to the edge of the screen with the title and a button on it, and the large title that belongs to it; a theme picker for users; other themes; the gradient of the heavy card; a table from `md` up without its frame;
+  a rounding of its own for the chosen tab or for initials; a hover pair or a shadow for the bars alone; letter spacing; movement of the rounding.
 
 ## Test plan
 
@@ -588,6 +831,13 @@ the default look; the owner lands it). Only the press of a text button changes i
   with values measured on the page, name no color, theme or menu place of the template, and set their own tokens
   with `addStyle`. AC-50 and AC-51 load the changed text of `theme.css` that way too, as AC-31 does. The diff of the record shows only the press, `glass`, the
   bar and the new tokens. Before and after pictures as in part D, byte-identical apart from the new section.
+- Part F, **first the record** of AC-67, before any change in `src/`. The tester writes that one test in `e2e/theme-parts-template.spec.ts` (new) in the way of `expectBaseline` in `e2e/app-theme-template.spec.ts`: without the record the test fails and puts
+  its measurement in the log, per width. The parts from the log, merged, are `e2e/fixtures/theme-parts-baseline.json` (new). Test and record go in one commit without any change in `src/`, which is pushed by itself: the browser job of CI then compares the record with the kit as it was before the build, and has to be green. Only
+  after that commit come the other tests and the build. The git history shows the order, and the record is not made anew in this PR. Measured per part, with the states set by the real pointer and keyboard: background (color and image), text color, font (family, size, weight, line height), rounding of each corner, width, color and style of each edge, shadow, outline, padding, margin, gap, width, height, and `stroke-width` of an icon.
+- Part F, then the unit tests (AC-65, 66, 84 to 93, 103, 112, 114, 124), then the other browser tests. The refusals use a theme of the test itself and name a failing and a passing value. AC-1, AC-18, AC-19 and `e2e/owner-look-template.spec.ts` stay unchanged and
+  prove the default look too, with pictures before and after as in part D (every screen of `e2e/screens.ts`, without a theme, light and dark, 375 and 1280 px), byte-identical. The PR also names, measured: CSS (now 14.88 kB; about 16 expected, at most 18),
+  start bundle (now 174.71 of 180) and catalogue (now 296.60 of 320), and shows the trial screen in Podium beside the design.
+- Part F, only on a real phone, by the owner after landing: the bar at the edge on an iPhone with the line at the bottom (Safari, and as an app on the home screen), and lists and icons of Podium in Safari and Firefox.
 - `pnpm gate:fast`, `pnpm ui:check`, `pnpm check:catalog` and `pnpm ratchet` green; result in the PR.
 
 ## Open questions
@@ -613,5 +863,13 @@ A question without a recommendation (the owner chooses) blocks `goedgekeurd`; a 
   with a test that can compute it.
 - **OV-10 ✅ decided** — Text buttons shrink 1.5 %, icon buttons 4 %; the four fixed things become adjustable and the catalogue
   gives lines without storing anything (owner, 2026-12-31, piece 17).
+- **OV-11** — The current item in light Podium has a fill of only 1.28:1 on the wide bar and the side menu. Recommendation: a heavier letter and icon as the second cue, as its design has, a check that asks fill or weight of every theme, and an edge of
+  2 px around the current item for who asks the system for more contrast, in every look, so also the default one. What it does not do stands under "What tells the current item apart".
+- **OV-12** — Lists as lines and icons without a disc use a way to ask for a value (`@container style`) that our lowest versions, Safari 16.4 and Firefox 128, do not have; there rows are cards and icons have a disc, in the colors of the theme. Recommendation: accept it, as with
+  the styled dropdown. The other way, a value per edge, works everywhere but needs about five values more, and changes how the default look is drawn.
+- **OV-13** — One pair of colors for the current item in all menus. The design has dark red in the wide bar in dark mode; Podium then shows light orange, as on the phone. Recommendation: one pair; a second one costs two values.
+- **OV-14** — Color under the line at the bottom of an iPhone needs `viewport-fit=cover` in `src/web/index.html`; that also puts pages under the camera on a phone on its side, so every screen needs side padding for it. Until then a strip in the color of the page may show under the dark bar of Podium on an iPhone, as an
+  app on the home screen (not measured here). Recommendation: not in this piece; the bar already keeps free of that line once an app turns it on.
+- **OV-15 ✅ decided** — Menu bars, heading weight, figure, row amounts, lists as lines, icons without a disc and the rounding of what is chosen become adjustable, Podium uses them, and the CSS limit goes from 15 to 18 kB (owner, 2027-01-02).
 - **OV-6** — Whether `bg-[var(--token)]` may stay in the kit. Recommendation: no; every size or color the kit needs gets
   a class through `@theme`, so that the rail does not have to judge an exception on content.

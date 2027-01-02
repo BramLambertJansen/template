@@ -50,12 +50,12 @@ existing Tailwind/theme classes, exported through `src/web/ui/index.ts`. No new 
 | Component | Props (default) | Classes per variant |
 |---|---|---|
 | `Text` | `as`: `'p'` \| `'span'` \| `'div'` (`'p'`); `size`: `'sm'` \| `'base'` (`'base'`); `tone`: `'default'` \| `'muted'` (`'default'`); `weight`: `'normal'` \| `'medium'` (`'normal'`); other native props of the chosen element pass through (e.g. `aria-live`, `id`) | size: sm → `text-sm`, base → `text-base`; tone: default → `text-foreground`, muted → `text-muted-foreground`; weight: normal → `font-normal`, medium → `font-medium` |
-| `Heading` | `level`: `2` \| `3` \| `4` (mandatory; no default); optional `id`; `children` | renders `h2`/`h3`/`h4`; 2 → `text-xl`, 3 → `text-lg`, 4 → `text-base`; all levels `font-semibold`. `h1` stays reserved for `PageTitle` (the type does not allow `1`) |
+| `Heading` | `level`: `2` \| `3` \| `4` (mandatory; no default); optional `id`; `children` | renders `h2`/`h3`/`h4`; 2 → `text-xl`, 3 → `text-lg`, 4 → `text-base`; all levels `font-heading` (`--heading-font-weight`, by default semibold; spec [app-thema](app-thema.md), part F). `h1` stays reserved for `PageTitle` (the type does not allow `1`) |
 | `Stack` | `gap`: `'xs'` \| `'sm'` \| `'md'` \| `'lg'` \| `'xl'` (`'md'`); `as`: `'div'` \| `'section'` \| `'ul'` \| `'ol'` (`'div'`); native props pass through | base `flex flex-col`; gap: xs → `gap-1`, sm → `gap-2`, md → `gap-4`, lg → `gap-6`, xl → `gap-8` |
 | `Inline` | `gap`: same scale (`'sm'`); `align`: `'start'` \| `'center'` \| `'baseline'` (`'center'`); `justify`: `'start'` \| `'between'` \| `'end'` (`'start'`); native `div` props pass through | base `flex flex-row flex-wrap`; gap as `Stack`; align: start → `items-start`, center → `items-center`, baseline → `items-baseline`; justify: start → `justify-start`, between → `justify-between`, end → `justify-end` |
 
 `Section` (`src/core/web/ui/section.tsx`) renders its title from now on with `<Heading level={2} id={id}>`. The element (`h2`),
-the classes (`text-xl font-semibold`), the `useId` link with `aria-labelledby` and the `landmark` behavior stay the same.
+the classes (`text-xl font-heading`), the `useId` link with `aria-labelledby` and the `landmark` behavior stay the same.
 
 Feature places:
 
@@ -89,7 +89,7 @@ Unit and component tests next to the code (`*.test.tsx`), with the AC id in the 
   `id` are on the rendered element and `className` is added next to the recipe classes.
   Test: `src/core/web/ui/text.test.tsx`
 - **typografie-en-layout/AC-4** — Given `Heading` with `level` 2, 3 and 4, then it renders `h2`, `h3`, `h4` respectively
-  (role `heading` with `level` 2/3/4), with `text-xl`/`text-lg`/`text-base` and always `font-semibold`; a given `id`
+  (role `heading` with `level` 2/3/4), with `text-xl`/`text-lg`/`text-base` and always `font-heading`; a given `id`
   is on the heading element. `level={1}` and a missing `level` are a type error (`pnpm typecheck`; a
   `// @ts-expect-error` line in the test proves that). Test: `src/core/web/ui/heading.test.tsx`
 - **typografie-en-layout/AC-5** — Given `Stack` without props, then it renders a `div` with `flex flex-col gap-4`; every
@@ -99,7 +99,7 @@ Unit and component tests next to the code (`*.test.tsx`), with the AC id in the 
   gap-2 items-center justify-start`; every `gap`, `align` (start, center, baseline) and `justify` (start, between, end)
   gives the class from the design table and not that of the default. Test: `src/core/web/ui/inline.test.tsx`
 - **typografie-en-layout/AC-7** — Given `Section title="Dialog"`, then there is an `h2` with text "Dialog" and classes
-  `text-xl font-semibold`, the region can be found by name "Dialog" and `aria-labelledby` refers to the `id` of that
+  `text-xl font-heading`, the region can be found by name "Dialog" and `aria-labelledby` refers to the `id` of that
   `h2`; with `landmark={false}` `aria-labelledby` is absent (as now). The existing `section.test.tsx` stays green unchanged.
   Test: `src/core/web/ui/section-heading.test.tsx`
 - **typografie-en-layout/AC-8** — Given the session table with a current session, then the row shows the device name and
