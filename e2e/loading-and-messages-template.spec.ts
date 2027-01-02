@@ -115,7 +115,9 @@ async function tableShape(table: Locator): Promise<Shape> {
     const row = await box(table.locator('tbody > tr').nth(index));
     rows.push({ y: row.y, height: row.height });
   }
-  return { frame, heading: (await box(table.locator('thead'))).height, rows };
+  // On a phone the rows are cards and no heading is displayed.
+  const heading = (await table.locator('thead').isVisible()) ? (await box(table.locator('thead'))).height : 0;
+  return { frame, heading, rows };
 }
 
 function sameShape(real: Shape, skeleton: Shape): void {

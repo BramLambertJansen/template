@@ -25,6 +25,12 @@ export const uiTextsEn = {
   // Empty DataTable and Gallery without their own emptyContent; ListToolbar: clear all filters and the search term.
   noResults: 'No results.',
   clearFilters: 'Clear filters',
+  // DataTable as cards on a phone: the select that sorts, and the button that shows the tick boxes.
+  sort: 'Sort',
+  sortAscending: (column: string) => `${column}, ascending`,
+  sortDescending: (column: string) => `${column}, descending`,
+  notSorted: 'Not sorted',
+  select: 'Select',
   // PagedView: the range under the rows and the page buttons. The numbers arrive formatted; total can be moreThan().
   pageRange: (from: string, to: string, total: string) => `${from} to ${to} of ${total}`,
   moreThan: (count: string) => `more than ${count}`,

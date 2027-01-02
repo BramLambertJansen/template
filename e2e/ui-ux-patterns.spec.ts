@@ -57,6 +57,8 @@ for (const width of [375, 1280]) {
     await expect(refresh.getByText('Refreshed data')).toBeVisible();
     const bulk = page.getByRole('region', { name: 'Selection and bulk actions' });
     await expect(bulk.getByRole('button', { name: 'Process' })).toBeDisabled();
+    // On a phone the tick boxes show after "Select".
+    if (width === 375) await bulk.getByRole('button', { name: coreTexts.select, exact: true }).click();
     await bulk.getByRole('checkbox', { name: 'Select all visible example accounts' }).check();
     await bulk.getByRole('button', { name: 'Process' }).click();
     await expect(bulk.getByRole('button', { name: 'Clear selection' })).toBeDisabled();

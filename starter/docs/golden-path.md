@@ -87,6 +87,10 @@ writing; if a target already exists, nothing is written.
    is running (shape: `src/web/features/design-system/refresh-example.tsx`). Its route builds the cursor with
    `search.encodeCursor(sort, parts)` (`src/core/shared/list-search.ts`). A plain `Table` only for a fixed table without
    pagination.
+   On a phone a table is cards, with the first column as the title, without its name: put the column that names the
+   record first, also before the date that `pnpm new:resource` makes. Beside the sorting of `ListToolbar` make no column
+   sortable. While it loads: `<Skeleton shape="table" columns={…} />` with every column, and `values={…}` for the lines
+   under the title when the table has ticks or actions (`src/web/features/files/files-page.tsx`).
    No component fits: skill `new-component`. An own component goes in `src/web/ui/`, with its `/** @purpose … */` line
    above it, its export in
    `src/web/ui/index.ts` and its example in `src/web/features/app-examples/examples.tsx` (`/design-system`, tab

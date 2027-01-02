@@ -198,8 +198,8 @@ test('schillen/AC-55: at the end of the accounts page the footer stands above th
   await signInAsAdmin(page);
   await open(page, accountPaths.accounts);
   const footer = page.getByRole('contentinfo');
-  // The first row after that of the headings: the list is there, so the page has its length.
-  await expect(page.getByRole('row').nth(1)).toBeVisible();
+  // A row of the list (on a phone there is none of headings): the list is there, so the page has its length.
+  await expect(page.getByRole('row').first()).toBeVisible();
   await expect
     .poll(async () => {
       await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)');

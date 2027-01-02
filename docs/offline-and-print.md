@@ -38,6 +38,8 @@ in `src/core/web/ui`, not in `features/`, R-UI-04):
   (`topbar.tsx`), the offline notice and the toasts (`toast.tsx`) disappear;
 - the outer container of the shell becomes `block` and `main` loses its padding and maximum width: the content gets
   the full page width;
+- a table that is cards on a phone prints as the table, also from a phone: the cards are for screens only, and so are
+  the controls above them (`src/core/web/styles/index.css:20`);
 - the app prints in the light theme: on `beforeprint` the frame temporarily sets `data-theme` to `light`, and on
   `afterprint` it restores the previous theme (`usePrintInLightTheme` in `src/core/web/ui/shell-frame.tsx`). The stored
   theme choice (`thema` in localStorage) does not change.

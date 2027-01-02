@@ -198,7 +198,7 @@ Route: full
 Lands: the owner
 ```
 
-Pieces 1, 3 and 9 can start together. Piece 6 can run beside 2 and 4. After 7, pieces 8 and 10 can run side by side. Until piece 13b a wide table scrolls inside its own frame, as today.
+Pieces 1, 3 and 9 can start together. Piece 6 can run beside 2 and 4. After 7, pieces 8 and 10 can run side by side. Since piece 13b a table is cards on a phone; `cards={false}`, for columns that people compare, and a `Table` without `cards` still scroll inside their own frame. The button that ends ticking on a card says "Cancel", as it clears the ticks.
 
 ## Points of the owner after seeing the new look
 

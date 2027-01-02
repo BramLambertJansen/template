@@ -56,6 +56,17 @@ const roleOptions = [
   { value: 'disabled', label: 'Disabled', disabled: true },
 ];
 
+// Columns that people compare: the table keeps its columns on a phone and scrolls sideways.
+const months = ['January', 'February', 'March', 'April', 'May', 'June'];
+const compared: readonly DataTableColumn<(typeof rows)[number]>[] = [
+  { id: 'name', header: 'Name', cell: (row) => row.name },
+  ...months.map((month, index) => ({
+    id: month,
+    header: month,
+    cell: (row: (typeof rows)[number]) => `${String((row.id.length + index) * 3)} hours`,
+  })),
+];
+
 function useExampleTable() {
   const [query, setQuery] = useState('');
   const [role, setRole] = useState('');
@@ -189,6 +200,7 @@ function DataTableExample() {
           getRowId={(row) => row.id}
           emptyContent="No results."
         />
+        <DataTable label="Compared data" rows={rows} columns={compared} getRowId={(row) => row.id} cards={false} />
         <Gallery
           label="Filtered images"
           items={media.filter((_, index) => filtered.some((row) => row.id === rows[index]?.id))}

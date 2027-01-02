@@ -237,10 +237,14 @@ src/core/web/ui/copy-button.tsx: flex min-w-0 flex-col items-start gap-2
 src/core/web/ui/copy-button.tsx: outline
 src/core/web/ui/csv.ts
 src/core/web/ui/data-table.tsx
+src/core/web/ui/data-table.tsx: hidden flex-wrap items-end gap-2 phone-cards:flex
+src/core/web/ui/data-table.tsx: min-w-0 grow basis-40
+src/core/web/ui/data-table.tsx: outline
 src/core/web/ui/data-table.tsx: ghost
+src/core/web/ui/data-table.tsx: outline
 src/core/web/ui/data-table.tsx: flex min-w-0 flex-col gap-3
 src/core/web/ui/data-table.tsx: p-3 text-start
-src/core/web/ui/data-table.tsx: outline
+src/core/web/ui/data-table.tsx: phone-cards:sr-only
 src/core/web/ui/date-input.tsx
 src/core/web/ui/date-input.tsx: input
 src/core/web/ui/date-input.tsx: uses fieldFrame
@@ -785,12 +789,20 @@ src/core/web/ui/skeleton.tsx: uses index
 src/core/web/ui/skeleton.tsx: uses WIDTHS
 src/core/web/ui/skeleton.tsx: uses length
 src/core/web/ui/skeleton.tsx: flex h-lh items-center
+src/core/web/ui/skeleton.tsx: rows = 3
+src/core/web/ui/skeleton.tsx: cards = true
+src/core/web/ui/skeleton.tsx: table
 src/core/web/ui/skeleton.tsx: uses cn
 src/core/web/ui/skeleton.tsx: uses tableFrame
 src/core/web/ui/skeleton.tsx: overflow-hidden
+src/core/web/ui/skeleton.tsx: uses cards
+src/core/web/ui/skeleton.tsx: phone-cards:table-cards
 src/core/web/ui/skeleton.tsx: w-full table-fixed text-sm
 src/core/web/ui/skeleton.tsx: h-3 w-1/2
+src/core/web/ui/skeleton.tsx: uses cn
 src/core/web/ui/skeleton.tsx: flex min-h-control items-center
+src/core/web/ui/skeleton.tsx: uses column
+src/core/web/ui/skeleton.tsx: phone-cards:h-lh phone-cards:min-h-0
 src/core/web/ui/skeleton.tsx: size-9
 src/core/web/ui/skeleton.tsx: h-3 w-1/2
 src/core/web/ui/skeleton.tsx: h-3 w-2/3
@@ -861,11 +873,15 @@ src/core/web/ui/status-badge.tsx: uses tone
 src/core/web/ui/status-badge.tsx: uses className
 src/core/web/ui/table.tsx
 src/core/web/ui/table.tsx: surface relative w-full rounded-card border-card-width bg-card text-card-foreground
+src/core/web/ui/table.tsx: cards = false
 src/core/web/ui/table.tsx: table
 src/core/web/ui/table.tsx: tabIndex = 0
 src/core/web/ui/table.tsx: uses cn
 src/core/web/ui/table.tsx: uses tableFrame
 src/core/web/ui/table.tsx: overflow-x-auto focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none
+src/core/web/ui/table.tsx: uses cards
+src/core/web/ui/table.tsx: phone-cards:table-cards
+src/core/web/ui/table.tsx: table
 src/core/web/ui/table.tsx: uses cn
 src/core/web/ui/table.tsx: w-full caption-bottom text-sm
 src/core/web/ui/table.tsx: uses className
@@ -1275,6 +1291,7 @@ src/core/web/styles/index.css:  | @custom-variant dark (&:where([data-theme='dar
 src/core/web/styles/index.css:  | @custom-variant large-text (@media (max-width: 16rem));
 src/core/web/styles/index.css:  | @custom-variant tall (@media (min-height: 40rem));
 src/core/web/styles/index.css:  | @custom-variant bottom-menu (@media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem));
+src/core/web/styles/index.css:  | @custom-variant phone-cards (@media screen and (width < 48rem));
 src/core/web/styles/index.css: @font-face {
 src/core/web/styles/index.css: @font-face | font-family: 'Figtree Variable';
 src/core/web/styles/index.css: @font-face | font-style: normal;
@@ -1477,6 +1494,101 @@ src/core/web/styles/index.css: @utility surface > :is(.surface, dialog) & {
 src/core/web/styles/index.css: @utility surface > :is(.surface, dialog) & | border-width: 1px;
 src/core/web/styles/index.css: @utility surface > :is(.surface, dialog) &:not(:focus-visible) {
 src/core/web/styles/index.css: @utility surface > :is(.surface, dialog) &:not(:focus-visible) | box-shadow: none;
+src/core/web/styles/index.css: @utility table-cards {
+src/core/web/styles/index.css: @utility table-cards > &[class] {
+src/core/web/styles/index.css: @utility table-cards > &[class] | border-width: 0;
+src/core/web/styles/index.css: @utility table-cards > &[class] | overflow: visible;
+src/core/web/styles/index.css: @utility table-cards > &[class] | background-color: transparent;
+src/core/web/styles/index.css: @utility table-cards > &[class]:not(:focus-visible) {
+src/core/web/styles/index.css: @utility table-cards > &[class]:not(:focus-visible) | box-shadow: none;
+src/core/web/styles/index.css: @utility table-cards > & > table, & > table > tbody {
+src/core/web/styles/index.css: @utility table-cards > & > table, & > table > tbody | display: flex;
+src/core/web/styles/index.css: @utility table-cards > & > table, & > table > tbody | flex-direction: column;
+src/core/web/styles/index.css: @utility table-cards > & > table, & > table > tbody | gap: calc(var(--spacing) * 2);
+src/core/web/styles/index.css: @utility table-cards > & > table > thead {
+src/core/web/styles/index.css: @utility table-cards > & > table > thead | display: none;
+src/core/web/styles/index.css: @utility table-cards > & > table[data-ticks] > thead {
+src/core/web/styles/index.css: @utility table-cards > & > table[data-ticks] > thead | display: block;
+src/core/web/styles/index.css: @utility table-cards > & > table[data-ticks] > thead | background-color: transparent;
+src/core/web/styles/index.css: @utility table-cards > & > table[data-ticks] > thead > & > tr {
+src/core/web/styles/index.css: @utility table-cards > & > table[data-ticks] > thead > & > tr | display: block;
+src/core/web/styles/index.css: @utility table-cards > & > table[data-ticks] > thead > & > tr | border-width: 0;
+src/core/web/styles/index.css: @utility table-cards > & > table[data-ticks] > thead > & > tr > th {
+src/core/web/styles/index.css: @utility table-cards > & > table[data-ticks] > thead > & > tr > th | display: none;
+src/core/web/styles/index.css: @utility table-cards > & > table[data-ticks] > thead > & > tr > th[data-tick] {
+src/core/web/styles/index.css: @utility table-cards > & > table[data-ticks] > thead > & > tr > th[data-tick] | display: block;
+src/core/web/styles/index.css: @utility table-cards > & > table[data-ticks] > thead > & > tr > th[data-tick] | height: auto;
+src/core/web/styles/index.css: @utility table-cards > & > table[data-ticks] > thead > & > tr > th[data-tick] | padding: 0 calc(var(--spacing) * 4);
+src/core/web/styles/index.css: @utility table-cards > & > table[data-ticks] > thead > & > tr > th[data-tick] | white-space: normal;
+src/core/web/styles/index.css: @utility table-cards > & > table[data-ticks] > thead > & > tr > th[data-tick] | overflow-wrap: anywhere;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr {
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr | display: flex;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr | flex-wrap: wrap;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr | align-items: flex-start;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr | row-gap: var(--spacing);
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr | padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr | border-radius: var(--card-radius);
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr | background-color: var(--card);
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr | box-shadow: var(--card-shadow);
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr:nth-child(n) {
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr:nth-child(n) | border-width: var(--card-border-width);
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr:nth-child(n) > @media (forced-colors: active) {
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr:nth-child(n) > @media (forced-colors: active) | border-width: max(1px, var(--card-border-width));
+src/core/web/styles/index.css: @utility table-cards > :is(.surface, dialog) & > table > tbody > tr:nth-child(n) {
+src/core/web/styles/index.css: @utility table-cards > :is(.surface, dialog) & > table > tbody > tr:nth-child(n) | border-width: 1px;
+src/core/web/styles/index.css: @utility table-cards > :is(.surface, dialog) & > table > tbody > tr:nth-child(n) | box-shadow: none;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:nth-child(n) {
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:nth-child(n) | display: block;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:nth-child(n) | min-width: 0;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:nth-child(n) | height: auto;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:nth-child(n) | padding: 0;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:nth-child(n) | text-align: start;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:nth-child(n) | white-space: normal;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:nth-child(n) | overflow-wrap: anywhere;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:not([data-label], [data-tick], [colspan]) {
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:not([data-label], [data-tick], [colspan]) | flex: 1 1 1px;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:not([data-label], [data-tick], [colspan]) | align-content: center;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:not([data-label], [data-tick], [colspan]) | min-height: var(--control-h);
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:not([data-label], [data-tick], [colspan]) | font-size: var(--text-base);
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:not([data-label], [data-tick], [colspan]) | line-height: var(--text-base--line-height);
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:not([data-label], [data-tick], [colspan]) | font-weight: var(--font-weight-semibold);
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td[colspan] {
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td[colspan] | flex: 0 0 100%;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) {
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) | order: 1;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) | flex: 0 0 auto;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) | min-height: 0;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) | margin-inline-start: auto;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) | padding-inline-start: calc(var(--spacing) * 2);
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) | font-size: var(--text-sm);
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) | line-height: var(--text-sm--line-height);
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) | font-weight: var(--font-weight-normal);
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td[data-label] {
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td[data-label] | order: 2;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td[data-label] | flex: 0 0 100%;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td[data-label]:not([data-label=''])::before {
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td[data-label]:not([data-label=''])::before | content: attr(data-label) ': ';
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td[data-label]:not([data-label=''])::before | color: var(--muted-foreground);
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td[data-tick] label {
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td[data-tick] label | justify-content: center;
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td[data-tick] label | min-width: var(--control-h);
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td[data-tick] label | margin-inline-start: calc((var(--spacing) * 5 - var(--control-h)) / 2);
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:nth-child(n):empty, & > table:not([data-ticks]) > tbody > tr > td[data-tick], & > table > tbody > tr > td[data-card-hidden] {
+src/core/web/styles/index.css: @utility table-cards > & > table > tbody > tr > td:nth-child(n):empty, & > table:not([data-ticks]) > tbody > tr > td[data-tick], & > table > tbody > tr > td[data-card-hidden] | display: none;
+src/core/web/styles/index.css: @utility table-cards > @variant large-text {
+src/core/web/styles/index.css: @utility table-cards > @variant large-text > & > table > tbody > tr {
+src/core/web/styles/index.css: @utility table-cards > @variant large-text > & > table > tbody > tr | padding: calc(var(--spacing) * 2);
+src/core/web/styles/index.css: @utility table-cards > @variant large-text > & > table[data-ticks] > thead > tr > th[data-tick] {
+src/core/web/styles/index.css: @utility table-cards > @variant large-text > & > table[data-ticks] > thead > tr > th[data-tick] | padding-inline: calc(var(--spacing) * 2);
+src/core/web/styles/index.css: @utility table-cards > @variant large-text > & > table > tbody > tr > td[data-tick] label {
+src/core/web/styles/index.css: @utility table-cards > @variant large-text > & > table > tbody > tr > td[data-tick] label | margin-inline-start: 0;
+src/core/web/styles/index.css: @utility table-cards > @variant large-text > & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) {
+src/core/web/styles/index.css: @utility table-cards > @variant large-text > & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) | order: 3;
+src/core/web/styles/index.css: @utility table-cards > @variant large-text > & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) | flex: 0 0 100%;
+src/core/web/styles/index.css: @utility table-cards > @variant large-text > & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) | margin-inline-start: 0;
+src/core/web/styles/index.css: @utility table-cards > @variant large-text > & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) | padding-inline-start: 0;
+src/core/web/styles/index.css: @utility table-cards > @variant large-text > & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) > & > * {
+src/core/web/styles/index.css: @utility table-cards > @variant large-text > & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) > & > * | flex-wrap: wrap;
 src/core/web/styles/index.css: @utility popup {
 src/core/web/styles/index.css: @utility popup | border-radius: var(--radius);
 src/core/web/styles/index.css: @utility popup | border-width: 1px;

@@ -44,7 +44,7 @@ The filter bar becomes a compatible extension of ListToolbar, not a second Filte
 
 - Generic DataTable<Row>: readonly rows, getRowId, columns, mandatory label, optional caption/emptyContent/busy.
   Columns: unique non-empty id, string header, cell(row): ReactNode, optional sortable. Duplicate/empty row/column ids assert.
-- Native existing Table/Header/Body/Row/Head/Cell; no grid keyboard engine. A named scroll region keeps wide content inside.
+- Native existing Table/Header/Body/Row/Head/Cell; no grid keyboard engine. A named scroll region keeps wide content inside; on a phone the rows are cards (below).
 - Optional controlled sort and onSortChange together: { columnId, direction: asc/desc } or null. A new column starts asc,
   then toggles asc/desc; aria-sort exclusively on the active header. The parent sorts the data: no automatic local reordering.
   An unknown/removed sort column gets no active header. A non-sortable column does not respond.
@@ -56,6 +56,68 @@ The filter bar becomes a compatible extension of ListToolbar, not a second Filte
 - Empty rows: one cell with the right colspan and emptyContent. AsyncView manages query states outside the table.
 - Optional loadMore object with hasMore/loading/onLoadMore/label/loadingLabel. Shown only with hasMore; loading/busy
   prevents a double action. No cursor state, page numbers or assumed totals. The parent shows the result status separately.
+
+### Cards on the phone
+
+Piece 13b of [the design track](../../plans/backlog/design-track.md). Route: full; the owner lands it. On a phone someone reads records without scrolling sideways, and can still sort, tick and use the
+actions of a row. Chosen by the owner (2 January 2027): cards also for the account list and the sessions, sorting through a select, ticking through "Select". On a computer nothing changes.
+
+```ts
+// DataTable
+readonly cards?: boolean; // default true; false keeps the table that scrolls sideways, for columns that people compare
+// Table
+readonly cards?: boolean; // default false; the account list and the sessions ask for it
+// TableCell
+readonly label?: string; // the column name, shown before the value on a card
+// Skeleton, shape 'table'
+readonly cards?: boolean; // default true, as DataTable
+readonly values?: number; // values under the title of a card; default columns - 1
+```
+
+**One DOM, only CSS.** The same rows and cells; no second list, no `matchMedia`. In `src/core/web/styles/index.css` a custom variant `phone-cards`, `@media screen and (width < 48rem)` (below `md`, never on paper), and one utility `table-cards`
+on the wrapper that `Table` already has; its rules reach the table, rows and cells inside it. Without `cards` the wrapper does not get the utility, so nothing changes there. No token, no dependency.
+
+**Roles.** `Table` and its parts write their own role out: `table`, `rowgroup`, `row`, `columnheader` (`rowheader` with `scope="row"`), `cell`; a `role` of the caller wins. Measured in Chromium 159: with another `display` it keeps
+table, row and cell by itself but loses the column heading; with the roles written out all are there and axe finds nothing. Safari has long dropped the whole table meaning without written roles; no Safari was here to measure, so that is checked by hand.
+
+**The card**
+
+- Each body row is a card: background, `--card-radius`, `--card-shadow` and `--card-border-width` of `surface`, padding `p-3` with 16px at both sides, 8px between cards (`gap-2`), as the rows of the trial screen (`ActionRow`, `Stack gap="sm"`).
+  The wrapper has no surface, border or `overflow` of its own then; it stays the region with its name, Tab stop and focus ring, because screens put the focus on it. Inside another `surface` or a dialog (the sessions) a card has a 1px border and no shadow.
+- The place of a cell: with `label` it is a **value**; without one, the first is the **title** and a later one holds the **actions**. `DataTable` gives every column but the first its `header` as `label`, and marks the cells with a tick box (`data-tick`).
+- The title is `text-base font-semibold` (a `Text` in it keeps its own weight, as the device of a session does), at the left, in a row at least as high as a control; the actions stand at the top right beside it. A value stands on a line of its own below, `text-sm`, `gap-y-1`: the name in `--muted-foreground`, a colon, the value.
+- The name is drawn by `::before` from `data-label`, so the text of a cell stays the value alone, for tests and for copying. It is heard with the value, once: the headings are not displayed. A `label` of `''` draws nothing.
+- An empty cell (`:empty`; today an empty field in the table) takes no room on a card: a name without a value says nothing. To show that a value is missing, the cell gives words, as "Unknown" in the account list.
+- Everything starts at the left and wraps, also inside a word; `wrap` and `whitespace-nowrap` of a cell do not count. With `large-text` the padding is `p-2` and the actions stand below the values, where they may wrap: `table-cards` sets `flex-wrap` on what stands directly in that cell, and `RowActions` itself does not change, as it would then stack its buttons in a table too.
+- A cell with `colspan` (the empty text) is one plain line, not a title. A caption stands above the cards. The tint under the pointer stays.
+- Tab goes title, values, actions, as in the source; the actions stand higher than the values. That is accepted: it is within one card, and values seldom hold a control.
+
+**Controls**, one row above the region, only in `phone-cards` and only what the table has; not with `cards={false}`. Without rows there is no control and no "select all", except "Cancel" while ids are ticked; that button then goes when pressed, so the focus goes to the region. That "select all" is only hidden by CSS on a card; in the table it stays, disabled.
+
+- **Sorting**: a `Select` in a `Field` named "Sort", when `onSortChange` and a sortable column are there. One control, as the sorting of `ListToolbar`: per sortable column "Name, ascending" and "Name, descending". It calls the same `onSortChange`.
+  With `sort` null or an unknown column it shows "Not sorted", an option that cannot be chosen; otherwise that option is not there. While `busy` it is not `disabled`, because sorting itself makes the table busy and the focus would be lost: `aria-disabled`, and a choice calls nothing.
+  A screen that sorts through `ListToolbar` makes no column sortable, so it never has two; only the DataTable example of the catalogue shows both.
+- **Ticking**: an outline `Button` "Select". It shows the tick boxes at the left of the title and, as first line in the region, the same "select all" as on a computer, with its text. The button then reads "Cancel" (existing text); that clears every tick, also of other pages, with one `onSelectionChange([])`, and hides the boxes.
+  Once shown, through "Select" or because `selectedIds` is not empty (whatever page the ids are on), the boxes stay until "Cancel", also when the last tick goes: nothing is ticked and out of sight, and no box goes from under the focus. After "Cancel" they go as soon as `selectedIds` is empty, also when the parent empties it later, and do not come back by themselves. When the parent refuses, a tick or untick by hand after it makes them stay again. While `busy` the button is `busy`.
+  Not "Done": that word promises to keep what was ticked. The text of a tick box is for screen readers only on a card, since the title says it; its label stays 44 by 44 px.
+
+| Key in `src/core/web/copy/ui.en.ts` and `ui.nl.ts` | English | Dutch |
+|---|---|---|
+| `sort` | Sort | Sorteren |
+| `sortAscending(column)` | (column), ascending | (column), oplopend |
+| `sortDescending(column)` | (column), descending | (column), aflopend |
+| `notSorted` | Not sorted | Niet gesorteerd |
+| `select` | Select | Selecteren |
+
+**Skeleton.** The table shape uses the same `table-cards`: a title, `values` lines one text line high, the other cells hidden. Accounts `columns={6} values={4}`, files `columns={columns.length + 1} values={columns.length - 1}`; the code of `pnpm new:resource` stays, but its one column, the date, is then a title without a name until the app puts its own first column before it. It draws no controls: see Edge cases.
+
+**Print**: the table with its headings, without the controls, also from a phone.
+
+| Part | Origin |
+|---|---|
+| `DataTable`, `Table`, `TableCell`, `Skeleton` | adjusted |
+| `Select`, `Field`, `Button`, `Checkbox`, `RowActions`, `BulkActions`, `PagedView` | reused |
+| A list of cards beside the table (`List`, `ActionRow`) | not used: it would double ids, focus and dialogs |
 
 ### Tabs
 
@@ -156,8 +218,43 @@ No artificial network layer in core; query states via the existing AsyncView pat
   check:catalogus and the existing index-to-example test stay green without exceptions.
   Test: `e2e/design-system-coverage.spec.ts`
 - **ui-data-display/AC-10** — Examples work at 375/1280 px, touch, light/dark, CSP, reduced motion and axe without
-  page overflow; internal scrolling reachable. Usage documentation links ACs to substantive tests.
+  page overflow; internal scrolling reachable with the keyboard, at 375 px in the example "Compared data" (`cards={false}`). Usage documentation links ACs to substantive tests.
   Test: `e2e/ui-data-display.spec.ts`
+
+**Cards on the phone.** `e2e/ui-data-display.spec.ts`, `e2e/ui-paged-view.spec.ts` and the unit tests also run in an app; `e2e/table-cards-template.spec.ts` only in the template.
+
+- **ui-data-display/AC-11** — Given the DataTable example at 375 px, then each record is a card with the name at the top, "Role: User" below it and "View" at the right of the name, the headings are not visible, and the region does not scroll sideways. Test: `e2e/ui-data-display.spec.ts`
+- **ui-data-display/AC-12** — Given the account list, the sessions and the DataTable example at 768 and at 1280 px, then table, rows and cells have the `display` of a table, the headings show, and no name before a value and no control above the table shows. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-13** — Given the account list at 375 px, then each account is a card with its name as title and email address, role, status and last sign-in each with its column name; when a dialog from its menu is cancelled, the focus is on the dots of that card. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-14** — Given the sessions at 375 px, then each is a card with the device as title and both times with their names, and "End" stands beside the title, except on the card of this device. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-15** — Given a wide `DataTable` with `cards={false}` and two row actions at 375 px, with text at 100 % and at 200 %, then it is a table that scrolls inside its region, without controls above it, and the two buttons stand side by side. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-16** — Given a wide `Table` without `cards` at 375 px, then it is a table that scrolls inside its region. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-17** — Given accounts, sessions, files and a harness table with "Sort", "Select", a value of 80 letters without a space, a sentence in a `wrap` cell, a `Checkbox` and an `Image` as values and three row actions, at 320 px with text at 100 % and at 200 %, then nothing sticks out of its card or of the row of controls, neither card nor page scrolls sideways, and at 200 % the actions stand below the values. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-18** — Given a cell whose value is null at 375 px, then the card shows neither its name nor an empty line, and a row without actions keeps the same height of the title row. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-19** — Given the accessibility tree of Chromium at 375 px, then it holds table, row group, rows and cells, a cell of a value is named "Role: User", and no column heading is there while no boxes show. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-20** — Given `Table` and its parts, then each element has its role written out, `TableHead scope="row"` is a `rowheader`, and a `role` of the caller wins. Test: `src/core/web/ui/table.test.tsx`
+- **ui-data-display/AC-21** — Given an empty DataTable at 375 px, then one card shows the empty text in normal weight. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-22** — Given an app that sets `--card-radius`, `--card-shadow` and `--card-border-width`, then every card follows, also the last; inside a `Card` and inside a dialog each has a 1px border and no shadow. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-23** — Given high contrast mode at 375 px, then every card has a border of at least 1px. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-24** — Given the DataTable example at 375 px, when "Name, descending" is chosen in the select that has it, then the order of the cards turns around and the focus is still on the select; Tab reaches no sort button of a heading. Test: `e2e/ui-data-display.spec.ts`
+- **ui-data-display/AC-25** — Given two sortable columns and one that is not, then the select has four options in the order of the columns and passes `{ columnId, direction }` of the chosen one; without a sortable column, without `onSortChange` or with `cards={false}` there is no select. Test: `src/core/web/ui/data-table-cards.test.tsx`
+- **ui-data-display/AC-26** — Given `sort` null or an unknown column, then the select shows "Not sorted" as a disabled option; with a known column that option is absent. Test: `src/core/web/ui/data-table-cards.test.tsx`
+- **ui-data-display/AC-27** — Given `busy`, then the select is not `disabled`, and a choice calls nothing and leaves the shown value. Test: `src/core/web/ui/data-table-cards.test.tsx`
+- **ui-data-display/AC-28** — Given the DataTable example at 375 px, then no tick box shows; when "Select" is pressed, every card and "Select all visible rows" have one and the button with the focus reads "Cancel"; when that is pressed without a tick, the boxes are gone. Test: `e2e/ui-data-display.spec.ts`
+- **ui-data-display/AC-29** — Given the PagedView example at 375 px with a row ticked on page 1, when the user goes to page 2, then the boxes still show; when "Cancel" is pressed there, then "0 selected" shows, the boxes are gone and the row on page 1 is not ticked. Test: `e2e/ui-paged-view.spec.ts`
+- **ui-data-display/AC-30** — Given a DataTable that starts with a ticked id at 375 px, also one of a row that is not on this page, then the boxes show without pressing "Select", and again after the window went to 1280 px and back. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-31** — Given a DataTable that starts with one ticked id at 375 px, when that box is unticked, then the boxes still show and the focus is on that box; when instead "Clear selection" of `BulkActions` is pressed, then nothing is ticked and the boxes still show. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-32** — Given `busy`, when "Select" or, with a ticked id, "Cancel" is pressed, then it keeps the focus and its text, and `onSelectionChange` is not called. Test: `src/core/web/ui/data-table-cards.test.tsx`
+- **ui-data-display/AC-33** — Given the boxes at 375 px, then each can be pressed over at least 44 by 44 px and has the name of `selectionLabel`, whose text is not visible. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-34** — Given twelve cards, ticks, `BulkActions` at the bottom and the bottom menu at 375 by 812 px, when Tab goes through all boxes, then each lies wholly in view, above both bars. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-35** — Given only the keyboard at 375 px, then Tab goes sort, "Cancel", region, select all, and per card box and actions, each with a visible focus. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-36** — Given a table skeleton with six columns at 375 px, then each card has a title and five lines, with `values={4}` four, and with `cards={false}` it is a table. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-37** — Given a caption and "Load more" at 375 px, then the caption stands above the first card, and pressing the button adds cards below the others. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-38** — Given 375 px and media `print`, then the DataTable example is a table with its headings, and "Sort" and "Select" are not displayed. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-39** — Given a file that is deleted from its card at 375 px while others stay, then the focus is on the region "Files" with a visible ring. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-40** — Given the DataTable example with its boxes shown, at 320 and 375 px, light and dark, then `scanAxe` finds nothing. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-41** — Given sorting and ticks without rows, then there is no "Sort", "Select" or "select all"; with a ticked id only "Cancel" is there, and when it is pressed the focus is on the region. Test: `e2e/table-cards-template.spec.ts`
+- **ui-data-display/AC-42** — Given a parent that empties `selectedIds` only some time after "Cancel", then the button reads "Cancel" until then and "Select" after it. Test: `src/core/web/ui/data-table-cards.test.tsx`
 
 ## Edge cases
 
@@ -171,6 +268,13 @@ No artificial network layer in core; query states via the existing AsyncView pat
 | Clearing the search chip during debounce | Timer stopped; the old term does not return | n/a |
 | Swipe on a control/vertical/cancel | Ordinary interaction/scroll, no slide change | n/a |
 | Busy/loading | No double sort/select/load action | n/a |
+| A computer with a window below 48rem, zoomed in or with very large text | Cards, as the bottom menu there; in an ordinary window nothing changes | n/a |
+| A value that is a block (a checkbox, an image), or a component that draws nothing | It stands on the line below its name; the name of the second stands alone, as its cell is not empty: give `null` instead | n/a |
+| A table with sorting or ticks while it loads on a phone | Its skeleton has no controls, so the cards move down once by that row. No screen of the kit has one; the limit stands in the docs | n/a |
+| A value that breaks over two lines, or an empty one | The card is higher or lower than its skeleton | n/a |
+| A raw `Table cards` with a cell in the middle without `label` | It lands at the place of the actions; the docs say to name every value | n/a |
+| A cell with a wide part of the app's own that cannot wrap | It sticks out and `checkScreen` reports it; make it wrap or use `cards={false}` | n/a |
+| The page is translated by the browser | The names before the values may stay in the language of the app | n/a |
 
 ## Also affects
 
@@ -188,6 +292,31 @@ ListToolbar regressions in a new test file; change or skip no existing tests. No
 copy, tokens, fixtures, configuration, dependencies, scripts, generated files or roadmap statuses.
 If a shared extension point is missing, report that concretely before a scope change; no detour via app code.
 
+**Cards on the phone** (the limits above are of the first build, not of this part)
+
+- **Code**: `data-table.tsx`, `table.tsx`, `skeleton.tsx`, `styles/index.css`, `copy/ui.en.ts` and `ui.nl.ts`, `account-row.tsx`, `accounts-page.tsx` and `sessions-section.tsx` in `src/core/web`; `src/web/features/files/files-page.tsx` (only `values`).
+- **Catalogue**: in `data-display-examples.tsx` a DataTable "Compared data" with `cards={false}`, wider than a phone. A new inner component goes in `example-targets.ts`.
+- **Generator**: no change; `cards` and `values` have the right default. **Starter**: `e2e/table-cards-template.spec.ts` and `e2e/fixtures/table-cards-harness.js`, in the shape of `tabs-row-actions-harness.js`, go in the `exclude` of `e2e` in `.kit/starter.json`.
+- **Existing tests that change**, because a phone now shows cards:
+  - also in an app, replaced by the update: `e2e/ui-data-display.spec.ts` (at 375 px first "Select", sorting through the select, and scrolling and focus on "Compared data"; headings, `aria-sort` and the disabled heading button only at 1280) and `e2e/ui-ux-patterns.spec.ts` (at 375 px first "Select");
+  - owned by the app: `e2e/screens.ts`, entry `/account`: `.getByRole('row').filter({ has: page.getByRole('button') })` for `.getByRole('row').nth(2)`, because the row of headings does not count on a phone; only another session has a button, so it still proves the second one;
+  - template only: `e2e/loading-and-messages-template.spec.ts` (AC-3 and AC-4: height of the heading only at 1280), `e2e/bottom-menu-template.spec.ts` (AC-55: `.first()` for `.nth(1)`),
+    `e2e/fixtures/tabs-row-actions-harness.js` (`wide` gives `cards: false`, as AC-30 at 320 px is about a table that scrolls), `test/ui/fixtures/default-look.txt` (recorded anew; the reviewer reads the diff).
+- **Existing tests that stay green unchanged**: every unit test with rows, cells and headings (no CSS there, and "select all" stays one element); browser tests that read rows at 1280 (`account*`, `files`, `own-account-part2`, `mail-outbox`, `rate-limit`, `list-page-sort`, `login-user-switch`);
+  `e2e/ui-paged-view.spec.ts` AC-12, which reads the cells by place at 375; `app-theme*`, `owner-look-template`, `design-system*` and `ui-display-basics`, which read a raw `Table` without `cards`; tabs-and-row-actions/AC-32 at 320. `e2e/screens.spec.ts` runs `checkScreen` on the cards, also in an app.
+- **Living specs, changed with this one**: [loading-and-messages](loading-and-messages.md) (the table shape, AC-3, AC-4).
+- **Docs**: `docs/ui-data-display.md` (cards, `cards`, `label`, `values`, the evidence table, the line on internal scrolling), `docs/offline-and-print.md` (a phone prints the table), `docs/golden-path.md` and `starter/docs/golden-path.md` (`values` with actions or ticks; no sortable column beside the sorting of `ListToolbar`; and: "On a phone a table is cards, with the first column as the title, without its name: put the column that names the record first, also before the date that `pnpm new:resource` makes."),
+  the design track (the sentence on scrolling until piece 13b; the choices "Cancel" and `cards={false}`).
+- **Bundle**: `DataTable` and `Table` are in no start bundle; only the five texts in two languages are (179.10 of 180 kB before). The PR names the new figures. Above a limit: first shorten within this design, else stop and ask the owner; the builder raises none.
+- **Changelog** `docs/template-changelog.d/claude-table-cards.md`, kind `changed`, with under "When updating":
+  - every `DataTable` is a list of cards on a phone: look at each, put the column that names the record first, and give `cards={false}` where people compare columns;
+  - your own `e2e/screens.ts`, entry `/account`: the change above; otherwise `checkScreen` says that what the screen must show is gone;
+  - `<Skeleton shape="table">` is cards too: give `values` when the table has actions or ticks (your `files-page.tsx`: `values={columns.length - 1}`), and `cards={false}` before a raw `Table` or a `DataTable` that stays a table;
+  - an own browser test below 768 px, and every entry of your `e2e/screens.ts`, must change when it reads headings or `aria-sort`, ticks without pressing "Select", finds or counts rows with the row of headings (`.nth(1)`, `toHaveCount(n + 1)`: use the text of the row), or finds a value by the name of its cell (`{ name: 'User', exact: true }` is now "Role: User": use its text); an own unit test finds one more select ("Sort") with a sortable column and one more button ("Select", or "Cancel" with ticks);
+  - `Table` and its parts write out their role: a `Table` you gave another role, such as `grid`, needs the matching role on its rows and cells;
+  - your own `Table` stays as it is; `cards` on it and `label` on its cells turn it into cards.
+- **Checks**: `check:catalog`, `ui:check`, `ratchet`, lint rail `classes-kit`, the word lists. No migration, policy or permission check.
+
 ## Out of scope
 
 Carousel (and with it AC-7) was taken out of this tranche on 2026-10-15 at the owner's request, see `docs/ui-data-display.md`;
@@ -196,6 +325,8 @@ Server query management, page numbers, virtualization, column resize/reorder, bu
 external media, zoom/lightbox navigation, autoplay/animation, vertical tabs, router integration, new themes/API/DB.
 No other roadmap item is completed or checked off with this delimited UI tranche; its own line (#156) follows from the
 AC coverage (ADR 0104).
+
+Of the cards: swiping a card, a whole card as one button, folding values away, choosing per column what a card shows or in which order, a skeleton with controls or for the sessions, another width for the change, and the catalogue's own two reference tables.
 
 ## Test plan
 
@@ -208,6 +339,8 @@ AC coverage (ADR 0104).
   a preview without caption/alt, a tall preview on mobile and focus recovery after a swipe out of interactive slide content.
   Other gate:fast checks; full gate:slow including ui:check/snapshot and mandatory CI on the right SHA.
 - Spec status only via the evidence-bound helper after completion, not as substantive self-approval.
+- Cards: unit tests first, then `table.tsx` with the utility, then the controls, then the browser tests. Text at 200 % through `Page.setFontSizes`; AC-19 through `Accessibility.getFullAXTree`, because `getByRole` computes roles itself and would pass without them. AC-12 and AC-16 can pass before the build: they hold what must not change.
+- By hand, by the owner or the main session, reported in the PR: a real iPhone with VoiceOver (is a card read as name, then "Role: User"; does "Select" say that it became "Cancel") and a real Android phone; not done before the PR is ready: the PR says so at the top. The PR also tells the owner that "Cancel" clears the ticks of all pages, and that every `DataTable` of an app becomes cards by default.
 
 ## Open questions
 

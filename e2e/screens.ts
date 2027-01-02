@@ -41,12 +41,15 @@ export const screens = {
     await page.goto('/');
     return page.getByRole('heading', { level: 1, name: copy.home.title });
   },
-  // With a second session in the list.
+  // With a second session in the list: only another session has a button (on a phone the row of headings does not count).
   '/account': async ({ page, browser }) => {
     const user = await signInAs(page, 'user');
     await secondDevice(browser, user);
     await page.goto(accountPaths.account);
-    return page.getByRole('region', { name: copy.account.sessions.title, exact: true }).getByRole('row').nth(2);
+    return page
+      .getByRole('region', { name: copy.account.sessions.title, exact: true })
+      .getByRole('row')
+      .filter({ has: page.getByRole('button') });
   },
   '/bestanden': async ({ page }) => {
     await signInAs(page, 'user');

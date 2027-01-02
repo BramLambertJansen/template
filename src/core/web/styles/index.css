@@ -15,6 +15,10 @@
    so it is off in print. */
 @custom-variant bottom-menu (@media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem));
 
+/* Where a table with cards is a list of cards (spec ui-data-display): below md, and screen only, so paper gets the
+   table. */
+@custom-variant phone-cards (@media screen and (width < 48rem));
+
 /* Figtree (SIL OFL, fonts/OFL-figtree.txt; from @fontsource-variable/figtree 6.0.1), served by the app itself. */
 @font-face {
   font-family: 'Figtree Variable';
@@ -348,6 +352,167 @@
 
   :is(.surface, dialog) &:not(:focus-visible) {
     box-shadow: none;
+  }
+}
+
+/* A table as cards: on the wrapper of Table as phone-cards:table-cards. A cell with data-label is a value, without one
+   the first is the title and a later one holds the actions; data-tick marks the cells with a tick box. The selectors
+   carry :nth-child(n) or an attribute where they must win from the classes of the table parts. */
+@utility table-cards {
+  /* The wrapper is no box of its own. Not its shadow on focus, which is the ring. */
+  &[class] {
+    border-width: 0;
+    overflow: visible;
+    background-color: transparent;
+  }
+
+  &[class]:not(:focus-visible) {
+    box-shadow: none;
+  }
+
+  & > table,
+  & > table > tbody {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  & > table > thead {
+    display: none;
+  }
+
+  /* With tick boxes shown, the heading is the line with "select all" alone. */
+  & > table[data-ticks] > thead {
+    display: block;
+    background-color: transparent;
+
+    & > tr {
+      display: block;
+      border-width: 0;
+    }
+
+    & > tr > th {
+      display: none;
+    }
+
+    & > tr > th[data-tick] {
+      display: block;
+      height: auto;
+      padding: 0 calc(var(--spacing) * 4);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  & > table > tbody > tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    row-gap: var(--spacing);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+    border-radius: var(--card-radius);
+    background-color: var(--card);
+    box-shadow: var(--card-shadow);
+  }
+
+  & > table > tbody > tr:nth-child(n) {
+    border-width: var(--card-border-width);
+
+    @media (forced-colors: active) {
+      border-width: max(1px, var(--card-border-width));
+    }
+  }
+
+  /* As surface does, looked for outside the wrapper, which is a surface itself. */
+  :is(.surface, dialog) & > table > tbody > tr:nth-child(n) {
+    border-width: 1px;
+    box-shadow: none;
+  }
+
+  & > table > tbody > tr > td:nth-child(n) {
+    display: block;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* The title. Its basis is not 0: a value of 100% would then fit on its line. */
+  & > table > tbody > tr > td:not([data-label], [data-tick], [colspan]) {
+    flex: 1 1 1px;
+    align-content: center;
+    min-height: var(--control-h);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  & > table > tbody > tr > td[colspan] {
+    flex: 0 0 100%;
+  }
+
+  /* The actions, at the top right beside the title. */
+  & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) {
+    order: 1;
+    flex: 0 0 auto;
+    min-height: 0;
+    margin-inline-start: auto;
+    padding-inline-start: calc(var(--spacing) * 2);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-normal);
+  }
+
+  & > table > tbody > tr > td[data-label] {
+    order: 2;
+    flex: 0 0 100%;
+  }
+
+  & > table > tbody > tr > td[data-label]:not([data-label=''])::before {
+    content: attr(data-label) ': ';
+    color: var(--muted-foreground);
+  }
+
+  /* The box stands where the text of the card starts; its label reaches into the padding to stay a target of a
+     control. */
+  & > table > tbody > tr > td[data-tick] label {
+    justify-content: center;
+    min-width: var(--control-h);
+    margin-inline-start: calc((var(--spacing) * 5 - var(--control-h)) / 2);
+  }
+
+  & > table > tbody > tr > td:nth-child(n):empty,
+  & > table:not([data-ticks]) > tbody > tr > td[data-tick],
+  & > table > tbody > tr > td[data-card-hidden] {
+    display: none;
+  }
+
+  @variant large-text {
+    & > table > tbody > tr {
+      padding: calc(var(--spacing) * 2);
+    }
+
+    & > table[data-ticks] > thead > tr > th[data-tick] {
+      padding-inline: calc(var(--spacing) * 2);
+    }
+
+    & > table > tbody > tr > td[data-tick] label {
+      margin-inline-start: 0;
+    }
+
+    /* The actions below the values, where they may wrap. */
+    & > table > tbody > tr > td:not([data-label], [data-tick]) ~ td:not([data-label], [data-tick]) {
+      order: 3;
+      flex: 0 0 100%;
+      margin-inline-start: 0;
+      padding-inline-start: 0;
+
+      & > * {
+        flex-wrap: wrap;
+      }
+    }
   }
 }
 

@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, expect, test } from 'vitest';
-import { Table, TableBody, TableCell, TableRow } from './table.tsx';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table.tsx';
 
 afterEach(cleanup);
 
@@ -51,4 +51,49 @@ test('the table itself has no name or tabIndex of its own: no double accessible 
   expect(table.hasAttribute('aria-label')).toBe(false);
   expect(table.hasAttribute('tabindex')).toBe(false);
   expect(screen.queryByRole('table', { name: 'People' })).toBeNull();
+});
+
+// A display other than table drops the meaning in some browsers, so the parts say their role themselves.
+test('ui-data-display/AC-20: every part writes out its role, and a role of the caller wins', () => {
+  const { container } = render(
+    <Table label="People">
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableHead scope="row">Anna</TableHead>
+          <TableCell>User</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>,
+  );
+  const roles = [...container.querySelectorAll('table, thead, tbody, tr, th, td')].map(
+    (element) => `${element.tagName.toLowerCase()} ${element.getAttribute('role') ?? '-'}`,
+  );
+  expect(roles).toStrictEqual([
+    'table table',
+    'thead rowgroup',
+    'tr row',
+    'th columnheader',
+    'tbody rowgroup',
+    'tr row',
+    'th rowheader',
+    'td cell',
+  ]);
+  cleanup();
+  render(
+    <Table label="Grid" role="grid">
+      <TableBody role="presentation">
+        <TableRow role="none">
+          <TableHead role="gridcell">a</TableHead>
+          <TableCell role="gridcell">b</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>,
+  );
+  expect(screen.getByRole('grid').querySelector('tbody')?.getAttribute('role')).toBe('presentation');
+  expect(screen.getAllByRole('gridcell', { hidden: true })).toHaveLength(2);
 });
