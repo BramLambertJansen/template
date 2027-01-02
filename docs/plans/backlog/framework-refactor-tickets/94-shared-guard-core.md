@@ -32,7 +32,7 @@ After each piece both guards work, so the work can stop there. The last PR gives
 **Holds for every piece**
 
 - [x] Every existing test of both guards stays green; a row goes only as `framework-refactor.md` §3 says
-- [ ] Landing a PR gives no prompt in an app (§4, stage G); the landing floor it needs is there (ticket 56). Stays with ticket 09
+- [x] Lapsed with ticket 09 (owner, 2 January 2027): landing a PR gives no prompt in an app (§4, stage G)
 - [x] A throwaway script gives the old and the new guard the same commands and prints every different verdict. A looser verdict is a stop. Being equal is not
       being right, so the reader is also compared with what bash really does, in the cage
 

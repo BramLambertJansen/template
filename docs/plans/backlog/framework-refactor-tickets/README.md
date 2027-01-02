@@ -22,7 +22,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 06 | Retro heading from script numbers | 04, 05 | 2 | done |
 | 07 | Starting measurements | 02, 06 | 3 | done |
 | 08 | Floor list | none | 4 (pulled forward) | done |
-| 09 | Merge without a prompt | none any more (37 and 40 done) | 4 | part done; the owner decides on the `ask` rule after 1 January 2027 (#1960) |
+| 09 | Merge without a prompt | none any more (37 and 40 done) | 4 | done (#1527); the `ask` rule stays (owner, 2 January 2027) |
 | 10 | Kit scripts from a worktree | 07 | 4 | done |
 | 11 | Fixed load | 07 | 4 | done |
 | 12 | `pr:preflight` | 07 | 4 | done |
