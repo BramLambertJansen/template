@@ -14,82 +14,100 @@
 
 /* App themes (spec app-thema, part C): each theme is a [data-app-theme='<name>'] block plus an optional dark block, and
    is listed in the registry src/web/styles/themes.ts (test/ui/themes.test.ts). The whole document gets a theme with
-   setAppTheme, a part of the app with <ThemeScope theme="…">. The template ships one sample, Calm; an app removes it
+   setAppTheme, a part of the app with <ThemeScope theme="…">. The template ships one sample, Podium; an app removes it
    or replaces it. test/ui/contrast-themes.test.ts checks the contrast of every theme, light and dark. */
 
-/* Nunito Sans (SIL OFL, fonts/OFL-nunito-sans.txt; from @fontsource-variable/nunito-sans 6.0.2), the font of Calm. A
-   browser fetches it only when a theme uses it. */
+/* Sofia Sans and Sofia Sans Extra Condensed (SIL OFL, fonts/OFL-sofia-sans.txt; from @fontsource-variable/sofia-sans and
+   @fontsource-variable/sofia-sans-extra-condensed 6.0.1), the fonts of Podium. A browser fetches them only when a theme
+   uses them. */
 @font-face {
-  font-family: 'Nunito Sans Variable';
+  font-family: 'Sofia Sans Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 200 1000;
-  src: url('./fonts/nunito-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 1 1000;
+  src: url('./fonts/sofia-sans-latin-wght-normal.woff2') format('woff2');
 }
 
-/* Calm: soft green, a rust-brown action and round cards. */
-[data-app-theme='calm'] {
-  --font-family-sans: 'Nunito Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --background: oklch(0.945 0.014 140);
-  --foreground: oklch(0.27 0.03 155);
-  --card: oklch(0.985 0.005 140);
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 1 1000;
+  src: url('./fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2') format('woff2');
+}
+
+/* Podium: a concert night. Poster letters, one field of wine red, flat blocks without shadow. */
+[data-app-theme='podium'] {
+  --font-family-sans: 'Sofia Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-family-heading: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+  --type-xl: 1.75rem;
+  --type-2xl: 2.75rem;
+  --type-2xl-leading: 2.75rem;
+  --weight-semibold: 700;
+  --background: oklch(0.995 0.002 10);
+  --foreground: oklch(0.24 0.055 350);
+  --card: oklch(0.962 0.012 8);
   --card-foreground: var(--foreground);
-  --popover: var(--card);
+  --popover: var(--p-white);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.5 0.11 38);
+  --primary: oklch(0.31 0.11 350);
   --primary-foreground: var(--p-white);
-  --secondary: oklch(0.9 0.025 145);
+  --secondary: oklch(0.915 0.024 8);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.92 0.02 145);
-  --muted-foreground: oklch(0.45 0.03 155);
-  --accent: oklch(0.92 0.03 50);
-  --accent-foreground: oklch(0.42 0.1 38);
-  --border: oklch(0.87 0.02 145);
-  --input: oklch(0.56 0.03 150);
-  --ring: var(--primary);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.46 0.05 350);
+  --accent: oklch(0.885 0.075 62);
+  --accent-foreground: oklch(0.34 0.1 20);
+  --border: oklch(0.89 0.02 8);
+  --input: oklch(0.58 0.045 350);
+  --ring: oklch(0.5 0.19 10);
   --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
   --sidebar-accent: var(--accent);
   --sidebar-accent-foreground: var(--accent-foreground);
-  --hero: oklch(0.43 0.06 155);
-  --hero-foreground: oklch(0.98 0.01 140);
-  --hero-glow: oklch(0.76 0.07 120);
-  --hero-deep: oklch(0.34 0.055 165);
-  --chart-1: oklch(0.52 0.07 155);
-  --chart-2: oklch(0.55 0.11 45);
-  --chart-3: oklch(0.52 0.07 230);
-  --chart-4: oklch(0.52 0.08 330);
-  --card-radius: calc(var(--radius) * 2);
-  --card-shadow: 0 16px 36px -26px oklch(0.35 0.06 155 / 0.45);
+  --hero: oklch(0.43 0.165 14);
+  --hero-foreground: var(--p-white);
+  --hero-glow: oklch(0.5 0.185 22);
+  --hero-deep: oklch(0.33 0.13 5);
+  --chart-1: oklch(0.52 0.12 240);
+  --chart-2: oklch(0.62 0.16 55);
+  --chart-3: oklch(0.53 0.1 145);
+  --chart-4: oklch(0.52 0.19 8);
+  --button-radius: 0.875rem;
   --button-shadow: none;
-  /* A smaller highlight than the default, which this --primary cannot carry. */
-  --button-background-image: linear-gradient(
-    color-mix(in oklab, var(--primary) 90%, var(--p-white)),
-    var(--primary) 85%
-  );
+  --button-background-image: none;
+  --control-radius: 0.875rem;
+  --control-bg: var(--popover);
+  --card-radius: 1.25rem;
+  --card-shadow: none;
+  --badge-radius: 0.5rem;
+  --notice-radius: 1rem;
+  --toast-radius: 1.125rem;
+  --shell-glass-opacity: 100%;
+  --meter-height: 1rem;
 }
 
-[data-app-theme='calm'][data-theme='dark'],
-[data-theme='dark'] [data-app-theme='calm'] {
-  --background: oklch(0.2 0.02 155);
-  --foreground: oklch(0.95 0.012 140);
-  --card: oklch(0.25 0.024 155);
-  --popover: oklch(0.28 0.026 155);
-  --primary: oklch(0.74 0.1 45);
-  --primary-foreground: oklch(0.22 0.03 45);
-  --secondary: oklch(0.33 0.028 155);
-  --muted: oklch(0.29 0.024 155);
-  --muted-foreground: oklch(0.79 0.025 145);
-  --accent: oklch(0.36 0.05 45);
-  --accent-foreground: oklch(0.89 0.045 50);
-  --border: oklch(0.37 0.025 155);
-  --input: oklch(0.64 0.03 150);
-  --hero: oklch(0.4 0.06 155);
-  --hero-glow: oklch(0.68 0.07 120);
-  --hero-deep: oklch(0.31 0.05 165);
-  --chart-1: oklch(0.78 0.08 155);
-  --chart-2: oklch(0.78 0.1 50);
-  --chart-3: oklch(0.78 0.07 230);
-  --chart-4: oklch(0.78 0.08 330);
+[data-app-theme='podium'][data-theme='dark'],
+[data-theme='dark'] [data-app-theme='podium'] {
+  --background: oklch(0.155 0.028 350);
+  --foreground: oklch(0.96 0.012 20);
+  --card: oklch(0.215 0.036 350);
+  --popover: oklch(0.25 0.042 350);
+  --primary: oklch(0.86 0.095 62);
+  --primary-foreground: oklch(0.24 0.07 20);
+  --secondary: oklch(0.3 0.046 350);
+  --muted-foreground: oklch(0.79 0.03 5);
+  --accent: oklch(0.4 0.1 12);
+  --accent-foreground: oklch(0.93 0.05 60);
+  --border: oklch(0.34 0.045 350);
+  --input: oklch(0.63 0.04 350);
+  --ring: oklch(0.84 0.11 60);
+  --hero: oklch(0.41 0.155 14);
+  --hero-glow: oklch(0.47 0.17 22);
+  --hero-deep: oklch(0.3 0.115 5);
+  --chart-1: oklch(0.72 0.11 240);
+  --chart-2: oklch(0.77 0.14 62);
+  --chart-3: oklch(0.76 0.1 145);
+  --chart-4: oklch(0.72 0.15 8);
   --chart-foreground: var(--background);
 }

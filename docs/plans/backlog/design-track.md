@@ -176,7 +176,7 @@ Route: full
 Lands: the owner
 
 14. A second theme
-Gives: Rust (in code `calm`), light and dark, beside the default look: proof that two themes work in one app. The dark version is made here and judged by the owner. It replaces the two old sample themes.
+Gives: Podium, light and dark, beside the default look: proof that two themes work in one app. Both versions come from the owner's design. It replaces the two old sample themes.
 Blocked by: pieces 7, 13a and 13b
 Done when:
 - the same screens stand in both looks, and switching touches no screen file
@@ -311,7 +311,7 @@ By the owner on 30 December 2026:
 
 Later:
 
-- **Themes** (31 December 2026): one other theme is enough as proof, Rust; Koffiebar and Dossier are not built. On 2 January 2027: it replaces the two old sample themes.
+- **Themes** (31 December 2026): one other theme is enough as proof, Rust; Koffiebar and Dossier are not built. On 2 January 2027: it replaces the two old sample themes. The owner then replaced Rust by Podium, of the owner's own design.
 
 ## Where the design and the template clash
 
@@ -324,7 +324,6 @@ Measured on 30 December 2026. Text needs a contrast of 4.5, icons and bars 3.
 | White counter on orange in the collapsed side menu (3.9) | darker surface | 8 |
 | Purple in dark, on a card (2.75) | slightly lighter | 7 |
 | Light glow on the heavy card (white on it: 1.8) | taken over, no text on it; checked at 320 wide and at 200 % text too | 11 |
-| The highlight on the rust-brown button (white on it: 4.3) | a smaller highlight | 14 |
 | See-through menu above moving content | taken over when text stays readable on every background, otherwise denser | 8 |
 | Typefaces from Google | served by the app itself | 7 |
 | Swipe actions and the button on the edge of a row | later; until then the actions are in the "More options" menu | none |

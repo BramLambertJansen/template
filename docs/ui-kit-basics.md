@@ -232,10 +232,10 @@ axis of its own: every theme works in both.
   in the scope (native `<dialog>`).
 - Text in a theme: every element with `data-app-theme` takes the font and text color of that theme
   (`src/core/web/styles/index.css:224`), so plain text in a `ThemeScope` follows it. A scope paints no background.
-- Included: `calm` ("Calm", soft green, a rust-brown action, round cards, its own font), with a light and a dark block
-  (`src/web/styles/theme.css:31`, `src/web/styles/themes.ts:7`). An app removes or replaces it; the unit tests require
-  no names, `e2e/app-theme-template.spec.ts` (template only) does count on it. Every color pair reaches the contrast in
-  every theme, light and dark (`test/ui/contrast-themes.test.ts`).
+- Included: `podium` ("Podium", one field of wine red, flat blocks without shadow, two fonts of its own, one of them for
+  h1 to h4), with a light and a dark block (`src/web/styles/theme.css:39`, `src/web/styles/themes.ts:7`). An app removes
+  or replaces it; the unit tests require no names, `e2e/app-theme-template.spec.ts` (template only) does count on it.
+  Every color pair reaches the contrast in every theme, light and dark (`test/ui/contrast-themes.test.ts`).
 - On `/design-system`, above the tabs, is a picker "Theme" that shows the examples in a `ThemeScope` (not
   stored; `<html>` does not change). Without themes in the registry there is no picker.
 - On the trial screen (`/design-system/example`), at the end, is a picker that sets the theme of the whole app in this

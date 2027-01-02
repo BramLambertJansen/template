@@ -5,5 +5,5 @@ import { themeLabels } from '#web/copy/ui.ts';
 // `[data-app-theme='<name>']` in theme.css (and optionally a dark block); test/ui/themes.test.ts keeps both equal.
 // The template ships one example; an app removes or replaces it. Without a theme :root applies.
 export const themes = defineThemes({
-  calm: { label: themeLabels.calm },
+  podium: { label: themeLabels.podium },
 });

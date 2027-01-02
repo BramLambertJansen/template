@@ -127,9 +127,10 @@ n/a — no external service.
   `src/core/web/lib/theme.ts`). Every key is a theme name (kebab-case); the value has `label` (Dutch, for a
   picker). `defineThemes` is in core and gets the registry as an argument; `src/web/main.tsx` passes it to
   `applyStoredTheme` and `setAppTheme` (R-LAYER-02), so that core does not import the app's registry.
-- **One example theme** (owner, 2027-01-02; two others before that): the template ships `calm` ("Calm", in Dutch "Rust": soft
-  green, a rust-brown action, rounder cards, its own font), with a block in `theme.css` for light and dark. It is the owner's
-  design, except the dark values, the lines and borders and the fourth kind, which the design lacks. It proves that two looks
+- **One example theme** (owner, 2027-01-02; two others before that): the template ships `podium` ("Podium": a concert
+  night in wine red, poster letters, flat blocks without shadow, two fonts of its own), with a block in `theme.css` for light
+  and dark. The values are those of the owner's design. What the design does outside values stays out: lists as lines, icons
+  without a disc, a chosen item that turns round, and the heavy card to the edge of the screen. It proves that two looks
   work in one app: the default and this one. The e2e and the contrast test compute with it. Without a choice `:root`
   applies: the default look stays the same. An app removes or replaces it.
 - **CSS**: a theme is a block `[data-app-theme='<naam>'] { … }` in `src/web/styles/theme.css`, with optionally
@@ -388,14 +389,14 @@ the default look; the owner lands it). Only the press of a text button changes i
   and dark; a theme that breaks one pair fails with theme, mode and pair in the message. Test: `test/ui/contrast-themes.test.ts`
 - **app-thema/AC-13** — Given `setAppTheme('a')`, then `<html>` has `data-app-theme="a"` and the choice is back after a reload;
   `setAppTheme(null)` removes the attribute; a stored name that is not in the registry is ignored and cleared. Test: `src/core/web/lib/theme-app.test.ts`
-- **app-thema/AC-14** — Given `ThemeScope` with `calm` inside a document with another theme (one of the test itself, squared), then components inside it compute
-  with the tokens of `calm` and outside it with those of the other, including a `Dialog` that is opened inside the scope; a
+- **app-thema/AC-14** — Given `ThemeScope` with `podium` inside a document with another theme (one of the test itself, squared), then components inside it compute
+  with the tokens of `podium` and outside it with those of the other, including a `Dialog` that is opened inside the scope; a
   scope theme that only sets a semantic token (`--card`, `--muted-foreground`) also changes the derived component tokens
-  in the scope; plain text in the scope has the font and text color of `calm`; tokens that the scope theme does not set itself inherit from the document; `ThemeScope` adds no box to the layout. Test: `e2e/app-theme-template.spec.ts`
+  in the scope; plain text in the scope has the font and text color of `podium`; tokens that the scope theme does not set itself inherit from the document; `ThemeScope` adds no box to the layout. Test: `e2e/app-theme-template.spec.ts`
 - **app-thema/AC-15** — Given light and dark, then the existing `ThemeToggle` works unchanged in every theme and the
   key `thema` stays separate from `app-thema`. Test: `src/core/web/lib/theme-app.test.ts`
 - **app-thema/AC-16** — Given `/design-system` with the shipped theme, then the picker shows "Default"
-  and "Calm", the examples switch along (except notifications, which follow the document theme) and `<html>` does not change. Test: `e2e/app-theme-template.spec.ts`
+  and "Podium", the examples switch along (except notifications, which follow the document theme) and `<html>` does not change. Test: `e2e/app-theme-template.spec.ts`
 - **app-thema/AC-17** — Given a registry without themes (`defineThemes({})`), then the catalog renders no picker and
   `applyStoredTheme` sets no `data-app-theme`. Test: `src/core/web/lib/theme-app.test.ts`
 
@@ -471,7 +472,7 @@ the default look; the owner lands it). Only the press of a text button changes i
 - **app-thema/AC-50** — Given a color, rounding and space chosen in light mode, then after a reload with the text of `theme.css`,
   the lines inserted at the place the instruction names, as a stylesheet, the computed styles of a primary `Button`,
   `Input`, `Card`, `Notice`, a selected tab and the top or side menu equal those of the preview, light and dark. Test: `e2e/app-theme.spec.ts`
-- **app-thema/AC-51** — Given the theme `calm` in the picker, then the same holds for what stands in its scope, once with only a light
+- **app-thema/AC-51** — Given the theme `podium` in the picker, then the same holds for what stands in its scope, once with only a light
   color and once with a dark one too. Test: `e2e/app-theme-template.spec.ts`
 - **app-thema/AC-52** — Given a color equal to the page background, then the warning shows and copying still works; given black
   or white, whichever stands out most against that background, then the warning is gone. Test: `e2e/app-theme.spec.ts`
@@ -596,7 +597,7 @@ A question without a recommendation (the owner chooses) blocks `goedgekeurd`; a 
 - **OV-2 ✅ decided** — The limit of six component tokens per component is a test, not a convention (owner, 2026-11-15).
   For `button`, `dialog`, `card` and `shell` the number is replaced by OV-8; it stays a test.
 - **OV-3 ✅ decided** — Multiple themes per app: the mechanism plus two example themes (owner, 2026-11-15 and
-  2026-11-24); since 2027-01-02 one, `calm`, which replaces both (owner).
+  2026-11-24); since 2027-01-02 one, `podium`, which replaces both (owner).
 - **OV-7 ✅ decided** — Derived tokens are computed within a partial theme through the selector `:root, [data-app-theme]`; border width
   and letter case through `@utility` in core; shadow and other values without a semantic token as a literal default in
   `components.css` (owner, 2026-11-24).

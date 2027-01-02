@@ -83,10 +83,11 @@ describe('the assembled starter', () => {
       .filter(([, fileClass]) => fileClass === 'seed' || fileClass === 'merged')
       .map(([file]) => file);
     const expected = [...ofTheApp, '.kit/owned.json'].filter((file) => !/\.md$/i.test(file) && places.has(file)).sort();
-    // No file of the app falls out of the comparison because it is not tracked or not read as text, except the font of
-    // the sample theme: a marker has no place in it.
+    // No file of the app falls out of the comparison because it is not tracked or not read as text, except the fonts of
+    // the sample theme: a marker has no place in them.
     expect(ofTheApp.filter((file) => !/\.md$/i.test(file) && !places.has(file))).toStrictEqual([
-      'src/web/styles/fonts/nunito-sans-latin-wght-normal.woff2',
+      'src/web/styles/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2',
+      'src/web/styles/fonts/sofia-sans-latin-wght-normal.woff2',
     ]);
     // Both lists are read: a class without a text file would leave the comparison empty.
     expect(expected).toContain('package.json');
