@@ -24,7 +24,7 @@ function themeProblems(register: Readonly<Record<string, unknown>>, css: string)
   ];
 }
 
-// No fixed theme names: an app that removes or replaces the samples strak and zacht keeps this test green. The
+// No fixed theme names: an app that removes or replaces the sample theme keeps this test green. The
 // failure cases compute with their own fixture, separate from the register of the app.
 const FIXTURE_CSS = [
   "[data-app-theme='a'] { --radius: 0; }",

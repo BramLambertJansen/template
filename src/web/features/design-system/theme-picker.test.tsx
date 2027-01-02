@@ -5,7 +5,7 @@ import { defineThemes } from '#core/web/lib/theme.ts';
 import { ThemePicker } from './theme-picker.tsx';
 
 // Spec app-thema: the theme picker on /design-system (AC-16) and no picker without themes (AC-17). <html> is left
-// untouched. An own registry: the app's sample themes may go (the e2e shows the bundled strak and zacht).
+// untouched. An own registry: the app's sample theme may go (the e2e shows the bundled one).
 const themes = defineThemes({ strak: { label: 'Strak' }, zacht: { label: 'Zacht' } });
 afterEach(cleanup);
 

@@ -20,7 +20,7 @@ The owner wants the whole app to look different.
 
 One thing looks wrong everywhere.
 
-1. Everywhere the same: a semantic token. In one component: its component token, on `:root, [data-app-theme]`. Both in `src/web/styles/theme.css`, never in a screen; a commented example stands above the sample themes there.
+1. Everywhere the same: a semantic token. In one component: its component token, on `:root, [data-app-theme]`. Both in `src/web/styles/theme.css`, never in a screen; a commented example stands above the sample theme there.
 2. No token for it, and it is an own component: a variant inside it, skill `new-component`. Its row stays, unless the reason changes.
 3. No token for it, and it is a component of the framework: a derived one with a name of its own, so the recipe "Own component" with its row.
 4. The main menu on top (at most five parts) or on the side (more parts, or groups): `menuPlace` in `src/web/lib/nav.ts`, no screen changes; one line under "Character" says which and why.

@@ -79,7 +79,8 @@ The table describes the test coverage; the actual results and the validated comm
 ## Parts of a work screen
 
 Spec: [trial-screen](template/specs/trial-screen.md). The screen that uses them together stands at
-`/design-system/example` (`src/web/features/design-system/trial-screen.tsx`); copy its shape.
+`/design-system/example` (`src/web/features/design-system/trial-screen.tsx`); copy its shape, without the choice of a
+theme at its end ([app themes](#app-themes)).
 
 - `ActionRow`: a whole row that is one button. A second control stands beside it, never in it. `count` with
   `countLabel` shows what is chosen; `unavailable` keeps the row reachable and does nothing, and the `description` says
@@ -229,15 +230,20 @@ axis of its own: every theme works in both.
   Notifications (`ToastProvider`) are outside every scope and follow the document theme; so does the menu of
   `DropdownMenu`, because it is in `<body>` via a portal (`src/core/web/ui/dropdown-menu.tsx:28`). A `Dialog` stays
   in the scope (native `<dialog>`).
-- Included: `strak` (angular, no shadow) and `zacht` (rounder, softer shadow, tinted background). An app removes
-  or replaces them; the unit tests require no names, the e2e AC-14 and AC-16 in `e2e/app-theme-template.spec.ts` (template
-  only) do count on these two. Every color pair reaches the contrast in every theme, light and dark
-  (`test/ui/contrast-themes.test.ts`).
-- On `/design-system`, above the tabs, is a picker "Thema" that shows the examples in a `ThemeScope` (not
+- Text in a theme: every element with `data-app-theme` takes the font and text color of that theme
+  (`src/core/web/styles/index.css:224`), so plain text in a `ThemeScope` follows it. A scope paints no background.
+- Included: `podium` ("Podium", one field of wine red, flat blocks without shadow, two fonts of its own, one of them for
+  h1 to h4), with a light and a dark block (`src/web/styles/theme.css:39`, `src/web/styles/themes.ts:7`). An app removes
+  or replaces it; the unit tests require no names, `e2e/app-theme-template.spec.ts` (template only) does count on it.
+  Every color pair reaches the contrast in every theme, light and dark (`test/ui/contrast-themes.test.ts`).
+- On `/design-system`, above the tabs, is a picker "Theme" that shows the examples in a `ThemeScope` (not
   stored; `<html>` does not change). Without themes in the registry there is no picker.
+- On the trial screen (`/design-system/example`), at the end, is a picker that sets the theme of the whole app in this
+  browser and shows the themes of the registry (`src/web/features/design-system/app-theme-choice.tsx:8`). It belongs to
+  the trial, not to the work screen: do not copy it.
 
-Evidence: `src/core/web/lib/theme-app.test.ts`, `test/ui/themes.test.ts`, `test/ui/contrast-themes.test.ts` and
-`e2e/app-theme-template.spec.ts` (AC-14, AC-16).
+Evidence: `src/core/web/lib/theme-app.test.ts`, `test/ui/themes.test.ts`, `test/ui/contrast-themes.test.ts`,
+`src/web/features/design-system/app-theme-choice.test.tsx` and `e2e/app-theme-template.spec.ts` (AC-14, AC-16).
 
 Plan a screen, or adopt a design or house style (HTML file, URL, image or nothing): the skill `design`
 (for a design: the sheet `.claude/skills/design/adopt.md`, spec [ontwerp-overnemen](template/specs/ontwerp-overnemen.md)). Without

@@ -19,7 +19,7 @@ One complete work screen with example data in the look of the framework, so that
 
 ## Data changes (with grants)
 
-n/a — no database. The example data stands in the source; what a visitor does lives in the memory of the page and is gone after a reload (R-WEB-08).
+n/a — no database. The example data stands in the source; what a visitor does lives in the memory of the page and is gone after a reload (R-WEB-08). One exception: the theme chosen at the end of the screen stays in this browser (spec [app-thema](app-thema.md), part C).
 
 ## Routes and error codes
 
@@ -59,7 +59,7 @@ Clear asks nothing: nothing is lost that three taps do not bring back.
 
 ### Layout
 
-One order in the source for every width, two columns from `lg`: on the left revenue and products (with the kinds above them), on the right orders, almost empty and latest orders. On a phone that reads as revenue, products, orders, almost empty, latest orders, so the task comes directly after the one large figure. Only layout classes that `features/` allows.
+One order in the source for every width, two columns from `lg`: on the left revenue and products (with the kinds above them), on the right orders, almost empty and latest orders. On a phone that reads as revenue, products, orders, almost empty, latest orders, so the task comes directly after the one large figure. Last, across the full width and before the bar, stands the choice of a theme; it belongs to the trial, not to the work screen, so an agent that copies this screen leaves it out. Only layout classes that `features/` allows.
 
 ### Parts of the kit
 
@@ -89,7 +89,7 @@ In the semantic layer. From the design of the owner: `--hero`, `--hero-foregroun
 - **trial-screen/AC-4** — Given two orders placed after each other, when the first is undone, then only that one goes, and stock, revenue and number are as if it was never placed; products already chosen for a next order stay chosen, a message names the member, and with every order undone the list says it is empty; each "Undo" has a name of its own. Test: `src/web/features/design-system/trial-screen.test.tsx`
 - **trial-screen/AC-5** — Given only a keyboard, then an order can be placed and undone, each stop has visible focus, and after each action the focus is where "Where the focus goes" says. Test: `e2e/trial-screen.spec.ts`
 - **trial-screen/AC-6** — Given a kind is chosen, then it stands in the address, only its products show, chosen products of another kind stay counted, and Back restores the earlier kind; an unknown kind shows all. Test: `e2e/trial-screen.spec.ts`
-- **trial-screen/AC-7** — Given a phone of 375 by 812, then the first product is in the first view; with products chosen the bar stays in view, also at 1280 px and at 200 % text, covers no element with focus, "Undo" on the last order included, and a message covers neither the bar nor its buttons; a long name wraps while its amount stays on one line. Test: `e2e/trial-screen.spec.ts`
+- **trial-screen/AC-7** — Given a phone of 375 by 812, then the first product is in the first view; with products chosen the bar stays in view, also at 1280 px and at 200 % text, covers no element with focus, "Undo" on the last order and the choice of a theme included, and a message covers neither the bar nor its buttons; a long name wraps while its amount stays on one line. Test: `e2e/trial-screen.spec.ts`
 - **trial-screen/AC-8** — Given the heavy card at 320 and 1280 px and at 200 % text, light and dark, when its text is hidden and the pixels inside the boxes of the text are read, then each gives that text a contrast of 4.5, the large figure 3; the same reading finds a fault when the text is put on the glow. Test: `e2e/trial-screen.spec.ts`
 - **trial-screen/AC-9** — Given a `Meter`, then name, value, maximum and the words are in the accessibility tree, at 0 and above the maximum too, where the value is the maximum and the words stay real; a maximum of 0, a value below 0 and one that is no number throw. Test: `src/core/web/ui/meter.test.tsx`
 - **trial-screen/AC-10** — Given `BulkActions` without `placement`, then its elements and classes are as before; given `bottom`, then without a selection only the status line is there, the same element that announces the first selection. Test: `src/core/web/ui/bulk-actions-bottom.test.tsx`
@@ -108,7 +108,7 @@ In the semantic layer. From the design of the owner: `--hero`, `--hero-foregroun
 
 ## Out of scope
 
-Real data, a message with a button, ordering again, swiping, a stock screen, messages behind a bell, the bottom menu and tables as cards on the phone (piece 13), other themes (piece 14), paging.
+Real data, a message with a button, ordering again, swiping, a stock screen, messages behind a bell, the bottom menu and tables as cards on the phone (piece 13), paging.
 
 ## Test plan
 

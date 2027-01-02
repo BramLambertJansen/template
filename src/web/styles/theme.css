@@ -14,40 +14,109 @@
 
 /* App themes (spec app-thema, part C): each theme is a [data-app-theme='<name>'] block plus an optional dark block, and
    is listed in the registry src/web/styles/themes.ts (test/ui/themes.test.ts). The whole document gets a theme with
-   setAppTheme, a part of the app with <ThemeScope theme="…">. The template ships two samples; an app removes them
-   or replaces them. test/ui/contrast-themes.test.ts checks the contrast of every theme, light and dark. */
+   setAppTheme, a part of the app with <ThemeScope theme="…">. The template ships one sample, Podium; an app removes it
+   or replaces it. test/ui/contrast-themes.test.ts checks the contrast of every theme, light and dark. */
 
-/* Strak: angular, borders instead of shadows, a flat monochrome primary colour. */
-[data-app-theme='strak'] {
-  --radius: 0rem;
-  --primary: var(--p-zinc-900);
+/* Sofia Sans and Sofia Sans Extra Condensed (SIL OFL, fonts/OFL-sofia-sans.txt; from @fontsource-variable/sofia-sans and
+   @fontsource-variable/sofia-sans-extra-condensed 6.0.1), the fonts of Podium. A browser fetches them only when a theme
+   uses them. */
+@font-face {
+  font-family: 'Sofia Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 1 1000;
+  src: url('./fonts/sofia-sans-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 1 1000;
+  src: url('./fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2') format('woff2');
+}
+
+/* Until the poster letter is there: a letter of the system at about its width, so a title does not jump. */
+@font-face {
+  font-family: 'Podium Fallback';
+  src: local('Arial Bold'), local('Arial'), local('Liberation Sans Bold'), local('Roboto');
+  size-adjust: 68%;
+  font-weight: 400 900;
+}
+
+/* Podium: a concert night. Poster letters, one field of wine red, flat blocks without shadow. */
+[data-app-theme='podium'] {
+  --font-family-sans: 'Sofia Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-family-heading: 'Sofia Sans Extra Condensed Variable', 'Podium Fallback', sans-serif;
+  --type-xl: 1.75rem;
+  --type-2xl: 2.75rem;
+  --type-2xl-leading: 2.75rem;
+  --weight-semibold: 700;
+  --background: oklch(0.995 0.002 10);
+  --foreground: oklch(0.24 0.055 350);
+  --card: oklch(0.962 0.012 8);
+  --card-foreground: var(--foreground);
+  --popover: var(--p-white);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.31 0.11 350);
   --primary-foreground: var(--p-white);
+  --secondary: oklch(0.915 0.024 8);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.46 0.05 350);
+  --accent: oklch(0.885 0.075 62);
+  --accent-foreground: oklch(0.34 0.1 20);
+  --border: oklch(0.89 0.02 8);
+  --input: oklch(0.58 0.045 350);
+  --ring: oklch(0.5 0.19 10);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --hero: oklch(0.43 0.165 14);
+  --hero-foreground: var(--p-white);
+  --hero-glow: oklch(0.5 0.185 22);
+  --hero-deep: oklch(0.33 0.13 5);
+  --chart-1: oklch(0.52 0.12 240);
+  --chart-2: oklch(0.6 0.155 55);
+  --chart-3: oklch(0.53 0.1 145);
+  --chart-4: oklch(0.52 0.19 8);
+  /* Every corner follows the one --radius, as in the default look: 1.25rem gives those of the design. */
+  --button-radius: calc(var(--radius) * 0.7);
   --button-shadow: none;
   --button-background-image: none;
+  --control-radius: calc(var(--radius) * 0.7);
+  --control-bg: var(--popover);
+  --card-radius: var(--radius);
   --card-shadow: none;
-  --card-border-width: 1px;
-  --dialog-shadow: none;
-  --dialog-border-width: 1px;
-  --toast-shadow: none;
-  --toast-border-width: 1px;
+  --badge-radius: calc(var(--radius) * 0.4);
+  --notice-radius: calc(var(--radius) * 0.8);
+  --toast-radius: calc(var(--radius) * 0.9);
+  --shell-glass-opacity: 100%;
+  --meter-height: 1rem;
 }
 
-[data-app-theme='strak'][data-theme='dark'],
-[data-theme='dark'] [data-app-theme='strak'] {
-  --primary: var(--p-zinc-50);
-  --primary-foreground: var(--p-zinc-950);
-}
-
-/* Zacht: rounder, softer shadows and a lighter background. */
-[data-app-theme='zacht'] {
-  --radius: 1.5rem;
-  --background: var(--p-zinc-50);
-  --card-shadow: 0 4px 16px -4px oklch(0 0 0 / 0.08);
-  --dialog-shadow: 0 16px 40px -12px oklch(0 0 0 / 0.15);
-  --toast-shadow: 0 8px 24px -8px oklch(0 0 0 / 0.12);
-}
-
-[data-app-theme='zacht'][data-theme='dark'],
-[data-theme='dark'] [data-app-theme='zacht'] {
-  --background: var(--p-zinc-900);
+[data-app-theme='podium'][data-theme='dark'],
+[data-theme='dark'] [data-app-theme='podium'] {
+  --background: oklch(0.155 0.028 350);
+  --foreground: oklch(0.96 0.012 20);
+  --card: oklch(0.215 0.036 350);
+  --popover: oklch(0.25 0.042 350);
+  --primary: oklch(0.86 0.095 62);
+  --primary-foreground: oklch(0.24 0.07 20);
+  --secondary: oklch(0.3 0.046 350);
+  --muted-foreground: oklch(0.79 0.03 5);
+  --accent: oklch(0.4 0.1 12);
+  --accent-foreground: oklch(0.93 0.05 60);
+  --border: oklch(0.34 0.045 350);
+  --input: oklch(0.63 0.04 350);
+  --ring: oklch(0.84 0.11 60);
+  --hero: oklch(0.41 0.155 14);
+  --hero-glow: oklch(0.47 0.17 22);
+  --hero-deep: oklch(0.3 0.115 5);
+  --chart-1: oklch(0.72 0.11 240);
+  --chart-2: oklch(0.77 0.14 62);
+  --chart-3: oklch(0.76 0.1 145);
+  --chart-4: oklch(0.72 0.15 8);
+  --chart-foreground: var(--background);
 }

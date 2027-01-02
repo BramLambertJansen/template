@@ -175,12 +175,12 @@ Done when:
 Route: full
 Lands: the owner
 
-14. Three themes
-Gives: Koffiebar, Rust and Dossier, light and dark. The versions missing in the design are made here and judged by the owner.
+14. A second theme
+Gives: Podium, light and dark, beside the default look: proof that two themes work in one app. Both versions come from the owner's design. It replaces the two old sample themes.
 Blocked by: pieces 7, 13a and 13b
 Done when:
-- switching a theme touches no screen file
-- contrast is green in each theme
+- the same screens stand in both looks, and switching touches no screen file
+- contrast is green in both, light and dark
 Route: full
 Lands: the owner
 
@@ -309,6 +309,10 @@ By the owner on 30 December 2026:
 - **Two components that do the same:** the agent finishes its own work and reports it; merging is separate work after the owner's yes.
 - **Paging:** lists have "Load more"; tables and data galleries (the same data as blocks) have page numbers. The photo gallery keeps "Load more", as in the design.
 
+Later:
+
+- **Themes** (31 December 2026): one other theme is enough as proof, Rust; Koffiebar and Dossier are not built. On 2 January 2027: it replaces the two old sample themes. The owner then replaced Rust by Podium, of the owner's own design.
+
 ## Where the design and the template clash
 
 Measured on 30 December 2026. Text needs a contrast of 4.5, icons and bars 3.
@@ -320,8 +324,6 @@ Measured on 30 December 2026. Text needs a contrast of 4.5, icons and bars 3.
 | White counter on orange in the collapsed side menu (3.9) | darker surface | 8 |
 | Purple in dark, on a card (2.75) | slightly lighter | 7 |
 | Light glow on the heavy card (white on it: 1.8) | taken over, no text on it; checked at 320 wide and at 200 % text too | 11 |
-| Dossier uses the status colors of the light look (2.7 to 3.5) | status colors of its own | 14 |
-| Dossier has the same color for kinds 1 and 2 | pick a second color, the owner judges | 14 |
 | See-through menu above moving content | taken over when text stays readable on every background, otherwise denser | 8 |
 | Typefaces from Google | served by the app itself | 7 |
 | Swipe actions and the button on the edge of a row | later; until then the actions are in the "More options" menu | none |

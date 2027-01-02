@@ -53,7 +53,7 @@ describe.each(['en', 'nl'] as const)('ui-language: the app with APP_LANGUAGE %s'
     expect(ui.fileTypeLabels).toStrictEqual(fileTypeLabels);
     expect(ui.themeLabels).toStrictEqual(themeLabels);
     const { themes } = await import('#web/styles/themes.ts');
-    expect(themes).toStrictEqual({ strak: { label: themeLabels.strak }, zacht: { label: themeLabels.zacht } });
+    expect(themes).toStrictEqual({ podium: { label: themeLabels.podium } });
   });
 
   test('takes its error texts and validation messages from that set', async () => {

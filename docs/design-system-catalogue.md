@@ -20,11 +20,12 @@ The Basics tab shows the tokens: the section "Tokens" (color, typography, densit
 "Componenttokens" with, per token, the component, the default and the computed value in the current theme
 ([component tokens](ui-kit-basics.md#component-tokens), `src/web/features/design-system/component-tokens.ts`).
 
-Above the tabs is the picker "Thema" ("Standaard" plus every theme from `src/web/styles/themes.ts`): the examples are
+Above the tabs is the picker "Theme" ("Default" plus every theme from `src/web/styles/themes.ts`): the examples are
 then in a `ThemeScope` with that theme; notifications and `<html>` follow the theme of the document and the choice is
 not stored ([app themes](ui-kit-basics.md#app-themes), `src/web/features/design-system/theme-picker.tsx`). Without
 themes in the registry there is no picker. The column "Waarde" of "Componenttokens" shows the value on `<html>`, not
-the one in the scope.
+the one in the scope. The trial screen has a second picker, which sets the theme of the whole app
+(`src/web/features/design-system/app-theme-choice.tsx:8`).
 
 Between the picker and the tabs stands "Adjust the look": a main color (light and dark each), rounding and space. The
 page follows through one constructed stylesheet that holds exactly the shown lines for `src/web/styles/theme.css`;

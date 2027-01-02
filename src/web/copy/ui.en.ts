@@ -6,7 +6,7 @@ export const appUiTextsEn = {
   // Name per allowed file type (spec bestandsopslag).
   fileTypeLabels: { 'application/pdf': 'PDF' },
   // Label per sample theme (src/web/styles/themes.ts).
-  themeLabels: { strak: 'Crisp', zacht: 'Soft' },
+  themeLabels: { podium: 'Podium' },
   nav: { home: 'Home', dashboard: 'Dashboard', files: 'Files' },
   menu: { account: 'My account', logout: 'Sign out' },
   // The example menu with groups and counters on /design-system?items=groups (spec schillen, part C).

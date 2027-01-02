@@ -220,6 +220,12 @@
     color: var(--foreground);
   }
 
+  /* Without this, text in a ThemeScope keeps the color and font that <body> computed with its own tokens. */
+  [data-app-theme] {
+    color: var(--foreground);
+    font-family: var(--font-family-sans);
+  }
+
   /* Without --font-family-heading the declaration is invalid and the heading inherits, also inside ThemeScope. */
   h1,
   h2,

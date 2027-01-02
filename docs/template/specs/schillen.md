@@ -178,7 +178,7 @@ n/a — no external service.
   list of the second shell is in the test itself. It builds two layout routes in code with `createRootRoute` and `createRoute` in a
   memory router (shape: `src/web/features/design-system/account-links.test.tsx`), so `routeTree`, the catalog and
   `check:shells` do not see it. The second route uses an existing permission (`accounts:read`), and the themes are
-  two fixture themes from the test itself, not the example themes of the app (an app may remove those, lesson #983).
+  two fixture themes from the test itself, not the example theme of the app (an app may remove it, lesson #983).
 - **Recipe "A second shell"** (new section in `docs/golden-path.md`): an app that starts from the template can connect
   without research. The section names in order:
   1. the choice: `SidebarShell`, `TopbarShell` or an own shell on `ShellFrame` in `src/web/ui/` (then first the owner's
