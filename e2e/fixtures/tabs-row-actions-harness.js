@@ -78,6 +78,8 @@ function TableOf({ host, spec }) {
   const extra = spec.wide === true ? [1, 2, 3, 4, 5, 6, 7, 8] : [];
   return h(kit.DataTable, {
     label: 'Harness rows',
+    // A table that scrolls, also on a phone, is what a wide one is for.
+    ...(spec.wide === true ? { cards: false } : {}),
     rows: spec.rows,
     getRowId: (/** @type {Row} */ row) => row.name,
     columns: [

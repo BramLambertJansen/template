@@ -154,6 +154,28 @@ test('page-buttons/AC-14: ticked rows of two pages are counted together and tick
   for (const row of [1, 2, 3]) await expect(tick(row)).not.toBeChecked();
 });
 
+test('ui-data-display/AC-29: on a phone the tick boxes stay over the pages, and "Cancel" clears every page', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  const section = await openExample(page);
+  const tick = (row: number) => bodyRows(section).nth(row).getByRole('checkbox');
+  await section.getByRole('button', { name: coreTexts.select, exact: true }).click();
+  await tick(0).check();
+  await link(section, coreTexts.nextPage).click();
+  await expectRange(section, 2);
+  await expect(tick(0)).toBeVisible();
+
+  await section.getByRole('button', { name: coreTexts.cancel, exact: true }).click();
+
+  await expect(section.getByRole('status').filter({ hasText: /(^|\D)0 selected/ })).toBeVisible();
+  await expect(section.locator('tbody').getByRole('checkbox')).toHaveCount(0);
+  await link(section, coreTexts.previousPage).click();
+  await expectRange(section, 1);
+  await section.getByRole('button', { name: coreTexts.select, exact: true }).click();
+  await expect(tick(0)).not.toBeChecked();
+});
+
 test('page-buttons/AC-15: "Export this page" writes the heading and exactly the rows of page 2', async ({ page }) => {
   const section = await openExample(page, 2);
 

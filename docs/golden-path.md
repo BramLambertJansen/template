@@ -371,7 +371,11 @@ layout component is invisible to it and it reports that as an error; give the ro
    with the sort orders newest and oldest.
    A list, table or card shows its own shape while it loads: give `AsyncView` a `skeleton`
    (`src/core/web/ui/skeleton.tsx`), for a table `<Skeleton shape="table" columns={…} />` with every column, also those
-   for ticks and actions (`src/web/features/files/files-page.tsx`).
+   for ticks and actions, and `values={…}` for the lines under the title of a card when it has either
+   (`src/web/features/files/files-page.tsx`).
+   On a phone a table is cards, with the first column as the title, without its name: put the column that names the
+   record first, also before the date that `pnpm new:resource` makes. Beside the sorting of `ListToolbar` make no column
+   sortable ([ui-data-display](ui-data-display.md), "Cards on the phone").
    Choosing a filter with `setFilter` keeps the place on the page (`src/core/web/lib/list-search.ts:60`).
    A list that loads more (`defineListSearch`, `uniqueById`) is always `DataTable` with `loadMore`, inside `AsyncView`
    with `refresh`, so that a failed next page leaves the loaded rows in place (shape: the "DataTable" example in

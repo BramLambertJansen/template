@@ -158,7 +158,7 @@ export function FilesPage() {
       />
       <AsyncView
         query={files}
-        skeleton={<Skeleton shape="table" columns={columns.length + 1} />}
+        skeleton={<Skeleton shape="table" columns={columns.length + 1} values={columns.length - 1} />}
         isEmpty={(data) => data.items.length === 0}
         emptyContent={
           <div ref={focus.emptyState} tabIndex={-1}>

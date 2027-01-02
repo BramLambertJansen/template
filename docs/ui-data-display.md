@@ -19,7 +19,8 @@ when sort/onSortChange are given too. DataTable does not sort data itself: the p
 in the query. Without sort props the table stays static. Use AsyncView outside the table for loading/error/empty with
 queries, with `skeleton={<Skeleton shape="table" columns={…} />}`: `columns` counts every column, also the one for
 `selection` and the one for `rowActions`. The skeleton uses the parts of `Table`, so it follows the `--table-*` and
-`--card-*` tokens (`src/core/web/ui/skeleton.tsx`).
+`--card-*` tokens (`src/core/web/ui/skeleton.tsx`). On a phone it is cards with `values` lines under the title (default
+`columns - 1`): give `values` when the table has actions or ticks, and `cards={false}` before a table that stays one.
 
 `selection` is optional and managed by the parent. Pass `selectedIds`, `onSelectionChange`,
 `selectionLabel` and `selectAllLabel` in it: the last two name the checkboxes for screen readers.
@@ -34,7 +35,26 @@ A list with "Meer laden" is always `DataTable` with `loadMore` inside `AsyncView
 `uniqueById` (`docs/golden-path.md`, step 9; spec `resource-generator`).
 A "Load more" list makes up no page numbers or totals. A table with pages uses `PagedView` (below). Set loading as soon
 as loading starts, to block repeated actions.
-The existing named Table region scrolls internally on mobile and stays reachable with the keyboard.
+The named Table region stays reachable with the keyboard; where the table is not cards, it scrolls internally.
+
+### Cards on the phone
+
+Below `md`, on a screen and never on paper, every row is a card (`src/core/web/styles/index.css:361`, variant
+`phone-cards`, utility `table-cards`). The same rows and cells: no second list. The first column is the title and has no
+name, so put the column that names the record first; every other value stands under it as "Name: value", and the row
+actions at the top right. A value of `null` takes no room: give words where a missing value matters, such as "Unknown".
+
+- `cards` on `DataTable` is `true` by default; `cards={false}` keeps the table that scrolls sideways, for columns that
+  people compare.
+- Above the cards stand, only on a phone: a select "Sort" with each sortable column in both directions, and a button
+  "Select" that shows the tick boxes and then reads "Cancel" (`src/core/web/ui/data-table.tsx:82`). "Cancel" clears the
+  ticks of all pages with one `onSelectionChange([])`. Ticked ids show the boxes without "Select".
+- A screen that sorts through `ListToolbar` makes no column sortable, or it has two sorts.
+- A table of your own: `cards` on `Table` (default `false`) and `label` on every `TableCell` but the title and the
+  actions. A cell in the middle without `label` lands at the place of the actions.
+- A value that is a block (a checkbox, an image) stands below its name. A wide part of your own that cannot wrap sticks
+  out: make it wrap or use `cards={false}`.
+- A skeleton has no controls, so with sorting or ticks the cards move down once by that row.
 
 The exact props and how they fit together are in [DataTableProps](../src/core/web/ui/data-table.tsx).
 
@@ -173,6 +193,11 @@ swipe) kept failing in `gate:slow`. Component, example and tests were removed; A
 | AC-8 structural changes/id errors | `src/core/web/ui/data-table.test.tsx`, `src/core/web/ui/tabs.test.tsx`, `src/core/web/ui/tabs-empty-recovery.test.tsx`, `src/core/web/ui/gallery.test.tsx`, `src/core/web/ui/list-toolbar-filters.test.tsx` |
 | AC-9 source index and examples | `e2e/design-system-coverage.spec.ts`, `e2e/ui-data-display.spec.ts`, check:catalog |
 | AC-10 responsive/touch/axe/CSP/theme/reduced motion | `e2e/ui-data-display.spec.ts` |
+| AC-11, 24, 28 cards, sorting and "Select" of the example | `e2e/ui-data-display.spec.ts` |
+| AC-12 to 19, 21 to 23, 30, 31, 33 to 41 cards in the browser | `e2e/table-cards-template.spec.ts` (template only) |
+| AC-20 roles of `Table` | `src/core/web/ui/table.test.tsx` |
+| AC-25, 26, 27, 32, 42 controls | `src/core/web/ui/data-table-cards.test.tsx` |
+| AC-29 ticks over pages | `e2e/ui-paged-view.spec.ts` |
 
 Every test file names the criterion as `ui-data-display/AC-n` above the test that checks it.
 

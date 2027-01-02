@@ -36,8 +36,8 @@ function SessionRow({ session, onRevoke }: { session: Session; onRevoke: (sessio
           ) : null}
         </Inline>
       </TableCell>
-      <TableCell>{format.dateTime(session.createdAt)}</TableCell>
-      <TableCell>{format.dateTime(session.lastActiveAt)}</TableCell>
+      <TableCell label={texts.createdAt}>{format.dateTime(session.createdAt)}</TableCell>
+      <TableCell label={texts.lastActive}>{format.dateTime(session.lastActiveAt)}</TableCell>
       <TableCell>
         {session.current ? null : (
           <Button
@@ -58,7 +58,7 @@ function SessionRow({ session, onRevoke }: { session: Session; onRevoke: (sessio
 function SessionsTable({ items, onRevoke }: { items: readonly Session[]; onRevoke: (session: Session) => void }) {
   const texts = useAccount().texts.account.sessions;
   return (
-    <Table label={texts.title}>
+    <Table cards label={texts.title}>
       <TableHeader>
         <TableRow>
           <TableHead>{texts.device}</TableHead>

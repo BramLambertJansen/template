@@ -40,10 +40,10 @@ export function AccountRow({
   return (
     <TableRow>
       <TableCell>{account.name}</TableCell>
-      <TableCell>{account.email}</TableCell>
-      <TableCell>{roleLabel(account.role)}</TableCell>
-      <TableCell>{statusTextIn(texts.accounts)(account)}</TableCell>
-      <TableCell>
+      <TableCell label={texts.accounts.email}>{account.email}</TableCell>
+      <TableCell label={texts.accounts.role}>{roleLabel(account.role)}</TableCell>
+      <TableCell label={texts.accounts.status}>{statusTextIn(texts.accounts)(account)}</TableCell>
+      <TableCell label={texts.accounts.lastLogin}>
         {account.lastLoginAt === null ? texts.accounts.unknownLogin : format.dateTime(account.lastLoginAt)}
       </TableCell>
       <TableCell>

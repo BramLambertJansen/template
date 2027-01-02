@@ -41,7 +41,7 @@ function AccountsTable({
   const { texts } = useAccount();
   return (
     <>
-      <Table regionRef={regionRef} label={texts.accounts.title} aria-busy={busy}>
+      <Table cards regionRef={regionRef} label={texts.accounts.title} aria-busy={busy}>
         <TableHeader>
           <TableRow>
             <TableHead>{texts.accounts.name}</TableHead>
@@ -284,7 +284,7 @@ export function AccountsPage() {
           query={accounts}
           isEmpty={(data) => data.items.length === 0}
           emptyText={filtered ? texts.accounts.emptyFiltered : texts.accounts.empty}
-          skeleton={<Skeleton shape="table" columns={6} />}
+          skeleton={<Skeleton shape="table" columns={6} values={4} />}
         >
           {(data) => (
             <PagedView label={texts.accounts.title} result={data} busy={accounts.isPlaceholderData}>
