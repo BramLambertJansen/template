@@ -46,7 +46,7 @@ New in `src/core/web/ui/skeleton.tsx`, exported through `src/web/ui/kit.ts`. The
 ```ts
 export type SkeletonProps =
   | { readonly shape?: 'lines' | 'list' | 'card'; readonly rows?: number } // default 'lines', 3 rows
-  | { readonly shape: 'table'; readonly columns: number; readonly rows?: number };
+  | { readonly shape: 'table'; readonly columns: number; readonly rows?: number; readonly cards?: boolean; readonly values?: number };
 
 // AsyncView
 readonly skeleton?: ReactNode; // default <Skeleton />
@@ -55,7 +55,7 @@ readonly skeleton?: ReactNode; // default <Skeleton />
 - **Only a picture.** `Skeleton` is `aria-hidden` and holds nothing that can have the focus. When it shows and what a screen reader hears is the work of `AsyncView`; that is why the option takes a node: an app can pass a shape of its own.
 - **Table.** The same `TableHeader`, `TableRow`, `TableHead` and `TableCell` as a real table, in the frame of `Table` without its region, name and tab stop (the classes of the frame stand in one place). So the height of heading and rows, padding, border and corners follow the `--table-*` and `--card-*` tokens by themselves.
   The content of a cell is at least as high as a control (`min-h-control`): in a compact table the buttons decide the height of a row, not `--table-row-height`.
-  `columns` counts every column, also those for ticks and actions. The columns are equally wide, and the heading shows bars, no words: the real widths depend on the data, so words would move sideways when it comes. It never scrolls sideways, also not on a phone, where a real table does as today.
+  `columns` counts every column, also those for ticks and actions. The columns are equally wide, and the heading shows bars, no words: the real widths depend on the data, so words would move sideways when it comes. It never scrolls sideways. On a phone it is cards, as the real table; `cards` and `values` stand in [ui-data-display](ui-data-display.md), "Cards on the phone".
 - **List.** `List` and `ListItem` with a round, two lines and a short bar at the end. The round is 36px, the default `Avatar`, not the 44px of the design: then a row is as high as a real one with a title and a description.
 - **Card.** One `Card` with a title bar and `rows` lines. **Lines:** `rows` lines without a frame.
 - **Bars** have widths that differ per row in a fixed pattern (no chance, so every render is the same). They breathe together from opacity 1 to 0.6 and back. With less motion the bars get no animation at all: the global rule only shortens one, and an endless animation of 0.01 ms flickers.
@@ -88,8 +88,8 @@ One wrapper with two children: `<p role="status" class="sr-only">` with the exis
 
 | Screen | Skeleton |
 |---|---|
-| Accounts | table, 6 columns |
-| Files | table, the columns plus one for the actions |
+| Accounts | table, 6 columns, 4 values on a card |
+| Files | table, the columns plus one for the actions; on a card the columns less the title |
 | A page made by `pnpm new:resource` | table, `columns.length` |
 | Own account, screens of an app, the examples of the catalogue | the default, three lines |
 
@@ -160,7 +160,7 @@ Browser criteria measure with motion allowed, unless the criterion says otherwis
 
 - **loading-and-messages/AC-1** — Given each shape with `rows`, then it draws that number of rows (lines in a card), and a table also a heading and in every row `columns` cells; without props it draws three lines. Test: `src/core/web/ui/skeleton.test.tsx`
 - **loading-and-messages/AC-2** — Given each shape, then the whole is `aria-hidden` and holds no element that can have the focus. Test: `src/core/web/ui/skeleton.test.tsx`
-- **loading-and-messages/AC-3** — Given the account list at 375 and 1280 px, when the data comes, then the top, left and width of the frame, the height of the heading and the top and height of the first three rows differ by at most 1px from those of the skeleton, and nothing above the list moves. Test: `e2e/loading-and-messages-template.spec.ts`
+- **loading-and-messages/AC-3** — Given the account list at 375 px (cards, with values that fit on one line) and at 1280 px, when the data comes, then the top, left and width of the frame, at 1280 px the height of the heading, and the top and height of the first three rows differ by at most 1px from those of the skeleton, and nothing above the list moves. Test: `e2e/loading-and-messages-template.spec.ts`
 - **loading-and-messages/AC-4** — The same as AC-3 for the file list. Test: `e2e/loading-and-messages-template.spec.ts`
 - **loading-and-messages/AC-6** — Given `--table-row-height: 3rem`, then the rows of the skeleton and those of the account list, which have a button, are equally high, to 1px. Test: `e2e/loading-and-messages-template.spec.ts`
 - **loading-and-messages/AC-7** — Given a real `List` of three items with an `Avatar`, a title and a description, then the skeleton of a list has the same frame and row heights, to 1px. Test: `e2e/loading-and-messages-template.spec.ts`
@@ -289,7 +289,6 @@ Browser criteria measure with motion allowed, unless the criterion says otherwis
 - Messages that make room for each other with a smooth movement, and swiping one away.
 - Another behavior on touch, and a guard against a double click on the close button.
 - A skeleton for a gallery, a form, tiles or the sessions table; skeletons for a refetch, a next page or a route that loads its code.
-- A table as cards on a phone (piece 13).
 
 ## Test plan
 
