@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import type { UiTexts } from '../copy/ui.ts';
+import { shellBottomMenu } from './bottom-menu.tsx';
 import { cn } from './cn.ts';
 import { storedMenuCollapsed, storeMenuCollapsed } from './menu-collapsed.ts';
 import { ShellFrame, type ShellProps } from './shell-frame.tsx';
@@ -103,7 +104,14 @@ export function SidebarShell(props: ShellProps) {
           actions={<div className={collapsed ? 'contents md:hidden' : 'contents'}>{topbarActions}</div>}
         />
       }
-      nav={hasNav ? shellMenuSheet({ nav, appName, homeHref, open: menuOpen, onOpenChange: setMenuOpen }) : null}
+      nav={
+        hasNav ? (
+          <>
+            {shellMenuSheet({ nav, appName, homeHref, open: menuOpen, onOpenChange: setMenuOpen })}
+            {shellBottomMenu({ nav, label: texts.mainNavigation })}
+          </>
+        ) : null
+      }
     >
       {children}
     </ShellFrame>

@@ -7,7 +7,7 @@ import { coreTexts } from './support/language.ts';
 
 // Spec semantische-tokens/AC-16: the open sheet dialog (main menu on a narrow screen) uses --motion-normal (0,2 s);
 // with prefers-reduced-motion the global rule sets every transition to 0 s (the AC demands ≤ 0,01 ms). The sheet only
-// exists below md, so only at 375 px.
+// exists below md, and upright a phone has the bottom menu (spec schillen, part D), so on a phone on its side.
 async function openSheet(page: Page) {
   await signIn(page, await createAccount('admin', { totp: true }));
   await openDesignSystem(page);
@@ -25,8 +25,8 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test.describe('semantic tokens: motion at 375 px', () => {
-  test.use({ viewport: { width: 375, height: 900 } });
+test.describe('semantic tokens: motion on a phone on its side', () => {
+  test.use({ viewport: { width: 667, height: 375 } });
 
   test('semantische-tokens/AC-16: the open sheet dialog takes 0,2 s', async ({ page }) => {
     // playwright.config.ts sets reducedMotion to reduce by default; this test measures without that preference.

@@ -7,7 +7,7 @@ import {
   RouterProvider,
   useRouterState,
 } from '@tanstack/react-router';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createQueryClient } from '#core/web/lib/query.ts';
 import { uiTexts } from '#core/web/copy/ui.ts';
@@ -153,6 +153,13 @@ function expectSingletons() {
 const theme = () => document.querySelector('[data-app-theme]')?.getAttribute('data-app-theme');
 const heading = (name: string) => screen.getByRole('heading', { level: 1, name });
 
+// Without CSS the bottom menu of a phone is there too, with the same links (spec schillen, part D).
+function linkIn(place: 'aside' | 'header', name: string): HTMLElement {
+  const found = document.querySelector<HTMLElement>(place);
+  if (found === null) throw new Error(`no ${place}`);
+  return within(found).getByRole('link', { name });
+}
+
 beforeEach(() => {
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
 });
@@ -165,14 +172,14 @@ describe('schillen/AC-12: two layout routes, each with its own shell', () => {
   test('schillen/AC-12: the first shell is the sidebar with theme one; there is one main, one notice, one toaster', async () => {
     const { container } = await open('admin');
     expect(container.querySelector('aside')).not.toBeNull();
-    expect(screen.queryByRole('navigation', { name: uiTexts.mainNavigation })).toBeNull();
+    expect(within(screen.getByRole('banner')).queryByRole('navigation')).toBeNull();
     expect(theme()).toBe(THEME_ONE);
     expectSingletons();
   });
 
   test('schillen/AC-12: navigating to the second route switches shell and theme and puts the focus on the h1', async () => {
     const { container } = await open('admin');
-    fireEvent.click(screen.getByRole('link', { name: 'Portal' }));
+    fireEvent.click(linkIn('aside', 'Portal'));
     await screen.findByRole('heading', { level: 1, name: 'Portal screen' });
 
     await waitFor(() => {
@@ -186,9 +193,9 @@ describe('schillen/AC-12: two layout routes, each with its own shell', () => {
 
   test('schillen/AC-12: and going back to the first route switches everything back and the focus is on the h1', async () => {
     const { container } = await open('admin');
-    fireEvent.click(screen.getByRole('link', { name: 'Portal' }));
+    fireEvent.click(linkIn('aside', 'Portal'));
     await screen.findByRole('heading', { level: 1, name: 'Portal screen' });
-    fireEvent.click(screen.getByRole('link', { name: 'Back to app' }));
+    fireEvent.click(linkIn('header', 'Back to app'));
     await screen.findByRole('heading', { level: 1, name: 'First screen' });
 
     await waitFor(() => {

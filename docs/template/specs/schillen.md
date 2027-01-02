@@ -251,7 +251,7 @@ n/a — no external service.
   and its sheet stay as they are: a phone on its side, 400 % zoom, a phone with a doubled text size in the browser (375 px is then under 12rem), and a top bar narrower than 48rem from `md` up.
   One custom variant `bottom-menu` in `src/core/web/styles/index.css` holds the condition, as `@media screen and …`, so it is off in print. The bar is `hidden` and shows
   with the variant; the button hides with the same variant. No second, negated condition: the two cannot drift apart. CSS only, no `matchMedia`.
-- **The bar**: `shellBottomMenu({ nav, label })` in `src/core/web/ui/bottom-menu.tsx` (new), a plain function as in `shell-menu.tsx`; both shells pass it to the slot `nav` of `ShellFrame`, next to the sheet.
+- **The bar**: `shellBottomMenu({ nav, label })` in `src/core/web/ui/bottom-menu.tsx`, a plain function as in `shell-menu.tsx`; both shells pass it to the slot `nav` of `ShellFrame`, next to the sheet.
   The outer box carries `data-bottom-menu` and the class `print:hidden` (`shellContract` asks for it), lies fixed at the bottom on the layer `z-sticky`, lets clicks through and draws the fade (`--background` to transparent). In it stands the `nav`: utility `glass`, `rounded-button`, 14 px from the sides, 16 px from the bottom
   and 6 px around the places, with equal columns. These distances are fixed px in utilities in `index.css`, as in the room below, and no spacing classes: those follow `--density-space`. Without items nothing is rendered.
 - **Places**: four items or fewer: all. More: the first three of `nav` and "More". The order of `navItems` decides, also in the side menu with groups. A place is a `NavLink` with the icon above the label, or the first letter of the name without an icon
@@ -279,7 +279,7 @@ n/a — no external service.
 
 | Part | Source | Component | File |
 |---|---|---|---|
-| Bar at the bottom | new: no component stays at the bottom with links; `TopbarNav` is nearest, but stands in a container inside the header, with other places | `BottomMenu` (private) | `src/core/web/ui/bottom-menu.tsx` (new) |
+| Bar at the bottom | new: no component stays at the bottom with links; `TopbarNav` is nearest, but stands in a container inside the header, with other places | `BottomMenu` (private) | `src/core/web/ui/bottom-menu.tsx` |
 | Place | reused | `NavLink`, `navCounter` | `src/core/web/ui/nav-link.tsx`, `nav-counter.tsx` |
 | Icon or first letter | adapted: taken out of the collapsed item | `nav-item.tsx` | `src/core/web/ui/nav-item.tsx` |
 | "More" | reused | `Button` | `src/core/web/ui/button.tsx` |
@@ -390,35 +390,35 @@ n/a — no external service.
 - **schillen/AC-31** — Given high contrast mode or less transparency, then the surface of the top menu is opaque, and in high contrast mode the current page is
   recognisable in both menus without its color. Test: `e2e/menu-template.spec.ts`
 
-**Part D** (`e2e/bottom-menu.spec.ts` (new) also runs in an app, so it opens only `/design-system?schil=…` and the sign-in screen: an app with its own shell has no bar elsewhere; `e2e/bottom-menu-template.spec.ts` (new) only in the template)
+**Part D** (`e2e/bottom-menu.spec.ts` also runs in an app, so it opens only `/design-system?schil=…` and the sign-in screen: an app with its own shell has no bar elsewhere; `e2e/bottom-menu-template.spec.ts` only in the template)
 
 - **schillen/AC-32** — Given both shells with nine items, then the bar shows and the menu button does not at 320 x 900, 375 x 900, 767 x 900 and 375 x 384 px; the button shows and the bar does not at 319 x 900, 375 x 383 and 667 x 375 px, and at 375 x 900 px with a text size of 32 px in the browser; at 768 and 1280 px
-  there is no bar. In each of these exactly one of bar, menu button, column and top items is visible, and `mainMenu(page)` finds at most one. Test: `e2e/bottom-menu.spec.ts` (new)
-- **schillen/AC-33** — Given three or four items, then the bar has those and no "More"; given five, then the first three in the order of the list and "More", and its list holds the other two. Test: `src/core/web/ui/bottom-menu.test.tsx` (new)
-- **schillen/AC-34** — Given the current page in the bar, then only its place has `aria-current="page"`; given it in the list, then "More" has `data-active` and the item in the list has `aria-current="page"`. Test: `src/core/web/ui/bottom-menu.test.tsx` (new)
-- **schillen/AC-35** — Given an item with a counter and one without an icon, then the first is named by its name and the label of the counter, and the second shows the first letter of its name and is named by the whole name. Test: `src/core/web/ui/bottom-menu.test.tsx` (new)
-- **schillen/AC-36** — Given items with groups past the third, then the list "More" shows them under their headings with their counters, and none that is in the bar. Test: `src/core/web/ui/bottom-menu.test.tsx` (new)
-- **schillen/AC-37** — Given "More" at 375 px, when it is pressed, then a dialog named "More" stands against the bottom over the full width, lower than the window; Escape, the backdrop, "Close" and a click on an item close it with the focus on "More"; the item also changes the address. Test: `e2e/bottom-menu.spec.ts` (new)
-- **schillen/AC-38** — Given both shells with nine items at 320 and 375 px, then each place is at least 44 by 44 px, its label is at least 14 px, a long name is cut off while the link keeps it as its name, and the page does not scroll sideways; `checkScreen` finds nothing with "More" open (closed: `e2e/screens.spec.ts` on every screen, AC-8 on both shells). Test: `e2e/bottom-menu.spec.ts` (new)
-- **schillen/AC-39** — Given both shells at 375 x 900 px, then at the end of the page the last control stands above the bar, and while Tab goes through the page no element of `main` with the focus lies behind it, over more than ten of them. Test: `e2e/bottom-menu.spec.ts` (new)
-- **schillen/AC-40** — Given the bar at 375 px, then a message stands above it. Test: `e2e/bottom-menu.spec.ts` (new)
-- **schillen/AC-41** — Given a window of 375 x 812 px with touch, when a text field gets the focus, then the bar is out of view and the page does not scroll or change height; when the field loses it, or Tab moves from the field to the bar, the bar is back in view. Test: `e2e/bottom-menu.spec.ts` (new)
-- **schillen/AC-42** — Given `--shell-bottom-menu-height` at 6rem, then the bar is 96 px high and message, last control and focus stay clear of it, over more than ten elements with the focus; at 1rem each place is at least 44 px high and lies inside the bar. Test: `e2e/bottom-menu.spec.ts` (new)
-- **schillen/AC-43** — Given no bar on the page (the sign-in screen at 375 px; a shell at 1280 px; a shell at 375 px with the box of the bar taken out of the page, as in an own shell), then the page has no scroll padding at the bottom, the messages stand 16 px from the bottom and the content column has no padding at the bottom. Test: `e2e/bottom-menu.spec.ts` (new)
-- **schillen/AC-44** — Given the example with groups and counters at 375 px, light and dark, then axe finds nothing in the bar and the list. Test: `e2e/bottom-menu-template.spec.ts` (new)
-- **schillen/AC-45** — Given the bar at 375 px and media `print`, then it is not displayed and the content column has no padding at the bottom. Test: `e2e/bottom-menu-template.spec.ts` (new)
-- **schillen/AC-46** — Given a list "More" that is longer than the window of 375 x 384 px allows, then it scrolls to its last item while its head stays in view. Test: `e2e/bottom-menu.spec.ts` (new)
-- **schillen/AC-47** — Given a shell with five items whose `routeKey` follows the path, when an item in "More" is clicked, then the list is closed and the focus is on the `h1` of the new screen, also when closing first puts the focus back on "More", as a browser does. Test: `src/core/web/ui/bottom-menu.test.tsx` (new)
-- **schillen/AC-48** — Given "More" open at 375 x 900 px, when the window becomes 667 x 375 px, then the list is still in view and "Close" closes it, the page scrolls again and the menu button opens its sheet. Test: `e2e/bottom-menu.spec.ts` (new)
-- **schillen/AC-49** — Given touch and a checkbox or an `input` of type `range` with the focus, then the bar stays in view. Test: `e2e/bottom-menu-template.spec.ts` (new)
-- **schillen/AC-50** — Given a mouse and a text field with the focus, then the bar stays in view. Test: `e2e/bottom-menu.spec.ts` (new)
-- **schillen/AC-51** — Given less transparency, then the surface of the bar is opaque; given high contrast mode, then it is too, the current page has an edge, also on "More", and the list has one on top. Test: `e2e/bottom-menu-template.spec.ts` (new)
-- **schillen/AC-52** — Given reduced motion, then the list opens and the bar moves without a transition. Test: `e2e/bottom-menu-template.spec.ts` (new)
-- **schillen/AC-53** — Given products chosen on the trial screen at 375 x 812 px, then `BulkActions` stands above the bar and a message above `BulkActions`, in the middle and at the end of the page. Test: `e2e/bottom-menu-template.spec.ts` (new)
-- **schillen/AC-54** — Given 2000 px of content below the box that holds `BulkActions`, when the page is scrolled until that bar is in the upper half or out of view, then a message stands above the bottom menu. Test: `e2e/bottom-menu-template.spec.ts` (new)
-- **schillen/AC-55** — Given the accounts page at 375 px, scrolled to its end, then the footer stands above the bar. Test: `e2e/bottom-menu-template.spec.ts` (new)
-- **schillen/AC-56** — Given either shell with items, then its bar is the last thing with a Tab stop in the document, apart from what a closed `dialog` holds, and is named "Main navigation" in `SidebarShell` and "Main menu" in `TopbarShell`. Test: `src/core/web/ui/bottom-menu.test.tsx` (new)
-- **schillen/AC-57** — Given a button under the fade, just above the bar, then a click on it works. Test: `e2e/bottom-menu-template.spec.ts` (new)
+  there is no bar. In each of these exactly one of bar, menu button, column and top items is visible, and `mainMenu(page)` finds at most one. Test: `e2e/bottom-menu.spec.ts`
+- **schillen/AC-33** — Given three or four items, then the bar has those and no "More"; given five, then the first three in the order of the list and "More", and its list holds the other two. Test: `src/core/web/ui/bottom-menu.test.tsx`
+- **schillen/AC-34** — Given the current page in the bar, then only its place has `aria-current="page"`; given it in the list, then "More" has `data-active` and the item in the list has `aria-current="page"`. Test: `src/core/web/ui/bottom-menu.test.tsx`
+- **schillen/AC-35** — Given an item with a counter and one without an icon, then the first is named by its name and the label of the counter, and the second shows the first letter of its name and is named by the whole name. Test: `src/core/web/ui/bottom-menu.test.tsx`
+- **schillen/AC-36** — Given items with groups past the third, then the list "More" shows them under their headings with their counters, and none that is in the bar. Test: `src/core/web/ui/bottom-menu.test.tsx`
+- **schillen/AC-37** — Given "More" at 375 px, when it is pressed, then a dialog named "More" stands against the bottom over the full width, lower than the window; Escape, the backdrop, "Close" and a click on an item close it with the focus on "More"; the item also changes the address. Test: `e2e/bottom-menu.spec.ts`
+- **schillen/AC-38** — Given both shells with nine items at 320 and 375 px, then each place is at least 44 by 44 px, its label is at least 14 px, a long name is cut off while the link keeps it as its name, and the page does not scroll sideways; `checkScreen` finds nothing with "More" open (closed: `e2e/screens.spec.ts` on every screen, AC-8 on both shells). Test: `e2e/bottom-menu.spec.ts`
+- **schillen/AC-39** — Given both shells at 375 x 900 px, then at the end of the page the last control stands above the bar, and while Tab goes through the page no element of `main` with the focus lies behind it, over more than ten of them. Test: `e2e/bottom-menu.spec.ts`
+- **schillen/AC-40** — Given the bar at 375 px, then a message stands above it. Test: `e2e/bottom-menu.spec.ts`
+- **schillen/AC-41** — Given a window of 375 x 812 px with touch, when a text field gets the focus, then the bar is out of view and the page does not scroll or change height; when the field loses it, or Tab moves from the field to the bar, the bar is back in view. Test: `e2e/bottom-menu.spec.ts`
+- **schillen/AC-42** — Given `--shell-bottom-menu-height` at 6rem, then the bar is 96 px high and message, last control and focus stay clear of it, over more than ten elements with the focus; at 1rem each place is at least 44 px high and lies inside the bar. Test: `e2e/bottom-menu.spec.ts`
+- **schillen/AC-43** — Given no bar on the page (the sign-in screen at 375 px; a shell at 1280 px; a shell at 375 px with the box of the bar taken out of the page, as in an own shell), then the page has no scroll padding at the bottom, the messages stand 16 px from the bottom and the content column has no padding at the bottom. Test: `e2e/bottom-menu.spec.ts`
+- **schillen/AC-44** — Given the example with groups and counters at 375 px, light and dark, then axe finds nothing in the bar and the list. Test: `e2e/bottom-menu-template.spec.ts`
+- **schillen/AC-45** — Given the bar at 375 px and media `print`, then it is not displayed and the content column has no padding at the bottom. Test: `e2e/bottom-menu-template.spec.ts`
+- **schillen/AC-46** — Given a list "More" that is longer than the window of 375 x 384 px allows, then it scrolls to its last item while its head stays in view. Test: `e2e/bottom-menu.spec.ts`
+- **schillen/AC-47** — Given a shell with five items whose `routeKey` follows the path, when an item in "More" is clicked, then the list is closed and the focus is on the `h1` of the new screen, also when closing first puts the focus back on "More", as a browser does. Test: `src/core/web/ui/bottom-menu.test.tsx`
+- **schillen/AC-48** — Given "More" open at 375 x 900 px, when the window becomes 667 x 375 px, then the list is still in view and "Close" closes it, the page scrolls again and the menu button opens its sheet. Test: `e2e/bottom-menu.spec.ts`
+- **schillen/AC-49** — Given touch and a checkbox or an `input` of type `range` with the focus, then the bar stays in view. Test: `e2e/bottom-menu-template.spec.ts`
+- **schillen/AC-50** — Given a mouse and a text field with the focus, then the bar stays in view. Test: `e2e/bottom-menu.spec.ts`
+- **schillen/AC-51** — Given less transparency, then the surface of the bar is opaque; given high contrast mode, then it is too, the current page has an edge, also on "More", and the list has one on top. Test: `e2e/bottom-menu-template.spec.ts`
+- **schillen/AC-52** — Given reduced motion, then the list opens and the bar moves without a transition. Test: `e2e/bottom-menu-template.spec.ts`
+- **schillen/AC-53** — Given products chosen on the trial screen at 375 x 812 px, then `BulkActions` stands above the bar and a message above `BulkActions`, in the middle and at the end of the page. Test: `e2e/bottom-menu-template.spec.ts`
+- **schillen/AC-54** — Given 2000 px of content below the box that holds `BulkActions`, when the page is scrolled until that bar is in the upper half or out of view, then a message stands above the bottom menu. Test: `e2e/bottom-menu-template.spec.ts`
+- **schillen/AC-55** — Given the accounts page at 375 px, scrolled to its end, then the footer stands above the bar. Test: `e2e/bottom-menu-template.spec.ts`
+- **schillen/AC-56** — Given either shell with items, then its bar is the last thing with a Tab stop in the document, apart from what a closed `dialog` holds, and is named "Main navigation" in `SidebarShell` and "Main menu" in `TopbarShell`. Test: `src/core/web/ui/bottom-menu.test.tsx`
+- **schillen/AC-57** — Given a button under the fade, just above the bar, then a click on it works. Test: `e2e/bottom-menu-template.spec.ts`
 
 ## Edge cases
 
@@ -478,7 +478,7 @@ n/a — no external service.
   - only in the template: `e2e/crooked-parts-template.spec.ts` (the click on the name in the sheet), `test/ui/fixtures/default-look.txt` (the record of the look).
 - Existing tests that stay as they are: `e2e/owner-look-template.spec.ts` at 320 px and `e2e/trial-screen.spec.ts` at 320 and 375 px with text at 200 % (the button stays there; at 1280 px that text size gives the bar, OV-6, which those tests do not look at), `e2e/shells.spec.ts` AC-8 and AC-26, `e2e/shell.spec.ts`, `e2e/kit-shell.spec.ts`, `mainMenu` in `e2e/support/language.ts`,
   `shellContract` and `check:shells` with every own shell, `src/web/routes.test.tsx` (takes the first menu), the other unit tests of the shells. Not read, run during the build because they measure or click at 320 or 375 px: `e2e/ui-paged-view.spec.ts`, `e2e/tabs-and-row-actions-template.spec.ts`, `e2e/step-form.spec.ts` and `e2e/step-form-long-title.spec.ts`.
-- `.kit/starter.json`: `e2e/bottom-menu-template.spec.ts` (new) in the exclude list of `e2e`, `e2e/bottom-menu.spec.ts` (new) in the list of kit files; both names also in the lists of `test/scripts/starter-classes.test.ts`, the check on it.
+- `.kit/starter.json`: `e2e/bottom-menu-template.spec.ts` in the exclude list of `e2e`, `e2e/bottom-menu.spec.ts` in the list of kit files; both names also in the lists of `test/scripts/starter-classes.test.ts`, the check on it.
 - `src/web/features/design-system/page-examples.tsx` (the text of "Navigation and layout").
 - `src/web/features/design-system/component-tokens.ts` (the token), `src/web/features/design-system/example-targets.ts` (`BottomMenu`, and the line of `Dialog`). The example is the shell switch itself on a phone: `?schil=topbalk&items=9`. Checks: `check:catalog`, `check:shells`, `test/ui/component-tokens.test.ts`, `test/ui/contrast-menu.test.ts` (the same surface and text, no new pair).
 - Other living specs, changed with this spec: [design-system](design-system.md) ("Focus order and keyboard"), [trial-screen](trial-screen.md) (`BulkActions`), [app-thema](app-thema.md) (part E and AC-41), [designsystem-toolbox](designsystem-toolbox.md) (the text of "Navigation and layout").
@@ -503,7 +503,7 @@ n/a — no external service.
   contract test on both; the bundle test; e2e with the text enlargement.
 - Part B: failing and green fixtures for the check (R-PRIN-04); the "two shells" fixture as a component test in a
   memory router, so the template app carries no second route or permission; the rails test on the recipe.
-- Part D: the unit tests first, then the bar, then `e2e/bottom-menu.spec.ts` (new); the text size of 32 px through `Page.setFontSizes`, touch through `hasTouch` (Chromium then says `pointer: coarse`). `e2e/screens.spec.ts` runs `checkScreen` with the bar on every screen, also in an app. The PR names the measured start bundle.
+- Part D: the unit tests first, then the bar, then `e2e/bottom-menu.spec.ts`; the text size of 32 px through `Page.setFontSizes`, touch through `hasTouch` (Chromium then says `pointer: coarse`). `e2e/screens.spec.ts` runs `checkScreen` with the bar on every screen, also in an app. The PR names the measured start bundle.
 - Part D, only on a real phone (iPhone with Safari, Android with Chrome), by the owner after landing: that the bar is out of view while typing and returns after it, also after the Search or Done key; that it stands free of the line at the bottom edge and of the address bar that comes and goes; that it stays readable with larger text set in the phone.
   What is known: by their documentation Safari and Chrome (from 108) lay the keyboard over the page and keep its height, unless the page asks otherwise, and `src/web/index.html` does not. This design does not rest on that. Not tried on a device.
 - `pnpm gate:fast`, `pnpm ui:check`, `pnpm check:catalog` and `pnpm ratchet` green; result in the PR.
@@ -523,4 +523,4 @@ A question without a recommendation (the owner chooses) blocks `goedgekeurd`; a 
   sets it in its theme.
 - **OV-6** — May the bottom menu also show on a computer or tablet that has as little room as a phone? The yes was for the phone, with nothing changing on the computer. Four cases have the phone layout today and would get the bar: a window narrower than `md`; 200 % zoom in a window of 1280 px; a full window of 1280 x 900 px
   with the text in the browser twice as large; a small tablet held upright (744 px). Option A: yes, the size of the window decides, as for the rest of the layout, and the checks at phone widths look at the bar. Option B: only where a finger is the main pointer; the computer stays as it is, the tablet still gets the bar,
-  and those checks need touch to see it. Recommendation: A, and this spec is written for it.
+  and those checks need touch to see it. Recommendation: A, and this spec is written for it; the owner decides by landing the PR, which names it.

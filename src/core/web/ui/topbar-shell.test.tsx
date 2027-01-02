@@ -111,6 +111,7 @@ describe('schillen/AC-7: shell without nav items', () => {
     expect(container.querySelector('nav')).toBeNull();
     expect(screen.queryByRole('button', { name: uiTexts.openMenu })).toBeNull();
     expect(container.querySelector('dialog')).toBeNull();
+    expect(container.querySelector('[data-bottom-menu]')).toBeNull();
     expect(screen.getAllByRole('main')).toHaveLength(1);
   });
 
@@ -119,6 +120,7 @@ describe('schillen/AC-7: shell without nav items', () => {
     expect(container.querySelector('nav')).toBeNull();
     expect(screen.queryByRole('button', { name: uiTexts.openMenu })).toBeNull();
     expect(container.querySelector('dialog')).toBeNull();
+    expect(container.querySelector('[data-bottom-menu]')).toBeNull();
     expect(screen.getAllByRole('main')).toHaveLength(1);
   });
 
@@ -154,7 +156,9 @@ describe('app-thema/AC-41: inlineItems sets how many items stand in the bar', ()
   test('app-thema/AC-41: with as many as there are items there is no "More"', () => {
     show(NINE, '/', 9);
     expect(linksInBar()).toStrictEqual(NAMES);
-    expect(screen.queryByRole('button', { name: uiTexts.more })).toBeNull();
+    // Of the top bar: the bottom menu of a phone has its own "More" (spec schillen, part D).
+    const header = screen.getByRole('banner');
+    expect(within(header).queryByRole('button', { name: uiTexts.more })).toBeNull();
   });
 });
 

@@ -82,6 +82,7 @@ export const COMPONENT_TOKENS = [
   { token: '--shell-content-padding', component: 'shell', standard: 'calc(var(--density-space) * 4)' },
   { token: '--shell-nav-gap', component: 'shell', standard: 'calc(var(--density-space) * 1)' },
   { token: '--shell-border-width', component: 'shell', standard: '1px' },
+  { token: '--shell-bottom-menu-height', component: 'shell', standard: '4rem' },
   { token: '--shell-glass-opacity', component: 'shell', standard: '74%' },
   { token: '--meter-height', component: 'meter', standard: 'calc(var(--density-space) * 3.5)' },
   {

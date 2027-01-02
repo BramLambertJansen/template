@@ -40,19 +40,23 @@ export function navTipBubble({ tip }: NavTip, id: string, label: string): ReactN
   );
 }
 
-// The icon (or the first letter of the name), the name only for screen readers and as a tip, the counter on the corner
-// of the icon.
+// The icon, or the first letter of the name where there is none (collapsed column and bottom menu).
+export function navIcon({ label, icon: Icon }: NavItem<string>): ReactNode {
+  return Icon === undefined ? (
+    <span aria-hidden="true" className="flex size-5 items-center justify-center text-base font-semibold">
+      {Array.from(label)[0]}
+    </span>
+  ) : (
+    <Icon aria-hidden="true" />
+  );
+}
+
+// The icon, the name only for screen readers and as a tip, the counter on the corner of the icon.
 function collapsedItem(item: NavItem<string>, tip: NavTip): ReactNode {
-  const { label, href, icon: Icon, counter } = item;
+  const { label, href, counter } = item;
   return (
     <NavLink key={href} href={href} className="relative justify-center px-0" {...navTipHandlers(tip, href)}>
-      {Icon === undefined ? (
-        <span aria-hidden="true" className="flex size-5 items-center justify-center text-base font-semibold">
-          {Array.from(label)[0]}
-        </span>
-      ) : (
-        <Icon aria-hidden="true" />
-      )}
+      {navIcon(item)}
       <span className="sr-only">{label}</span>
       {navCounter(counter, 'corner')}
       {navTipBubble(tip, href, label)}

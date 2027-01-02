@@ -38,7 +38,7 @@ export function BulkActions({
         className={
           shown
             ? // An edge and the shadow of something that floats: it stands over rows of the same color as itself.
-              'sticky bottom-3 z-sticky flex flex-wrap items-center justify-between gap-2 rounded-card border bg-popover p-3 text-popover-foreground shadow-dialog large-text:gap-1 large-text:p-2'
+              'sticky bottom-bulk-actions z-sticky flex flex-wrap items-center justify-between gap-2 rounded-card border bg-popover p-3 text-popover-foreground shadow-dialog large-text:gap-1 large-text:p-2'
             : undefined
         }
         aria-busy={shown ? busy : undefined}

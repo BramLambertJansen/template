@@ -216,6 +216,10 @@ choice as a line in the style book (`docs/design/style-book.md`). An item can ha
 `counter` (`{ value, label }`, the label is part of the name of the link). A test of a screen finds the menu with
 `mainMenu(page)` from `e2e/support/language.ts`.
 
+On a phone both show a bar at the bottom: the first three items and "More" (all of four), so put the most used first.
+Something of your own fixed at the bottom adds `var(--bottom-menu-room)`. In a unit test without CSS both menus are found,
+so ask for one by its name; with "More" open `mainMenu(page)` finds two, so look inside the dialog.
+
 ## A second shell
 
 A part of the app with its own layout gets its own layout route and shell. Choose `SidebarShell` or `TopbarShell`

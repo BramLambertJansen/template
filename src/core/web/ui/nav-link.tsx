@@ -25,6 +25,11 @@ export function useIsActiveHref(): (href: string) => boolean {
   return (href) => isActiveHref(href, { pathname, searchStr });
 }
 
+// A "More" button whose list holds the current page looks like that page.
+export const MORE_ACTIVE =
+  'data-[active=true]:bg-primary data-[active=true]:bg-button-image data-[active=true]:text-primary-foreground ' +
+  'forced-colors:data-[active=true]:border-2';
+
 // Link within the app via the router (no full reload). With href: core does not know the typed routes of the app.
 // aria-current="page" on the active link (also for a subpage of it; with a query in href: see isActiveHref).
 /** @purpose Links to a page in a menu and marks the current one. Also: navigation item, active link, menu entry. */

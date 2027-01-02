@@ -103,6 +103,8 @@ test.describe('shells at 375 px', () => {
     page,
   }) => {
     await signInAsAdmin(page);
+    // A phone on its side: upright it has the bottom menu instead of the button (part D).
+    await page.setViewportSize({ width: 667, height: 375 });
     await open(page, '/design-system?schil=topbalk&items=9');
     await expect(topNav(page)).toBeHidden();
     await menuButton(page).click();

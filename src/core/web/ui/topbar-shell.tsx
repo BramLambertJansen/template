@@ -7,7 +7,8 @@ import { Button } from './button.tsx';
 import { cn } from './cn.ts';
 import { DropdownMenu } from './dropdown-menu.tsx';
 import { navCounter } from './nav-counter.tsx';
-import { NavLink, useIsActiveHref } from './nav-link.tsx';
+import { MORE_ACTIVE, NavLink, useIsActiveHref } from './nav-link.tsx';
+import { shellBottomMenu } from './bottom-menu.tsx';
 import { ShellFrame, type ShellProps } from './shell-frame.tsx';
 import { shellAppName, shellMenuButton, shellMenuSheet } from './shell-menu.tsx';
 import type { NavItem } from './sidebar.tsx';
@@ -61,11 +62,8 @@ function TopbarNav({
             <Button
               variant="ghost"
               data-active={more.some((item) => isActive(item.href)) ? 'true' : undefined}
-              className={
-                // The size and weight of the items beside it.
-                'shrink-0 px-4 text-sm font-medium data-[active=true]:bg-primary data-[active=true]:bg-button-image ' +
-                'data-[active=true]:text-primary-foreground forced-colors:data-[active=true]:border-2'
-              }
+              // The size and weight of the items beside it.
+              className={cn('shrink-0 px-4 text-sm font-medium', MORE_ACTIVE)}
             >
               {uiTexts.more}
               <ChevronDown aria-hidden="true" />
@@ -151,6 +149,7 @@ export function TopbarShell(props: ShellProps & { readonly inlineItems?: number 
   assert(Number.isInteger(inlineItems) && inlineItems >= 0, 'TopbarShell needs inlineItems: a whole number, 0 or more');
   const [menuOpen, setMenuOpen] = useState(false);
   const bar = useScrollRoomForBar();
+  const uiTexts = useUiTexts();
   const openMenu = () => {
     setMenuOpen(true);
   };
@@ -170,7 +169,12 @@ export function TopbarShell(props: ShellProps & { readonly inlineItems?: number 
         />
       }
       nav={
-        nav.length > 0 ? shellMenuSheet({ nav, appName, homeHref, open: menuOpen, onOpenChange: setMenuOpen }) : null
+        nav.length > 0 ? (
+          <>
+            {shellMenuSheet({ nav, appName, homeHref, open: menuOpen, onOpenChange: setMenuOpen })}
+            {shellBottomMenu({ nav, label: uiTexts.mainMenu })}
+          </>
+        ) : null
       }
     >
       {children}
