@@ -274,7 +274,7 @@ n/a — no external service.
   `--button-radius` (shape), `--primary` (current page), `--dialog-radius` (list), `--background` (fade). `--shell-glass-opacity` now counts for both menus.
 - **Texts**: no new ones in the shells; `more`, `mainMenu`, `mainNavigation` and `close` in `src/core/web/copy` exist. On `/design-system` two change. "Navigation and layout": "The main menu, profile menu and theme switch around this page are the real components; on a phone the main menu stands at the bottom, and where it does not show Open menu opens it."
   The line of `Dialog` in the list of components: "Open the dialog. The sheets open with Open menu and, on a phone with more than four items, with More in the main menu."
-- **Bundle**: both shells are in the start bundle, 179.1 of 180 kB. This design adds about 0.5 to 0.7 kB (source of the parts next to the shells, gzipped), so about 179.7; the CSS falls under its own limit. What keeps it small: no second dialog component, `MenuSheet`,
+- **Bundle**: the shells are in the chunk of the layout behind the sign-in. Measured, gzipped: a screen in the shell grows by about 1 kB, the start bundle from 178.96 to 179.10 kB (limit 180), the CSS by 0.6 kB. What keeps it small: no second dialog component, `MenuSheet`,
   `Sidebar`, `NavLink` and the corner counter reused, no measuring script. Above 180 `test/ui/bundle-budget.test.ts` is red: first shorten within this design, else stop and ask the owner; the builder does not raise the limit.
 
 | Part | Source | Component | File |
@@ -485,7 +485,7 @@ n/a — no external service.
 - Docs: `docs/golden-path.md` and `starter/docs/golden-path.md`, "The main menu" (the phone: first three and "More", so put the most used first; in a unit test without CSS ask for the menu by its name; with "More" open `mainMenu(page)` finds two, so look inside the dialog); under 1 kB more in the first, because the reading path counts growth; `docs/design/_style-recipes.md` (the token and the solid surface);
   `docs/plans/backlog/design-track.md` (piece 13 in 13a and 13b).
 - Changelog fragment, kind changed, with "When updating": what an app sees; the order of `navItems` now decides what stands in the bar; the two own copies above, with the lines to change; an own e2e test that opens the menu button at a phone width uses 667 x 375 px or `mainMenu(page)`; an own unit test that looks for a menu link or "More"
-  without its menu can find two, and one that tells the shells apart by the absence of "Main navigation" or "Main menu" breaks: look inside the `header` or the `aside`; something of its own that is fixed at the bottom adds `var(--bottom-menu-room)`; the start bundle grows by about 0.6 kB (`src/web/bundle-budget.ts` is the app's own).
+  without its menu can find two, and one that tells the shells apart by the absence of "Main navigation" or "Main menu" breaks: look inside the `header` or the `aside`; something of its own that is fixed at the bottom adds `var(--bottom-menu-room)`; a screen behind the sign-in grows by about 1 kB and the start bundle by 0.2 kB (`src/web/bundle-budget.ts` is the app's own).
 
 ## Out of scope
 
@@ -504,7 +504,7 @@ n/a — no external service.
 - Part B: failing and green fixtures for the check (R-PRIN-04); the "two shells" fixture as a component test in a
   memory router, so the template app carries no second route or permission; the rails test on the recipe.
 - Part D: the unit tests first, then the bar, then `e2e/bottom-menu.spec.ts`; the text size of 32 px through `Page.setFontSizes`, touch through `hasTouch` (Chromium then says `pointer: coarse`). `e2e/screens.spec.ts` runs `checkScreen` with the bar on every screen, also in an app. The PR names the measured start bundle.
-- Part D, only on a real phone (iPhone with Safari, Android with Chrome), by the owner after landing: that the bar is out of view while typing and returns after it, also after the Search or Done key; that it stands free of the line at the bottom edge and of the address bar that comes and goes; that it stays readable with larger text set in the phone.
+- Part D, only on a real phone (iPhone with Safari, Android with Chrome), by the owner after landing: that the bar is out of view while typing and returns after it, also after the Search or Done key; that it, and the last row of the list "More", stand free of the line at the bottom edge and of the address bar that comes and goes; that it stays readable with larger text set in the phone.
   What is known: by their documentation Safari and Chrome (from 108) lay the keyboard over the page and keep its height, unless the page asks otherwise, and `src/web/index.html` does not. This design does not rest on that. Not tried on a device.
 - `pnpm gate:fast`, `pnpm ui:check`, `pnpm check:catalog` and `pnpm ratchet` green; result in the PR.
 

@@ -107,7 +107,12 @@ export function SidebarShell(props: ShellProps) {
       nav={
         hasNav ? (
           <>
-            {shellMenuSheet({ nav, appName, homeHref, open: menuOpen, onOpenChange: setMenuOpen })}
+            {shellMenuSheet({
+              nav,
+              appLink: shellAppName(appName, { href: homeHref }),
+              open: menuOpen,
+              onOpenChange: setMenuOpen,
+            })}
             {shellBottomMenu({ nav, label: texts.mainNavigation })}
           </>
         ) : null

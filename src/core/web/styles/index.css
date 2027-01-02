@@ -12,7 +12,7 @@
 /* A window high enough for a bar or a column that keeps its place (spec schillen, part C). */
 @custom-variant tall (@media (min-height: 40rem));
 /* Where the bottom menu takes the place of the menu button (spec schillen, part D): a phone held upright. Screen only,
-   so it is off in print. The same condition stands in front of the room it takes, at the bottom of this file. */
+   so it is off in print. */
 @custom-variant bottom-menu (@media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem));
 
 /* Figtree (SIL OFL, fonts/OFL-figtree.txt; from @fontsource-variable/figtree 6.0.1), served by the app itself. */
@@ -189,6 +189,17 @@
      behind it. The bar sets the variable to its height. */
   :root[data-bottom-bar] {
     scroll-padding-bottom: var(--bottom-bar-height);
+  }
+
+  /* The same for the bottom menu (--bottom-menu-room, at the end of this file), alone and under such a bar. */
+  @variant bottom-menu {
+    :root:has([data-bottom-menu]) {
+      scroll-padding-bottom: var(--bottom-menu-room);
+    }
+
+    :root:has([data-bottom-menu])[data-bottom-bar] {
+      scroll-padding-bottom: calc(var(--bottom-bar-height) + var(--bottom-menu-room));
+    }
   }
 
   /* What the browser draws itself (scrollbars, date pickers) follows the theme. */
@@ -824,14 +835,9 @@
   --bottom-menu-room: 0px;
 }
 
-@media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem) {
+@variant bottom-menu {
   :root:has([data-bottom-menu]) {
     --bottom-menu-room: calc(max(var(--shell-bottom-menu-height), var(--control-h) + 12px) + 28px);
-    scroll-padding-bottom: var(--bottom-menu-room);
-  }
-
-  :root:has([data-bottom-menu])[data-bottom-bar] {
-    scroll-padding-bottom: calc(var(--bottom-bar-height) + var(--bottom-menu-room));
   }
 
   :root:has([data-bottom-menu]) [data-toaster] {

@@ -371,7 +371,7 @@ test('schillen/AC-46: a list longer than the window scrolls, and its head stays'
   await expect(list(page).getByRole('button', { name: coreTexts.close })).toBeInViewport({ ratio: 1 });
 });
 
-test('schillen/AC-48: turned to its side with "More" open, the list closes and the menu button works', async ({
+test('schillen/AC-48: turned to its side with "More" open, the list stays until Close and the menu button works', async ({
   page,
 }) => {
   await signInAsAdmin(page);

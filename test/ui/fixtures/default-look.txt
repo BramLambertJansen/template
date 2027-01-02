@@ -1410,6 +1410,11 @@ src/core/web/styles/index.css: @layer base > @media (min-width: 48rem) and (min-
 src/core/web/styles/index.css: @layer base > @media (min-width: 48rem) and (min-height: 40rem) > :root | scroll-padding-top: var(--shell-scroll-top, auto);
 src/core/web/styles/index.css: @layer base > :root[data-bottom-bar] {
 src/core/web/styles/index.css: @layer base > :root[data-bottom-bar] | scroll-padding-bottom: var(--bottom-bar-height);
+src/core/web/styles/index.css: @layer base > @variant bottom-menu {
+src/core/web/styles/index.css: @layer base > @variant bottom-menu > :root:has([data-bottom-menu]) {
+src/core/web/styles/index.css: @layer base > @variant bottom-menu > :root:has([data-bottom-menu]) | scroll-padding-bottom: var(--bottom-menu-room);
+src/core/web/styles/index.css: @layer base > @variant bottom-menu > :root:has([data-bottom-menu])[data-bottom-bar] {
+src/core/web/styles/index.css: @layer base > @variant bottom-menu > :root:has([data-bottom-menu])[data-bottom-bar] | scroll-padding-bottom: calc(var(--bottom-bar-height) + var(--bottom-menu-room));
 src/core/web/styles/index.css: @layer base > :root {
 src/core/web/styles/index.css: @layer base > :root | color-scheme: light;
 src/core/web/styles/index.css: @layer base > [data-theme='dark'] {
@@ -1731,19 +1736,16 @@ src/core/web/styles/index.css: :root[data-bottom-bar] [data-toaster] {
 src/core/web/styles/index.css: :root[data-bottom-bar] [data-toaster] | bottom: var(--bottom-bar-room);
 src/core/web/styles/index.css: :root {
 src/core/web/styles/index.css: :root | --bottom-menu-room: 0px;
-src/core/web/styles/index.css: @media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem) {
-src/core/web/styles/index.css: @media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem) > :root:has([data-bottom-menu]) {
-src/core/web/styles/index.css: @media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem) > :root:has([data-bottom-menu]) | --bottom-menu-room: calc(max(var(--shell-bottom-menu-height), var(--control-h) + 12px) + 28px);
-src/core/web/styles/index.css: @media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem) > :root:has([data-bottom-menu]) | scroll-padding-bottom: var(--bottom-menu-room);
-src/core/web/styles/index.css: @media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem) > :root:has([data-bottom-menu])[data-bottom-bar] {
-src/core/web/styles/index.css: @media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem) > :root:has([data-bottom-menu])[data-bottom-bar] | scroll-padding-bottom: calc(var(--bottom-bar-height) + var(--bottom-menu-room));
-src/core/web/styles/index.css: @media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem) > :root:has([data-bottom-menu]) [data-toaster] {
-src/core/web/styles/index.css: @media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem) > :root:has([data-bottom-menu]) [data-toaster] | bottom: calc(1rem + var(--bottom-menu-room));
-src/core/web/styles/index.css: @media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem) > :root:has([data-bottom-menu])[data-bottom-bar] [data-toaster] {
-src/core/web/styles/index.css: @media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem) > :root:has([data-bottom-menu])[data-bottom-bar] [data-toaster] | bottom: max(var(--bottom-bar-room), 1rem + var(--bottom-menu-room));
-src/core/web/styles/index.css: @media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem) > @media (pointer: coarse) {
-src/core/web/styles/index.css: @media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem) > @media (pointer: coarse) > :root:has( :is( textarea, input:not( [type='checkbox'], [type='radio'], [type='file'], [type='range'], [type='color'], [type='button'], [type='submit'], [type='reset'], [type='image'] ) ):focus ) [data-bottom-menu] {
-src/core/web/styles/index.css: @media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem) > @media (pointer: coarse) > :root:has( :is( textarea, input:not( [type='checkbox'], [type='radio'], [type='file'], [type='range'], [type='color'], [type='button'], [type='submit'], [type='reset'], [type='image'] ) ):focus ) [data-bottom-menu] | translate: 0 100%;
+src/core/web/styles/index.css: @variant bottom-menu {
+src/core/web/styles/index.css: @variant bottom-menu > :root:has([data-bottom-menu]) {
+src/core/web/styles/index.css: @variant bottom-menu > :root:has([data-bottom-menu]) | --bottom-menu-room: calc(max(var(--shell-bottom-menu-height), var(--control-h) + 12px) + 28px);
+src/core/web/styles/index.css: @variant bottom-menu > :root:has([data-bottom-menu]) [data-toaster] {
+src/core/web/styles/index.css: @variant bottom-menu > :root:has([data-bottom-menu]) [data-toaster] | bottom: calc(1rem + var(--bottom-menu-room));
+src/core/web/styles/index.css: @variant bottom-menu > :root:has([data-bottom-menu])[data-bottom-bar] [data-toaster] {
+src/core/web/styles/index.css: @variant bottom-menu > :root:has([data-bottom-menu])[data-bottom-bar] [data-toaster] | bottom: max(var(--bottom-bar-room), 1rem + var(--bottom-menu-room));
+src/core/web/styles/index.css: @variant bottom-menu > @media (pointer: coarse) {
+src/core/web/styles/index.css: @variant bottom-menu > @media (pointer: coarse) > :root:has( :is( textarea, input:not( [type='checkbox'], [type='radio'], [type='file'], [type='range'], [type='color'], [type='button'], [type='submit'], [type='reset'], [type='image'] ) ):focus ) [data-bottom-menu] {
+src/core/web/styles/index.css: @variant bottom-menu > @media (pointer: coarse) > :root:has( :is( textarea, input:not( [type='checkbox'], [type='radio'], [type='file'], [type='range'], [type='color'], [type='button'], [type='submit'], [type='reset'], [type='image'] ) ):focus ) [data-bottom-menu] | translate: 0 100%;
 src/core/web/styles/index.css: @utility bottom-menu-box {
 src/core/web/styles/index.css: @utility bottom-menu-box | padding: 12px 14px 16px;
 src/core/web/styles/index.css: @utility bottom-menu-box | transition-property: translate;

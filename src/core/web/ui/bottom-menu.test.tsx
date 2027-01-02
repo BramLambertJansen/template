@@ -5,7 +5,7 @@ import {
   RouterContextProvider,
   useRouterState,
 } from '@tanstack/react-router';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Archive, Box, Home, Settings, Users } from 'lucide-react';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { uiTexts } from '../copy/ui.ts';
@@ -180,12 +180,11 @@ describe('schillen/AC-47: choosing in the list', () => {
       </RouterContextProvider>,
     );
     const list = openMore();
-    await act(async () => {
-      fireEvent.click(within(list).getByRole('link', { name: 'Settings' }));
-      await new Promise((resolve) => setTimeout(resolve, 50));
+    fireEvent.click(within(list).getByRole('link', { name: 'Settings' }));
+    await waitFor(() => {
+      expect(list.hasAttribute('open')).toBe(false);
+      expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: '/settings' }));
     });
-    expect(list.hasAttribute('open')).toBe(false);
-    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: '/settings' }));
   });
 });
 

@@ -126,8 +126,8 @@ export function shellAppName(name: string | undefined, parts: AppNameParts): Rea
 
 interface MenuSheetOptions {
   readonly nav: readonly NavItem<string>[];
-  readonly appName?: string | undefined;
-  readonly homeHref?: string;
+  // The name of the app as a link (shellAppName), above the items.
+  readonly appLink?: ReactNode;
   // The list "More" of the bottom menu: from below, with the items that are not in the bar.
   readonly bottom?: boolean;
   readonly open: boolean;
@@ -140,7 +140,7 @@ export function shellMenuSheet(options: MenuSheetOptions): ReactNode {
   return <MenuSheet {...options} />;
 }
 
-function MenuSheet({ nav, appName, homeHref = '/', bottom = false, open, onOpenChange }: MenuSheetOptions) {
+function MenuSheet({ nav, appLink, bottom = false, open, onOpenChange }: MenuSheetOptions) {
   const uiTexts = useUiTexts();
   const dialog = { open, onOpenChange, closeLabel: uiTexts.close };
   const list = (
@@ -149,7 +149,7 @@ function MenuSheet({ nav, appName, homeHref = '/', bottom = false, open, onOpenC
         onOpenChange(false);
       }}
     >
-      {appName === undefined ? null : <div className="flex px-3 pt-3">{shellAppName(appName, { href: homeHref })}</div>}
+      {appLink ? <div className="flex px-3 pt-3">{appLink}</div> : null}
       <Sidebar items={nav} />
     </div>
   );

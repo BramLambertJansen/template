@@ -182,6 +182,13 @@ test('schillen/AC-54: with the chosen rows scrolled up or away, a message stands
     [-100, 'out of view'],
   ] as const) {
     await page.evaluate(`window.scrollTo(0, ${String(end - below)})`);
+    // The bar writes its room on a scroll: measure once it says that it reaches none of the window any more.
+    await expect
+      .poll(
+        () => page.evaluate<string>("document.documentElement.style.getPropertyValue('--bottom-bar-room')"),
+        context,
+      )
+      .toBe('calc(0px + 0.75rem)');
     await expect.poll(async () => (await box(chosen(page))).y, context).toBeLessThan(PHONE.height / 2);
     await expect.poll(() => gap(message(page), bar(page)), context).toBeGreaterThanOrEqual(0);
   }
@@ -191,9 +198,14 @@ test('schillen/AC-55: at the end of the accounts page the footer stands above th
   await signInAsAdmin(page);
   await open(page, accountPaths.accounts);
   const footer = page.getByRole('contentinfo');
-  await expect(footer).toBeVisible();
-  await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)');
-  expect(await gap(footer, bar(page))).toBeGreaterThanOrEqual(0);
+  // The first row after that of the headings: the list is there, so the page has its length.
+  await expect(page.getByRole('row').nth(1)).toBeVisible();
+  await expect
+    .poll(async () => {
+      await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)');
+      return gap(footer, bar(page));
+    })
+    .toBeGreaterThanOrEqual(0);
 });
 
 // A button of the test's own in the fade: from 6 px above the bar, over the 12 px the box draws there.

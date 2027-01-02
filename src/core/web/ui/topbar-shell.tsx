@@ -171,7 +171,12 @@ export function TopbarShell(props: ShellProps & { readonly inlineItems?: number 
       nav={
         nav.length > 0 ? (
           <>
-            {shellMenuSheet({ nav, appName, homeHref, open: menuOpen, onOpenChange: setMenuOpen })}
+            {shellMenuSheet({
+              nav,
+              appLink: shellAppName(appName, { href: homeHref }),
+              open: menuOpen,
+              onOpenChange: setMenuOpen,
+            })}
             {shellBottomMenu({ nav, label: uiTexts.mainMenu })}
           </>
         ) : null
