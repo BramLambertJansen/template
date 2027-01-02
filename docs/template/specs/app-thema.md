@@ -630,7 +630,7 @@ Part F: no new component. Parts: `NavLink`, `Button`, `ActionRow`, `List`, `List
 - **app-thema/AC-66** — Given the default tokens, then `--bottom-menu-gap` is `16px`, `--list-look` `cards`, `--avatar-icon-look` `disc`, and `--figure-font-family` and `--list-amount-font` are `initial`. Test: `test/ui/component-tokens.test.ts`
 - **app-thema/AC-67** — Given no theme, at 375 and 1280 px, light and dark, then the computed styles of the changed parts equal the record `e2e/fixtures/theme-parts-baseline.json` (new), made before the build (Test plan): `ActionRow` (at rest, hover, focus, unavailable) with its amount, `List` and `ListItem`, a table card, `Avatar` with an icon,
   initials and a photo, both looks of `StatTile`, `h1` to `h4` and the titles of `Card` and `Dialog`, the app name, a chosen chip, the current page number, and in the side menu, collapsed, in the top bar, the bottom bar and the sheet an item at rest, under the pointer, with the focus and current, the bar itself and a "More" at rest and current.
-  Test: `e2e/theme-parts-template.spec.ts` (new)
+  Test: `e2e/theme-parts-template.spec.ts`
 - **app-thema/AC-68** — Given a theme on a part of the app that sets only `--primary`, `--button-radius` and `--weight-semibold`, then on an element in it `--menu-current-fill`, `--button-chosen-radius` and `--heading-font-weight` follow, a `Heading` in it has that weight, and outside it nothing changes. Test: `e2e/app-theme.spec.ts`
 
 *Menus*
