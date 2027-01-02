@@ -279,7 +279,8 @@ Lands: the owner
 ```
 
 Chosen for piece 18: the phone shows the styled dropdown too (spec [field-as-one](../../template/specs/field-as-one.md)). Chosen for piece 20: an error message stays until it is closed, because someone
-who reads slowly can miss it; only a fourth error at the same time pushes out the oldest (spec [loading-and-messages](../../template/specs/loading-and-messages.md)).
+who reads slowly can miss it; only a fourth error at the same time pushes out the oldest (spec [loading-and-messages](../../template/specs/loading-and-messages.md)). Chosen for piece 12: the directions stand on a sketch page, not as real screens in the app; each app may skip it
+(spec [design-directions](../../template/specs/design-directions.md)).
 
 ## Releases to the starter
 

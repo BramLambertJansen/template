@@ -173,8 +173,8 @@ describe('build-skills', () => {
     expect(taskFileProblems(`# T\n\n${task(1, 'yes')}\n${task(2, 'no')}`)).toStrictEqual([]);
     expect(taskFileProblems(`# T\n\n${task(1, 'yes')}\n${task(2, 'yes')}`)).toStrictEqual(['no task with "Loads: no"']);
 
-    // CHANGED (spec design-skill, AC-9): `design` has five tasks.
-    const most = (name: string) => (name === 'design' ? 5 : 3);
+    // CHANGED (spec design-directions): `design` has six tasks.
+    const most = (name: string) => (name === 'design' ? 6 : 3);
     const problems = ['design', 'security-review'].flatMap((name) =>
       taskFileProblems(read(`plugins/evals/${name}/tasks.md`), most(name)).map((problem) => `${name}: ${problem}`),
     );
@@ -294,18 +294,20 @@ describe('design-skill', () => {
     expect(designProblems(assembledStarter())).toStrictEqual([]);
   });
 
-  test('design-skill/AC-9: five trial tasks in the form of the recipe, one that must not load', () => {
+  // CHANGED (spec design-directions): task 6, the trial of a direction for a new app.
+  test('design-skill/AC-9: six trial tasks in the form of the recipe, one that must not load', () => {
     const task = (n: number, loads: string) =>
       `## ${String(n)}. t\n- Prompt: \`p\`\n- Start state: template\n- Criterion: passed if x\n- Loads: ${loads}\n- Source: invented\n`;
     const four = `# T\n\n${[1, 2, 3].map((n) => task(n, 'yes')).join('\n')}\n${task(4, 'no')}`;
     expect(taskFileProblems(four)).toStrictEqual(['4 tasks']);
-    expect(taskFileProblems(four, 5)).toStrictEqual([]);
-    expect(taskFileProblems(`${four}\n${task(5, 'yes')}\n${task(6, 'yes')}`, 5)).toStrictEqual(['6 tasks']);
+    expect(taskFileProblems(four, 6)).toStrictEqual([]);
+    const seven = [5, 6, 7].map((n) => task(n, 'yes')).join('\n');
+    expect(taskFileProblems(`${four}\n${seven}`, 6)).toStrictEqual(['7 tasks']);
 
     const tasks = read('plugins/evals/design/tasks.md');
 
-    expect(taskFileProblems(tasks, 5)).toStrictEqual([]);
-    expect([...tasks.matchAll(/^## \d+\. /gm)]).toHaveLength(5);
+    expect(taskFileProblems(tasks, 6)).toStrictEqual([]);
+    expect([...tasks.matchAll(/^## \d+\. /gm)]).toHaveLength(6);
     expect([...tasks.matchAll(/^- Loads: no$/gm)]).toHaveLength(1);
   });
 });

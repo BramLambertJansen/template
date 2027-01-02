@@ -6,7 +6,7 @@ This file is the kit's. What the app chose stands in `docs/design/style-book.md`
 
 The owner wants the whole app to look different.
 
-1. A reference (page, file, image): skill `design`. None: write "Character", "Own idea" and "Do and don't" with the owner first.
+1. Skill `design`: with a reference (page, file, image) its sheet `adopt.md`, without one `direction.md`. "Character", "Own idea" and "Do and don't" come first.
 2. Change only values of semantic tokens in `src/web/styles/theme.css`, light and dark. A screen or component that has to change along: stop and report it. A `--primary` that cannot carry the default highlight on the primary button fails the contrast test: set `--button-background-image: none` (recipe "Adjust").
 3. Proof: `pnpm test:unit` (contrast) and `pnpm ui:check`.
 
