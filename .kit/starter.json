@@ -254,6 +254,8 @@
         "e2e/fixtures/loading-and-messages-harness.js",
         "e2e/table-cards-template.spec.ts",
         "e2e/fixtures/table-cards-harness.js",
+        "e2e/theme-parts-template.spec.ts",
+        "e2e/fixtures/theme-parts-baseline.json",
         "e2e/fixtures/app-theme-baseline.json",
         "e2e/fixtures/app-theme/semantic.css",
         "e2e/fixtures/app-theme/button-radius.css",
