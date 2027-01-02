@@ -127,10 +127,11 @@ n/a — no external service.
   `src/core/web/lib/theme.ts`). Every key is a theme name (kebab-case); the value has `label` (Dutch, for a
   picker). `defineThemes` is in core and gets the registry as an argument; `src/web/main.tsx` passes it to
   `applyStoredTheme` and `setAppTheme` (R-LAYER-02), so that core does not import the app's registry.
-- **Two example themes** (owner, 2026-11-24): the template ships two themes, `strak` ("Strak": squared, no
-  shadow) and `zacht` ("Zacht": rounder, softer shadow), with a block in `theme.css` for light and dark. They show how
-  a theme works and are the themes the e2e and the contrast test compute with. Without a choice `:root` applies: the default
-  look stays the same. An app removes or replaces them.
+- **One example theme** (owner, 2027-01-02; two others before that): the template ships `calm` ("Calm", in Dutch "Rust": soft
+  green, a rust-brown action, rounder cards, its own font), with a block in `theme.css` for light and dark. It is the owner's
+  design, except the dark values, the lines and borders and the fourth kind, which the design lacks. It proves that two looks
+  work in one app: the default and this one. The e2e and the contrast test compute with it. Without a choice `:root`
+  applies: the default look stays the same. An app removes or replaces it.
 - **CSS**: a theme is a block `[data-app-theme='<naam>'] { … }` in `src/web/styles/theme.css`, with optionally
   `[data-theme='dark'] [data-app-theme='<naam>'], [data-app-theme='<naam>'][data-theme='dark'] { … }` for dark. Light and
   dark (`data-theme`) stay a separate axis: every theme works in both.
@@ -139,7 +140,12 @@ n/a — no external service.
   component `ThemeScope` (`<ThemeScope theme="…">`), which only renders a `div` with `data-app-theme` and `display: contents`.
   That way, for example, a second shell gets its own theme.
 - **No picker for end users**: the template ships no theme picker for end users. `/design-system` gets a picker that
-  shows the examples in a chosen theme (that page only, not stored).
+  shows the examples in a chosen theme (that page only, not stored). The trial screen (`/design-system/example`, admins only)
+  gets the same picker at its end, but there it calls `setAppTheme`: the whole app in this browser, menus and sign-in screen
+  included, also for whoever signs in there next, until someone picks "Default" there. The line below the picker:
+  "For the whole app in this browser, until you choose Default here."
+- **Text inside a scope**: `[data-app-theme]` sets the font and the text color of its theme (base rule in `index.css`);
+  otherwise text without a color or font of its own keeps what `<body>` computed with the theme of the document.
 - **Existing components**: `Select` for the picker on `/design-system`, `TokenSwatch`, `Tabs`. New: `ThemeScope` (reason:
   otherwise putting a theme on a subtree is only possible with a raw `div` and a `data-` attribute in a feature).
 - **States per screen**: no data, so no loading, empty or error; the picker switches immediately.
@@ -182,9 +188,9 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   `Notice`; padding and surface of `Toast`; selected tab as a filled pill (since spec tabs-and-row-actions a sliding line); heading letter spacing; the popup of
   `DropdownMenu` and `Combobox`; other bordered boxes (`StatTile`, framed `Section`, `List`, `EmptyState`,
   `EditableSection`, `Accordion`, `Gallery`) follow the card or control values that exist.
-- **Override example** (item of the plan: an app starts with a working one). The two sample themes already override
+- **Override example** (item of the plan: an app starts with a working one). A sample theme already overrides
   component values inside a theme; missing is the whole app. `src/web/styles/theme.css` gets these two comments above the
-  sample themes, so that no default is pinned that an update may change; recipe "Adjust" in `docs/design/_style-recipes.md`
+  sample theme, so that no default is pinned that an update may change; recipe "Adjust" in `docs/design/_style-recipes.md`
   points to them. The sentence has its own comment, so removing the marks of the second leaves a valid rule:
 
   ```css
@@ -378,18 +384,18 @@ the default look; the owner lands it). Only the press of a text button changes i
 
 - **app-thema/AC-11** — Given a theme in the registry without a block in `theme.css`, a block without a registration, or a
   theme block that sets a token that does not exist, then the test fails and names the name. Test: `test/ui/themes.test.ts`
-- **app-thema/AC-12** — Given two themes, then the contrast test only passes if every color pair in every theme complies, light
+- **app-thema/AC-12** — Given one or more themes, then the contrast test only passes if every color pair in every theme complies, light
   and dark; a theme that breaks one pair fails with theme, mode and pair in the message. Test: `test/ui/contrast-themes.test.ts`
 - **app-thema/AC-13** — Given `setAppTheme('a')`, then `<html>` has `data-app-theme="a"` and the choice is back after a reload;
   `setAppTheme(null)` removes the attribute; a stored name that is not in the registry is ignored and cleared. Test: `src/core/web/lib/theme-app.test.ts`
-- **app-thema/AC-14** — Given `ThemeScope` with `zacht` inside a document with `strak`, then components inside it compute
-  with the tokens of `zacht` and outside it with those of `strak`, including a `Dialog` that is opened inside the scope; a
-  scope theme that only sets a semantic token (`--background`, `--radius`) also changes the derived component tokens
-  in the scope; tokens that the scope theme does not set itself inherit from the document; `ThemeScope` adds no box to the layout. Test: `e2e/app-theme-template.spec.ts`
+- **app-thema/AC-14** — Given `ThemeScope` with `calm` inside a document with another theme (one of the test itself, squared), then components inside it compute
+  with the tokens of `calm` and outside it with those of the other, including a `Dialog` that is opened inside the scope; a
+  scope theme that only sets a semantic token (`--card`, `--muted-foreground`) also changes the derived component tokens
+  in the scope; plain text in the scope has the font and text color of `calm`; tokens that the scope theme does not set itself inherit from the document; `ThemeScope` adds no box to the layout. Test: `e2e/app-theme-template.spec.ts`
 - **app-thema/AC-15** — Given light and dark, then the existing `ThemeToggle` works unchanged in every theme and the
   key `thema` stays separate from `app-thema`. Test: `src/core/web/lib/theme-app.test.ts`
-- **app-thema/AC-16** — Given `/design-system` with the two shipped themes, then the picker shows "Standaard", "Strak"
-  and "Zacht", the examples switch along (except notifications, which follow the document theme) and `<html>` does not change. Test: `e2e/app-theme-template.spec.ts`
+- **app-thema/AC-16** — Given `/design-system` with the shipped theme, then the picker shows "Default"
+  and "Calm", the examples switch along (except notifications, which follow the document theme) and `<html>` does not change. Test: `e2e/app-theme-template.spec.ts`
 - **app-thema/AC-17** — Given a registry without themes (`defineThemes({})`), then the catalog renders no picker and
   `applyStoredTheme` sets no `data-app-theme`. Test: `src/core/web/lib/theme-app.test.ts`
 
@@ -465,7 +471,7 @@ the default look; the owner lands it). Only the press of a text button changes i
 - **app-thema/AC-50** — Given a color, rounding and space chosen in light mode, then after a reload with the text of `theme.css`,
   the lines inserted at the place the instruction names, as a stylesheet, the computed styles of a primary `Button`,
   `Input`, `Card`, `Notice`, a selected tab and the top or side menu equal those of the preview, light and dark. Test: `e2e/app-theme.spec.ts`
-- **app-thema/AC-51** — Given the theme `strak` in the picker, then the same holds for what stands in its scope, once with only a light
+- **app-thema/AC-51** — Given the theme `calm` in the picker, then the same holds for what stands in its scope, once with only a light
   color and once with a dark one too. Test: `e2e/app-theme-template.spec.ts`
 - **app-thema/AC-52** — Given a color equal to the page background, then the warning shows and copying still works; given black
   or white, whichever stands out most against that background, then the warning is gone. Test: `e2e/app-theme.spec.ts`
@@ -541,15 +547,15 @@ the default look; the owner lands it). Only the press of a text button changes i
   because this spec extends the tested behavior; the tester does it and the PR names it (R-TEST-02).
 - `src/core/web/styles/index.css` (`@theme inline` for the new classes, `@utility` for border width and letter case),
   `src/core/web/lib/theme.ts` (`defineThemes`, `setAppTheme`), `src/web/main.tsx` (pass the registry),
-  `src/web/styles/themes.ts` (new) and `src/web/styles/theme.css` (the two example themes), `scripts/kit/facts.mjs`
+  `src/web/styles/themes.ts` (new) and `src/web/styles/theme.css` (the example theme, its font in `fonts/`), `scripts/kit/facts.mjs`
   (tokens section), `eslint.config.js` and `rails/` (new rule; gate paths, owner approval).
 - `docs/framework.md` (protected path): the change to R-UI-01 goes past the owner.
 - `docs/design-system-catalogue.md`, `docs/ui-kit-basics.md` and the skill `design` (the table "Tokens" in
   `docs/design/_template.md` gets a column for the layer); `.claude/rules/web.md`. Skill and rules are protected paths.
-- `pnpm check:catalog`, `pnpm ui:check`, the bundle budget (`src/web/bundle-budget.ts`): `themes.ts` and the two theme blocks
+- `pnpm check:catalog`, `pnpm ui:check`, the bundle budget (`src/web/bundle-budget.ts`): `themes.ts` and the theme blocks
   count toward the startup bundle.
 - The spec [schillen](schillen.md): the fixture "twee schillen" can use the shipped themes.
-- `docs/template-changelog.md`: the example themes are in `src/web/styles/theme.css` and `themes.ts`, the app zone; an app
+- `docs/template-changelog.md`: the example theme is in `src/web/styles/theme.css` and `themes.ts`, the app zone; an app
   that already adjusted `theme.css` gets a conflict on the template merge and decides itself whether to keep the examples.
 
 ## Out of scope
@@ -568,7 +574,7 @@ the default look; the owner lands it). Only the press of a text button changes i
 - Part A: first the baseline measurement (token list and computed styles from `main`), then source tests on `components.css` and the
   components, contrast test, e2e against the baseline measurement.
 - Part B: table tests for the rail with failing fixtures per forbidden form (R-PRIN-04), then the kit itself.
-- Part C: unit tests for the registry and the storage, contrast test per theme, e2e with the two shipped themes.
+- Part C: unit tests for the registry and the storage, contrast test per theme, e2e with the shipped theme.
 - Part D: first the record from the base commit, then the values; the diff of the record then shows only the new classes,
   tokens and rules. One-time evidence in the PR, made by the main session: pictures of `/design-system` (light and dark,
   375 and 1280 px, without a theme and with both sample themes) and of the screens in `e2e/screens.ts`, before and after
@@ -590,7 +596,7 @@ A question without a recommendation (the owner chooses) blocks `goedgekeurd`; a 
 - **OV-2 ✅ decided** — The limit of six component tokens per component is a test, not a convention (owner, 2026-11-15).
   For `button`, `dialog`, `card` and `shell` the number is replaced by OV-8; it stays a test.
 - **OV-3 ✅ decided** — Multiple themes per app: the mechanism plus two example themes (owner, 2026-11-15 and
-  2026-11-24).
+  2026-11-24); since 2027-01-02 one, `calm`, which replaces both (owner).
 - **OV-7 ✅ decided** — Derived tokens are computed within a partial theme through the selector `:root, [data-app-theme]`; border width
   and letter case through `@utility` in core; shadow and other values without a semantic token as a literal default in
   `components.css` (owner, 2026-11-24).
