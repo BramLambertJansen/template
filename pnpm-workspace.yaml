@@ -7,13 +7,6 @@ verifyDepsBeforeRun: error
 
 # New versions only after 7 days (in minutes).
 minimumReleaseAge: 10080
-# Exceptions per exact version, with a reason (owner approval, R-SEC-06):
-# - minimatch@11.0.25 (development only, via eslint): security fix for GHSA-p9q2-3w37-w9wr, and the version of
-#   @isaacs/nonrecursive-glob-match it needs; owner approval 2026-12-30. Both go once older than 7 days
-#   (from 2027-01-01 21:30 UTC).
-minimumReleaseAgeExclude:
-  - minimatch@11.0.25
-  - "@isaacs/nonrecursive-glob-match@1.1.13"
 # Refuse a version published with less trust than the previous one.
 trustPolicy: no-downgrade
 # Exceptions per exact version, with a reason (owner approval):
