@@ -334,8 +334,11 @@ test('app-thema/AC-14: ThemeScope with calm in a squared document uses calm insi
   await expect(page.getByRole('dialog', { name: 'Invite account' })).toHaveCSS('background-color', calmCard);
   await page.keyboard.press('Escape');
 
-  // Calm only sets the semantic --card; the derived --control-bg follows inside the scope.
-  expect(calmCard).not.toBe('rgb(255, 240, 240)');
+  // Calm only sets the semantic --card and --muted-foreground; the derived --control-bg and --table-header-fg follow
+  // inside the scope, where both differ from the document.
+  for (const token of ['--card', '--muted-foreground'])
+    expect(await tokenColor(page, SCOPE, token)).not.toBe(await tokenColor(page, 'body', token));
+  expect(await tokenColor(page, SCOPE, '--table-header-fg')).toBe(await tokenColor(page, SCOPE, '--muted-foreground'));
   await sectionTabs(page).getByRole('tab', { name: 'Forms', exact: true }).click();
   const input = region(page, 'Form, Field and Input').getByRole('textbox', { name: 'Email address', exact: true });
   await expect(input).toHaveCSS('background-color', calmCard);

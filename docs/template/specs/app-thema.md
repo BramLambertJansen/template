@@ -143,7 +143,7 @@ n/a — no external service.
   shows the examples in a chosen theme (that page only, not stored). The trial screen (`/design-system/example`, admins only)
   gets the same picker at its end, but there it calls `setAppTheme`: the whole app in this browser, menus and sign-in screen
   included, also for whoever signs in there next, until someone picks "Default" there. The line below the picker:
-  "For the whole app in this browser, until you choose Default here."
+  "For the whole app in this browser, until you choose Default here.", with the name of that option in the language of the app.
 - **Text inside a scope**: `[data-app-theme]` sets the font and the text color of its theme (base rule in `index.css`);
   otherwise text without a color or font of its own keeps what `<body>` computed with the theme of the document.
 - **Existing components**: `Select` for the picker on `/design-system`, `TokenSwatch`, `Tabs`. New: `ThemeScope` (reason:
