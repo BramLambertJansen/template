@@ -41,6 +41,7 @@
   font-family: 'Podium Fallback';
   src: local('Arial Bold'), local('Arial'), local('Liberation Sans Bold'), local('Roboto');
   size-adjust: 68%;
+  font-weight: 400 900;
 }
 
 /* Podium: a concert night. Poster letters, one field of wine red, flat blocks without shadow. */
