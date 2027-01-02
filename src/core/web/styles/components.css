@@ -97,7 +97,9 @@
   --shell-content-padding: calc(var(--density-space) * 4);
   --shell-nav-gap: calc(var(--density-space) * 1);
   --shell-border-width: 1px;
-  /* How opaque the surface of the top menu is (utility glass): a percentage from 0% to 100%, checked by
+  /* The height of the bottom menu on a phone (spec schillen, part D). */
+  --shell-bottom-menu-height: 4rem;
+  /* How opaque the surface of the top menu and the bottom menu is (utility glass): a percentage from 0% to 100%, checked by
      test/ui/contrast-menu.test.ts. */
   --shell-glass-opacity: 74%;
 

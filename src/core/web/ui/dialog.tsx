@@ -9,8 +9,9 @@ import { useUiTexts } from './ui-language.tsx';
 // No Radix Dialog: it locks scrolling with an inline <style>, which the CSP (style-src 'self') blocks
 // (framework §6); here CSS does that (body:has(dialog[open]) in styles/index.css).
 //
-// Variants: 'modal' (centred, for forms and confirmations) and 'sheet' (slides in from the left over the screen, at
-// full height; for navigation on narrow screens). A click on the dimmed strip next to the sheet closes it.
+// Variants: 'modal' (centred, for forms and confirmations), 'sheet' (slides in from the left over the screen, at full
+// height; for navigation on narrow screens) and 'sheet-bottom' (slides in from below, over the full width, as high as
+// its content). A click on the dimmed strip beside a sheet closes it.
 
 interface DialogProps {
   readonly open: boolean;
@@ -18,7 +19,7 @@ interface DialogProps {
   readonly title: string;
   readonly description?: string;
   readonly closeLabel?: string;
-  readonly variant?: 'modal' | 'sheet';
+  readonly variant?: 'modal' | 'sheet' | 'sheet-bottom';
   readonly children: ReactNode;
   readonly footer?: ReactNode;
   // false: Esc, the close button and the backdrop do nothing (e.g. while a confirmed action runs). If the browser
@@ -33,14 +34,22 @@ interface DialogProps {
 }
 
 // Opening and closing via CSS transitions; with prefers-reduced-motion they are off (0 s, styles/index.css).
+const SHEET =
+  'bg-sidebar text-sidebar-foreground transition-dialog-sheet transition-discrete duration-normal ease-out ' +
+  'backdrop:transition-dialog-backdrop backdrop:transition-discrete backdrop:duration-normal ' +
+  'backdrop:opacity-0 open:backdrop:opacity-100 starting:open:backdrop:opacity-0 ';
+
 const variantClasses = {
   modal: 'm-auto w-dialog-modal max-w-dialog rounded-dialog border-dialog bg-popover text-popover-foreground',
   sheet:
-    'my-0 ms-0 me-auto h-dvh max-h-none w-72 max-w-dialog-sheet border-e bg-sidebar text-sidebar-foreground ' +
-    'transition-dialog-sheet transition-discrete duration-normal ease-out ' +
-    '-translate-x-full open:translate-x-0 starting:open:-translate-x-full ' +
-    'backdrop:transition-dialog-backdrop backdrop:transition-discrete backdrop:duration-normal ' +
-    'backdrop:opacity-0 open:backdrop:opacity-100 starting:open:backdrop:opacity-0',
+    SHEET +
+    'my-0 ms-0 me-auto h-dvh max-h-none w-72 max-w-dialog-sheet border-e ' +
+    '-translate-x-full open:translate-x-0 starting:open:-translate-x-full',
+  // A column only while open: a closed dialog stays hidden.
+  'sheet-bottom':
+    SHEET +
+    'mx-0 mt-auto mb-0 max-h-sheet-bottom w-full max-w-none overflow-hidden rounded-t-dialog border-t open:flex open:flex-col ' +
+    'translate-y-full open:translate-y-0 starting:open:translate-y-full',
 } as const;
 
 function focusTarget(dialog: HTMLDialogElement, selector: string): HTMLElement | undefined {
@@ -151,7 +160,7 @@ function useModal(open: boolean) {
   return { ref, closing };
 }
 
-/** @purpose Window on top of the page for a task or details, centred or from the side. Also: modal, popup, overlay, drawer, sheet. */
+/** @purpose Window on top of the page for a task or details, centred, from the side or below. Also: modal, popup, overlay, drawer, sheet. */
 export function Dialog({
   open,
   onOpenChange,
@@ -168,7 +177,7 @@ export function Dialog({
   const { ref, closing } = useModal(open);
   const id = useId();
   const uiTexts = useUiTexts();
-  const sheet = variant === 'sheet';
+  const sheet = variant !== 'modal';
   const close = (className?: string) =>
     closeButton({
       label: closeLabel ?? uiTexts.close,
@@ -207,7 +216,11 @@ export function Dialog({
     >
       {/* A modal starts empty every time (forms); a sheet stays mounted, so it can also slide closed. */}
       {open || sheet ? (
-        <div className={sheet ? 'flex h-full flex-col' : 'flex flex-col gap-4 px-7 py-6'}>
+        <div
+          className={
+            sheet ? cn('flex min-h-0 flex-col', variant === 'sheet' && 'h-full') : 'flex flex-col gap-4 px-7 py-6'
+          }
+        >
           {header({ id, title, description, sheet, closeLast, children: closeLast ? null : close() })}
           <div className={sheet ? 'min-h-0 flex-1 overflow-y-auto' : 'contents'}>{children}</div>
           {footer === undefined ? null : (

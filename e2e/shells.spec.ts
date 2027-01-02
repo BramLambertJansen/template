@@ -96,8 +96,9 @@ async function cssValue(locator: Locator, property: string): Promise<string> {
   return locator.evaluate(readCss, property);
 }
 
-test.describe('shells at 375 px', () => {
-  test.use({ viewport: { width: 375, height: 900 } });
+// A phone on its side: upright it has the bottom menu instead of the button (part D).
+test.describe('shells on a phone on its side', () => {
+  test.use({ viewport: { width: 667, height: 375 } });
 
   test('schillen/AC-4: TopbarShell shows the menu button; the sheet has all items and closes after a click', async ({
     page,

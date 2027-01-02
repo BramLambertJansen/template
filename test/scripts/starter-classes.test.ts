@@ -147,6 +147,7 @@ describe('the classes of the real starter', () => {
     // This one needs the home page, which an app may replace.
     ['e2e/shell.spec.ts', 'seed'],
     ['e2e/rate-limit.spec.ts', 'kit'],
+    ['e2e/bottom-menu.spec.ts', 'kit'],
     ['.github/CODEOWNERS', 'seed'],
     ['.kit/release-notes.md', 'kit'],
     ['.kit/classes.json', 'kit'],
@@ -383,6 +384,7 @@ describe('the kit tests (spec kit-and-app-parts, PR 4b)', () => {
     if (!inTemplate(REPO)) return;
     const staying = [
       'e2e/app-theme-template.spec.ts',
+      'e2e/bottom-menu-template.spec.ts',
       'e2e/fixtures/app-theme-baseline.json',
       'e2e/fixtures/app-theme/semantic.css',
       'e2e/fixtures/app-theme/button-radius.css',

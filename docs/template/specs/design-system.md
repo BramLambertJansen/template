@@ -84,8 +84,8 @@ n/a — no new path from `docs/golden-path.md`; the existing catalog moves, see 
 | Section Button | the variant names (`default`, `outline`, …) stay visible as code names (owner decision) |
 
   A new visible text that the developer turns out to need is not here and first requires the owner's approval.
-- **Focus order and keyboard:** like every page inside the AppShell: menu button (narrow), top bar, content. Within the content the
-  sections from top to bottom; dialog and menu: Esc closes and focus returns to the button (existing e2e conventions).
+- **Focus order and keyboard:** like every page inside the AppShell: menu button (narrow, where the bottom menu does not show), top bar, content, and on a phone the bottom menu last
+  (spec schillen, part D). Within the content the sections from top to bottom; dialog and menu: Esc closes and focus returns to the button (existing e2e conventions).
   There is exactly one `main`, one main menu (spec schillen, part C) and one profile button (name starts with "Profielmenu", spec accountbeheer) on the page.
 
 ## Decisions

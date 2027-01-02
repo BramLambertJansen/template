@@ -18,7 +18,14 @@ import { useUiTexts } from './ui-language.tsx';
 function MenuButton({ onOpen, className }: { readonly onOpen: () => void; readonly className: string }) {
   const uiTexts = useUiTexts();
   return (
-    <Button variant="ghost" size="icon" aria-label={uiTexts.openMenu} className={className} onClick={onOpen}>
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label={uiTexts.openMenu}
+      // Where the bottom menu shows, it takes this button's place.
+      className={cn(className, 'bottom-menu:hidden')}
+      onClick={onOpen}
+    >
       <Menu aria-hidden="true" />
     </Button>
   );
@@ -119,32 +126,41 @@ export function shellAppName(name: string | undefined, parts: AppNameParts): Rea
 
 interface MenuSheetOptions {
   readonly nav: readonly NavItem<string>[];
-  readonly appName: string | undefined;
-  readonly homeHref: string;
+  // The name of the app as a link (shellAppName), above the items.
+  readonly appLink?: ReactNode;
+  // The list "More" of the bottom menu: from below, with the items that are not in the bar.
+  readonly bottom?: boolean;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
 }
 
-// On narrow screens the navigation slides in from the left over the screen. A click on a link closes the menu; the
-// router navigates.
+// On narrow screens the navigation slides in over the screen: from the left all of it, from below the list "More". A
+// click on a link closes the menu; the router navigates.
 export function shellMenuSheet(options: MenuSheetOptions): ReactNode {
   return <MenuSheet {...options} />;
 }
 
-function MenuSheet({ nav, appName, homeHref, open, onOpenChange }: MenuSheetOptions) {
+function MenuSheet({ nav, appLink, bottom = false, open, onOpenChange }: MenuSheetOptions) {
   const uiTexts = useUiTexts();
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={uiTexts.mainMenu} closeLabel={uiTexts.close} variant="sheet">
-      <div
-        onClickCapture={() => {
-          onOpenChange(false);
-        }}
-      >
-        {appName === undefined ? null : (
-          <div className="flex px-3 pt-3">{shellAppName(appName, { href: homeHref })}</div>
-        )}
-        <Sidebar items={nav} />
-      </div>
+  const dialog = { open, onOpenChange, closeLabel: uiTexts.close };
+  const list = (
+    <div
+      onClickCapture={() => {
+        onOpenChange(false);
+      }}
+    >
+      {appLink ? <div className="flex px-3 pt-3">{appLink}</div> : null}
+      <Sidebar items={nav} />
+    </div>
+  );
+  // Two elements, so check:catalog sees each variant as a literal.
+  return bottom ? (
+    <Dialog {...dialog} title={uiTexts.more} variant="sheet-bottom">
+      {list}
+    </Dialog>
+  ) : (
+    <Dialog {...dialog} title={uiTexts.mainMenu} variant="sheet">
+      {list}
     </Dialog>
   );
 }

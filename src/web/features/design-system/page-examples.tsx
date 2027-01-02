@@ -268,7 +268,7 @@ export function LayoutSection() {
     <Section
       id="example-layout"
       title="Navigation and layout"
-      description="The main menu, profile menu and theme switch around this page are the real components; on narrow screens Open menu opens the navigation."
+      description="The main menu, profile menu and theme switch around this page are the real components; on a phone the main menu stands at the bottom, and where it does not show Open menu opens it."
       framed
     >
       <p>Providers work through the examples in the other tabs.</p>

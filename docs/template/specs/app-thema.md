@@ -247,7 +247,7 @@ the default look; the owner lands it). Only the press of a text button changes i
 - **Press**: `buttonBase` gets `motion-safe:active:press-button`, `size: 'icon'` gets `motion-safe:active:press-button-icon`. `cn`
   knows both in the group `scale`, so the icon class, an app's `className` and `scale-none` of the collapsed menu button
   replace the base. A button without words is `size="icon"`; every other one is a text button. `ActionRow` keeps its own 98 %.
-- **Top menu**: `glass` mixes with `var(--shell-glass-opacity)`; its opaque fallbacks (no blur, less transparency, high
+- **Top menu**, and since spec [schillen](schillen.md), part D, the bottom menu: `glass` mixes with `var(--shell-glass-opacity)`; its opaque fallbacks (no blur, less transparency, high
   contrast) stay, whatever the value. The value is a percentage from `0%` to `100%`; the contrast test reads it per theme
   and refuses any other form (an invalid value would leave no surface at all).
 - **Number of items**: a whole number, 0 or more. `AppLayout` passes `itemsBeforeMore` for the app's own menu only; the
@@ -442,7 +442,7 @@ the default look; the owner lands it). Only the press of a text button changes i
 - **app-thema/AC-40** — Given `--meter-background-image: none`, then the empty part of a `Meter` has no stripes and keeps its
   color. Test: `e2e/app-theme.spec.ts`
 - **app-thema/AC-41** — Given nine items and `inlineItems` 3, then three are in the bar and six under "More", in order; with 0
-  all nine are under "More", with 9 there is no "More". Test: `src/core/web/ui/topbar-shell.test.tsx`
+  all nine are under "More", with 9 there is no "More" in the top bar. Test: `src/core/web/ui/topbar-shell.test.tsx`
 - **app-thema/AC-42** — Given `inlineItems` −1, 2.5 or `NaN`, then `TopbarShell` throws and names the prop. Test: `src/core/web/ui/topbar-shell.test.tsx`
 - **app-thema/AC-43** — Given `itemsBeforeMore` 1 in `nav.ts`, then the app's top menu shows one item before "More", and the
   example shell with nine items still five. Test: `src/web/features/layout/menu-place.test.tsx`

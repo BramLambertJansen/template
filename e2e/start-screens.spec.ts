@@ -177,7 +177,8 @@ test('narrow screen: the main menu slides over the screen from the left; Esc, th
 }) => {
   const csp = collectCspViolations(page);
   const user = await createAccount('user');
-  await page.setViewportSize({ width: 375, height: 900 });
+  // A phone on its side: upright it has the bottom menu instead of the menu button (spec schillen, part D).
+  await page.setViewportSize({ width: 667, height: 375 });
   await page.goto(accountPaths.login);
   await signIn(page, user);
   await expect(heading(page)).toHaveText(copy.home.title);
@@ -189,7 +190,7 @@ test('narrow screen: the main menu slides over the screen from the left; Esc, th
   await expect(sheet.getByRole('link', { name: copy.nav.home, exact: true })).toBeVisible();
   // Against the left edge, full height, with a strip of the page on the right. Poll: sliding in takes 200 ms (a
   // measurement during the transition gave x = -288 in CI).
-  await expect.poll(async () => sheet.boundingBox()).toMatchObject({ x: 0, y: 0, height: 900 });
+  await expect.poll(async () => sheet.boundingBox()).toMatchObject({ x: 0, y: 0, height: 375 });
   expect((await sheet.boundingBox())?.width).toBeLessThan(375);
   await scanAxe(page);
   await page.keyboard.press('Escape');
@@ -197,7 +198,7 @@ test('narrow screen: the main menu slides over the screen from the left; Esc, th
   await expect(opener).toBeFocused();
 
   await opener.click();
-  await page.mouse.click(365, 450);
+  await page.mouse.click(500, 190);
   await expect(sheet).toBeHidden();
 
   await opener.click();

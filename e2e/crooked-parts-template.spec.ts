@@ -41,7 +41,8 @@ const overflow = (page: Page) => page.evaluate<number>('document.documentElement
 test('a click on the name in the sheet closes it and opens the start screen, and the focus goes to its heading', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 375, height: 900 });
+  // A phone on its side: upright it has the bottom menu instead of the menu button (spec schillen, part D).
+  await page.setViewportSize({ width: 667, height: 375 });
   await signIn(page, await createAccount('user'));
   await page.goto(accountPaths.account);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.account.title);

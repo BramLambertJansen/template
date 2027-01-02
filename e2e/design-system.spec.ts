@@ -61,8 +61,14 @@ for (const width of [375, 1280]) {
         expect(overflow, `horizontal scrolling in ${section}`).toBeLessThanOrEqual(0);
       }
 
+      // On a phone a shell of the kit has one main menu, at the bottom; an app with its own shell may have none, so the
+      // count is taken in the example shell (spec schillen, part D).
+      if (width === 375) {
+        await page.goto('/design-system?schil=topbalk');
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      }
       await expect(page.getByRole('main')).toHaveCount(1);
-      await expect(mainMenu(page)).toHaveCount(width === 1280 ? 1 : 0);
+      await expect(mainMenu(page)).toHaveCount(1);
       await expect(page.getByRole('button', { name: profileMenu })).toHaveCount(1);
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 

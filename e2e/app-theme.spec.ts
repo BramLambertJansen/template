@@ -188,8 +188,9 @@ for (const width of [375, 1280]) {
   });
 }
 
-test.describe('app-thema: the sheet at 375 px', () => {
-  test.use({ viewport: { width: 375, height: 900 } });
+test.describe('app-thema: the sheet on a phone on its side', () => {
+  // Upright a phone has the bottom menu instead of the menu button (spec schillen, part D).
+  test.use({ viewport: { width: 667, height: 375 } });
 
   test('app-thema/AC-28: --dialog-border-width leaves the sheet unchanged', async ({ page }) => {
     await openActions(page);

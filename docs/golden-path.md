@@ -266,7 +266,11 @@ An app has one main menu, and either one shows the same screens from the same li
   (`docs/design/style-book.md`, under "Character").
 - **On the side**: a column with the name of the app, the items and, at the bottom, actions and profile menu. A button
   collapses it to icons, with the name of an item as a tip; the choice is kept in this browser. `topbarActions` are hidden
-  while it is collapsed. Narrower than `md` it is a bar with a menu button and a sheet.
+  while it is collapsed. Narrower than `md` it is the phone layout below.
+- **On a phone** (part D, `src/core/web/ui/bottom-menu.tsx`): both have a bar at the bottom with the first three items and
+  "More", or all of four, so put the most used first. Elsewhere narrower than `md`: a menu button with a sheet. Something
+  of your own fixed at the bottom adds `var(--bottom-menu-room)`. In a unit test without CSS both menus are found: ask for
+  one by its name. With "More" open `mainMenu(page)` finds two, so look inside the dialog.
 - **On top**: a bar that stays in view from `md` in a window at least 40rem high, with the items on a see-through surface.
 - **Groups and counters**: give an item `group` (the heading it belongs to) or `counter` (`{ value, label }`; `label` says
   what is counted and is part of the name of the link, 0 shows nothing, above 99 shows "99+"). Fill a counter in the layout

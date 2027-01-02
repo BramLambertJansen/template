@@ -216,7 +216,8 @@ export function ShellFrame(props: ShellFrameProps) {
         ) : (
           aside
         )}
-        <div className="flex min-w-0 flex-1 flex-col">
+        {/* The room of the bottom menu at the end, so content and footer stop above it; 0 without one. */}
+        <div className="flex min-w-0 flex-1 flex-col pb-bottom-menu">
           {headerInColumn ? null : header}
           {/* In the flow, not fixed or sticky: the notice pushes the content down and covers nothing. When empty
               (online) the wrapper takes no space. */}

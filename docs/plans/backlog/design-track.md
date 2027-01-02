@@ -158,18 +158,26 @@ Done when:
 Route: ultra: a skill
 Lands: the owner
 
-13. Bottom menu and table as cards on the phone
-Gives: the same bottom menu for both menu kinds: four places at most, or three and "More". A table becomes cards, and its skeleton with it.
-Blocked by: pieces 8 and 10
+13a. Bottom menu on the phone
+Gives: the same bottom menu for both menu kinds: four places at most, or three and "More".
+Blocked by: piece 8
 Done when:
 - everything of "accessible and responsive by default" holds, also with the fixed menu
+Route: full
+Lands: the owner
+
+13b. Table as cards on the phone
+Gives: a table becomes cards on a phone, and its skeleton with it.
+Blocked by: pieces 10 and 13a
+Done when:
+- everything of "accessible and responsive by default" holds
 - sorting goes through a select, ticking through a "Select" button
 Route: full
 Lands: the owner
 
 14. Three themes
 Gives: Koffiebar, Rust and Dossier, light and dark. The versions missing in the design are made here and judged by the owner.
-Blocked by: pieces 7 and 13
+Blocked by: pieces 7, 13a and 13b
 Done when:
 - switching a theme touches no screen file
 - contrast is green in each theme
@@ -190,7 +198,7 @@ Route: full
 Lands: the owner
 ```
 
-Pieces 1, 3 and 9 can start together. Piece 6 can run beside 2 and 4. After 7, pieces 8 and 10 can run side by side. Until piece 13 a wide table scrolls inside its own frame, as today.
+Pieces 1, 3 and 9 can start together. Piece 6 can run beside 2 and 4. After 7, pieces 8 and 10 can run side by side. Until piece 13b a wide table scrolls inside its own frame, as today.
 
 ## Points of the owner after seeing the new look
 
@@ -307,7 +315,7 @@ Measured on 30 December 2026. Text needs a contrast of 4.5, icons and bars 3.
 
 | What | What we do | Piece |
 |---|---|---|
-| Side menu as a drawer on the phone | not taken over: the owner later chose the same bottom menu | 13 |
+| Side menu as a drawer on the phone | not taken over: the owner later chose the same bottom menu | 13a |
 | Text of 11, 12, 13 and 15 pixels | not taken over: the smallest size of the template is 14 | 7 |
 | White counter on orange in the collapsed side menu (3.9) | darker surface | 8 |
 | Purple in dark, on a card (2.75) | slightly lighter | 7 |

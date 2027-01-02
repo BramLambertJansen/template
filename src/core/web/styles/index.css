@@ -11,6 +11,9 @@
 @custom-variant large-text (@media (max-width: 16rem));
 /* A window high enough for a bar or a column that keeps its place (spec schillen, part C). */
 @custom-variant tall (@media (min-height: 40rem));
+/* Where the bottom menu takes the place of the menu button (spec schillen, part D): a phone held upright. Screen only,
+   so it is off in print. */
+@custom-variant bottom-menu (@media screen and (min-width: 20rem) and (width < 48rem) and (min-height: 24rem));
 
 /* Figtree (SIL OFL, fonts/OFL-figtree.txt; from @fontsource-variable/figtree 6.0.1), served by the app itself. */
 @font-face {
@@ -186,6 +189,17 @@
      behind it. The bar sets the variable to its height. */
   :root[data-bottom-bar] {
     scroll-padding-bottom: var(--bottom-bar-height);
+  }
+
+  /* The same for the bottom menu (--bottom-menu-room, at the end of this file), alone and under such a bar. */
+  @variant bottom-menu {
+    :root:has([data-bottom-menu]) {
+      scroll-padding-bottom: var(--bottom-menu-room);
+    }
+
+    :root:has([data-bottom-menu])[data-bottom-bar] {
+      scroll-padding-bottom: calc(var(--bottom-bar-height) + var(--bottom-menu-room));
+    }
   }
 
   /* What the browser draws itself (scrollbars, date pickers) follows the theme. */
@@ -812,6 +826,82 @@
 /* Messages stand above a bar at the bottom of the window (ToastProvider). */
 :root[data-bottom-bar] [data-toaster] {
   bottom: var(--bottom-bar-room);
+}
+
+/* The room the bottom menu takes (spec schillen, part D): the bar, 16 px under it and 12 px above it; 0 without a bar.
+   The bar takes its height from it, so the two cannot differ, and it is never lower than a control and its padding. These
+   distances are fixed, so they do not follow --density-space. */
+:root {
+  --bottom-menu-room: 0px;
+}
+
+@variant bottom-menu {
+  :root:has([data-bottom-menu]) {
+    --bottom-menu-room: calc(max(var(--shell-bottom-menu-height), var(--control-h) + 12px) + 28px);
+  }
+
+  :root:has([data-bottom-menu]) [data-toaster] {
+    bottom: calc(1rem + var(--bottom-menu-room));
+  }
+
+  /* Once the bar with chosen rows scrolled to the upper half, its own room is less than that of the menu. */
+  :root:has([data-bottom-menu])[data-bottom-bar] [data-toaster] {
+    bottom: max(var(--bottom-bar-room), 1rem + var(--bottom-menu-room));
+  }
+
+  /* While typing with a finger the keyboard takes the screen: the bar moves out of view. Moved, not removed, so Tab from
+     the last field still reaches it, and its room stays. */
+  @media (pointer: coarse) {
+    :root:has(
+        :is(
+          textarea,
+          input:not(
+            [type='checkbox'],
+            [type='radio'],
+            [type='file'],
+            [type='range'],
+            [type='color'],
+            [type='button'],
+            [type='submit'],
+            [type='reset'],
+            [type='image']
+          )
+        ):focus
+      )
+      [data-bottom-menu] {
+      translate: 0 100%;
+    }
+  }
+}
+
+/* The box of the bottom menu: its padding is the fade above the bar and the distances to the edges of the window. */
+@utility bottom-menu-box {
+  padding: 12px 14px 16px;
+  transition-property: translate;
+  transition-timing-function: var(--motion-ease-standard);
+  transition-duration: var(--motion-normal);
+}
+
+/* Equal columns, as high as the room less the fade and the distance below. */
+@utility bottom-menu-bar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  height: calc(var(--bottom-menu-room) - 28px);
+  padding: 6px;
+}
+
+@utility pb-bottom-menu {
+  padding-bottom: var(--bottom-menu-room);
+}
+
+/* BulkActions with placement="bottom" stands above the bottom menu; without one, where bottom-3 put it. */
+@utility bottom-bulk-actions {
+  bottom: calc(var(--density-space) * 3 + var(--bottom-menu-room));
+}
+
+@utility max-h-sheet-bottom {
+  max-height: calc(100dvh - 3rem);
 }
 
 /* The QR code is always dark on light (--qr-*, components.css). */
