@@ -1,0 +1,1146 @@
+{
+  "375": {
+    "light": {
+      "action row": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(1 0 0); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "343 x 72",
+        "icon": "2px 24px 24px oklch(1 0 0)"
+      },
+      "action row, pointer": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklab(0.973 -0.00131706 -0.012531); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "343 x 72",
+        "icon": "2px 24px 24px oklch(1 0 0)"
+      },
+      "action row, focus": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(1 0 0); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.945 0.004 262) 0px 0px 0px 2px, oklch(0.52 0.2 264) 0px 0px 0px 4px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "343 x 72",
+        "icon": "2px 24px 24px oklch(1 0 0)"
+      },
+      "action row, title": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 24px",
+        "size": "200 x 24"
+      },
+      "action row, description": {
+        "style": "color: oklch(0.47 0.018 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px",
+        "size": "200 x 20"
+      },
+      "action row, amount": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px",
+        "letters": "43 x 19, from the right 16, from the top 26"
+      },
+      "avatar, icon": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(0.55 0.19 262); border-top-left-radius: 9999px; border-top-right-radius: 9999px; border-bottom-right-radius: 9999px; border-bottom-left-radius: 9999px",
+        "size": "48 x 48",
+        "icon": "2px 24px 24px oklch(1 0 0)"
+      },
+      "action row, unavailable": {
+        "style": "color: oklch(0.47 0.018 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklab(0.96975 -0.000306181 -0.00217859); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "343 x 72",
+        "icon": "2px 24px 24px oklch(1 0 0)"
+      },
+      "action row, unavailable, pointer": {
+        "style": "color: oklch(0.47 0.018 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklab(0.96975 -0.000306181 -0.00217859); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "343 x 72",
+        "icon": "2px 24px 24px oklch(1 0 0)"
+      },
+      "list": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(1 0 0); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px",
+        "size": "343 x 347"
+      },
+      "list item": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: oklch(0.9 0.006 262); padding-top: 16px; padding-right: 24px; padding-bottom: 16px; padding-left: 24px; row-gap: 12px; column-gap: 12px",
+        "size": "343 x 93"
+      },
+      "list item, title": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px",
+        "letters": "94 x 17, from the right 177, from the top 17"
+      },
+      "list item, description": {
+        "style": "color: oklch(0.47 0.018 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px",
+        "letters": "122 x 37, from the right 149, from the top 37"
+      },
+      "list item, amount": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px",
+        "letters": "38 x 17, from the right 115, from the top 17"
+      },
+      "avatar, initials": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 600; line-height: 20px; background-color: oklch(0.925 0.006 262); border-top-left-radius: 9999px; border-top-right-radius: 9999px; border-bottom-right-radius: 9999px; border-bottom-left-radius: 9999px",
+        "size": "36 x 36"
+      },
+      "chip, chosen": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; background-color: oklch(0.2 0.015 264); background-image: linear-gradient(oklab(0.344 -0.0012857 -0.0122326), oklch(0.2 0.015 264) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; padding-top: 4px; padding-right: 20px; padding-bottom: 4px; padding-left: 20px; row-gap: 8px; column-gap: 8px",
+        "size": "59 x 48"
+      },
+      "chip": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; border-top-width: 1px; border-top-style: solid; border-top-color: oklch(0.58 0.018 264); border-right-width: 1px; border-right-style: solid; border-right-color: oklch(0.58 0.018 264); border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: oklch(0.58 0.018 264); border-left-width: 1px; border-left-style: solid; border-left-color: oklch(0.58 0.018 264); padding-top: 4px; padding-right: 20px; padding-bottom: 4px; padding-left: 20px; row-gap: 8px; column-gap: 8px",
+        "size": "75 x 48"
+      },
+      "stat tile, heavy": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(0.47 0.19 264); background-image: radial-gradient(78% 105% at 104% -18%, oklch(0.8 0.12 232), rgba(0, 0, 0, 0) 68%), radial-gradient(85% 90% at -5% 115%, oklch(0.36 0.17 272), rgba(0, 0, 0, 0) 72%); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 24px; padding-right: 24px; padding-bottom: 24px; padding-left: 24px; row-gap: 8px; column-gap: 8px",
+        "size": "343 x 164",
+        "icon": "2px 16px 16px oklch(1 0 0)"
+      },
+      "stat tile, heavy, label": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 24px",
+        "size": "119 x 24"
+      },
+      "stat tile, heavy, value": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 56.25px; font-weight: 600; line-height: 56.25px",
+        "size": "218 x 56"
+      },
+      "stat tile, heavy, trend": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; row-gap: 4px; column-gap: 4px",
+        "size": "178 x 20",
+        "icon": "2px 16px 16px oklch(1 0 0)"
+      },
+      "avatar, photo": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; border-top-left-radius: 9999px; border-top-right-radius: 9999px; border-bottom-right-radius: 9999px; border-bottom-left-radius: 9999px",
+        "size": "36 x 36"
+      },
+      "stat tile": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(1 0 0); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; border-top-width: 1px; border-top-style: solid; border-top-color: oklch(0.9 0.006 262); border-right-width: 1px; border-right-style: solid; border-right-color: oklch(0.9 0.006 262); border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: oklch(0.9 0.006 262); border-left-width: 1px; border-left-style: solid; border-left-color: oklch(0.9 0.006 262); padding-top: 24px; padding-right: 24px; padding-bottom: 24px; padding-left: 24px; row-gap: 8px; column-gap: 8px",
+        "size": "295 x 198",
+        "icon": "2px 16px 16px oklch(0.47 0.018 264)"
+      },
+      "stat tile, label": {
+        "style": "color: oklch(0.47 0.018 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px",
+        "size": "245 x 20"
+      },
+      "stat tile, value": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 32px; font-weight: 600; line-height: 36px",
+        "size": "245 x 36"
+      },
+      "stat tile, trend": {
+        "style": "color: oklch(0.47 0.018 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; row-gap: 4px; column-gap: 4px",
+        "size": "245 x 20",
+        "icon": "2px 16px 16px oklch(0.47 0.018 264)"
+      },
+      "table card": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; background-color: oklch(1 0 0); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; border-top-width: 1px; border-top-style: solid; border-top-color: oklch(0.9 0.006 262); border-right-width: 1px; border-right-style: solid; border-right-color: oklch(0.9 0.006 262); border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: oklch(0.9 0.006 262); border-left-width: 1px; border-left-style: solid; border-left-color: oklch(0.9 0.006 262); padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 16px; row-gap: 4px",
+        "size": "295 x 98",
+        "icon": "2px 16px 16px oklch(0.47 0.018 264)"
+      },
+      "table card, cell 0": "not shown",
+      "table card, cell 1": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px",
+        "size": "205 x 48"
+      },
+      "table card, cell 2": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px",
+        "size": "261 x 20"
+      },
+      "table card, cell 3": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; padding-left: 8px",
+        "size": "56 x 48",
+        "icon": "2px 16px 16px oklch(0.47 0.018 264)"
+      },
+      "card title": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 20px; font-weight: 600; line-height: 28px",
+        "size": "245 x 28"
+      },
+      "page number, current": "not shown",
+      "page number": "not shown",
+      "h1": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 32px; font-weight: 600; line-height: 36px",
+        "size": "202 x 36"
+      },
+      "h2": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 20px; font-weight: 600; line-height: 28px",
+        "size": "295 x 28"
+      },
+      "h3": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 18px; font-weight: 600; line-height: 28px",
+        "size": "295 x 28"
+      },
+      "h4": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px",
+        "size": "295 x 24"
+      },
+      "dialog title": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 20px; font-weight: 600; line-height: 28px",
+        "size": "223 x 28"
+      },
+      "bottom bar, bar": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklab(1 0 0 / 0.74); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 6px; padding-right: 6px; padding-bottom: 6px; padding-left: 6px",
+        "size": "347 x 64",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "bottom bar, item": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 4px; padding-left: 4px; row-gap: 2px; column-gap: 2px",
+        "size": "84 x 52",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "bottom bar, item, pointer": {
+        "style": "color: oklch(0.42 0.17 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.94 0.028 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 4px; padding-left: 4px; row-gap: 2px; column-gap: 2px",
+        "size": "84 x 52",
+        "icon": "2px 20px 20px oklch(0.42 0.17 264)"
+      },
+      "bottom bar, item, focus": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.52 0.2 264) 0px 0px 0px 2px; padding-right: 4px; padding-left: 4px; row-gap: 2px; column-gap: 2px",
+        "size": "84 x 52",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "bottom bar, current item": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.2 0.015 264); background-image: linear-gradient(oklab(0.344 -0.0012857 -0.0122326), oklch(0.2 0.015 264) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; padding-right: 4px; padding-left: 4px; row-gap: 2px; column-gap: 2px",
+        "size": "84 x 52",
+        "icon": "2px 20px 20px oklch(1 0 0)"
+      },
+      "bottom bar, More": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-right: 4px; padding-bottom: 4px; padding-left: 4px; row-gap: 2px; column-gap: 2px",
+        "size": "84 x 52",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "bottom bar, More, pointer": {
+        "style": "color: oklch(0.42 0.17 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.94 0.028 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-right: 4px; padding-bottom: 4px; padding-left: 4px; row-gap: 2px; column-gap: 2px",
+        "size": "84 x 52",
+        "icon": "2px 20px 20px oklch(0.42 0.17 264)"
+      },
+      "bottom bar, More, focus": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.945 0.004 262) 0px 0px 0px 2px, oklch(0.52 0.2 264) 0px 0px 0px 4px; padding-top: 4px; padding-right: 4px; padding-bottom: 4px; padding-left: 4px; row-gap: 2px; column-gap: 2px",
+        "size": "84 x 52",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "bottom bar, More, current": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.2 0.015 264); background-image: linear-gradient(oklab(0.344 -0.0012857 -0.0122326), oklch(0.2 0.015 264) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-right: 4px; padding-bottom: 4px; padding-left: 4px; row-gap: 2px; column-gap: 2px",
+        "size": "84 x 52",
+        "icon": "2px 20px 20px oklch(1 0 0)"
+      },
+      "narrow bar, app name": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 18px; font-weight: 600; line-height: 28px",
+        "size": "115 x 28"
+      },
+      "narrow bar, app tile": "not shown",
+      "bottom bar, around": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-image: linear-gradient(to top, oklch(0.945 0.004 262) 0%, rgba(0, 0, 0, 0) 100%); padding-top: 12px; padding-right: 14px; padding-bottom: 16px; padding-left: 14px",
+        "size": "375 x 92",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "list More, current item": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.2 0.015 264); background-image: linear-gradient(oklab(0.344 -0.0012857 -0.0122326), oklch(0.2 0.015 264) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "351 x 48",
+        "icon": "2px 20px 20px oklch(1 0 0)"
+      },
+      "list More, item": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "351 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "list More, item, pointer": {
+        "style": "color: oklch(0.42 0.17 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.94 0.028 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "351 x 48",
+        "icon": "2px 20px 20px oklch(0.42 0.17 264)"
+      },
+      "list More, item, focus": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.52 0.2 264) 0px 0px 0px 2px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "351 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "sheet, item": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "263 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "sheet, item, pointer": {
+        "style": "color: oklch(0.42 0.17 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.94 0.028 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "263 x 48",
+        "icon": "2px 20px 20px oklch(0.42 0.17 264)"
+      },
+      "sheet, item, focus": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.52 0.2 264) 0px 0px 0px 2px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "263 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "sheet, current item": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.2 0.015 264); background-image: linear-gradient(oklab(0.344 -0.0012857 -0.0122326), oklch(0.2 0.015 264) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "263 x 48",
+        "icon": "2px 20px 20px oklch(1 0 0)"
+      },
+      "sheet, app name": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 18px; font-weight: 600; line-height: 28px",
+        "size": "115 x 28"
+      },
+      "sheet, app tile": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; background-color: oklch(0.2 0.015 264); border-top-left-radius: 16px; border-top-right-radius: 16px; border-bottom-right-radius: 16px; border-bottom-left-radius: 16px",
+        "size": "48 x 48"
+      }
+    },
+    "dark": {
+      "action row": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(0.235 0.013 264); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "343 x 72",
+        "icon": "2px 24px 24px oklch(0.17 0.01 264)"
+      },
+      "action row, pointer": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklab(0.27775 -0.00309927 -0.0294876); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "343 x 72",
+        "icon": "2px 24px 24px oklch(0.17 0.01 264)"
+      },
+      "action row, focus": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(0.235 0.013 264); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.17 0.01 264) 0px 0px 0px 2px, oklch(0.76 0.12 262) 0px 0px 0px 4px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "343 x 72",
+        "icon": "2px 24px 24px oklch(0.17 0.01 264)"
+      },
+      "action row, title": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 24px",
+        "size": "200 x 24"
+      },
+      "action row, description": {
+        "style": "color: oklch(0.77 0.014 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px",
+        "size": "200 x 20"
+      },
+      "action row, amount": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px",
+        "letters": "43 x 19, from the right 16, from the top 26"
+      },
+      "avatar, icon": {
+        "style": "color: oklch(0.17 0.01 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(0.72 0.14 262); border-top-left-radius: 9999px; border-top-right-radius: 9999px; border-bottom-right-radius: 9999px; border-bottom-left-radius: 9999px",
+        "size": "48 x 48",
+        "icon": "2px 24px 24px oklch(0.17 0.01 264)"
+      },
+      "action row, unavailable": {
+        "style": "color: oklch(0.77 0.014 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklab(0.19925 -0.0011864 -0.0112878); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "343 x 72",
+        "icon": "2px 24px 24px oklch(0.17 0.01 264)"
+      },
+      "action row, unavailable, pointer": {
+        "style": "color: oklch(0.77 0.014 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklab(0.19925 -0.0011864 -0.0112878); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "343 x 72",
+        "icon": "2px 24px 24px oklch(0.17 0.01 264)"
+      },
+      "list": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(0.235 0.013 264); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px",
+        "size": "343 x 347"
+      },
+      "list item": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: oklch(0.34 0.014 264); padding-top: 16px; padding-right: 24px; padding-bottom: 16px; padding-left: 24px; row-gap: 12px; column-gap: 12px",
+        "size": "343 x 93"
+      },
+      "list item, title": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px",
+        "letters": "94 x 17, from the right 177, from the top 17"
+      },
+      "list item, description": {
+        "style": "color: oklch(0.77 0.014 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px",
+        "letters": "122 x 37, from the right 149, from the top 37"
+      },
+      "list item, amount": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px",
+        "letters": "38 x 17, from the right 115, from the top 17"
+      },
+      "avatar, initials": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 600; line-height: 20px; background-color: oklch(0.32 0.015 264); border-top-left-radius: 9999px; border-top-right-radius: 9999px; border-bottom-right-radius: 9999px; border-bottom-left-radius: 9999px",
+        "size": "36 x 36"
+      },
+      "chip, chosen": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; background-color: oklch(0.96 0.005 262); background-image: linear-gradient(oklab(0.9672 -0.00057061 -0.0040601), oklch(0.96 0.005 262) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; padding-top: 4px; padding-right: 20px; padding-bottom: 4px; padding-left: 20px; row-gap: 8px; column-gap: 8px",
+        "size": "59 x 48"
+      },
+      "chip": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; border-top-width: 1px; border-top-style: solid; border-top-color: oklch(0.62 0.018 264); border-right-width: 1px; border-right-style: solid; border-right-color: oklch(0.62 0.018 264); border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: oklch(0.62 0.018 264); border-left-width: 1px; border-left-style: solid; border-left-color: oklch(0.62 0.018 264); padding-top: 4px; padding-right: 20px; padding-bottom: 4px; padding-left: 20px; row-gap: 8px; column-gap: 8px",
+        "size": "75 x 48"
+      },
+      "stat tile, heavy": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(0.45 0.18 264); background-image: radial-gradient(78% 105% at 104% -18%, oklch(0.74 0.13 236), rgba(0, 0, 0, 0) 68%), radial-gradient(85% 90% at -5% 115%, oklch(0.33 0.15 272), rgba(0, 0, 0, 0) 72%); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 24px; padding-right: 24px; padding-bottom: 24px; padding-left: 24px; row-gap: 8px; column-gap: 8px",
+        "size": "343 x 164",
+        "icon": "2px 16px 16px oklch(1 0 0)"
+      },
+      "stat tile, heavy, label": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 24px",
+        "size": "119 x 24"
+      },
+      "stat tile, heavy, value": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 56.25px; font-weight: 600; line-height: 56.25px",
+        "size": "218 x 56"
+      },
+      "stat tile, heavy, trend": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; row-gap: 4px; column-gap: 4px",
+        "size": "178 x 20",
+        "icon": "2px 16px 16px oklch(1 0 0)"
+      },
+      "avatar, photo": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; border-top-left-radius: 9999px; border-top-right-radius: 9999px; border-bottom-right-radius: 9999px; border-bottom-left-radius: 9999px",
+        "size": "36 x 36"
+      },
+      "stat tile": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(0.235 0.013 264); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; border-top-width: 1px; border-top-style: solid; border-top-color: oklch(0.34 0.014 264); border-right-width: 1px; border-right-style: solid; border-right-color: oklch(0.34 0.014 264); border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: oklch(0.34 0.014 264); border-left-width: 1px; border-left-style: solid; border-left-color: oklch(0.34 0.014 264); padding-top: 24px; padding-right: 24px; padding-bottom: 24px; padding-left: 24px; row-gap: 8px; column-gap: 8px",
+        "size": "295 x 198",
+        "icon": "2px 16px 16px oklch(0.77 0.014 264)"
+      },
+      "stat tile, label": {
+        "style": "color: oklch(0.77 0.014 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px",
+        "size": "245 x 20"
+      },
+      "stat tile, value": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 32px; font-weight: 600; line-height: 36px",
+        "size": "245 x 36"
+      },
+      "stat tile, trend": {
+        "style": "color: oklch(0.77 0.014 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; row-gap: 4px; column-gap: 4px",
+        "size": "245 x 20",
+        "icon": "2px 16px 16px oklch(0.77 0.014 264)"
+      },
+      "table card": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; background-color: oklch(0.235 0.013 264); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; border-top-width: 1px; border-top-style: solid; border-top-color: oklch(0.34 0.014 264); border-right-width: 1px; border-right-style: solid; border-right-color: oklch(0.34 0.014 264); border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: oklch(0.34 0.014 264); border-left-width: 1px; border-left-style: solid; border-left-color: oklch(0.34 0.014 264); padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 16px; row-gap: 4px",
+        "size": "295 x 98",
+        "icon": "2px 16px 16px oklch(0.77 0.014 264)"
+      },
+      "table card, cell 0": "not shown",
+      "table card, cell 1": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px",
+        "size": "205 x 48"
+      },
+      "table card, cell 2": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px",
+        "size": "261 x 20"
+      },
+      "table card, cell 3": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; padding-left: 8px",
+        "size": "56 x 48",
+        "icon": "2px 16px 16px oklch(0.77 0.014 264)"
+      },
+      "card title": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 20px; font-weight: 600; line-height: 28px",
+        "size": "245 x 28"
+      },
+      "page number, current": "not shown",
+      "page number": "not shown",
+      "h1": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 32px; font-weight: 600; line-height: 36px",
+        "size": "202 x 36"
+      },
+      "h2": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 20px; font-weight: 600; line-height: 28px",
+        "size": "295 x 28"
+      },
+      "h3": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 18px; font-weight: 600; line-height: 28px",
+        "size": "295 x 28"
+      },
+      "h4": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px",
+        "size": "295 x 24"
+      },
+      "dialog title": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 20px; font-weight: 600; line-height: 28px",
+        "size": "223 x 28"
+      },
+      "bottom bar, bar": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklab(0.27 -0.0014634 -0.0139233 / 0.74); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 6px; padding-right: 6px; padding-bottom: 6px; padding-left: 6px",
+        "size": "347 x 64",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "bottom bar, item": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 4px; padding-left: 4px; row-gap: 2px; column-gap: 2px",
+        "size": "84 x 52",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "bottom bar, item, pointer": {
+        "style": "color: oklch(0.86 0.08 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.33 0.05 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 4px; padding-left: 4px; row-gap: 2px; column-gap: 2px",
+        "size": "84 x 52",
+        "icon": "2px 20px 20px oklch(0.86 0.08 262)"
+      },
+      "bottom bar, item, focus": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.76 0.12 262) 0px 0px 0px 2px; padding-right: 4px; padding-left: 4px; row-gap: 2px; column-gap: 2px",
+        "size": "84 x 52",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "bottom bar, current item": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.96 0.005 262); background-image: linear-gradient(oklab(0.9672 -0.00057061 -0.0040601), oklch(0.96 0.005 262) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; padding-right: 4px; padding-left: 4px; row-gap: 2px; column-gap: 2px",
+        "size": "84 x 52",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "bottom bar, More": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-right: 4px; padding-bottom: 4px; padding-left: 4px; row-gap: 2px; column-gap: 2px",
+        "size": "84 x 52",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "bottom bar, More, pointer": {
+        "style": "color: oklch(0.86 0.08 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.33 0.05 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-right: 4px; padding-bottom: 4px; padding-left: 4px; row-gap: 2px; column-gap: 2px",
+        "size": "84 x 52",
+        "icon": "2px 20px 20px oklch(0.86 0.08 262)"
+      },
+      "bottom bar, More, focus": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.17 0.01 264) 0px 0px 0px 2px, oklch(0.76 0.12 262) 0px 0px 0px 4px; padding-top: 4px; padding-right: 4px; padding-bottom: 4px; padding-left: 4px; row-gap: 2px; column-gap: 2px",
+        "size": "84 x 52",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "bottom bar, More, current": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.96 0.005 262); background-image: linear-gradient(oklab(0.9672 -0.00057061 -0.0040601), oklch(0.96 0.005 262) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-right: 4px; padding-bottom: 4px; padding-left: 4px; row-gap: 2px; column-gap: 2px",
+        "size": "84 x 52",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "narrow bar, app name": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 18px; font-weight: 600; line-height: 28px",
+        "size": "115 x 28"
+      },
+      "narrow bar, app tile": "not shown",
+      "bottom bar, around": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-image: linear-gradient(to top, oklch(0.17 0.01 264) 0%, rgba(0, 0, 0, 0) 100%); padding-top: 12px; padding-right: 14px; padding-bottom: 16px; padding-left: 14px",
+        "size": "375 x 92",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "list More, current item": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.96 0.005 262); background-image: linear-gradient(oklab(0.9672 -0.00057061 -0.0040601), oklch(0.96 0.005 262) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "351 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "list More, item": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "351 x 48",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "list More, item, pointer": {
+        "style": "color: oklch(0.86 0.08 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.33 0.05 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "351 x 48",
+        "icon": "2px 20px 20px oklch(0.86 0.08 262)"
+      },
+      "list More, item, focus": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.76 0.12 262) 0px 0px 0px 2px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "351 x 48",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "sheet, item": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "263 x 48",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "sheet, item, pointer": {
+        "style": "color: oklch(0.86 0.08 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.33 0.05 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "263 x 48",
+        "icon": "2px 20px 20px oklch(0.86 0.08 262)"
+      },
+      "sheet, item, focus": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.76 0.12 262) 0px 0px 0px 2px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "263 x 48",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "sheet, current item": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.96 0.005 262); background-image: linear-gradient(oklab(0.9672 -0.00057061 -0.0040601), oklch(0.96 0.005 262) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "263 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "sheet, app name": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 18px; font-weight: 600; line-height: 28px",
+        "size": "115 x 28"
+      },
+      "sheet, app tile": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; background-color: oklch(0.96 0.005 262); border-top-left-radius: 16px; border-top-right-radius: 16px; border-bottom-right-radius: 16px; border-bottom-left-radius: 16px",
+        "size": "48 x 48"
+      }
+    }
+  },
+  "1280": {
+    "light": {
+      "action row": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(1 0 0); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "604 x 72",
+        "icon": "2px 24px 24px oklch(1 0 0)"
+      },
+      "action row, pointer": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklab(0.973 -0.00131706 -0.012531); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "604 x 72",
+        "icon": "2px 24px 24px oklch(1 0 0)"
+      },
+      "action row, focus": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(1 0 0); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.945 0.004 262) 0px 0px 0px 2px, oklch(0.52 0.2 264) 0px 0px 0px 4px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "604 x 72",
+        "icon": "2px 24px 24px oklch(1 0 0)"
+      },
+      "action row, title": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 24px",
+        "size": "461 x 24"
+      },
+      "action row, description": {
+        "style": "color: oklch(0.47 0.018 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px",
+        "size": "461 x 20"
+      },
+      "action row, amount": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px",
+        "letters": "43 x 19, from the right 16, from the top 26"
+      },
+      "avatar, icon": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(0.55 0.19 262); border-top-left-radius: 9999px; border-top-right-radius: 9999px; border-bottom-right-radius: 9999px; border-bottom-left-radius: 9999px",
+        "size": "48 x 48",
+        "icon": "2px 24px 24px oklch(1 0 0)"
+      },
+      "action row, unavailable": {
+        "style": "color: oklch(0.47 0.018 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklab(0.96975 -0.000306181 -0.00217859); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "604 x 72",
+        "icon": "2px 24px 24px oklch(1 0 0)"
+      },
+      "action row, unavailable, pointer": {
+        "style": "color: oklch(0.47 0.018 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklab(0.96975 -0.000306181 -0.00217859); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "604 x 72",
+        "icon": "2px 24px 24px oklch(1 0 0)"
+      },
+      "list": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(1 0 0); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px",
+        "size": "604 x 323"
+      },
+      "list item": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: oklch(0.9 0.006 262); padding-top: 16px; padding-right: 24px; padding-bottom: 16px; padding-left: 24px; row-gap: 12px; column-gap: 12px",
+        "size": "604 x 81"
+      },
+      "list item, title": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px",
+        "letters": "94 x 17, from the right 438, from the top 21"
+      },
+      "list item, description": {
+        "style": "color: oklch(0.47 0.018 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px",
+        "letters": "159 x 17, from the right 373, from the top 41"
+      },
+      "list item, amount": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px",
+        "letters": "38 x 17, from the right 115, from the top 21"
+      },
+      "avatar, initials": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 600; line-height: 20px; background-color: oklch(0.925 0.006 262); border-top-left-radius: 9999px; border-top-right-radius: 9999px; border-bottom-right-radius: 9999px; border-bottom-left-radius: 9999px",
+        "size": "36 x 36"
+      },
+      "chip, chosen": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; background-color: oklch(0.2 0.015 264); background-image: linear-gradient(oklab(0.344 -0.0012857 -0.0122326), oklch(0.2 0.015 264) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; padding-top: 4px; padding-right: 20px; padding-bottom: 4px; padding-left: 20px; row-gap: 8px; column-gap: 8px",
+        "size": "59 x 48"
+      },
+      "chip": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; border-top-width: 1px; border-top-style: solid; border-top-color: oklch(0.58 0.018 264); border-right-width: 1px; border-right-style: solid; border-right-color: oklch(0.58 0.018 264); border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: oklch(0.58 0.018 264); border-left-width: 1px; border-left-style: solid; border-left-color: oklch(0.58 0.018 264); padding-top: 4px; padding-right: 20px; padding-bottom: 4px; padding-left: 20px; row-gap: 8px; column-gap: 8px",
+        "size": "75 x 48"
+      },
+      "stat tile, heavy": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(0.47 0.19 264); background-image: radial-gradient(78% 105% at 104% -18%, oklch(0.8 0.12 232), rgba(0, 0, 0, 0) 68%), radial-gradient(85% 90% at -5% 115%, oklch(0.36 0.17 272), rgba(0, 0, 0, 0) 72%); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 24px; padding-right: 24px; padding-bottom: 24px; padding-left: 24px; row-gap: 8px; column-gap: 8px",
+        "size": "604 x 172",
+        "icon": "2px 16px 16px oklch(1 0 0)"
+      },
+      "stat tile, heavy, label": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 24px",
+        "size": "119 x 24"
+      },
+      "stat tile, heavy, value": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 64px; font-weight: 600; line-height: 64px",
+        "size": "249 x 64"
+      },
+      "stat tile, heavy, trend": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; row-gap: 4px; column-gap: 4px",
+        "size": "178 x 20",
+        "icon": "2px 16px 16px oklch(1 0 0)"
+      },
+      "avatar, photo": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; border-top-left-radius: 9999px; border-top-right-radius: 9999px; border-bottom-right-radius: 9999px; border-bottom-left-radius: 9999px",
+        "size": "36 x 36"
+      },
+      "stat tile": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(1 0 0); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; border-top-width: 1px; border-top-style: solid; border-top-color: oklch(0.9 0.006 262); border-right-width: 1px; border-right-style: solid; border-right-color: oklch(0.9 0.006 262); border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: oklch(0.9 0.006 262); border-left-width: 1px; border-left-style: solid; border-left-color: oklch(0.9 0.006 262); padding-top: 24px; padding-right: 24px; padding-bottom: 24px; padding-left: 24px; row-gap: 8px; column-gap: 8px",
+        "size": "284 x 222",
+        "icon": "2px 16px 16px oklch(0.47 0.018 264)"
+      },
+      "stat tile, label": {
+        "style": "color: oklch(0.47 0.018 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px",
+        "size": "234 x 20"
+      },
+      "stat tile, value": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 32px; font-weight: 600; line-height: 36px",
+        "size": "234 x 36"
+      },
+      "stat tile, trend": {
+        "style": "color: oklch(0.47 0.018 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; row-gap: 4px; column-gap: 4px",
+        "size": "234 x 20",
+        "icon": "2px 16px 16px oklch(0.47 0.018 264)"
+      },
+      "table card": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: oklch(0.9 0.006 262)",
+        "size": "1182 x 72",
+        "icon": "2px 16px 16px oklch(0.47 0.018 264)"
+      },
+      "table card, cell 0": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; padding-top: 10px; padding-right: 12px; padding-bottom: 10px; padding-left: 24px",
+        "size": "461 x 72"
+      },
+      "table card, cell 1": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; padding-top: 10px; padding-right: 12px; padding-bottom: 10px; padding-left: 12px",
+        "size": "279 x 72"
+      },
+      "table card, cell 2": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; padding-top: 10px; padding-right: 12px; padding-bottom: 10px; padding-left: 12px",
+        "size": "249 x 72"
+      },
+      "table card, cell 3": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; padding-top: 10px; padding-right: 24px; padding-bottom: 10px; padding-left: 12px",
+        "size": "193 x 72",
+        "icon": "2px 16px 16px oklch(0.47 0.018 264)"
+      },
+      "card title": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 20px; font-weight: 600; line-height: 28px",
+        "size": "334 x 28"
+      },
+      "page number, current": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; background-color: oklch(0.2 0.015 264); background-image: linear-gradient(oklab(0.344 -0.0012857 -0.0122326), oklch(0.2 0.015 264) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; padding-top: 4px; padding-bottom: 4px; row-gap: 8px; column-gap: 8px",
+        "size": "48 x 48"
+      },
+      "page number": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-bottom: 4px; row-gap: 8px; column-gap: 8px",
+        "size": "48 x 48"
+      },
+      "h1": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 32px; font-weight: 600; line-height: 36px",
+        "size": "202 x 36"
+      },
+      "h2": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 20px; font-weight: 600; line-height: 28px",
+        "size": "1184 x 28"
+      },
+      "h3": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 18px; font-weight: 600; line-height: 28px",
+        "size": "1184 x 28"
+      },
+      "h4": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px",
+        "size": "1184 x 24"
+      },
+      "dialog title": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 20px; font-weight: 600; line-height: 28px",
+        "size": "228 x 28"
+      },
+      "side menu, app name": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 18px; font-weight: 600; line-height: 28px",
+        "size": "115 x 28"
+      },
+      "side menu, app tile": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; background-color: oklch(0.2 0.015 264); border-top-left-radius: 16px; border-top-right-radius: 16px; border-bottom-right-radius: 16px; border-bottom-left-radius: 16px",
+        "size": "48 x 48"
+      },
+      "side menu, bar": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; padding-top: 12px; padding-right: 12px; padding-bottom: 12px; padding-left: 12px; row-gap: 4px; column-gap: 4px",
+        "size": "255 x 652",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "side menu, item": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "231 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "side menu, item, pointer": {
+        "style": "color: oklch(0.42 0.17 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.94 0.028 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "231 x 48",
+        "icon": "2px 20px 20px oklch(0.42 0.17 264)"
+      },
+      "side menu, item, focus": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.52 0.2 264) 0px 0px 0px 2px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "231 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "side menu, current item": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.2 0.015 264); background-image: linear-gradient(oklab(0.344 -0.0012857 -0.0122326), oklch(0.2 0.015 264) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "231 x 48",
+        "icon": "2px 20px 20px oklch(1 0 0)"
+      },
+      "side menu, collapse button": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-right: 16px; padding-bottom: 4px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "231 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "side menu, collapse button, pointer": {
+        "style": "color: oklch(0.42 0.17 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; background-color: oklch(0.94 0.028 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-right: 16px; padding-bottom: 4px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "231 x 48",
+        "icon": "2px 20px 20px oklch(0.42 0.17 264)"
+      },
+      "side menu, collapse button, focus": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.945 0.004 262) 0px 0px 0px 2px, oklch(0.52 0.2 264) 0px 0px 0px 4px; padding-top: 4px; padding-right: 16px; padding-bottom: 4px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "231 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "collapsed menu, item": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; row-gap: 12px; column-gap: 12px",
+        "size": "47 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "collapsed menu, item, pointer": {
+        "style": "color: oklch(0.42 0.17 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.94 0.028 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; row-gap: 12px; column-gap: 12px",
+        "size": "47 x 48",
+        "icon": "2px 20px 20px oklch(0.42 0.17 264)"
+      },
+      "collapsed menu, item, focus": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.52 0.2 264) 0px 0px 0px 2px; row-gap: 12px; column-gap: 12px",
+        "size": "47 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "collapsed menu, current item": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.2 0.015 264); background-image: linear-gradient(oklab(0.344 -0.0012857 -0.0122326), oklch(0.2 0.015 264) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; row-gap: 12px; column-gap: 12px",
+        "size": "47 x 48",
+        "icon": "2px 20px 20px oklch(1 0 0)"
+      },
+      "collapsed menu, collapse button": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-bottom: 4px; row-gap: 8px; column-gap: 8px",
+        "size": "47 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "collapsed menu, collapse button, pointer": {
+        "style": "color: oklch(0.42 0.17 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; background-color: oklch(0.94 0.028 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-bottom: 4px; row-gap: 8px; column-gap: 8px",
+        "size": "47 x 48",
+        "icon": "2px 20px 20px oklch(0.42 0.17 264)"
+      },
+      "collapsed menu, collapse button, focus": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.945 0.004 262) 0px 0px 0px 2px, oklch(0.52 0.2 264) 0px 0px 0px 4px; padding-top: 4px; padding-bottom: 4px; row-gap: 8px; column-gap: 8px",
+        "size": "47 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "top bar, bar": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklab(1 0 0 / 0.74); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 6px; padding-right: 6px; margin-right: 20px; padding-bottom: 6px; padding-left: 6px; margin-left: 20px; row-gap: 4px; column-gap: 4px",
+        "size": "727 x 60",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "top bar, item": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "101 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "top bar, item, pointer": {
+        "style": "color: oklch(0.42 0.17 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.94 0.028 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "101 x 48",
+        "icon": "2px 20px 20px oklch(0.42 0.17 264)"
+      },
+      "top bar, item, focus": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.52 0.2 264) 0px 0px 0px 2px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "101 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "top bar, current item": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.2 0.015 264); background-image: linear-gradient(oklab(0.344 -0.0012857 -0.0122326), oklch(0.2 0.015 264) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "104 x 48",
+        "icon": "2px 20px 20px oklch(1 0 0)"
+      },
+      "top bar, More": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-right: 16px; padding-bottom: 4px; padding-left: 16px; row-gap: 8px; column-gap: 8px",
+        "size": "89 x 48",
+        "icon": "2px 16px 16px oklch(0.2 0.015 264)"
+      },
+      "top bar, More, pointer": {
+        "style": "color: oklch(0.42 0.17 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.94 0.028 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-right: 16px; padding-bottom: 4px; padding-left: 16px; row-gap: 8px; column-gap: 8px",
+        "size": "89 x 48",
+        "icon": "2px 16px 16px oklch(0.42 0.17 264)"
+      },
+      "top bar, More, focus": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.945 0.004 262) 0px 0px 0px 2px, oklch(0.52 0.2 264) 0px 0px 0px 4px; padding-top: 4px; padding-right: 16px; padding-bottom: 4px; padding-left: 16px; row-gap: 8px; column-gap: 8px",
+        "size": "89 x 48",
+        "icon": "2px 16px 16px oklch(0.2 0.015 264)"
+      },
+      "top bar, More, current": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.2 0.015 264); background-image: linear-gradient(oklab(0.344 -0.0012857 -0.0122326), oklch(0.2 0.015 264) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-right: 16px; padding-bottom: 4px; padding-left: 16px; row-gap: 8px; column-gap: 8px",
+        "size": "89 x 48",
+        "icon": "2px 16px 16px oklch(1 0 0)"
+      },
+      "top bar, app name": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 18px; font-weight: 600; line-height: 28px",
+        "size": "115 x 28"
+      },
+      "top bar, app tile": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; background-color: oklch(0.2 0.015 264); border-top-left-radius: 16px; border-top-right-radius: 16px; border-bottom-right-radius: 16px; border-bottom-left-radius: 16px",
+        "size": "48 x 48"
+      }
+    },
+    "dark": {
+      "action row": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(0.235 0.013 264); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "604 x 72",
+        "icon": "2px 24px 24px oklch(0.17 0.01 264)"
+      },
+      "action row, pointer": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklab(0.27775 -0.00309927 -0.0294876); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "604 x 72",
+        "icon": "2px 24px 24px oklch(0.17 0.01 264)"
+      },
+      "action row, focus": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(0.235 0.013 264); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.17 0.01 264) 0px 0px 0px 2px, oklch(0.76 0.12 262) 0px 0px 0px 4px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "604 x 72",
+        "icon": "2px 24px 24px oklch(0.17 0.01 264)"
+      },
+      "action row, title": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 24px",
+        "size": "461 x 24"
+      },
+      "action row, description": {
+        "style": "color: oklch(0.77 0.014 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px",
+        "size": "461 x 20"
+      },
+      "action row, amount": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px",
+        "letters": "43 x 19, from the right 16, from the top 26"
+      },
+      "avatar, icon": {
+        "style": "color: oklch(0.17 0.01 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(0.72 0.14 262); border-top-left-radius: 9999px; border-top-right-radius: 9999px; border-bottom-right-radius: 9999px; border-bottom-left-radius: 9999px",
+        "size": "48 x 48",
+        "icon": "2px 24px 24px oklch(0.17 0.01 264)"
+      },
+      "action row, unavailable": {
+        "style": "color: oklch(0.77 0.014 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklab(0.19925 -0.0011864 -0.0112878); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "604 x 72",
+        "icon": "2px 24px 24px oklch(0.17 0.01 264)"
+      },
+      "action row, unavailable, pointer": {
+        "style": "color: oklch(0.77 0.014 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklab(0.19925 -0.0011864 -0.0112878); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 12px; padding-right: 16px; padding-bottom: 12px; padding-left: 12px; row-gap: 12px; column-gap: 12px",
+        "size": "604 x 72",
+        "icon": "2px 24px 24px oklch(0.17 0.01 264)"
+      },
+      "list": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(0.235 0.013 264); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px",
+        "size": "604 x 323"
+      },
+      "list item": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: oklch(0.34 0.014 264); padding-top: 16px; padding-right: 24px; padding-bottom: 16px; padding-left: 24px; row-gap: 12px; column-gap: 12px",
+        "size": "604 x 81"
+      },
+      "list item, title": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px",
+        "letters": "94 x 17, from the right 438, from the top 21"
+      },
+      "list item, description": {
+        "style": "color: oklch(0.77 0.014 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px",
+        "letters": "159 x 17, from the right 373, from the top 41"
+      },
+      "list item, amount": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px",
+        "letters": "38 x 17, from the right 115, from the top 21"
+      },
+      "avatar, initials": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 600; line-height: 20px; background-color: oklch(0.32 0.015 264); border-top-left-radius: 9999px; border-top-right-radius: 9999px; border-bottom-right-radius: 9999px; border-bottom-left-radius: 9999px",
+        "size": "36 x 36"
+      },
+      "chip, chosen": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; background-color: oklch(0.96 0.005 262); background-image: linear-gradient(oklab(0.9672 -0.00057061 -0.0040601), oklch(0.96 0.005 262) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; padding-top: 4px; padding-right: 20px; padding-bottom: 4px; padding-left: 20px; row-gap: 8px; column-gap: 8px",
+        "size": "59 x 48"
+      },
+      "chip": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; border-top-width: 1px; border-top-style: solid; border-top-color: oklch(0.62 0.018 264); border-right-width: 1px; border-right-style: solid; border-right-color: oklch(0.62 0.018 264); border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: oklch(0.62 0.018 264); border-left-width: 1px; border-left-style: solid; border-left-color: oklch(0.62 0.018 264); padding-top: 4px; padding-right: 20px; padding-bottom: 4px; padding-left: 20px; row-gap: 8px; column-gap: 8px",
+        "size": "75 x 48"
+      },
+      "stat tile, heavy": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(0.45 0.18 264); background-image: radial-gradient(78% 105% at 104% -18%, oklch(0.74 0.13 236), rgba(0, 0, 0, 0) 68%), radial-gradient(85% 90% at -5% 115%, oklch(0.33 0.15 272), rgba(0, 0, 0, 0) 72%); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 24px; padding-right: 24px; padding-bottom: 24px; padding-left: 24px; row-gap: 8px; column-gap: 8px",
+        "size": "604 x 172",
+        "icon": "2px 16px 16px oklch(1 0 0)"
+      },
+      "stat tile, heavy, label": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 24px",
+        "size": "119 x 24"
+      },
+      "stat tile, heavy, value": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 64px; font-weight: 600; line-height: 64px",
+        "size": "249 x 64"
+      },
+      "stat tile, heavy, trend": {
+        "style": "color: oklch(1 0 0); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; row-gap: 4px; column-gap: 4px",
+        "size": "178 x 20",
+        "icon": "2px 16px 16px oklch(1 0 0)"
+      },
+      "avatar, photo": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; border-top-left-radius: 9999px; border-top-right-radius: 9999px; border-bottom-right-radius: 9999px; border-bottom-left-radius: 9999px",
+        "size": "36 x 36"
+      },
+      "stat tile": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklch(0.235 0.013 264); border-top-left-radius: 28px; border-top-right-radius: 28px; border-bottom-right-radius: 28px; border-bottom-left-radius: 28px; border-top-width: 1px; border-top-style: solid; border-top-color: oklch(0.34 0.014 264); border-right-width: 1px; border-right-style: solid; border-right-color: oklch(0.34 0.014 264); border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: oklch(0.34 0.014 264); border-left-width: 1px; border-left-style: solid; border-left-color: oklch(0.34 0.014 264); padding-top: 24px; padding-right: 24px; padding-bottom: 24px; padding-left: 24px; row-gap: 8px; column-gap: 8px",
+        "size": "284 x 222",
+        "icon": "2px 16px 16px oklch(0.77 0.014 264)"
+      },
+      "stat tile, label": {
+        "style": "color: oklch(0.77 0.014 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px",
+        "size": "234 x 20"
+      },
+      "stat tile, value": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 32px; font-weight: 600; line-height: 36px",
+        "size": "234 x 36"
+      },
+      "stat tile, trend": {
+        "style": "color: oklch(0.77 0.014 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; row-gap: 4px; column-gap: 4px",
+        "size": "234 x 20",
+        "icon": "2px 16px 16px oklch(0.77 0.014 264)"
+      },
+      "table card": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: oklch(0.34 0.014 264)",
+        "size": "1182 x 72",
+        "icon": "2px 16px 16px oklch(0.77 0.014 264)"
+      },
+      "table card, cell 0": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; padding-top: 10px; padding-right: 12px; padding-bottom: 10px; padding-left: 24px",
+        "size": "461 x 72"
+      },
+      "table card, cell 1": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; padding-top: 10px; padding-right: 12px; padding-bottom: 10px; padding-left: 12px",
+        "size": "279 x 72"
+      },
+      "table card, cell 2": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; padding-top: 10px; padding-right: 12px; padding-bottom: 10px; padding-left: 12px",
+        "size": "249 x 72"
+      },
+      "table card, cell 3": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 20px; padding-top: 10px; padding-right: 24px; padding-bottom: 10px; padding-left: 12px",
+        "size": "193 x 72",
+        "icon": "2px 16px 16px oklch(0.77 0.014 264)"
+      },
+      "card title": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 20px; font-weight: 600; line-height: 28px",
+        "size": "334 x 28"
+      },
+      "page number, current": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; background-color: oklch(0.96 0.005 262); background-image: linear-gradient(oklab(0.9672 -0.00057061 -0.0040601), oklch(0.96 0.005 262) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; padding-top: 4px; padding-bottom: 4px; row-gap: 8px; column-gap: 8px",
+        "size": "48 x 48"
+      },
+      "page number": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-bottom: 4px; row-gap: 8px; column-gap: 8px",
+        "size": "48 x 48"
+      },
+      "h1": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 32px; font-weight: 600; line-height: 36px",
+        "size": "202 x 36"
+      },
+      "h2": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 20px; font-weight: 600; line-height: 28px",
+        "size": "1184 x 28"
+      },
+      "h3": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 18px; font-weight: 600; line-height: 28px",
+        "size": "1184 x 28"
+      },
+      "h4": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px",
+        "size": "1184 x 24"
+      },
+      "dialog title": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 20px; font-weight: 600; line-height: 28px",
+        "size": "228 x 28"
+      },
+      "side menu, app name": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 18px; font-weight: 600; line-height: 28px",
+        "size": "115 x 28"
+      },
+      "side menu, app tile": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; background-color: oklch(0.96 0.005 262); border-top-left-radius: 16px; border-top-right-radius: 16px; border-bottom-right-radius: 16px; border-bottom-left-radius: 16px",
+        "size": "48 x 48"
+      },
+      "side menu, bar": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; padding-top: 12px; padding-right: 12px; padding-bottom: 12px; padding-left: 12px; row-gap: 4px; column-gap: 4px",
+        "size": "255 x 652",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "side menu, item": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "231 x 48",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "side menu, item, pointer": {
+        "style": "color: oklch(0.86 0.08 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.33 0.05 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "231 x 48",
+        "icon": "2px 20px 20px oklch(0.86 0.08 262)"
+      },
+      "side menu, item, focus": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.76 0.12 262) 0px 0px 0px 2px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "231 x 48",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "side menu, current item": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.96 0.005 262); background-image: linear-gradient(oklab(0.9672 -0.00057061 -0.0040601), oklch(0.96 0.005 262) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "231 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "side menu, collapse button": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-right: 16px; padding-bottom: 4px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "231 x 48",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "side menu, collapse button, pointer": {
+        "style": "color: oklch(0.86 0.08 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; background-color: oklch(0.33 0.05 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-right: 16px; padding-bottom: 4px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "231 x 48",
+        "icon": "2px 20px 20px oklch(0.86 0.08 262)"
+      },
+      "side menu, collapse button, focus": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.17 0.01 264) 0px 0px 0px 2px, oklch(0.76 0.12 262) 0px 0px 0px 4px; padding-top: 4px; padding-right: 16px; padding-bottom: 4px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "231 x 48",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "collapsed menu, item": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; row-gap: 12px; column-gap: 12px",
+        "size": "47 x 48",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "collapsed menu, item, pointer": {
+        "style": "color: oklch(0.86 0.08 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.33 0.05 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; row-gap: 12px; column-gap: 12px",
+        "size": "47 x 48",
+        "icon": "2px 20px 20px oklch(0.86 0.08 262)"
+      },
+      "collapsed menu, item, focus": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.76 0.12 262) 0px 0px 0px 2px; row-gap: 12px; column-gap: 12px",
+        "size": "47 x 48",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "collapsed menu, current item": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.96 0.005 262); background-image: linear-gradient(oklab(0.9672 -0.00057061 -0.0040601), oklch(0.96 0.005 262) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; row-gap: 12px; column-gap: 12px",
+        "size": "47 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "collapsed menu, collapse button": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-bottom: 4px; row-gap: 8px; column-gap: 8px",
+        "size": "47 x 48",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "collapsed menu, collapse button, pointer": {
+        "style": "color: oklch(0.86 0.08 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; background-color: oklch(0.33 0.05 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-bottom: 4px; row-gap: 8px; column-gap: 8px",
+        "size": "47 x 48",
+        "icon": "2px 20px 20px oklch(0.86 0.08 262)"
+      },
+      "collapsed menu, collapse button, focus": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.17 0.01 264) 0px 0px 0px 2px, oklch(0.76 0.12 262) 0px 0px 0px 4px; padding-top: 4px; padding-bottom: 4px; row-gap: 8px; column-gap: 8px",
+        "size": "47 x 48",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "top bar, bar": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; background-color: oklab(0.27 -0.0014634 -0.0139233 / 0.74); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.3 0.04 262 / 0.05) 0px 1px 2px 0px, oklch(0.3 0.06 262 / 0.28) 0px 12px 28px -20px; padding-top: 6px; padding-right: 6px; margin-right: 20px; padding-bottom: 6px; padding-left: 6px; margin-left: 20px; row-gap: 4px; column-gap: 4px",
+        "size": "727 x 60",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "top bar, item": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "101 x 48",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "top bar, item, pointer": {
+        "style": "color: oklch(0.86 0.08 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.33 0.05 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "101 x 48",
+        "icon": "2px 20px 20px oklch(0.86 0.08 262)"
+      },
+      "top bar, item, focus": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.76 0.12 262) 0px 0px 0px 2px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "101 x 48",
+        "icon": "2px 20px 20px oklch(0.96 0.005 262)"
+      },
+      "top bar, current item": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.96 0.005 262); background-image: linear-gradient(oklab(0.9672 -0.00057061 -0.0040601), oklch(0.96 0.005 262) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(1 0 0 / 0.18) 0px 1px 0px 0px inset, oklch(0.2 0.03 264 / 0.6) 0px 8px 16px -10px; padding-right: 16px; padding-left: 16px; row-gap: 12px; column-gap: 12px",
+        "size": "104 x 48",
+        "icon": "2px 20px 20px oklch(0.2 0.015 264)"
+      },
+      "top bar, More": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-right: 16px; padding-bottom: 4px; padding-left: 16px; row-gap: 8px; column-gap: 8px",
+        "size": "89 x 48",
+        "icon": "2px 16px 16px oklch(0.96 0.005 262)"
+      },
+      "top bar, More, pointer": {
+        "style": "color: oklch(0.86 0.08 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.33 0.05 264); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-right: 16px; padding-bottom: 4px; padding-left: 16px; row-gap: 8px; column-gap: 8px",
+        "size": "89 x 48",
+        "icon": "2px 16px 16px oklch(0.86 0.08 262)"
+      },
+      "top bar, More, focus": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; box-shadow: oklch(0.17 0.01 264) 0px 0px 0px 2px, oklch(0.76 0.12 262) 0px 0px 0px 4px; padding-top: 4px; padding-right: 16px; padding-bottom: 4px; padding-left: 16px; row-gap: 8px; column-gap: 8px",
+        "size": "89 x 48",
+        "icon": "2px 16px 16px oklch(0.96 0.005 262)"
+      },
+      "top bar, More, current": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; background-color: oklch(0.96 0.005 262); background-image: linear-gradient(oklab(0.9672 -0.00057061 -0.0040601), oklch(0.96 0.005 262) 85%); border-top-left-radius: 19980px; border-top-right-radius: 19980px; border-bottom-right-radius: 19980px; border-bottom-left-radius: 19980px; padding-top: 4px; padding-right: 16px; padding-bottom: 4px; padding-left: 16px; row-gap: 8px; column-gap: 8px",
+        "size": "89 x 48",
+        "icon": "2px 16px 16px oklch(0.2 0.015 264)"
+      },
+      "top bar, app name": {
+        "style": "color: oklch(0.96 0.005 262); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 18px; font-weight: 600; line-height: 28px",
+        "size": "115 x 28"
+      },
+      "top bar, app tile": {
+        "style": "color: oklch(0.2 0.015 264); font-family: \"Figtree Variable\", ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; background-color: oklch(0.96 0.005 262); border-top-left-radius: 16px; border-top-right-radius: 16px; border-bottom-right-radius: 16px; border-bottom-left-radius: 16px",
+        "size": "48 x 48"
+      }
+    }
+  }
+}
