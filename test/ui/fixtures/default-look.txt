@@ -1439,6 +1439,9 @@ src/core/web/styles/index.css: @layer base > [data-theme='dark'] | color-scheme:
 src/core/web/styles/index.css: @layer base > body {
 src/core/web/styles/index.css: @layer base > body | background-color: var(--background);
 src/core/web/styles/index.css: @layer base > body | color: var(--foreground);
+src/core/web/styles/index.css: @layer base > [data-app-theme] {
+src/core/web/styles/index.css: @layer base > [data-app-theme] | color: var(--foreground);
+src/core/web/styles/index.css: @layer base > [data-app-theme] | font-family: var(--font-family-sans);
 src/core/web/styles/index.css: @layer base > h1, h2, h3, h4 {
 src/core/web/styles/index.css: @layer base > h1, h2, h3, h4 | font-family: var(--font-family-heading);
 src/core/web/styles/index.css: @layer base > h1, h2, h3, h4 | overflow-wrap: anywhere;

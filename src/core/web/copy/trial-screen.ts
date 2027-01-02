@@ -47,4 +47,5 @@ export const trialScreenTexts = {
   undoName: (order: number, member: string) => `Undo order ${String(order)} of ${member}`,
   undone: (member: string) => `Order of ${member} undone`,
   noOrders: 'No orders left.',
+  appThemeScope: 'For the whole app in this browser, until you choose Default here.',
 } as const;

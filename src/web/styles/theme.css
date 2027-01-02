@@ -14,40 +14,82 @@
 
 /* App themes (spec app-thema, part C): each theme is a [data-app-theme='<name>'] block plus an optional dark block, and
    is listed in the registry src/web/styles/themes.ts (test/ui/themes.test.ts). The whole document gets a theme with
-   setAppTheme, a part of the app with <ThemeScope theme="…">. The template ships two samples; an app removes them
-   or replaces them. test/ui/contrast-themes.test.ts checks the contrast of every theme, light and dark. */
+   setAppTheme, a part of the app with <ThemeScope theme="…">. The template ships one sample, Calm; an app removes it
+   or replaces it. test/ui/contrast-themes.test.ts checks the contrast of every theme, light and dark. */
 
-/* Strak: angular, borders instead of shadows, a flat monochrome primary colour. */
-[data-app-theme='strak'] {
-  --radius: 0rem;
-  --primary: var(--p-zinc-900);
+/* Nunito Sans (SIL OFL, fonts/OFL-nunito-sans.txt; from @fontsource-variable/nunito-sans 6.0.2), the font of Calm. A
+   browser fetches it only when a theme uses it. */
+@font-face {
+  font-family: 'Nunito Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url('./fonts/nunito-sans-latin-wght-normal.woff2') format('woff2');
+}
+
+/* Calm: soft green, a rust-brown action and round cards. */
+[data-app-theme='calm'] {
+  --font-family-sans: 'Nunito Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --background: oklch(0.945 0.014 140);
+  --foreground: oklch(0.27 0.03 155);
+  --card: oklch(0.985 0.005 140);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.5 0.11 38);
   --primary-foreground: var(--p-white);
+  --secondary: oklch(0.9 0.025 145);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.92 0.02 145);
+  --muted-foreground: oklch(0.45 0.03 155);
+  --accent: oklch(0.92 0.03 50);
+  --accent-foreground: oklch(0.42 0.1 38);
+  --border: oklch(0.87 0.02 145);
+  --input: oklch(0.56 0.03 150);
+  --ring: var(--primary);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --hero: oklch(0.43 0.06 155);
+  --hero-foreground: oklch(0.98 0.01 140);
+  --hero-glow: oklch(0.76 0.07 120);
+  --hero-deep: oklch(0.34 0.055 165);
+  --chart-1: oklch(0.52 0.07 155);
+  --chart-2: oklch(0.55 0.11 45);
+  --chart-3: oklch(0.52 0.07 230);
+  --chart-4: oklch(0.52 0.08 330);
+  --card-radius: calc(var(--radius) * 2);
+  --card-shadow: 0 16px 36px -26px oklch(0.35 0.06 155 / 0.45);
   --button-shadow: none;
-  --button-background-image: none;
-  --card-shadow: none;
-  --card-border-width: 1px;
-  --dialog-shadow: none;
-  --dialog-border-width: 1px;
-  --toast-shadow: none;
-  --toast-border-width: 1px;
+  /* A smaller highlight than the default, which this --primary cannot carry. */
+  --button-background-image: linear-gradient(
+    color-mix(in oklab, var(--primary) 90%, var(--p-white)),
+    var(--primary) 85%
+  );
 }
 
-[data-app-theme='strak'][data-theme='dark'],
-[data-theme='dark'] [data-app-theme='strak'] {
-  --primary: var(--p-zinc-50);
-  --primary-foreground: var(--p-zinc-950);
-}
-
-/* Zacht: rounder, softer shadows and a lighter background. */
-[data-app-theme='zacht'] {
-  --radius: 1.5rem;
-  --background: var(--p-zinc-50);
-  --card-shadow: 0 4px 16px -4px oklch(0 0 0 / 0.08);
-  --dialog-shadow: 0 16px 40px -12px oklch(0 0 0 / 0.15);
-  --toast-shadow: 0 8px 24px -8px oklch(0 0 0 / 0.12);
-}
-
-[data-app-theme='zacht'][data-theme='dark'],
-[data-theme='dark'] [data-app-theme='zacht'] {
-  --background: var(--p-zinc-900);
+[data-app-theme='calm'][data-theme='dark'],
+[data-theme='dark'] [data-app-theme='calm'] {
+  --background: oklch(0.2 0.02 155);
+  --foreground: oklch(0.95 0.012 140);
+  --card: oklch(0.25 0.024 155);
+  --popover: oklch(0.28 0.026 155);
+  --primary: oklch(0.74 0.1 45);
+  --primary-foreground: oklch(0.22 0.03 45);
+  --secondary: oklch(0.33 0.028 155);
+  --muted: oklch(0.29 0.024 155);
+  --muted-foreground: oklch(0.79 0.025 145);
+  --accent: oklch(0.36 0.05 45);
+  --accent-foreground: oklch(0.89 0.045 50);
+  --border: oklch(0.37 0.025 155);
+  --input: oklch(0.64 0.03 150);
+  --hero: oklch(0.4 0.06 155);
+  --hero-glow: oklch(0.68 0.07 120);
+  --hero-deep: oklch(0.31 0.05 165);
+  --chart-1: oklch(0.78 0.08 155);
+  --chart-2: oklch(0.78 0.1 50);
+  --chart-3: oklch(0.78 0.07 230);
+  --chart-4: oklch(0.78 0.08 330);
+  --chart-foreground: var(--background);
 }

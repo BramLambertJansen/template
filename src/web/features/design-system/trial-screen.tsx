@@ -1,6 +1,8 @@
 import { useEffect, useReducer, useState } from 'react';
 import { trialScreenTexts as texts } from '#core/web/copy/trial-screen.ts';
+import { themes } from '#web/styles/themes.ts';
 import { ActionRow, Avatar, BulkActions, Button, Dialog, PageHeader, Stack, useFormat, useToast } from '#web/ui/kit.ts';
+import { AppThemeChoice } from './app-theme-choice.tsx';
 import { members, type Order, type ProductId } from './trial-screen-data.ts';
 import { LATEST_ID, Overview, Revenue } from './trial-screen-overview.tsx';
 import { productRowId, Products, PRODUCTS_ID } from './trial-screen-products.tsx';
@@ -51,7 +53,8 @@ function MemberDialog({ open, onClose, onChoose }: MemberDialogProps) {
 }
 
 // The example of a work screen (spec trial-screen): someone behind a bar puts an order on the name of a member. Sample
-// data only, no API; what a visitor does is gone after a reload. One order in the source for every width.
+// data only, no API; the order is gone after a reload. One order in the source for every width. The theme choice at the
+// end belongs to the trial, not to the work screen: it is the one thing here that is stored.
 export function TrialScreen() {
   const [state, dispatch] = useReducer(trialReducer, initialState);
   const [choosing, setChoosing] = useState(false);
@@ -95,6 +98,7 @@ export function TrialScreen() {
           <Overview state={state} onUndo={undo} />
         </div>
       </div>
+      <AppThemeChoice themes={themes} />
       <BulkActions
         placement="bottom"
         label={texts.barLabel}

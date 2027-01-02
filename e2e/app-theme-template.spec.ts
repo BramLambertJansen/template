@@ -1,7 +1,11 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { accountPaths } from '../src/shared/account.ts';
+import { screens } from './screens.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
+import { checkScreen } from './support/screen-check.ts';
 import {
   colorField,
   linesField,
@@ -30,7 +34,7 @@ import { scanAxe } from './support/axe.ts';
 import { openDesignSystem } from './support/design-system.ts';
 import { signIn } from './support/own-account.ts';
 import { coreTexts } from './support/language.ts';
-import { themeLabels } from '../src/web/copy/ui.ts';
+import { copy, themeLabels } from '../src/web/copy/ui.ts';
 
 // Spec app-thema and semantische-tokens: the tests that need the theme of the template. This spec and its fixtures stay
 // out of the starter, so an app with its own theme does not run them.
@@ -229,9 +233,8 @@ for (const width of [375, 1280]) {
 }
 
 // Spec app-thema, part C: the theme picker on /design-system (AC-16) and ThemeScope inside a document theme (AC-14),
-// with the two bundled themes from src/web/styles/theme.css. Strak: --radius 0 (button, dialog, toast 0 px), --primary
-// zinc; zacht: --radius 1.5rem (pill button, dialog 33.6 px) and own --background. Standaard: a pill button (--radius *
-// 999) and a toast of 20 px.
+// with the bundled theme Calm from src/web/styles/theme.css. Calm keeps the default --radius, so a pill button
+// (--radius * 999) stays one: it is told apart by its colors and its font.
 const themeSelect = (page: Page) => page.getByRole('combobox', { name: coreTexts.appTheme, exact: true });
 const primaryButton = (page: Page) => region(page, 'Button').getByRole('button', { name: 'primary', exact: true });
 
@@ -249,76 +252,217 @@ async function showToast(page: Page): Promise<Locator> {
   return toast;
 }
 
-test('app-thema/AC-16: the picker shows Default, Crisp and Soft; the examples switch along, notices and <html> do not', async ({
+// The color a token has where `parent` stands, set through the CSSOM: the CSP takes no style attribute.
+const tokenColor = (page: Page, parent: string, token: string) =>
+  page.evaluate<string>(`(() => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(${token})';
+    document.querySelector(${JSON.stringify(parent)}).append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  })()`);
+const SCOPE = "div[data-app-theme='calm']";
+const fontAndColor = async (locator: Locator) => {
+  const found = await locator.evaluate(readStyles, ['font-family', 'background-color']);
+  return { font: found['font-family'] ?? '', background: found['background-color'] ?? '' };
+};
+
+test('app-thema/AC-16: the picker shows Default and Calm; the examples switch along, notices and <html> do not', async ({
   page,
 }) => {
   await openCatalogue(page, 'acties');
   const select = themeSelect(page);
-  await expect(select.getByRole('option')).toHaveText([
-    coreTexts.defaultAppTheme,
-    themeLabels.strak,
-    themeLabels.zacht,
-  ]);
+  await expect(select.getByRole('option')).toHaveText([coreTexts.defaultAppTheme, themeLabels.calm]);
   await expect(primaryButton(page)).toHaveCSS('border-radius', '19980px');
+  const usual = (await styles(primaryButton(page)))['background-color'] ?? '';
 
   // With the focus on the picker: a theme switch does not move the focus.
   await select.focus();
-  await select.selectOption({ label: themeLabels.strak });
-  await expect(primaryButton(page)).toHaveCSS('border-radius', '0px');
-  await select.selectOption({ label: themeLabels.zacht });
-  await expect(primaryButton(page)).toHaveCSS('border-radius', '23976px');
+  await select.selectOption({ label: themeLabels.calm });
+  await expect(primaryButton(page)).not.toHaveCSS('background-color', usual);
   await expect(select).toBeFocused();
   await expect(page.locator('html')).not.toHaveAttribute('data-app-theme');
 
-  // The toast is outside the scope (ToastProvider) and follows the document: the default radius.
-  await expect(await showToast(page)).toHaveCSS('border-radius', '20px');
+  // The toast is outside the scope (ToastProvider) and follows the document: its font and colors.
+  const toast = await showToast(page);
+  expect((await fontAndColor(toast)).font).toBe((await fontAndColor(page.locator('body'))).font);
+  expect((await toast.evaluate(readStyles, ['--primary']))['--primary']).toBe(
+    (await page.locator('body').evaluate(readStyles, ['--primary']))['--primary'],
+  );
 
   // Back to "Actions": showToast opened the "Notices and status" tab, where Button is hidden.
   await sectionTabs(page).getByRole('tab', { name: 'Actions', exact: true }).click();
   await select.selectOption({ label: coreTexts.defaultAppTheme });
-  await expect(primaryButton(page)).toHaveCSS('border-radius', '19980px');
+  await expect(primaryButton(page)).toHaveCSS('background-color', usual);
   await expect(page.locator('html')).not.toHaveAttribute('data-app-theme');
 });
 
-test('app-thema/AC-14: ThemeScope with zacht in a document with strak uses zacht inside and strak outside', async ({
+// A theme of this test itself: squared, with colors that Calm does not have. Only the attribute on <html>, after
+// loading: the registry does not know it, so a stored choice would be cleared.
+const SQUARED = `[data-app-theme='squared'] {
+  --radius: 0rem;
+  --primary: rgb(0, 0, 0);
+  --background: rgb(240, 240, 255);
+  --card: rgb(255, 240, 240);
+}`;
+
+test('app-thema/AC-14: ThemeScope with calm in a squared document uses calm inside and squared outside', async ({
   page,
 }) => {
-  // The document theme as setAppTheme stores it; applyStoredTheme sets it on load.
-  await page.addInitScript("window.localStorage.setItem('app-thema', 'strak')");
   await openCatalogue(page, 'acties');
-  await expect(page.locator('html')).toHaveAttribute('data-app-theme', 'strak');
   const select = themeSelect(page);
+  await select.selectOption({ label: themeLabels.calm });
+  const calmPrimary = (await styles(primaryButton(page)))['background-color'] ?? '';
+  const calmCard = await tokenColor(page, SCOPE, '--card');
 
-  // Scope equal to the document: the button gets the --primary of strak.
-  await select.selectOption({ label: themeLabels.strak });
-  const tightPrimary = (await styles(primaryButton(page)))['background-color'];
-  await select.selectOption({ label: themeLabels.zacht });
+  await addStyle(page, SQUARED);
+  await page.evaluate("document.documentElement.setAttribute('data-app-theme', 'squared')");
 
-  // Inside: the radius of zacht; zacht does not set --primary, so it inherits from strak (the document).
-  const inside = await styles(primaryButton(page));
-  expect([inside['border-radius'], inside['background-color']]).toStrictEqual(['23976px', tightPrimary]);
-  // Outside (the picker itself): the control radius of strak.
+  // Inside: the colors of calm. Calm sets no --radius, so that one is inherited from the document.
+  await expect(primaryButton(page)).toHaveCSS('background-color', calmPrimary);
+  await expect(primaryButton(page)).toHaveCSS('border-radius', '0px');
+  // Outside (the picker itself): squared.
   await expect(select).toHaveCSS('border-radius', '0px');
+  expect((await select.evaluate(readStyles, ['--primary']))['--primary']).toBe('rgb(0, 0, 0)');
 
   // ThemeScope adds no box.
-  await expect(page.locator("[data-app-theme='zacht']")).toHaveCSS('display', 'contents');
+  await expect(page.locator(SCOPE)).toHaveCSS('display', 'contents');
 
-  // A Dialog that opens inside the scope also uses zacht.
+  // A Dialog that opens inside the scope also uses calm.
   await region(page, 'Dialog').getByRole('button', { name: 'Open dialog', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Invite account' })).toHaveCSS('border-radius', '33.6px');
+  await expect(page.getByRole('dialog', { name: 'Invite account' })).toHaveCSS('background-color', calmCard);
   await page.keyboard.press('Escape');
 
-  // Zacht sets --radius and --background; the derived --control-radius follows inside the scope, and the background
-  // differs from the picker's surroundings.
+  // Calm only sets the semantic --card; the derived --control-bg follows inside the scope.
+  expect(calmCard).not.toBe('rgb(255, 240, 240)');
   await sectionTabs(page).getByRole('tab', { name: 'Forms', exact: true }).click();
   const input = region(page, 'Form, Field and Input').getByRole('textbox', { name: 'Email address', exact: true });
-  await expect(input).toHaveCSS('border-radius', '19.2px');
-  const inScope = await input.evaluate(readStyles, ['--background']);
-  const outside = await select.evaluate(readStyles, ['--background']);
-  expect(inScope['--background']).not.toBe(outside['--background']);
+  await expect(input).toHaveCSS('background-color', calmCard);
 
-  // The toast follows the document (strak), not the scope.
-  await expect(await showToast(page)).toHaveCSS('border-radius', '0px');
+  // The toast follows the document (squared), not the scope.
+  const toast = await showToast(page);
+  expect((await toast.evaluate(readStyles, ['--primary']))['--primary']).toBe('rgb(0, 0, 0)');
+  expect((await fontAndColor(toast)).font).not.toContain('Nunito');
+});
+
+test('app-thema/AC-14: plain text inside a ThemeScope has the font and text color of its theme', async ({ page }) => {
+  await openCatalogue(page, 'acties');
+  await themeSelect(page).selectOption({ label: themeLabels.calm });
+  await page.evaluate(
+    `document.querySelector("${SCOPE}").append(Object.assign(document.createElement('p'), { textContent: 'Plain text' }))`,
+  );
+  const plain = page.getByText('Plain text', { exact: true });
+  for (const mode of ['light', 'dark']) {
+    await page.evaluate(`document.documentElement.setAttribute('data-theme', '${mode}')`);
+    await expect.soft(plain, `${mode}: font`).toHaveCSS('font-family', /^"Nunito Sans Variable"/);
+    const own = await tokenColor(page, SCOPE, '--foreground');
+    expect(own, `${mode}: calm has its own text color`).not.toBe(await tokenColor(page, 'body', '--foreground'));
+    await expect.soft(plain, `${mode}: color`).toHaveCSS('color', own);
+  }
+});
+
+// The trial screen is where the theme of the whole app is chosen (spec trial-screen).
+const mainMenu = (page: Page) => page.getByRole('navigation', { name: coreTexts.mainNavigation });
+
+// The page, the main menu and the profile menu, which is a portal in <body>.
+async function appLook(page: Page) {
+  // Before the profile menu opens: an open menu hides the rest from assistive technology.
+  const bar = await fontAndColor(mainMenu(page));
+  await page.getByRole('button', { name: new RegExp(`^${coreTexts.profileMenuLabel('')}`) }).click();
+  const menu = page.getByRole('menu');
+  const look = {
+    page: await fontAndColor(page.locator('body')),
+    menu: await fontAndColor(menu),
+    mainMenu: bar.font,
+  };
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  return look;
+}
+
+async function openTrialScreen(page: Page) {
+  await page.goto('/design-system/example');
+  await expect(themeSelect(page)).toBeVisible();
+}
+
+test('app-thema: Calm chosen on the trial screen is the whole app, menus included, until Default', async ({ page }) => {
+  await signIn(page, await createAccount('admin', { totp: true }));
+  await openTrialScreen(page);
+  const usual = await appLook(page);
+
+  await themeSelect(page).selectOption({ label: themeLabels.calm });
+  const calm = await appLook(page);
+  expect(calm.page.background).not.toBe(usual.page.background);
+  expect(calm.menu.background).not.toBe(usual.menu.background);
+  for (const font of [calm.page.font, calm.menu.font, calm.mainMenu]) expect(font).toContain('Nunito Sans');
+
+  // Another screen without loading the page again, and then a reload.
+  await mainMenu(page).getByRole('link', { name: copy.nav.dashboard, exact: true }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  expect(await appLook(page)).toStrictEqual(calm);
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-app-theme', 'calm');
+  expect(await appLook(page)).toStrictEqual(calm);
+
+  await openTrialScreen(page);
+  await themeSelect(page).selectOption({ label: coreTexts.defaultAppTheme });
+  expect(await appLook(page)).toStrictEqual(usual);
+  await page.reload();
+  await expect(themeSelect(page)).toHaveValue('');
+  await expect(page.locator('html')).not.toHaveAttribute('data-app-theme');
+});
+
+// The chosen theme as setAppTheme stores it; applyStoredTheme sets it on load.
+const storeCalm = (page: Page) => page.addInitScript("window.localStorage.setItem('app-thema', 'calm')");
+
+test('app-thema: the trial screen in Calm passes checkScreen', async ({ page, browser }) => {
+  await storeCalm(page);
+  const shows = await screens['/design-system/example']({ page, browser });
+  await expect(page.locator('html')).toHaveAttribute('data-app-theme', 'calm');
+  await checkScreen('trial-screen-calm', shows);
+});
+
+test('app-thema: the account list in Calm passes checkScreen', async ({ page }) => {
+  await storeCalm(page);
+  await signIn(page, await createAccount('admin', { totp: true }));
+  // Found by a name that only this account has; without the letter the router reads a mark such as 1234e567 as a number.
+  const mark = `m${randomUUID().slice(0, 8)}`;
+  await createAccount('user', { name: `Ada Aalders ${mark}` });
+  await page.goto(`${accountPaths.accounts}?q=${mark}`);
+  await expect(page.locator('html')).toHaveAttribute('data-app-theme', 'calm');
+  await checkScreen('accounts-calm', page.getByRole('row').filter({ hasText: mark }));
+});
+
+// The fonts the browser really drew the first match with.
+async function drawnFonts(page: Page, selector: string): Promise<string[]> {
+  const session = await page.context().newCDPSession(page);
+  await session.send('DOM.enable');
+  await session.send('CSS.enable');
+  const { root } = await session.send('DOM.getDocument');
+  const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+  const { fonts: drawn } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
+  await session.detach();
+  return drawn.map((font) => font.familyName);
+}
+
+test('app-thema: the font of Calm is fetched and drawn in Calm only', async ({ page }) => {
+  const fetched: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('nunito')) fetched.push(request.url());
+  });
+  await signIn(page, await createAccount('admin', { totp: true }));
+  await openTrialScreen(page);
+  await page.evaluate('document.fonts.ready');
+  expect(await drawnFonts(page, 'h1')).toStrictEqual([expect.stringContaining('Figtree')]);
+  expect(fetched, 'the default look asks for no file of it').toStrictEqual([]);
+
+  await themeSelect(page).selectOption({ label: themeLabels.calm });
+  await expect.poll(() => drawnFonts(page, 'h1')).toStrictEqual([expect.stringContaining('Nunito Sans')]);
+  expect(fetched).toStrictEqual([expect.stringContaining('nunito-sans-latin-wght-normal')]);
+
+  await themeSelect(page).selectOption({ label: coreTexts.defaultAppTheme });
+  await expect.poll(() => drawnFonts(page, 'h1')).toStrictEqual([expect.stringContaining('Figtree')]);
 });
 
 // Spec semantische-tokens/AC-6: with theme.css without an override the default of the kit.
@@ -399,13 +543,13 @@ for (const width of [375, 1280]) {
       page,
     }) => {
       await openCatalogue(page, 'formulieren');
-      await themeSelect(page).selectOption({ label: themeLabels.zacht });
+      await themeSelect(page).selectOption({ label: themeLabels.calm });
       const field = await fontOf(scopedField(page));
       await openTab(page, 'Navigation and layout');
       const others = [heading(page, 1), ...notHeadings(page)];
       const before = await fonts(others);
 
-      await addStyle(page, `[data-app-theme='zacht'] { --font-family-heading: ${HEADING_FONT}; }`);
+      await addStyle(page, `[data-app-theme='calm'] { --font-family-heading: ${HEADING_FONT}; }`);
       for (const level of [2, 3, 4]) await expect(heading(page, level)).toHaveCSS('font-family', HEADING_FONT);
       expect(await fonts(others)).toStrictEqual(before);
       await openTab(page, 'Forms');
@@ -436,12 +580,12 @@ for (const [which, darkColor] of [
   ['only a light color', undefined],
   ['a light and a dark color', '#ffcc66'],
 ] as const) {
-  test(`app-thema/AC-51: in the theme ${themeLabels.strak} the pasted lines give the preview, with ${which}`, async ({
+  test(`app-thema/AC-51: in the theme ${themeLabels.calm} the pasted lines give the preview, with ${which}`, async ({
     page,
   }) => {
     test.setTimeout(120_000);
     await openAdjust(page, 'acties');
-    await themeSelect(page).selectOption({ label: themeLabels.strak });
+    await themeSelect(page).selectOption({ label: themeLabels.calm });
     const usual = await lookInBothModes(page, true);
     // This theme draws a line under the chosen tab, or the comparison of that part below would say nothing.
     for (const size of ['width', 'border-bottom-width'])
@@ -459,8 +603,8 @@ for (const [which, darkColor] of [
     expect(preview.light['button']).not.toStrictEqual(usual.light['button']);
 
     await page.reload();
-    await themeSelect(page).selectOption({ label: themeLabels.strak });
-    await addStyle(page, pastedInTheme(lines, 'strak'));
+    await themeSelect(page).selectOption({ label: themeLabels.calm });
+    await addStyle(page, pastedInTheme(lines, 'calm'));
     expect(await lookInBothModes(page, true)).toStrictEqual(preview);
   });
 }
@@ -485,7 +629,7 @@ const DARK_TOO_THEME =
 
 for (const [where, theme, shown, other] of [
   ['without a theme', undefined, DARK_TOO, DARK_TOO_THEME],
-  ['in a theme', themeLabels.strak, DARK_TOO_THEME, DARK_TOO],
+  ['in a theme', themeLabels.calm, DARK_TOO_THEME, DARK_TOO],
 ] as const) {
   test(`app-thema/AC-62: ${where}, the text that a light color also counts in dark mode goes with a dark color`, async ({
     page,
@@ -515,13 +659,13 @@ test('app-thema/AC-63: in a theme the color field and the warning take the color
 }) => {
   await openAdjust(page, 'acties');
   // oklch(0.6 0 0) is #808080; black as a color is hard to read only on the black background of the theme.
-  await addStyle(page, `[data-app-theme='strak'] { --primary: oklch(0.6 0 0); --background: oklch(0 0 0); }`);
+  await addStyle(page, `[data-app-theme='calm'] { --primary: oklch(0.6 0 0); --background: oklch(0 0 0); }`);
   await expect(colorField(page)).not.toHaveValue('#808080');
   await colorField(page).fill('#000000');
   await expect(linesField(page)).toBeVisible();
   await expect(warning(page)).toHaveCount(0);
 
-  await themeSelect(page).selectOption({ label: themeLabels.strak });
+  await themeSelect(page).selectOption({ label: themeLabels.calm });
   await expect(colorField(page)).toHaveValue('#808080');
   await colorField(page).fill('#000000');
   await expect(warning(page)).toBeVisible();

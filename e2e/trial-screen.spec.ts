@@ -1,7 +1,9 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { trialScreenTexts as texts } from '../src/core/web/copy/trial-screen.ts';
+import { themes } from '../src/web/styles/themes.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { readStyles } from './support/app-theme.ts';
+import { coreTexts } from './support/language.ts';
 import { signIn } from './support/own-account.ts';
 import { checkScreen } from './support/screen-check.ts';
 
@@ -168,7 +170,11 @@ async function barInView(page: Page, context: string): Promise<void> {
 
 /** Tabs through the whole screen; no element with focus outside the bar may lie under it. */
 async function nothingUnderTheBar(page: Page, context: string): Promise<void> {
-  const last = region(page, texts.latest).getByRole('button').last();
+  // The last element before the bar: the choice of a theme, in an app without themes the last Undo.
+  const last =
+    Object.keys(themes).length > 0
+      ? page.getByRole('combobox', { name: coreTexts.appTheme, exact: true })
+      : region(page, texts.latest).getByRole('button').last();
   await page.getByRole('heading', { level: 1 }).focus();
   for (let press = 0; press < 80; press += 1) {
     await page.keyboard.press('Tab');
@@ -181,7 +187,7 @@ async function nothingUnderTheBar(page: Page, context: string): Promise<void> {
     expect(apart, `${context}: the bar covers ${name}`).toBe(true);
     if (await last.evaluate(isFocused)) return;
   }
-  throw new Error(`${context}: the last Undo never had focus`);
+  throw new Error(`${context}: the last element before the bar never had focus`);
 }
 
 test('trial-screen/AC-7: products first on a phone, and the bar and messages cover nothing', async ({ page }) => {

@@ -13,6 +13,10 @@ export function currentTheme(root: HTMLElement = document.documentElement): Them
   return root.dataset['theme'] === 'dark' ? 'dark' : 'light';
 }
 
+export function currentAppTheme(root: HTMLElement = document.documentElement): string | null {
+  return root.dataset['appTheme'] ?? null;
+}
+
 export function setTheme(theme: Theme, root: HTMLElement = document.documentElement): void {
   root.dataset['theme'] = theme;
   try {

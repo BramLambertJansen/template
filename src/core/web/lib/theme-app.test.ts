@@ -2,7 +2,15 @@ import { uiTexts } from '../copy/ui.ts';
 // @vitest-environment jsdom
 // In the unit project (file name from the spec, .ts) but with a DOM: <html> and localStorage.
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { applyStoredTheme, currentTheme, defineThemes, setAppTheme, setTheme, themeOptions } from './theme.ts';
+import {
+  applyStoredTheme,
+  currentAppTheme,
+  currentTheme,
+  defineThemes,
+  setAppTheme,
+  setTheme,
+  themeOptions,
+} from './theme.ts';
 
 // Spec app-thema, part C: the app theme on <html> (data-app-theme), stored under `app-thema`, separate from light/dark
 // (`thema`). A registry from the test, not the app's (core never imports app code, R-LAYER-02).
@@ -26,6 +34,14 @@ describe('setAppTheme and applyStoredTheme', () => {
     delete html.dataset['appTheme'];
     applyStoredTheme(themes);
     expect(html.getAttribute('data-app-theme')).toBe('a');
+  });
+
+  test('app-thema/AC-13: currentAppTheme reads the theme on <html>, and null without one', () => {
+    expect(currentAppTheme()).toBeNull();
+    setAppTheme('b-two', themes);
+    expect(currentAppTheme()).toBe('b-two');
+    setAppTheme(null, themes);
+    expect(currentAppTheme()).toBeNull();
   });
 
   test('app-thema/AC-13: setAppTheme(null) removes the attribute and clears the choice', () => {

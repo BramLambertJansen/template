@@ -5,7 +5,7 @@ import type { appUiTextsEn } from '#web/copy/ui.en.ts';
 export const appUiTextsNl = {
   roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
   fileTypeLabels: { 'application/pdf': 'PDF' },
-  themeLabels: { strak: 'Strak', zacht: 'Zacht' },
+  themeLabels: { calm: 'Rust' },
   nav: { home: 'Home', dashboard: 'Dashboard', files: 'Bestanden' },
   menu: { account: 'Mijn account', logout: 'Uitloggen' },
   exampleGroups: {
