@@ -273,7 +273,7 @@ n/a — no external service.
 - **Token**: `--shell-bottom-menu-height: 4rem`, the ninth of at most ten for the shell. The bar is never lower than a control (`--control-h`, at least 44 px) plus its own 12 px, so a place always fits in it. An app changes the rest through what exists: `--shell-glass-opacity` and `--popover` (surface),
   `--button-radius` (shape), `--primary` (current page), `--dialog-radius` (list), `--background` (fade). `--shell-glass-opacity` now counts for both menus.
 - **Texts**: no new ones in the shells; `more`, `mainMenu`, `mainNavigation` and `close` in `src/core/web/copy` exist. On `/design-system` two change. "Navigation and layout": "The main menu, profile menu and theme switch around this page are the real components; on a phone the main menu stands at the bottom, and where it does not show Open menu opens it."
-  The line of `Dialog` in the list of components: "Open the dialog. The sheets open with Open menu and, on a phone, with More in the main menu."
+  The line of `Dialog` in the list of components: "Open the dialog. The sheets open with Open menu and, on a phone with more than four items, with More in the main menu."
 - **Bundle**: both shells are in the start bundle, 179.1 of 180 kB. This design adds about 0.5 to 0.7 kB (source of the parts next to the shells, gzipped), so about 179.7; the CSS falls under its own limit. What keeps it small: no second dialog component, `MenuSheet`,
   `Sidebar`, `NavLink` and the corner counter reused, no measuring script. Above 180 `test/ui/bundle-budget.test.ts` is red: first shorten within this design, else stop and ask the owner; the builder does not raise the limit.
 
@@ -408,7 +408,7 @@ n/a — no external service.
 - **schillen/AC-44** — Given the example with groups and counters at 375 px, light and dark, then axe finds nothing in the bar and the list. Test: `e2e/bottom-menu-template.spec.ts` (new)
 - **schillen/AC-45** — Given the bar at 375 px and media `print`, then it is not displayed and the content column has no padding at the bottom. Test: `e2e/bottom-menu-template.spec.ts` (new)
 - **schillen/AC-46** — Given a list "More" that is longer than the window of 375 x 384 px allows, then it scrolls to its last item while its head stays in view. Test: `e2e/bottom-menu.spec.ts` (new)
-- **schillen/AC-47** — Given a shell with five items whose `routeKey` follows the path, when an item in "More" is clicked, then the list is closed and the focus is on the `h1` of the new screen. Test: `src/core/web/ui/bottom-menu.test.tsx` (new)
+- **schillen/AC-47** — Given a shell with five items whose `routeKey` follows the path, when an item in "More" is clicked, then the list is closed and the focus is on the `h1` of the new screen, also when closing first puts the focus back on "More", as a browser does. Test: `src/core/web/ui/bottom-menu.test.tsx` (new)
 - **schillen/AC-48** — Given "More" open at 375 x 900 px, when the window becomes 667 x 375 px, then the list is still in view and "Close" closes it, the page scrolls again and the menu button opens its sheet. Test: `e2e/bottom-menu.spec.ts` (new)
 - **schillen/AC-49** — Given touch and a checkbox or an `input` of type `range` with the focus, then the bar stays in view. Test: `e2e/bottom-menu-template.spec.ts` (new)
 - **schillen/AC-50** — Given a mouse and a text field with the focus, then the bar stays in view. Test: `e2e/bottom-menu.spec.ts` (new)
@@ -417,7 +417,7 @@ n/a — no external service.
 - **schillen/AC-53** — Given products chosen on the trial screen at 375 x 812 px, then `BulkActions` stands above the bar and a message above `BulkActions`, in the middle and at the end of the page. Test: `e2e/bottom-menu-template.spec.ts` (new)
 - **schillen/AC-54** — Given 2000 px of content below the box that holds `BulkActions`, when the page is scrolled until that bar is in the upper half or out of view, then a message stands above the bottom menu. Test: `e2e/bottom-menu-template.spec.ts` (new)
 - **schillen/AC-55** — Given the accounts page at 375 px, scrolled to its end, then the footer stands above the bar. Test: `e2e/bottom-menu-template.spec.ts` (new)
-- **schillen/AC-56** — Given either shell with items, then its bar is the last thing with a Tab stop in the document and is named "Main navigation" in `SidebarShell` and "Main menu" in `TopbarShell`. Test: `src/core/web/ui/bottom-menu.test.tsx` (new)
+- **schillen/AC-56** — Given either shell with items, then its bar is the last thing with a Tab stop in the document, apart from what a closed `dialog` holds, and is named "Main navigation" in `SidebarShell` and "Main menu" in `TopbarShell`. Test: `src/core/web/ui/bottom-menu.test.tsx` (new)
 - **schillen/AC-57** — Given a button under the fade, just above the bar, then a click on it works. Test: `e2e/bottom-menu-template.spec.ts` (new)
 
 ## Edge cases
