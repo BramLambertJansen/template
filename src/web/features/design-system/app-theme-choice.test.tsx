@@ -8,7 +8,6 @@ import { AppThemeChoice } from './app-theme-choice.tsx';
 // themes of the app may be any, or none.
 const themes = defineThemes({ one: { label: 'One' }, two: { label: 'Two' } });
 const html = document.documentElement;
-const DESCRIPTION = 'For the whole app in this browser, until you choose Default here.';
 
 afterEach(() => {
   cleanup();
@@ -41,10 +40,12 @@ test('the picker of the trial screen shows the theme of the document, sets and c
   expect(document.activeElement).toBe(picker());
 });
 
-test(`the description of the picker is "${DESCRIPTION}"`, () => {
+test('the description of the picker is "For the whole app in this browser, until you choose Default here."', () => {
   render(<AppThemeChoice themes={themes} />);
   const ids = picker().getAttribute('aria-describedby')?.split(' ') ?? [];
-  expect(ids.map((id) => document.getElementById(id)?.textContent)).toStrictEqual([DESCRIPTION]);
+  expect(ids.map((id) => document.getElementById(id)?.textContent)).toStrictEqual([
+    'For the whole app in this browser, until you choose Default here.',
+  ]);
 });
 
 test('without themes the trial screen has no picker', () => {
