@@ -23,6 +23,7 @@ tester (R-WORK-04).
 | **A — frame and two shells** | `ShellFrame` with the fixed guarantees, `SidebarShell` (the current shell on the frame) and `TopbarShell`, shell tokens, the contract test, one notification place, examples on `/design-system` | AC-1 to AC-9, AC-15 to AC-19 |
 | **B — own shells and several per app** | the check that ties every shell to the contract test, the pattern for a second layout route, section in the golden path | AC-10 to AC-14 |
 | **C — the menu on top or on the side** | the choice of an app, the side menu that collapses, with groups, counters and the profile at the bottom, the top menu that stays in view | AC-20 to AC-31 |
+| **D — the bottom menu on a phone** | one bar at the bottom for both menus, in place of the menu button; the list "More" from below; the room it takes | AC-32 to AC-45 |
 
 ## Goal
 
@@ -90,7 +91,7 @@ n/a — no external service.
   items does not fit (more than `inlineItems`, by default `TOPBAR_INLINE_ITEMS`, OV-1; spec [app-thema](app-thema.md), part E),
   the first items are in the bar and the rest in a "Meer" menu.
   Below `md`, or while the bar is narrower than 48rem, the bar shows the menu button with the same sheet as the
-  `SidebarShell`. Props equal to `SidebarShell` (`nav`, `userName`, `menuItems`, `topbarActions`, `routeKey`, `children`), plus `inlineItems`.
+  `SidebarShell`, except where the bottom menu takes its place (part D). Props equal to `SidebarShell` (`nav`, `userName`, `menuItems`, `topbarActions`, `routeKey`, `children`), plus `inlineItems`.
 - **Breakpoints in CSS**, no `matchMedia` or width measurement in script (R-WEB-01); the number of items in the bar is
   therefore a fixed number and not a measured width. In addition the bar has a container query with a threshold in `rem`:
   if the bar is narrower than that threshold, it shows the menu button instead of the items. A threshold in `rem` scales
@@ -146,7 +147,7 @@ n/a — no external service.
 **Part B**
 
 - **Own shell**: an app builds its own layout in `src/web/ui/` on `ShellFrame` (for example a full screen without
-  navigation for a fixed-mounted device, or a shell with a tab bar at the bottom). The app fills the slots and chooses the
+  navigation for a fixed-mounted device, or a shell with two columns in the content). The app fills the slots and chooses the
   layout with layout classes and shell tokens; the guarantees come from the frame. An own shell is an own component
   with a row in the [style book](style-book.md), and as the whole layout of an app it needs the owner's approval.
 - **Terms for the check**: a *layout route* is a route file in `src/web/routes/` whose route id has exactly one
@@ -236,13 +237,52 @@ n/a — no external service.
   In the top bar the name gives way before the labels of the items; where the bar shows its items but is narrower than 56rem, only the tile with the first letter shows and the name stays for screen readers.
 - **Current page**: the pair of the primary button in both menus. The counter on the icon of a collapsed item uses the
   warning pair, because white on the orange of the design reaches only 3.9.
-- **Narrow screen**: the menu button with the sheet, with groups and counters, and the name of the app (above). The bar does not overlap at 320 px: the name is cut off with an ellipsis, and the actions wrap to a next line when they do not fit beside the button and the name. The bottom menu is piece 13.
+- **Narrow screen**: the bottom menu of part D; where it does not show, the menu button with the sheet, with groups and counters. The name of the app stands at the top in both cases (above). The bar does not overlap at 320 px: the name is cut off with an ellipsis, and the actions wrap to a next line when they do not fit beside the button and the name.
 - **Texts** in `src/core/web/copy`: "Collapse menu" / "Menu inklappen", "Expand menu" / "Menu uitklappen".
 - **Tokens**: `--shell-sidebar-collapsed-width: 4.5rem`.
 - **Example**: the choices of 3 and 9 items on `/design-system` stay as they are; a third choice `items=groups` shows nine items with groups and
   counters, only through the URL: the switch on the page also goes to existing apps, which do not have its text. `e2e/shells.spec.ts` also runs in existing apps, whose example data is their own, so it does not use the third choice; `e2e/menu-template.spec.ts` does.
   Its texts are in `src/web/copy/ui.en.ts` and `ui.nl.ts`.
 - **Counter under "More"**: `MenuItem` gets the same optional `counter`.
+
+**Part D** (piece 13a of the design track; route full: no auth, right, data or skill, but a mechanism under every screen. The owner said yes on 2027-01-02 to: four places at most, or three and "More"; "More" slides a list open from below; name of the app and profile stay at the top; out of the way while typing; nothing changes on the computer)
+
+- **Where**: both shells show the bar in a window from 20rem up to `md` wide and at least 24rem high; there the menu button is hidden. Everywhere else the button
+  and its sheet stay as they are: a phone on its side, 400 % zoom, a phone with a doubled text size in the browser (375 px is then under 12rem), and a top bar narrower than 48rem from `md` up.
+  One custom variant `bottom-menu` in `src/core/web/styles/index.css` holds the condition, as `@media screen and …`, so it is off in print. The bar is `hidden` and shows
+  with the variant; the button hides with the same variant. No second, negated condition: the two cannot drift apart. CSS only, no `matchMedia`.
+- **The bar**: `shellBottomMenu({ nav, label })` in `src/core/web/ui/bottom-menu.tsx` (new), a plain function as in `shell-menu.tsx`; both shells pass it to the slot `nav` of `ShellFrame`, next to the sheet.
+  The outer box carries `data-bottom-menu`, lies fixed at the bottom on the layer `z-sticky`, lets clicks through and draws the fade (`--background` to transparent). In it stands the `nav`: utility `glass`, `rounded-button`, 14 px from the sides and 16 px from the bottom,
+  with equal columns. Without items nothing is rendered.
+- **Places**: four items or fewer: all. More: the first three of `nav` and "More". The order of `navItems` decides, also in the side menu with groups. A place is a `NavLink` with the icon above the label, or the first letter of the name without an icon
+  (shared with the collapsed column: `nav-item.tsx`). The counter stands on the icon (`navCounter` with `corner`). The label is 14 px on one line and is cut off with an ellipsis; the full name and the label of the counter are the accessible name.
+  "More" is a ghost `Button` with the icon `Ellipsis` and `aria-haspopup="dialog"`; it looks like the current page (`data-active`, as in the top menu) when its list holds that page. It shows no counter, as in the top menu.
+- **The list "More"**: `Dialog` gets the variant `sheet-bottom`: full width, against the bottom, as high as its content and at most the window less 3rem, top corners `--dialog-radius`, a 1 px edge on top, the transitions and the backdrop click of `sheet`. Its head stays, the list scrolls.
+  Inside stands `Sidebar` with the items that are not in the bar. The title is "More". It closes on a click on an item, Escape, the backdrop and "Close"; Escape puts the focus back on "More", after an item it goes to the `h1`.
+  `MenuSheet` is reused for it, with the variant written as a literal, so that `check:catalog` sees it. No handle and no dragging.
+- **Landmark and focus order**: skip link, header, `main`, footer, bar: the bar is last in the document, as it is last on the screen. One main menu is in the accessibility tree at a time. In a test without CSS both are found.
+  That is why the bar takes the name the other menu of its shell does not have: "Main navigation" in `SidebarShell`, "Main menu" in `TopbarShell`. A test that asks for one menu by its name still finds one, and `mainMenu(page)` finds the bar.
+- **The room it takes**: a variable `--bottom-menu-room` on `:root`, `0px` by default. With the variant, and only with `:root:has([data-bottom-menu])`, it is the height of the bar plus 1.75rem (16 px under it, 12 px above it). It is no component token: nobody sets it. It is added to:
+  the bottom padding of the content column of `ShellFrame` (end of the content, footer); `scroll-padding-bottom` of the page, also on top of `--bottom-bar-height`; the bottom of `[data-toaster]`; the bottom of `BulkActions` with `placement="bottom"`, whose own
+  measurement then places the messages above it. An own shell on `ShellFrame` has no bar, so its room is `0px` and nothing changes.
+- **While typing**: where the main pointer is a finger (`pointer: coarse`), the bar slides out of view as long as a `textarea` or an `input` other than a checkbox, radio or file has the focus: `:has(…:focus)` in `index.css`, no script. It moves (`translate`) and is not removed, so Tab from
+  the last field still reaches it and then it is back. Its room stays, so nothing jumps. The low window alone does not do this: a tall phone whose page gets lower by a keyboard of about 300 px keeps more than 24rem.
+  With a mouse the bar stays: there is no keyboard on the screen, and a bar that returns on the press of a button would catch the release.
+- **Token**: `--shell-bottom-menu-height: 4rem`, the ninth of at most ten for the shell. The bar is never lower than 3.5rem, so a place keeps 44 px. An app changes the rest through what exists: `--shell-glass-opacity` and `--popover` (surface),
+  `--button-radius` (shape), `--primary` (current page), `--dialog-radius` (list), `--background` (fade). `--shell-glass-opacity` now counts for both menus.
+- **Texts**: none new; `more`, `mainMenu`, `mainNavigation` and `close` in `src/core/web/copy` exist.
+- **Bundle**: both shells are in the start bundle, 179.1 of 180 kB. This design adds about 0.5 to 0.7 kB (source of the parts next to the shells, gzipped), so about 179.7; the CSS falls under its own limit. What keeps it small: no second dialog component, `MenuSheet`,
+  `Sidebar`, `NavLink` and the corner counter reused, no measuring script. Above 180 `test/ui/bundle-budget.test.ts` is red: first shorten within this design, else stop and ask the owner; the builder does not raise the limit.
+
+| Part | Source | Component | File |
+|---|---|---|---|
+| Bar at the bottom | new: no component stays at the bottom with links; `TopbarNav` is nearest, but stands in a container inside the header, with other places | `BottomMenu` (private) | `src/core/web/ui/bottom-menu.tsx` (new) |
+| Place | reused | `NavLink`, `navCounter` | `src/core/web/ui/nav-link.tsx`, `nav-counter.tsx` |
+| Icon or first letter | adapted: taken out of the collapsed item | `nav-item.tsx` | `src/core/web/ui/nav-item.tsx` |
+| "More" | reused | `Button` | `src/core/web/ui/button.tsx` |
+| Window from below | adapted: variant `sheet-bottom` | `Dialog`, `MenuSheet` | `src/core/web/ui/dialog.tsx`, `shell-menu.tsx` |
+| List in it | reused | `Sidebar` | `src/core/web/ui/sidebar.tsx` |
+| Bar with chosen rows | adapted: stands above the menu | `BulkActions` | `src/core/web/ui/bulk-actions.tsx` |
 
 ## Copy the shape of
 
@@ -253,6 +293,9 @@ n/a — no external service.
 - `src/web/routes/_app.tsx` — layout route with guard.
 - `src/web/lib/nav.ts` — the navigation list of the app.
 - `e2e/shell.spec.ts` — e2e of the shell at 375 and 1280 px.
+- `src/core/web/ui/topbar-shell.tsx` — part D: a place and "More" that look like the current page.
+- `src/core/web/ui/shell-menu.tsx` — part D: plain functions with private components, and the sheet.
+- `e2e/trial-screen.spec.ts` — part D: nothing with focus under a bar, messages above it.
 
 ## Acceptance criteria
 
@@ -267,13 +310,13 @@ n/a — no external service.
 - **schillen/AC-3** — Given `TopbarShell` without `inlineItems` and with more than `TOPBAR_INLINE_ITEMS` items, then the first
   `TOPBAR_INLINE_ITEMS` are in the bar and the rest in "Meer", in the same order; if the active item is one from "Meer", then
   that item has `aria-current="page"`. Test: `src/core/web/ui/topbar-shell.test.tsx`
-- **schillen/AC-4** — Given `TopbarShell` at 375 px, then the bar shows the menu button and it opens a sheet with all items; a
+- **schillen/AC-4** — Given `TopbarShell` in a window of 667 x 375 px (a phone on its side), then the bar shows the menu button and it opens a sheet with all items; a
   click on an item closes the sheet. Test: `e2e/shells.spec.ts`
 - **schillen/AC-5** — Given both shells, then `shellContract` passes on each. Test: `src/core/web/ui/shell-contract.test.tsx`
 - **schillen/AC-6** — Given `--shell-sidebar-width`, `--shell-topbar-height` and `--shell-content-max` in `theme.css`, then
   sidebar, bar and `main` have those computed sizes; with the default values the sidebar is 256 px wide, the bar at least
   56 px high and `main` has no maximum width. Test: `e2e/shells.spec.ts`
-- **schillen/AC-7** — Given a shell without `nav` items, then there is no `nav`, no menu button and no empty sheet. Test: `src/core/web/ui/topbar-shell.test.tsx`
+- **schillen/AC-7** — Given a shell without `nav` items, then there is no `nav`, no menu button, no bottom menu and no empty sheet. Test: `src/core/web/ui/topbar-shell.test.tsx`
 - **schillen/AC-8** — Given both shells at 375 and 1280 px, light and dark, then there is no horizontal scroll, axe finds
   nothing, and every item in the bar is at least 44 px high; at 1280 px with `html { font-size: 200% }` (as a fixture stylesheet of the same origin, as in the spec app-thema)
   `TopbarShell` with nine items shows the menu button and there is no horizontal scroll. Test: `e2e/shells.spec.ts`
@@ -344,6 +387,26 @@ n/a — no external service.
 - **schillen/AC-31** — Given high contrast mode or less transparency, then the surface of the top menu is opaque, and in high contrast mode the current page is
   recognisable in both menus without its color. Test: `e2e/menu-template.spec.ts`
 
+**Part D** (`e2e/bottom-menu.spec.ts` (new) also runs in an app, with `?schil=`; `e2e/bottom-menu-template.spec.ts` (new) only in the template)
+
+- **schillen/AC-32** — Given both shells with nine items, then the bar shows and the menu button does not at 320 x 900, 375 x 900, 767 x 900 and 375 x 384 px; the button shows and the bar does not at 319 x 900, 375 x 383 and 667 x 375 px, and at 375 x 900 px with a text size of 32 px in the browser; at 768 and 1280 px
+  there is no bar. In each of these exactly one of bar, menu button, column and top items is visible, and never more than one main menu is in the accessibility tree. Test: `e2e/bottom-menu.spec.ts` (new)
+- **schillen/AC-33** — Given three or four items, then the bar has those and no "More"; given five, then the first three in the order of the list and "More", and its list holds the other two. Test: `src/core/web/ui/bottom-menu.test.tsx` (new)
+- **schillen/AC-34** — Given the current page in the bar, then only its place has `aria-current="page"`; given it in the list, then "More" has `data-active` and the item in the list has `aria-current="page"`. Test: `src/core/web/ui/bottom-menu.test.tsx` (new)
+- **schillen/AC-35** — Given an item with a counter and one without an icon, then the first is named by its name and the label of the counter, and the second shows the first letter of its name and is named by the whole name. Test: `src/core/web/ui/bottom-menu.test.tsx` (new)
+- **schillen/AC-36** — Given items with groups past the third, then the list "More" shows them under their headings with their counters, and none that is in the bar. Test: `src/core/web/ui/bottom-menu.test.tsx` (new)
+- **schillen/AC-37** — Given "More" at 375 px, when it is pressed, then a dialog named "More" stands against the bottom over the full width, lower than the window; Escape, the backdrop and "Close" close it with the focus on "More"; a click on an item closes it, opens the page and puts the focus on the `h1`.
+  With more items than fit at 375 x 384 px the list scrolls and its head stays in view. Test: `e2e/bottom-menu.spec.ts` (new)
+- **schillen/AC-38** — Given both shells with nine items at 320 and 375 px, then each place is at least 44 by 44 px, its label is at least 14 px, a long name is cut off while the link keeps it as its name, and the page does not scroll sideways; `checkScreen` finds nothing with "More" open (closed: `e2e/screens.spec.ts` on every screen, AC-8 on both shells). Test: `e2e/bottom-menu.spec.ts` (new)
+- **schillen/AC-39** — Given both shells at 375 x 900 px, then at the end of the page the last control stands above the bar, and on a screen with a footer (the accounts page, in the menu of the app) the footer too; and while Tab goes through the page no element of `main` with the focus lies behind it. Test: `e2e/bottom-menu.spec.ts` (new)
+- **schillen/AC-40** — Given the bar at 375 px, then a message stands above it; with products chosen on the trial screen `BulkActions` stands above the bar and the message above `BulkActions`, in the middle and at the end of the page. Test: `e2e/bottom-menu.spec.ts` (new)
+- **schillen/AC-41** — Given a window of 375 x 812 px with touch, when a text field gets the focus, then the bar is out of view and the page does not scroll or change height; when the field loses it, or Tab moves from the field to the bar, the bar is back in view.
+  With a checkbox that has the focus, and with a mouse, it stays. Test: `e2e/bottom-menu.spec.ts` (new)
+- **schillen/AC-42** — Given `--shell-bottom-menu-height` at 6rem, then the bar is 96 px high and message, end of the page and focus stay clear of it; at 1rem a place is still 44 px high. Test: `e2e/bottom-menu.spec.ts` (new)
+- **schillen/AC-43** — Given no bar on the page (the sign-in screen at 375 px, a shell at 1280 px), then the page has no scroll padding at the bottom, the messages stand 16 px from the bottom and the content column has no padding at the bottom. Test: `e2e/bottom-menu.spec.ts` (new)
+- **schillen/AC-44** — Given the example with groups and counters at 375 px, light and dark, then axe finds nothing in the bar and the list; given less transparency or high contrast mode, then the surface of the bar is opaque, and in high contrast mode the current page has an edge, also on "More", and the list has one on top. Test: `e2e/bottom-menu-template.spec.ts` (new)
+- **schillen/AC-45** — Given the bar at 375 px and media `print`, then it is not displayed and the content column has no padding at the bottom; given reduced motion, then the list opens and the bar moves without a transition. Test: `e2e/bottom-menu-template.spec.ts` (new)
+
 ## Edge cases
 
 | Situation | Behaviour |
@@ -358,6 +421,10 @@ n/a — no external service.
 | First screen after loading, also under `StrictMode` and with a `CenteredCard` in the shell | the shell does not move the focus (AC-16) |
 | Notification inside a part with its own `ThemeScope` | follows the theme of the document, not that of the part |
 | Change to another layout route | focus on the `h1` of the new screen (AC-16) |
+| The phone turns on its side while "More" is open | the list stays open and closes as usual; after that the menu button is there. The same the other way round for the sheet |
+| A small window or 200 % zoom on a computer | the phone layout, as today, now with the bar (OV-6) |
+| Android: the keyboard is put away with the back button | the field keeps the focus, so the bar stays away until a tap elsewhere |
+| A `ThemeScope` with its own `--shell-bottom-menu-height` | the room follows the theme of the document; an app sets the height there |
 
 ## Also affects
 
@@ -387,10 +454,26 @@ n/a — no external service.
 - Order: part A after app-thema part A (the mechanism for component tokens); part B after app-thema part C, because AC-12
   uses `ThemeScope`.
 
+**Part D**
+
+- Existing tests that change, because the menu button is no longer there at 375 x 900 px; each opens the sheet at 667 x 375 px instead, with its expectations unchanged unless named:
+  - in an app too, replaced by the update: `e2e/shells.spec.ts` (AC-4), `e2e/app-theme.spec.ts` (app-thema/AC-28), `e2e/semantic-tokens-motion.spec.ts` (semantische-tokens/AC-16), and `e2e/design-system.spec.ts` (one main menu at 375 px too, was none);
+  - in an app too, its own copy: `e2e/start-screens.spec.ts` ("narrow screen": the sheet is 375 px high, the click beside it at 500, 190), and `src/web/features/layout/two-shells.test.tsx` (without CSS a link of the menu is found twice: look inside the `aside` or the header, and for the top menu inside the header);
+  - only in the template: `e2e/crooked-parts-template.spec.ts` (the click on the name in the sheet), `test/ui/fixtures/default-look.txt` (the record of the look).
+- Existing tests that stay as they are: `e2e/owner-look-template.spec.ts` and `e2e/trial-screen.spec.ts` at 200 % text (the button stays there), `e2e/shells.spec.ts` AC-8 and AC-26, `e2e/shell.spec.ts`, `e2e/kit-shell.spec.ts`, `mainMenu` in `e2e/support/language.ts`,
+  `shellContract` and `check:shells` with every own shell, `src/web/routes.test.tsx` (takes the first menu), the unit tests of the shells except AC-7, which also asks for no bottom menu.
+- `src/web/features/design-system/component-tokens.ts` (the token), `src/web/features/design-system/example-targets.ts` (`BottomMenu`, and where the two sheets show). The example is the shell switch itself on a phone: `?schil=topbalk&items=9`. Checks: `check:catalog`, `check:shells`, `test/ui/component-tokens.test.ts`, `test/ui/contrast-menu.test.ts` (the same surface and text, no new pair).
+- Other living specs, one line each: [design-system](design-system.md) ("Focus order and keyboard": the bottom menu last), [trial-screen](trial-screen.md) (`BulkActions` stands above it), [app-thema](app-thema.md) part E (`--shell-glass-opacity` counts for both menus).
+- Docs: `docs/golden-path.md` and `starter/docs/golden-path.md`, "The main menu" (the phone: first three and "More", so put the most used first; in a unit test without CSS ask for the menu by its name); under 1 kB more in the first, because the reading path counts growth; `docs/design/_style-recipes.md` (the token and the solid surface);
+  `docs/plans/backlog/design-track.md` (piece 13 in 13a and 13b).
+- Changelog fragment, kind changed, with "When updating": what an app sees; the order of `navItems` now decides what stands in the bar; the two own copies above, with the lines to change; an own e2e test that opens the menu button at a phone width uses 667 x 375 px or `mainMenu(page)`; an own unit test that looks for a menu link
+  without its menu finds two; something of its own that is fixed at the bottom adds `var(--bottom-menu-room)`; the start bundle grows by about 0.6 kB (`src/web/bundle-budget.ts` is the app's own).
+
 ## Out of scope
 
-- A shell with navigation at the bottom, a shell for a fixed-mounted device or a shell with two columns in the content: those
+- A shell for a fixed-mounted device or a shell with two columns in the content: those
   are an app's own shells on the frame, not part of the template until two apps need the same one (lesson).
+- Of the bottom menu: a setting for its places, dragging the list, a counter on "More", a bottom menu on a tablet or computer, and tables as cards (piece 13b).
 - Breadcrumbs and page headers (existing components inside `main`).
 - A setting with which an end user chooses the shell; an end user only collapses the side menu.
 - The sliding shape behind the current item from the owner's design, and the name beside the initials in the profile button (it would change the accessible name every app tests on).
@@ -402,6 +485,9 @@ n/a — no external service.
   contract test on both; the bundle test; e2e with the text enlargement.
 - Part B: failing and green fixtures for the check (R-PRIN-04); the "two shells" fixture as a component test in a
   memory router, so the template app carries no second route or permission; the rails test on the recipe.
+- Part D: the unit tests first, then the bar, then `e2e/bottom-menu.spec.ts` (new); the text size of 32 px through `Page.setFontSizes`, touch through `hasTouch` (Chromium then says `pointer: coarse`). `e2e/screens.spec.ts` runs `checkScreen` with the bar on every screen, also in an app. The PR names the measured start bundle.
+- Part D, only on a real phone (iPhone with Safari, Android with Chrome), by the owner after landing: that the bar is out of view while typing and returns after it; that it stands free of the line at the bottom edge and of the address bar that comes and goes; that it stays readable with larger text set in the phone.
+  What is known: by their documentation Safari and Chrome (from 108) lay the keyboard over the page and keep its height, unless the page asks otherwise, and `src/web/index.html` does not. This design does not rest on that. Not tried on a device.
 - `pnpm gate:fast`, `pnpm ui:check`, `pnpm check:catalog` and `pnpm ratchet` green; result in the PR.
 
 ## Open questions
@@ -417,3 +503,5 @@ A question without a recommendation (the owner chooses) blocks `goedgekeurd`; a 
   touches every page below it.
 - **OV-5** — Default of `--shell-content-max`. Recommendation: no maximum, so existing screens stay the same; an app
   sets it in its theme.
+- **OV-6** — "Nothing changes on the computer": a small window or 200 % zoom on a computer already gives the phone layout, and would now show the bottom menu. Recommendation: yes, show it there too; the size of the window
+  decides, as for the rest of the layout, and the checks at phone widths then look at the bar. The other way is to show it only where a finger is the main pointer.
