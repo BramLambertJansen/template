@@ -92,7 +92,7 @@ table, row and cell by itself but loses the column heading; with the roles writt
 - A cell with `colspan` (the empty text) is one plain line, not a title. A caption stands above the cards. The tint under the pointer stays.
 - Tab goes title, values, actions, as in the source; the actions stand higher than the values. That is accepted: it is within one card, and values seldom hold a control.
 
-**Controls**, one row above the region, only in `phone-cards` and only what the table has; not with `cards={false}`. Without rows there is no control and no "select all", except "Cancel" while ids are ticked; that button then goes when pressed, so the focus goes to the region.
+**Controls**, one row above the region, only in `phone-cards` and only what the table has; not with `cards={false}`. Without rows there is no control and no "select all", except "Cancel" while ids are ticked; that button then goes when pressed, so the focus goes to the region. That "select all" is only hidden by CSS on a card; in the table it stays, disabled.
 
 - **Sorting**: a `Select` in a `Field` named "Sort", when `onSortChange` and a sortable column are there. One control, as the sorting of `ListToolbar`: per sortable column "Name, ascending" and "Name, descending". It calls the same `onSortChange`.
   With `sort` null or an unknown column it shows "Not sorted", an option that cannot be chosen; otherwise that option is not there. While `busy` it is not `disabled`, because sorting itself makes the table busy and the focus would be lost: `aria-disabled`, and a choice calls nothing.
