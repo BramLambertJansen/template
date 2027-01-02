@@ -11,7 +11,7 @@ import { createRoot } from 'react-dom/client';
  * @typedef {{ setAttribute(name: string, value: string): void, getAttribute(name: string): string | null }} Host
  * @typedef {{ kind?: 'data' | 'raw' | 'skeleton', count?: number, columns?: number, values?: number, cards?: boolean,
  *   selected?: string[], bulk?: boolean, empty?: boolean, sortable?: boolean, actions?: number, nulls?: boolean,
- *   rich?: boolean, caption?: string, more?: boolean, card?: boolean }} Spec
+ *   rich?: boolean, caption?: string, more?: boolean, inside?: 'card' | 'dialog' }} Spec
  * @typedef {{ id: string, name: string }} Row
  */
 
@@ -179,7 +179,8 @@ function content(spec) {
   if (spec.kind === 'skeleton')
     return h(kit.Skeleton, { shape: 'table', columns: spec.columns, values: spec.values, cards: spec.cards });
   const data = h(Data, { spec });
-  if (spec.card === true) return h(kit.Card, null, h(kit.CardContent, null, data));
+  if (spec.inside === 'card') return h(kit.Card, null, h(kit.CardContent, null, data));
+  if (spec.inside === 'dialog') return h('dialog', { open: true }, data);
   return spec.rich === true ? h('div', { className: 'flex flex-col gap-3' }, data, h(Wrapping)) : data;
 }
 

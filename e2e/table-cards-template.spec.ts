@@ -169,23 +169,26 @@ async function openExample(page: Page): Promise<Locator> {
 }
 
 // --- The criteria. ---------------------------------------------------------------------------------------------------
+async function isPlainTable(list: Locator): Promise<void> {
+  expect(await displays(list)).toStrictEqual({ table: 'table', row: 'table-row', cell: 'table-cell' });
+  await expect(list.locator('thead')).toBeVisible();
+  expect(new Set(await namesOf(cardsOf(list).first()))).toStrictEqual(new Set([null]));
+}
+
 for (const width of [768, 1280]) {
-  test(`ui-data-display/AC-12: at ${String(width)} px the lists are tables with headings, without names or controls`, async ({
-    page,
-    browser,
-  }) => {
-    const table = { table: 'table', row: 'table-row', cell: 'table-cell' };
-    const check = async (list: Locator) => {
-      expect(await displays(list)).toStrictEqual(table);
-      await expect(list.locator('thead')).toBeVisible();
-      expect(new Set(await namesOf(cardsOf(list).first()))).toStrictEqual(new Set([null]));
-    };
-    await check((await openAccounts(page, width)).list);
-    await page.context().clearCookies();
-    await check(await openSessions(page, browser, width));
-    await page.context().clearCookies();
+  const at = `ui-data-display/AC-12: at ${String(width)} px`;
+  test(`${at} the account list is a table with headings, without names`, async ({ page }) => {
+    await isPlainTable((await openAccounts(page, width)).list);
+  });
+
+  test(`${at} the sessions are a table with headings, without names`, async ({ page, browser }) => {
+    await isPlainTable(await openSessions(page, browser, width));
+  });
+
+  test(`${at} the example is a table with headings, without names or controls`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
     const example = await openExample(page);
-    await check(example);
+    await isPlainTable(example);
     await expect(controlsOf(example)).toBeHidden();
   });
 }
@@ -281,15 +284,24 @@ for (const large of [false, true]) {
     await nothingSticksOut(region(host, 'Sentences'), large);
   });
 
-  test(`ui-data-display/AC-17: at 320 px with text at ${text} % nothing sticks out of accounts, sessions and files`, async ({
+  test(`ui-data-display/AC-17: at 320 px with text at ${text} % nothing sticks out of the accounts`, async ({
+    page,
+  }) => {
+    if (large) await largeText(page);
+    await nothingSticksOut((await openAccounts(page, 320)).list, large);
+  });
+
+  test(`ui-data-display/AC-17: at 320 px with text at ${text} % nothing sticks out of the sessions`, async ({
     page,
     browser,
   }) => {
     if (large) await largeText(page);
-    await nothingSticksOut((await openAccounts(page, 320)).list, large);
-    await page.context().clearCookies();
     await nothingSticksOut(await openSessions(page, browser, 320), large);
-    await page.context().clearCookies();
+  });
+
+  test(`ui-data-display/AC-17: at 320 px with text at ${text} % nothing sticks out of the files`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    if (large) await largeText(page);
     await nothingSticksOut(await openFiles(page, ['a-file-with-a-rather-long-name-to-wrap.pdf']), large);
   });
 }
@@ -343,7 +355,7 @@ test('ui-data-display/AC-21: an empty table is one card with the empty text in n
   expect(await styleOf(cardsOf(list), 'display')).toBe('flex');
 });
 
-test('ui-data-display/AC-22: every card follows the card tokens, and inside a Card it has a border and no shadow', async ({
+test('ui-data-display/AC-22: every card follows the card tokens, and inside a Card or a dialog it has a border and no shadow', async ({
   page,
 }) => {
   await page.setViewportSize(PHONE);
@@ -360,11 +372,14 @@ test('ui-data-display/AC-22: every card follows the card tokens, and inside a Ca
     expect(await styleOf(card, 'border-bottom-width')).toBe('3px');
     expect(await styleOf(card, 'box-shadow')).toContain('rgb(1, 2, 3)');
   }
-  await mount(page, { card: true });
-  for (const card of await cards.all()) {
-    expect(await styleOf(card, 'border-top-width')).toBe('1px');
-    expect(await styleOf(card, 'border-bottom-width')).toBe('1px');
-    expect(await styleOf(card, 'box-shadow')).toBe('none');
+  for (const inside of ['card', 'dialog']) {
+    await mount(page, { inside });
+    await expect(cards).toHaveCount(3);
+    for (const card of await cards.all()) {
+      expect(await styleOf(card, 'border-top-width'), inside).toBe('1px');
+      expect(await styleOf(card, 'border-bottom-width'), inside).toBe('1px');
+      expect(await styleOf(card, 'box-shadow'), inside).toBe('none');
+    }
   }
 });
 

@@ -61,7 +61,8 @@ function selectVisible<Row>(props: DataTableProps<Row>, checked: boolean) {
 }
 
 // Whether a card shows its tick box. Ticked ids switch the boxes on and keep them on, until "Cancel"; that hides them
-// once the parent has emptied the ids, which may be later.
+// once the parent has emptied the ids, which may be later. Who ticks or unticks after a "Cancel" that the parent refused
+// goes on: then they stay, as the box with the focus would go.
 function useTickBoxes(ids: readonly string[]) {
   const [mode, setMode] = useState<'off' | 'on' | 'leaving'>('off');
   const ticked = ids.length > 0;
@@ -149,7 +150,13 @@ function cardControls<Row>(props: {
   );
 }
 
-function DataTableHeading<Row>({ table }: { readonly table: DataTableProps<Row> }) {
+function DataTableHeading<Row>({
+  table,
+  onTick,
+}: {
+  readonly table: DataTableProps<Row>;
+  readonly onTick: () => void;
+}) {
   const selection = table.selection;
   const selected = table.rows.filter((row) => selection?.selectedIds.includes(table.getRowId(row))).length;
   return (
@@ -165,6 +172,7 @@ function DataTableHeading<Row>({ table }: { readonly table: DataTableProps<Row> 
                 if (input !== null) input.indeterminate = selected > 0 && selected < table.rows.length;
               }}
               onChange={(event) => {
+                onTick();
                 selectVisible(table, event.target.checked);
               }}
             />
@@ -244,7 +252,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         data-ticks={boxes.shown && props.rows.length > 0 ? true : undefined}
       >
         {props.caption === undefined ? null : <caption className="p-3 text-start">{props.caption}</caption>}
-        <DataTableHeading table={props} />
+        <DataTableHeading table={props} onTick={boxes.show} />
         <TableBody>
           {props.rows.length === 0 ? (
             <TableRow>
@@ -264,12 +272,13 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                         checked={selection.selectedIds.includes(id)}
                         disabled={props.busy}
                         onChange={(event) => {
-                          if (props.busy !== true)
-                            selection.onSelectionChange(
-                              event.target.checked
-                                ? [...new Set([...selection.selectedIds, id])]
-                                : selection.selectedIds.filter((selected) => selected !== id),
-                            );
+                          if (props.busy === true) return;
+                          boxes.show();
+                          selection.onSelectionChange(
+                            event.target.checked
+                              ? [...new Set([...selection.selectedIds, id])]
+                              : selection.selectedIds.filter((selected) => selected !== id),
+                          );
                         }}
                       />
                     </TableCell>

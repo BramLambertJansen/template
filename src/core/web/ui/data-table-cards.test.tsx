@@ -138,6 +138,17 @@ test('ui-data-display/AC-31: ids that come after "Cancel" make the boxes stay ag
   expect(screen.getByRole('table').hasAttribute('data-ticks')).toBe(true);
 });
 
+test.each(['Select Anna', 'All'])(
+  'ui-data-display/AC-31: after a "Cancel" that the parent refused, unticking "%s" leaves the boxes',
+  (name) => {
+    const { rerender } = render(<DataTable {...base} selection={selectionOf(['anna'])} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('checkbox', { name }));
+    rerender(<DataTable {...base} selection={selectionOf([])} />);
+    expect(screen.getByRole('table').hasAttribute('data-ticks')).toBe(true);
+  },
+);
+
 test('ui-data-display/AC-41: without rows only "Cancel" is there, and pressing it puts the focus on the region', () => {
   const sorting = { sort: null, onSortChange: vi.fn() };
   const { rerender } = render(<DataTable {...base} rows={[]} {...sorting} selection={selectionOf([])} />);

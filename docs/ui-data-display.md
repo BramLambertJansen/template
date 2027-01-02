@@ -129,7 +129,7 @@ After deliberately leaving a visible, reachable field, a blur without a next foc
 (`src/core/web/ui/tabs.tsx:98`); a later change by the parent then does not pull focus back.
 
 Look: words on a line of 1px with a thick line under the chosen tab, which slides (utility `tabs-line`,
-`src/core/web/styles/index.css:483`). The row is as wide as its words, at least `min(100%, --tabs-row-width)`, and
+`src/core/web/styles/index.css:662`). The row is as wide as its words, at least `min(100%, --tabs-row-width)`, and
 scrolls when it does not fit. Change it in `theme.css` with `--tabs-indicator-width`, `--tabs-indicator-color`,
 `--tabs-radius` (the focus ring) and `--tabs-row-width` (`100%` spreads the tabs, `0px` keeps them as wide as their
 words). A browser without anchor positioning draws the line on the chosen tab, without sliding. `Tabs` takes the width of its parent, not

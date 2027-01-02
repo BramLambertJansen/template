@@ -8,7 +8,7 @@ The extension follows [the approved spec](template/specs/ui-kit-basics.md). Impo
 - `Textarea` uses the same input tokens as Input. Pass domain limits from the schema/the app.
 - `Checkbox` has a clickable `label` and native boolean semantics. Array selection and an `indeterminate` prop are
   outside this API;
-  DataTable sets the DOM property itself for 'alles selecteren' (`src/core/web/ui/data-table.tsx:71`).
+  DataTable sets the DOM property itself for 'alles selecteren' (`DataTableHeading` in `src/core/web/ui/data-table.tsx`).
 - `RadioGroup` gets `label`, `value`, `options` and `onValueChange`. Native radios take care of selection and keyboard
   operation. `description` and `error` are linked to every option. The ref points to the first option that is not
   disabled. The options follow each other without a gap, each at least 44 px high (`src/core/web/ui/radio-group.tsx:38`).
@@ -161,8 +161,8 @@ Card, Dialog, Table, StatusBadge, Tabs, Notice, Toast) and of Meter and Skeleton
 `--<component>-<eigenschap>` in `src/core/web/styles/components.css:6-111`, at most ten for button, dialog, card and shell and six for every other
 component; the default refers to a semantic token or is a literal value (shadow, border width, image). Classes: via
 `@theme inline` where Tailwind has a namespace (`rounded-button`, `shadow-card`, `font-badge`, `px-button-x`,
-`max-w-dialog`, `src/core/web/styles/index.css:120-146`), otherwise `@utility` (`border-button`, `case-button`,
-`bg-control`/`text-control`, `border-card-width` because `border-card` is the card color; `index.css:230-374`).
+`max-w-dialog`, `@theme inline` in `src/core/web/styles/index.css`), otherwise `@utility` (`border-button`, `case-button`,
+`bg-control`/`text-control`, `border-card-width` because `border-card` is the card color; same file).
 `cn()` knows those classes (`src/core/web/ui/cn.ts`), so `px-0` or `rounded-tabs` after them wins.
 
 - An app overrides a component token in `theme.css` on `:root, [data-app-theme]`, not only `:root`: a token with
@@ -203,7 +203,7 @@ Spec: [app-thema](template/specs/app-thema.md), part B. In `src/core/web/ui` and
 `border-(--x)`, a hex or oklch color, `!` and `dark:`; also a `style` with a fixed value. Arbitrary variants
 (`[&_svg]:size-4`, `data-[state=open]:`) and a `style` with only computed values are allowed. A size the kit needs
 becomes a token with a class via `@theme` or `@utility` (such as `w-dialog-modal` and `fill-qr-dark`,
-`src/core/web/styles/index.css:397-427`); an existing violation goes only through the ratchet
+both in `src/core/web/styles/index.css`); an existing violation goes only through the ratchet
 (`eslint-suppressions.json`), never through a list in the rule. Deliberately out of reach (the spec names only these
 three carriers): classes from another file or a function, `clsx`/`twMerge` directly, `cn`/`cva` under another name,
 props such as `xxxClassName` and a `style` from a variable; there review stays the boundary. Evidence:
